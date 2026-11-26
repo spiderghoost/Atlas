@@ -64,3 +64,26 @@ class EWSInferenceTests(TestCase):
         """get_country_crisis_risk() handles non-existent countries cleanly."""
         risk = get_country_crisis_risk("NON_EXISTENT_ISO", "1y")
         self.assertIsNone(risk)
+
+    def test_egypt_2024_conflict_overlay_and_level_distress_fix(self):
+        """Egypt 2024 must reflect elevated/high risk from persistent inflation + Red Sea/Suez conflict overlay."""
+        from src.early_warning.geopolitical_overlay import compute_geopolitical_conflict_overlay
+        egy_2024_row = {
+            "inflation": 28.3,
+            "inflation_lag1": 33.9,
+            "ext_debt_pct": 42.0,
+            "current_account_pct": -5.7,
+            "reserves_months": 4.2,
+            "gdp_growth": 2.4,
+        }
+        overlay = compute_geopolitical_conflict_overlay(
+            country_iso3="EGY",
+            base_year=2024,
+            raw_model_prob=0.044,
+            macro_row=egy_2024_row,
+            cached_headlines=[{"title": "Red Sea Suez Canal disruption", "location": "Egypt"}],
+        )
+        self.assertGreaterEqual(overlay["structural_macro_probability"], 0.40)
+        self.assertGreater(overlay["live_geopolitical_boost"], 0.15)
+        self.assertGreaterEqual(overlay["effective_realtime_risk_pct"], 60.0)
+

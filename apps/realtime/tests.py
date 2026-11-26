@@ -33,11 +33,13 @@ class RealtimeTests(TestCase):
         self.assertEqual(cluster, "Unrelated")
 
     def test_historical_crises_corpus_integrity(self):
-        self.assertGreaterEqual(len(HISTORICAL_CRISES_DATA), 5)
-        ukr = next((c for c in HISTORICAL_CRISES_DATA if c["crisis_id"] == "ukraine-grain-2022"), None)
-        self.assertIsNotNone(ukr)
-        self.assertEqual(ukr["year"], 2022)
-        self.assertIn("food_security", ukr["crisis_types"])
+        self.assertGreaterEqual(len(HISTORICAL_CRISES_DATA), 50)
+        ids = {c["crisis_id"] for c in HISTORICAL_CRISES_DATA}
+        self.assertIn("ukraine-grain-2022", ids)
+        self.assertIn("red-sea-houthi-suez-disruption-2023-2026", ids)
+        self.assertIn("us-iran-israel-hormuz-escalation-2024-2026", ids)
+        self.assertIn("egypt-fx-inflation-surge-2022-2024", ids)
+        self.assertIn("sudan-civil-war-regional-shock-2023-2026", ids)
 
     def test_api_health_endpoint(self):
         resp = self.client.get('/api/health')

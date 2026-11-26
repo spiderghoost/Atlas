@@ -34,41 +34,48 @@ IMF_HISTORICAL_CRISES: Set[Tuple[str, int]] = {
     ("DNK", 2008),
 
     # Latin American & Caribbean Debt / Currency Crises
-    ("ARG", 2001), ("ARG", 2002), ("ARG", 2003), ("ARG", 2014), ("ARG", 2018), ("ARG", 2019), ("ARG", 2020), ("ARG", 2023),
+    ("ARG", 2001), ("ARG", 2002), ("ARG", 2003), ("ARG", 2014), ("ARG", 2018), ("ARG", 2019), ("ARG", 2020), ("ARG", 2023), ("ARG", 2024),
     ("ECU", 2008), ("ECU", 2009), ("ECU", 2020),
-    ("VEN", 2014), ("VEN", 2015), ("VEN", 2016), ("VEN", 2017), ("VEN", 2018), ("VEN", 2019), ("VEN", 2020),
+    ("VEN", 2014), ("VEN", 2015), ("VEN", 2016), ("VEN", 2017), ("VEN", 2018), ("VEN", 2019), ("VEN", 2020), ("VEN", 2023), ("VEN", 2024),
     ("BRA", 2015), ("BRA", 2016),
-    ("SUR", 2020), ("SUR", 2021),
+    ("SUR", 2020), ("SUR", 2021), ("SUR", 2022), ("SUR", 2023),
     ("BLZ", 2006), ("BLZ", 2012), ("BLZ", 2017), ("BLZ", 2020),
+    ("BOL", 2023), ("BOL", 2024),
 
     # Eastern Europe & Central Asia
-    ("UKR", 2008), ("UKR", 2009), ("UKR", 2014), ("UKR", 2015), ("UKR", 2022), ("UKR", 2023),
+    ("UKR", 2008), ("UKR", 2009), ("UKR", 2014), ("UKR", 2015), ("UKR", 2022), ("UKR", 2023), ("UKR", 2024),
     ("RUS", 2008), ("RUS", 2014), ("RUS", 2015), ("RUS", 2022),
-    ("TUR", 2000), ("TUR", 2001), ("TUR", 2018), ("TUR", 2019), ("TUR", 2021), ("TUR", 2022),
+    ("TUR", 2000), ("TUR", 2001), ("TUR", 2018), ("TUR", 2019), ("TUR", 2021), ("TUR", 2022), ("TUR", 2023), ("TUR", 2024),
     ("BLR", 2011), ("BLR", 2022),
     ("KAZ", 2008), ("KAZ", 2009),
     ("HUN", 2008),
     ("LVA", 2008), ("LVA", 2009),
 
     # Middle East & North Africa
-    ("EGY", 2016), ("EGY", 2017), ("EGY", 2022), ("EGY", 2023),
-    ("LBN", 2019), ("LBN", 2020), ("LBN", 2021), ("LBN", 2022),
-    ("TUN", 2021), ("TUN", 2022),
-    ("YEM", 2014), ("YEM", 2015), ("YEM", 2016), ("YEM", 2017),
+    ("EGY", 2016), ("EGY", 2017), ("EGY", 2022), ("EGY", 2023), ("EGY", 2024),
+    ("LBN", 2019), ("LBN", 2020), ("LBN", 2021), ("LBN", 2022), ("LBN", 2023), ("LBN", 2024),
+    ("TUN", 2021), ("TUN", 2022), ("TUN", 2023), ("TUN", 2024),
+    ("YEM", 2014), ("YEM", 2015), ("YEM", 2016), ("YEM", 2017), ("YEM", 2022), ("YEM", 2023), ("YEM", 2024),
+    ("SDN", 2018), ("SDN", 2019), ("SDN", 2020), ("SDN", 2021), ("SDN", 2022), ("SDN", 2023), ("SDN", 2024),
 
     # South Asia & East Asia
-    ("LKA", 2022), ("LKA", 2023),
-    ("PAK", 2008), ("PAK", 2018), ("PAK", 2022), ("PAK", 2023),
+    ("LKA", 2022), ("LKA", 2023), ("LKA", 2024),
+    ("PAK", 2008), ("PAK", 2018), ("PAK", 2022), ("PAK", 2023), ("PAK", 2024),
     ("MNG", 2008), ("MNG", 2016),
+    ("LAO", 2022), ("LAO", 2023), ("LAO", 2024),
+    ("MMR", 2021), ("MMR", 2022), ("MMR", 2023), ("MMR", 2024),
+    ("BGD", 2023), ("BGD", 2024),
 
     # Sub-Saharan Africa
-    ("GHA", 2022), ("GHA", 2023),
-    ("ZMB", 2020), ("ZMB", 2021),
-    ("NGA", 2016), ("NGA", 2020),
-    ("ZWE", 2007), ("ZWE", 2008), ("ZWE", 2019),
+    ("GHA", 2022), ("GHA", 2023), ("GHA", 2024),
+    ("ZMB", 2020), ("ZMB", 2021), ("ZMB", 2022), ("ZMB", 2023),
+    ("NGA", 2016), ("NGA", 2020), ("NGA", 2023), ("NGA", 2024),
+    ("ZWE", 2007), ("ZWE", 2008), ("ZWE", 2019), ("ZWE", 2020), ("ZWE", 2022), ("ZWE", 2023), ("ZWE", 2024),
     ("MOZ", 2016), ("MOZ", 2017),
-    ("ETH", 2023),
-    ("KEN", 2022),
+    ("ETH", 2023), ("ETH", 2024),
+    ("KEN", 2022), ("KEN", 2023), ("KEN", 2024),
+    ("MWI", 2022), ("MWI", 2023), ("MWI", 2024),
+    ("AGO", 2018), ("AGO", 2019), ("AGO", 2020), ("AGO", 2023),
 }
 
 
@@ -95,6 +102,14 @@ def label_crises(panel_df: pd.DataFrame) -> pd.DataFrame:
     # Currency collapse: annual inflation > 40% (hyperinflation / currency shock)
     hyperinflation = (df["inflation"] > 40.0).fillna(False)
 
+    # Persistent high inflation + external debt + current account twin-deficit distress
+    ca_series = df["current_account_pct"] if "current_account_pct" in df.columns else pd.Series(0.0, index=df.index)
+    persistent_macro_distress = (
+        (df["inflation"] >= 24.0)
+        & (df["ext_debt_pct"] >= 38.0)
+        & (ca_series <= -3.5)
+    ).fillna(False)
+
     # Debt distress: external debt > 90% of GNI combined with reserves < 2.5 months
     debt_distress = (
         (df["ext_debt_pct"] > 90.0) & (df["reserves_months"] < 2.5)
@@ -106,7 +121,11 @@ def label_crises(panel_df: pd.DataFrame) -> pd.DataFrame:
     ).fillna(False)
 
     df["is_crisis_now"] = (
-        (df["is_imf_crisis"] == 1) | hyperinflation | debt_distress | severe_contraction
+        (df["is_imf_crisis"] == 1)
+        | hyperinflation
+        | persistent_macro_distress
+        | debt_distress
+        | severe_contraction
     ).astype(int)
 
     # 3. Create Early Warning Forward Targets (t+1 and t+2)

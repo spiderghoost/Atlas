@@ -73,6 +73,15 @@ CORE_INDICATORS = [
         "periodicity": "Annual",
         "description": "Percentage of the population living on less than $2.15 a day at 2017 international prices."
     },
+    {
+        "indicator_code": "NY.GNP.PCAP.KD.ZG",
+        "name": "GNI per Capita Growth (Annual %)",
+        "category": "economy",
+        "source": "WDI",
+        "unit": "%",
+        "periodicity": "Annual",
+        "description": "Annual percentage growth rate of GNI per capita based on constant local currency."
+    },
 ]
 
 
@@ -97,100 +106,161 @@ def seed_indicators() -> int:
     return created_count
 
 
-def fetch_and_seed_countries() -> int:
-    """
-    Fetches global sovereign country metadata from the World Bank API,
-    caching raw payload to data/raw/countries_wb.json and loading Country records.
-    """
-    url = f"{WORLD_BANK_BASE_URL}/country?format=json&per_page=350"
-    resp = requests.get(url, timeout=20)
-    resp.raise_for_status()
-    payload = resp.json()
+CSV_INDICATOR_MAP = {
+    "NY.GDP.MKTP.KD.ZG": "gdp_growth_pct",
+    "FP.CPI.TOTL.ZG": "inflation_rate_cpi_pct",
+    "DT.DOD.DECT.GN.ZS": "external_debt_pct_gni",
+    "BN.CAB.XOKA.GD.ZS": "current_account_pct_gdp",
+    "FI.RES.TOTL.MO": "foreign_reserves_months_imports",
+    "NY.GNP.PCAP.KD.ZG": "gni_per_capita_growth_pct",
+}
 
-    raw_cache_path = settings.RAW_DATA_DIR / "countries_wb.json"
-    with open(raw_cache_path, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2)
 
-    data_entries = payload[1] if len(payload) > 1 else []
+def seed_countries_from_local_csv() -> int:
+    """Seeds/updates countries from data/atlas_macroeconomic_database_2000_2024.csv."""
+    csv_path = settings.DATA_DIR / "atlas_macroeconomic_database_2000_2024.csv"
+    if not csv_path.exists():
+        return 0
+    df = pl.read_csv(csv_path)
+    unique_c = df.select(["country_code", "country_name", "region", "income_group"]).unique(subset=["country_code"])
     created_count = 0
-
-    for item in data_entries:
-        iso3 = item.get("id", "").strip().upper()
+    for row in unique_c.iter_rows(named=True):
+        iso3 = (row["country_code"] or "").strip().upper()
         if not iso3 or len(iso3) != 3:
             continue
-
-        region_info = item.get("region", {})
-        region_name = region_info.get("value", "") if isinstance(region_info, dict) else ""
-        if region_name == "Aggregates":
-            continue # Prioritize sovereign states
-
-        income_info = item.get("incomeLevel", {})
-        income_name = income_info.get("value", "") if isinstance(income_info, dict) else ""
-
-        lat = None
-        lon = None
-        try:
-            if item.get("latitude"):
-                lat = float(item["latitude"])
-            if item.get("longitude"):
-                lon = float(item["longitude"])
-        except ValueError:
-            pass
-
         _, created = Country.objects.update_or_create(
             iso3=iso3,
             defaults={
-                "iso2": item.get("iso2Code", "").strip().upper(),
-                "name": item.get("name", "").strip(),
-                "region": region_name,
-                "income_group": income_name,
-                "capital": item.get("capitalCity", "").strip(),
-                "latitude": lat,
-                "longitude": lon,
+                "name": (row["country_name"] or iso3).strip(),
+                "region": (row["region"] or "").strip(),
+                "income_group": (row["income_group"] or "").strip(),
             }
         )
         if created:
             created_count += 1
-
     return created_count
+
+
+def fetch_and_seed_countries() -> int:
+    """
+    Fetches global sovereign country metadata from the World Bank API,
+    caching raw payload to data/raw/countries_wb.json and loading Country records.
+    Falls back to data/atlas_macroeconomic_database_2000_2024.csv if offline.
+    """
+    created_count = seed_countries_from_local_csv()
+    try:
+        url = f"{WORLD_BANK_BASE_URL}/country?format=json&per_page=350"
+        resp = requests.get(url, timeout=15)
+        resp.raise_for_status()
+        payload = resp.json()
+
+        raw_cache_path = settings.RAW_DATA_DIR / "countries_wb.json"
+        with open(raw_cache_path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2)
+
+        data_entries = payload[1] if len(payload) > 1 else []
+
+        for item in data_entries:
+            iso3 = item.get("id", "").strip().upper()
+            if not iso3 or len(iso3) != 3:
+                continue
+
+            region_info = item.get("region", {})
+            region_name = region_info.get("value", "") if isinstance(region_info, dict) else ""
+            if region_name == "Aggregates":
+                continue  # Prioritize sovereign states
+
+            income_info = item.get("incomeLevel", {})
+            income_name = income_info.get("value", "") if isinstance(income_info, dict) else ""
+
+            lat = None
+            lon = None
+            try:
+                if item.get("latitude"):
+                    lat = float(item["latitude"])
+                if item.get("longitude"):
+                    lon = float(item["longitude"])
+            except ValueError:
+                pass
+
+            _, created = Country.objects.update_or_create(
+                iso3=iso3,
+                defaults={
+                    "iso2": item.get("iso2Code", "").strip().upper(),
+                    "name": item.get("name", "").strip(),
+                    "region": region_name,
+                    "income_group": income_name,
+                    "capital": item.get("capitalCity", "").strip(),
+                    "latitude": lat,
+                    "longitude": lon,
+                }
+            )
+            if created:
+                created_count += 1
+    except Exception:
+        if Country.objects.count() == 0:
+            raise
+    return Country.objects.count()
 
 
 def fetch_wdi_observations(indicator_code: str, start_year: int = 1995, end_year: int = 2024) -> int:
     """
     Fetches historical macro observations for a given indicator across all countries
-    from the World Bank API, uses Polars for validation, caches to Parquet, and upserts to database.
+    from the World Bank API (or local parquet/CSV cache), uses Polars for validation,
+    caches to Parquet, and upserts to database.
     """
-    url = f"{WORLD_BANK_BASE_URL}/country/all/indicator/{indicator_code}?date={start_year}:{end_year}&format=json&per_page=15000"
-    resp = requests.get(url, timeout=30)
-    resp.raise_for_status()
-    payload = resp.json()
-
-    if len(payload) < 2 or not payload[1]:
-        return 0
-
     records = []
-    for row in payload[1]:
-        country_id = row.get("countryiso3code", "").strip().upper()
-        val = row.get("value")
-        date_str = row.get("date")
-        if country_id and val is not None and date_str:
-            try:
-                yr = int(date_str)
-                records.append({
-                    "country_id": country_id,
-                    "year": yr,
-                    "value": float(val)
-                })
-            except (ValueError, TypeError):
-                continue
-
-    if not records:
-        return 0
-
-    # Polars DataFrame processing & caching
-    df = pl.DataFrame(records)
     cache_path = settings.RAW_DATA_DIR / f"{indicator_code}.parquet"
-    df.write_parquet(cache_path)
+
+    try:
+        url = f"{WORLD_BANK_BASE_URL}/country/all/indicator/{indicator_code}?date={start_year}:{end_year}&format=json&per_page=15000"
+        resp = requests.get(url, timeout=20)
+        resp.raise_for_status()
+        payload = resp.json()
+
+        if len(payload) >= 2 and payload[1]:
+            for row in payload[1]:
+                country_id = row.get("countryiso3code", "").strip().upper()
+                val = row.get("value")
+                date_str = row.get("date")
+                if country_id and val is not None and date_str:
+                    try:
+                        yr = int(date_str)
+                        records.append({
+                            "country_id": country_id,
+                            "year": yr,
+                            "value": float(val)
+                        })
+                    except (ValueError, TypeError):
+                        continue
+    except Exception:
+        records = []
+
+    df = None
+    if records:
+        df = pl.DataFrame(records)
+        df.write_parquet(cache_path)
+    elif cache_path.exists():
+        df = pl.read_parquet(cache_path)
+    else:
+        csv_path = settings.DATA_DIR / "atlas_macroeconomic_database_2000_2024.csv"
+        csv_col = CSV_INDICATOR_MAP.get(indicator_code)
+        if csv_path.exists() and csv_col:
+            raw_csv = pl.read_csv(csv_path)
+            if csv_col in raw_csv.columns:
+                df = (
+                    raw_csv
+                    .select([
+                        pl.col("country_code").alias("country_id"),
+                        pl.col("year").cast(pl.Int64),
+                        pl.col(csv_col).cast(pl.Float64).alias("value"),
+                    ])
+                    .drop_nulls(subset=["value"])
+                )
+                df.write_parquet(cache_path)
+
+    if df is None or df.is_empty():
+        return 0
 
     # Filter to countries present in the Country table
     existing_countries = set(Country.objects.values_list('iso3', flat=True))
@@ -200,21 +270,21 @@ def fetch_wdi_observations(indicator_code: str, start_year: int = 1995, end_year
 
     # Bulk upsert observations
     obs_to_create = []
-    # To prevent unique constraint collision on repeated runs, fetch existing keys
     existing_keys = set(
         MacroObservation.objects.filter(indicator=indicator_obj)
         .values_list('country_id', 'year')
     )
 
     for row in valid_rows.iter_rows(named=True):
-        key = (row["country_id"], row["year"])
-        if key not in existing_keys:
+        key = (row["country_id"], int(row["year"]))
+        if key not in existing_keys and row["value"] is not None:
+            existing_keys.add(key)
             obs_to_create.append(
                 MacroObservation(
                     country_id=row["country_id"],
                     indicator=indicator_obj,
-                    year=row["year"],
-                    value=row["value"],
+                    year=int(row["year"]),
+                    value=float(row["value"]),
                     source="WDI",
                     is_imputed=False
                 )
@@ -222,3 +292,4 @@ def fetch_wdi_observations(indicator_code: str, start_year: int = 1995, end_year
 
     MacroObservation.objects.bulk_create(obs_to_create, batch_size=2000)
     return len(obs_to_create)
+

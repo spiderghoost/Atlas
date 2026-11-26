@@ -92,16 +92,38 @@ def engineer_early_warning_features(df: pd.DataFrame) -> pd.DataFrame:
     df["delta_inflation_1y"] = df["inflation"] - df["inflation_lag1"]
     df["delta_gdp_1y"] = df["gdp_growth"] - df["gdp_lag1"]
 
-    # 3. Compound Vulnerability Ratios
+    # 3. Compound Vulnerability Ratios & Persistent Level-Distress Features
     # High debt combined with thin foreign exchange reserves
     df["debt_to_reserves_ratio"] = df["ext_debt_pct"] / (df["reserves_months"].clip(lower=0.5))
 
-    # Reserve drain shock flag: reserves dropped by more than 2 months of imports
+    # Reserve drain shock flag: reserves dropped by more than 1.5 months of imports
     df["reserve_depletion_shock"] = (df["delta_reserves_1y"] < -1.5).astype(float)
 
-    # Inflation surge flag: inflation doubled from prior year
+    # Inflation surge flag: accelerating >15% inflation OR sustained >=25% crisis-level inflation
     df["inflation_surge_flag"] = (
-        (df["inflation"] > 15.0) & (df["delta_inflation_1y"] > 5.0)
+        ((df["inflation"] > 15.0) & (df["delta_inflation_1y"] > 5.0))
+        | (df["inflation"] >= 25.0)
+    ).astype(float)
+
+    # Persistent Level-Distress Feature 1: High Inflation Regime (inflation >= 20% or multi-year elevated CPI)
+    # Prevents artificial risk collapse when inflation ticks down slightly (e.g. EGY 33.9% -> 28.3% in 2024)
+    df["high_inflation_regime"] = (
+        (df["inflation"] >= 20.0)
+        | ((df["inflation"] >= 15.0) & (df["inflation_lag1"] >= 20.0))
+    ).astype(float)
+
+    # Persistent Level-Distress Feature 2: Twin Deficit & External Solvency Stress
+    # Active when external debt >= 35% of GNI alongside current account deficit <= -3.0% of GDP
+    df["twin_deficit_stress"] = (
+        ((df["ext_debt_pct"].fillna(0.0) >= 35.0) & (df["current_account_pct"].fillna(0.0) <= -3.0))
+        | ((df["ext_debt_pct"].fillna(0.0) >= 40.0) & (df["inflation"].fillna(0.0) >= 20.0))
+    ).astype(float)
+
+    # Persistent Level-Distress Feature 3: Chronic Reserve & Debt-Coverage Pressure
+    # Active when reserves < 4.0 months of imports OR high debt-to-reserves under elevated inflation
+    df["chronic_reserve_pressure"] = (
+        (df["reserves_months"].fillna(6.0) < 3.5)
+        | ((df["reserves_months"].fillna(6.0) < 5.5) & (df["ext_debt_pct"].fillna(0.0) >= 35.0) & (df["inflation"].fillna(0.0) >= 18.0))
     ).astype(float)
 
     # 4. Apply IMF Ground-Truth Crisis Labels
@@ -134,6 +156,9 @@ def get_early_warning_data(horizon: str = "1y") -> tuple[pd.DataFrame, pd.Series
         "delta_gdp_1y",
         "reserve_depletion_shock",
         "inflation_surge_flag",
+        "high_inflation_regime",
+        "twin_deficit_stress",
+        "chronic_reserve_pressure",
         "gdp_lag1",
         "inflation_lag1",
     ]

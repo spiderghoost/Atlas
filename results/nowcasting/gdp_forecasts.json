@@ -1,0 +1,7282 @@
+[
+  {
+    "country": "ABW",
+    "year": 2020,
+    "forecast": 3.63,
+    "lower_90": -6.63,
+    "upper_90": 13.38
+  },
+  {
+    "country": "ABW",
+    "year": 2021,
+    "forecast": 5.28,
+    "lower_90": -4.09,
+    "upper_90": 14.3
+  },
+  {
+    "country": "ABW",
+    "year": 2022,
+    "forecast": 8.69,
+    "lower_90": 1.06,
+    "upper_90": 16.29
+  },
+  {
+    "country": "ABW",
+    "year": 2023,
+    "forecast": 8.61,
+    "lower_90": 1.05,
+    "upper_90": 16.28
+  },
+  {
+    "country": "ABW",
+    "year": 2024,
+    "forecast": 4.2,
+    "lower_90": -3.0,
+    "upper_90": 11.55
+  },
+  {
+    "country": "AFG",
+    "year": 2020,
+    "forecast": 1.71,
+    "lower_90": -5.61,
+    "upper_90": 9.22
+  },
+  {
+    "country": "AFG",
+    "year": 2021,
+    "forecast": -1.94,
+    "lower_90": -12.79,
+    "upper_90": 9.22
+  },
+  {
+    "country": "AFG",
+    "year": 2022,
+    "forecast": -1.62,
+    "lower_90": -9.53,
+    "upper_90": 6.18
+  },
+  {
+    "country": "AFG",
+    "year": 2023,
+    "forecast": 1.86,
+    "lower_90": -6.11,
+    "upper_90": 10.11
+  },
+  {
+    "country": "AFG",
+    "year": 2024,
+    "forecast": 3.34,
+    "lower_90": -3.99,
+    "upper_90": 10.71
+  },
+  {
+    "country": "AGO",
+    "year": 2020,
+    "forecast": -4.59,
+    "lower_90": -12.46,
+    "upper_90": 3.68
+  },
+  {
+    "country": "AGO",
+    "year": 2021,
+    "forecast": 4.67,
+    "lower_90": -3.03,
+    "upper_90": 12.41
+  },
+  {
+    "country": "AGO",
+    "year": 2022,
+    "forecast": 3.13,
+    "lower_90": -4.16,
+    "upper_90": 10.44
+  },
+  {
+    "country": "AGO",
+    "year": 2023,
+    "forecast": 0.28,
+    "lower_90": -7.17,
+    "upper_90": 7.52
+  },
+  {
+    "country": "AGO",
+    "year": 2024,
+    "forecast": 3.32,
+    "lower_90": -4.09,
+    "upper_90": 10.58
+  },
+  {
+    "country": "ALB",
+    "year": 2020,
+    "forecast": -0.75,
+    "lower_90": -8.34,
+    "upper_90": 6.85
+  },
+  {
+    "country": "ALB",
+    "year": 2021,
+    "forecast": 5.75,
+    "lower_90": -1.76,
+    "upper_90": 13.02
+  },
+  {
+    "country": "ALB",
+    "year": 2022,
+    "forecast": 2.16,
+    "lower_90": -5.25,
+    "upper_90": 9.73
+  },
+  {
+    "country": "ALB",
+    "year": 2023,
+    "forecast": 4.43,
+    "lower_90": -2.8,
+    "upper_90": 11.67
+  },
+  {
+    "country": "ALB",
+    "year": 2024,
+    "forecast": 3.56,
+    "lower_90": -3.7,
+    "upper_90": 10.75
+  },
+  {
+    "country": "AND",
+    "year": 2020,
+    "forecast": -0.15,
+    "lower_90": -8.6,
+    "upper_90": 9.31
+  },
+  {
+    "country": "AND",
+    "year": 2021,
+    "forecast": 5.62,
+    "lower_90": -2.55,
+    "upper_90": 13.69
+  },
+  {
+    "country": "AND",
+    "year": 2022,
+    "forecast": 6.14,
+    "lower_90": -1.94,
+    "upper_90": 13.84
+  },
+  {
+    "country": "AND",
+    "year": 2023,
+    "forecast": 4.26,
+    "lower_90": -3.26,
+    "upper_90": 11.84
+  },
+  {
+    "country": "AND",
+    "year": 2024,
+    "forecast": 5.02,
+    "lower_90": -2.94,
+    "upper_90": 13.4
+  },
+  {
+    "country": "ARE",
+    "year": 2020,
+    "forecast": -6.36,
+    "lower_90": -14.71,
+    "upper_90": 1.5
+  },
+  {
+    "country": "ARE",
+    "year": 2021,
+    "forecast": 3.03,
+    "lower_90": -4.27,
+    "upper_90": 10.23
+  },
+  {
+    "country": "ARE",
+    "year": 2022,
+    "forecast": 1.56,
+    "lower_90": -5.88,
+    "upper_90": 9.01
+  },
+  {
+    "country": "ARE",
+    "year": 2023,
+    "forecast": 1.36,
+    "lower_90": -6.3,
+    "upper_90": 8.98
+  },
+  {
+    "country": "ARE",
+    "year": 2024,
+    "forecast": 3.96,
+    "lower_90": -3.38,
+    "upper_90": 11.22
+  },
+  {
+    "country": "ARG",
+    "year": 2020,
+    "forecast": -5.24,
+    "lower_90": -13.96,
+    "upper_90": 2.94
+  },
+  {
+    "country": "ARG",
+    "year": 2021,
+    "forecast": 10.89,
+    "lower_90": 3.18,
+    "upper_90": 18.78
+  },
+  {
+    "country": "ARG",
+    "year": 2022,
+    "forecast": 4.81,
+    "lower_90": -2.58,
+    "upper_90": 12.3
+  },
+  {
+    "country": "ARG",
+    "year": 2023,
+    "forecast": -3.3,
+    "lower_90": -10.98,
+    "upper_90": 4.82
+  },
+  {
+    "country": "ARG",
+    "year": 2024,
+    "forecast": -0.04,
+    "lower_90": -7.59,
+    "upper_90": 7.31
+  },
+  {
+    "country": "ARM",
+    "year": 2020,
+    "forecast": 9.01,
+    "lower_90": 1.71,
+    "upper_90": 16.27
+  },
+  {
+    "country": "ARM",
+    "year": 2021,
+    "forecast": 3.97,
+    "lower_90": -3.47,
+    "upper_90": 11.49
+  },
+  {
+    "country": "ARM",
+    "year": 2022,
+    "forecast": 8.93,
+    "lower_90": 1.43,
+    "upper_90": 16.63
+  },
+  {
+    "country": "ARM",
+    "year": 2023,
+    "forecast": 8.64,
+    "lower_90": 1.1,
+    "upper_90": 16.12
+  },
+  {
+    "country": "ARM",
+    "year": 2024,
+    "forecast": 4.7,
+    "lower_90": -2.73,
+    "upper_90": 12.19
+  },
+  {
+    "country": "ASM",
+    "year": 2020,
+    "forecast": 1.08,
+    "lower_90": -6.25,
+    "upper_90": 8.45
+  },
+  {
+    "country": "ASM",
+    "year": 2021,
+    "forecast": 2.02,
+    "lower_90": -5.14,
+    "upper_90": 9.34
+  },
+  {
+    "country": "ASM",
+    "year": 2022,
+    "forecast": 2.03,
+    "lower_90": -5.17,
+    "upper_90": 9.25
+  },
+  {
+    "country": "ATG",
+    "year": 2020,
+    "forecast": -1.7,
+    "lower_90": -10.45,
+    "upper_90": 7.31
+  },
+  {
+    "country": "ATG",
+    "year": 2021,
+    "forecast": 3.99,
+    "lower_90": -4.27,
+    "upper_90": 12.29
+  },
+  {
+    "country": "ATG",
+    "year": 2022,
+    "forecast": 3.58,
+    "lower_90": -4.39,
+    "upper_90": 11.59
+  },
+  {
+    "country": "ATG",
+    "year": 2023,
+    "forecast": 1.86,
+    "lower_90": -5.61,
+    "upper_90": 9.34
+  },
+  {
+    "country": "ATG",
+    "year": 2024,
+    "forecast": 3.03,
+    "lower_90": -4.27,
+    "upper_90": 10.21
+  },
+  {
+    "country": "AUS",
+    "year": 2020,
+    "forecast": -0.91,
+    "lower_90": -8.26,
+    "upper_90": 6.48
+  },
+  {
+    "country": "AUS",
+    "year": 2021,
+    "forecast": 2.11,
+    "lower_90": -5.15,
+    "upper_90": 9.26
+  },
+  {
+    "country": "AUS",
+    "year": 2022,
+    "forecast": 3.02,
+    "lower_90": -4.24,
+    "upper_90": 10.3
+  },
+  {
+    "country": "AUS",
+    "year": 2023,
+    "forecast": 3.16,
+    "lower_90": -4.1,
+    "upper_90": 10.45
+  },
+  {
+    "country": "AUS",
+    "year": 2024,
+    "forecast": 2.24,
+    "lower_90": -4.98,
+    "upper_90": 9.52
+  },
+  {
+    "country": "AUT",
+    "year": 2020,
+    "forecast": 0.7,
+    "lower_90": -7.15,
+    "upper_90": 8.84
+  },
+  {
+    "country": "AUT",
+    "year": 2021,
+    "forecast": 3.06,
+    "lower_90": -4.19,
+    "upper_90": 10.23
+  },
+  {
+    "country": "AUT",
+    "year": 2022,
+    "forecast": 0.2,
+    "lower_90": -7.69,
+    "upper_90": 7.82
+  },
+  {
+    "country": "AUT",
+    "year": 2023,
+    "forecast": 0.33,
+    "lower_90": -7.19,
+    "upper_90": 7.96
+  },
+  {
+    "country": "AUT",
+    "year": 2024,
+    "forecast": 1.89,
+    "lower_90": -5.36,
+    "upper_90": 9.18
+  },
+  {
+    "country": "AZE",
+    "year": 2020,
+    "forecast": -0.22,
+    "lower_90": -7.48,
+    "upper_90": 7.0
+  },
+  {
+    "country": "AZE",
+    "year": 2021,
+    "forecast": 2.85,
+    "lower_90": -4.55,
+    "upper_90": 10.15
+  },
+  {
+    "country": "AZE",
+    "year": 2022,
+    "forecast": 1.13,
+    "lower_90": -6.55,
+    "upper_90": 8.72
+  },
+  {
+    "country": "AZE",
+    "year": 2023,
+    "forecast": 4.53,
+    "lower_90": -2.74,
+    "upper_90": 11.74
+  },
+  {
+    "country": "AZE",
+    "year": 2024,
+    "forecast": 4.39,
+    "lower_90": -2.82,
+    "upper_90": 11.6
+  },
+  {
+    "country": "BDI",
+    "year": 2020,
+    "forecast": -0.54,
+    "lower_90": -7.98,
+    "upper_90": 6.79
+  },
+  {
+    "country": "BDI",
+    "year": 2021,
+    "forecast": 3.5,
+    "lower_90": -3.75,
+    "upper_90": 10.78
+  },
+  {
+    "country": "BDI",
+    "year": 2022,
+    "forecast": 3.28,
+    "lower_90": -4.06,
+    "upper_90": 10.59
+  },
+  {
+    "country": "BDI",
+    "year": 2023,
+    "forecast": 3.47,
+    "lower_90": -3.91,
+    "upper_90": 10.93
+  },
+  {
+    "country": "BDI",
+    "year": 2024,
+    "forecast": 4.32,
+    "lower_90": -2.99,
+    "upper_90": 11.55
+  },
+  {
+    "country": "BEL",
+    "year": 2020,
+    "forecast": 1.35,
+    "lower_90": -6.05,
+    "upper_90": 8.83
+  },
+  {
+    "country": "BEL",
+    "year": 2021,
+    "forecast": 5.0,
+    "lower_90": -2.3,
+    "upper_90": 12.18
+  },
+  {
+    "country": "BEL",
+    "year": 2022,
+    "forecast": 0.01,
+    "lower_90": -7.42,
+    "upper_90": 7.35
+  },
+  {
+    "country": "BEL",
+    "year": 2023,
+    "forecast": 2.46,
+    "lower_90": -5.0,
+    "upper_90": 9.93
+  },
+  {
+    "country": "BEL",
+    "year": 2024,
+    "forecast": 1.07,
+    "lower_90": -6.2,
+    "upper_90": 8.38
+  },
+  {
+    "country": "BEN",
+    "year": 2020,
+    "forecast": 5.16,
+    "lower_90": -2.25,
+    "upper_90": 12.44
+  },
+  {
+    "country": "BEN",
+    "year": 2021,
+    "forecast": 3.69,
+    "lower_90": -3.57,
+    "upper_90": 10.95
+  },
+  {
+    "country": "BEN",
+    "year": 2022,
+    "forecast": 5.0,
+    "lower_90": -2.18,
+    "upper_90": 12.28
+  },
+  {
+    "country": "BEN",
+    "year": 2023,
+    "forecast": 5.38,
+    "lower_90": -1.92,
+    "upper_90": 12.57
+  },
+  {
+    "country": "BEN",
+    "year": 2024,
+    "forecast": 6.34,
+    "lower_90": -0.86,
+    "upper_90": 13.59
+  },
+  {
+    "country": "BFA",
+    "year": 2020,
+    "forecast": 4.32,
+    "lower_90": -3.0,
+    "upper_90": 11.52
+  },
+  {
+    "country": "BFA",
+    "year": 2021,
+    "forecast": 2.53,
+    "lower_90": -4.89,
+    "upper_90": 9.93
+  },
+  {
+    "country": "BFA",
+    "year": 2022,
+    "forecast": -0.35,
+    "lower_90": -8.03,
+    "upper_90": 7.33
+  },
+  {
+    "country": "BFA",
+    "year": 2023,
+    "forecast": 4.78,
+    "lower_90": -2.47,
+    "upper_90": 12.0
+  },
+  {
+    "country": "BFA",
+    "year": 2024,
+    "forecast": 5.68,
+    "lower_90": -1.71,
+    "upper_90": 12.92
+  },
+  {
+    "country": "BGD",
+    "year": 2020,
+    "forecast": 3.49,
+    "lower_90": -3.81,
+    "upper_90": 10.69
+  },
+  {
+    "country": "BGD",
+    "year": 2021,
+    "forecast": 4.25,
+    "lower_90": -3.05,
+    "upper_90": 11.67
+  },
+  {
+    "country": "BGD",
+    "year": 2022,
+    "forecast": 4.52,
+    "lower_90": -2.66,
+    "upper_90": 11.79
+  },
+  {
+    "country": "BGD",
+    "year": 2023,
+    "forecast": 4.42,
+    "lower_90": -2.74,
+    "upper_90": 11.69
+  },
+  {
+    "country": "BGD",
+    "year": 2024,
+    "forecast": 3.36,
+    "lower_90": -3.96,
+    "upper_90": 10.65
+  },
+  {
+    "country": "BGR",
+    "year": 2020,
+    "forecast": 0.05,
+    "lower_90": -7.11,
+    "upper_90": 7.32
+  },
+  {
+    "country": "BGR",
+    "year": 2021,
+    "forecast": 5.65,
+    "lower_90": -1.98,
+    "upper_90": 13.1
+  },
+  {
+    "country": "BGR",
+    "year": 2022,
+    "forecast": 2.86,
+    "lower_90": -4.82,
+    "upper_90": 10.46
+  },
+  {
+    "country": "BGR",
+    "year": 2023,
+    "forecast": 3.49,
+    "lower_90": -3.7,
+    "upper_90": 10.78
+  },
+  {
+    "country": "BGR",
+    "year": 2024,
+    "forecast": 4.08,
+    "lower_90": -3.17,
+    "upper_90": 11.41
+  },
+  {
+    "country": "BHR",
+    "year": 2020,
+    "forecast": -0.83,
+    "lower_90": -8.47,
+    "upper_90": 7.1
+  },
+  {
+    "country": "BHR",
+    "year": 2021,
+    "forecast": 3.23,
+    "lower_90": -4.05,
+    "upper_90": 10.53
+  },
+  {
+    "country": "BHR",
+    "year": 2022,
+    "forecast": 3.74,
+    "lower_90": -3.73,
+    "upper_90": 11.1
+  },
+  {
+    "country": "BHR",
+    "year": 2023,
+    "forecast": 0.94,
+    "lower_90": -6.58,
+    "upper_90": 8.25
+  },
+  {
+    "country": "BHR",
+    "year": 2024,
+    "forecast": 0.83,
+    "lower_90": -6.51,
+    "upper_90": 8.17
+  },
+  {
+    "country": "BHS",
+    "year": 2020,
+    "forecast": -1.56,
+    "lower_90": -10.27,
+    "upper_90": 7.72
+  },
+  {
+    "country": "BHS",
+    "year": 2021,
+    "forecast": 7.32,
+    "lower_90": -1.81,
+    "upper_90": 16.48
+  },
+  {
+    "country": "BHS",
+    "year": 2022,
+    "forecast": 6.71,
+    "lower_90": -1.27,
+    "upper_90": 14.54
+  },
+  {
+    "country": "BHS",
+    "year": 2023,
+    "forecast": 0.94,
+    "lower_90": -8.43,
+    "upper_90": 9.67
+  },
+  {
+    "country": "BHS",
+    "year": 2024,
+    "forecast": 4.35,
+    "lower_90": -3.06,
+    "upper_90": 11.7
+  },
+  {
+    "country": "BIH",
+    "year": 2020,
+    "forecast": 0.02,
+    "lower_90": -7.16,
+    "upper_90": 7.34
+  },
+  {
+    "country": "BIH",
+    "year": 2021,
+    "forecast": 4.19,
+    "lower_90": -3.2,
+    "upper_90": 11.52
+  },
+  {
+    "country": "BIH",
+    "year": 2022,
+    "forecast": 1.74,
+    "lower_90": -5.82,
+    "upper_90": 9.24
+  },
+  {
+    "country": "BIH",
+    "year": 2023,
+    "forecast": 4.75,
+    "lower_90": -2.45,
+    "upper_90": 11.93
+  },
+  {
+    "country": "BIH",
+    "year": 2024,
+    "forecast": 3.57,
+    "lower_90": -3.61,
+    "upper_90": 10.79
+  },
+  {
+    "country": "BLR",
+    "year": 2020,
+    "forecast": 0.55,
+    "lower_90": -6.64,
+    "upper_90": 7.88
+  },
+  {
+    "country": "BLR",
+    "year": 2021,
+    "forecast": 1.89,
+    "lower_90": -5.42,
+    "upper_90": 9.01
+  },
+  {
+    "country": "BLR",
+    "year": 2022,
+    "forecast": -0.92,
+    "lower_90": -8.67,
+    "upper_90": 6.88
+  },
+  {
+    "country": "BLR",
+    "year": 2023,
+    "forecast": 3.64,
+    "lower_90": -4.15,
+    "upper_90": 11.17
+  },
+  {
+    "country": "BLR",
+    "year": 2024,
+    "forecast": 3.26,
+    "lower_90": -4.0,
+    "upper_90": 10.47
+  },
+  {
+    "country": "BLZ",
+    "year": 2020,
+    "forecast": 9.32,
+    "lower_90": -0.56,
+    "upper_90": 20.36
+  },
+  {
+    "country": "BLZ",
+    "year": 2021,
+    "forecast": 9.23,
+    "lower_90": 1.14,
+    "upper_90": 17.13
+  },
+  {
+    "country": "BLZ",
+    "year": 2022,
+    "forecast": 6.65,
+    "lower_90": -1.3,
+    "upper_90": 14.82
+  },
+  {
+    "country": "BLZ",
+    "year": 2023,
+    "forecast": 0.37,
+    "lower_90": -7.62,
+    "upper_90": 8.49
+  },
+  {
+    "country": "BLZ",
+    "year": 2024,
+    "forecast": 5.31,
+    "lower_90": -2.08,
+    "upper_90": 12.62
+  },
+  {
+    "country": "BMU",
+    "year": 2020,
+    "forecast": 0.32,
+    "lower_90": -7.26,
+    "upper_90": 8.22
+  },
+  {
+    "country": "BMU",
+    "year": 2021,
+    "forecast": 2.46,
+    "lower_90": -4.9,
+    "upper_90": 9.77
+  },
+  {
+    "country": "BMU",
+    "year": 2022,
+    "forecast": 2.77,
+    "lower_90": -4.56,
+    "upper_90": 9.94
+  },
+  {
+    "country": "BMU",
+    "year": 2023,
+    "forecast": 1.97,
+    "lower_90": -5.38,
+    "upper_90": 9.27
+  },
+  {
+    "country": "BMU",
+    "year": 2024,
+    "forecast": 1.53,
+    "lower_90": -5.75,
+    "upper_90": 8.75
+  },
+  {
+    "country": "BOL",
+    "year": 2020,
+    "forecast": 2.94,
+    "lower_90": -5.78,
+    "upper_90": 11.98
+  },
+  {
+    "country": "BOL",
+    "year": 2021,
+    "forecast": 11.56,
+    "lower_90": 4.02,
+    "upper_90": 19.58
+  },
+  {
+    "country": "BOL",
+    "year": 2022,
+    "forecast": 2.36,
+    "lower_90": -5.37,
+    "upper_90": 9.9
+  },
+  {
+    "country": "BOL",
+    "year": 2023,
+    "forecast": 0.25,
+    "lower_90": -7.92,
+    "upper_90": 8.19
+  },
+  {
+    "country": "BOL",
+    "year": 2024,
+    "forecast": -2.19,
+    "lower_90": -9.97,
+    "upper_90": 5.42
+  },
+  {
+    "country": "BRA",
+    "year": 2020,
+    "forecast": -2.6,
+    "lower_90": -9.74,
+    "upper_90": 4.64
+  },
+  {
+    "country": "BRA",
+    "year": 2021,
+    "forecast": 0.53,
+    "lower_90": -7.13,
+    "upper_90": 8.32
+  },
+  {
+    "country": "BRA",
+    "year": 2022,
+    "forecast": 2.97,
+    "lower_90": -4.34,
+    "upper_90": 10.2
+  },
+  {
+    "country": "BRA",
+    "year": 2023,
+    "forecast": 3.73,
+    "lower_90": -3.47,
+    "upper_90": 10.95
+  },
+  {
+    "country": "BRA",
+    "year": 2024,
+    "forecast": 3.14,
+    "lower_90": -3.99,
+    "upper_90": 10.35
+  },
+  {
+    "country": "BRB",
+    "year": 2020,
+    "forecast": 2.78,
+    "lower_90": -5.92,
+    "upper_90": 11.82
+  },
+  {
+    "country": "BRB",
+    "year": 2021,
+    "forecast": 4.39,
+    "lower_90": -7.48,
+    "upper_90": 14.76
+  },
+  {
+    "country": "BRB",
+    "year": 2022,
+    "forecast": 4.01,
+    "lower_90": -3.79,
+    "upper_90": 11.7
+  },
+  {
+    "country": "BRB",
+    "year": 2023,
+    "forecast": -1.09,
+    "lower_90": -9.98,
+    "upper_90": 7.46
+  },
+  {
+    "country": "BRB",
+    "year": 2024,
+    "forecast": -0.57,
+    "lower_90": -8.6,
+    "upper_90": 7.41
+  },
+  {
+    "country": "BRN",
+    "year": 2020,
+    "forecast": -0.06,
+    "lower_90": -7.34,
+    "upper_90": 7.28
+  },
+  {
+    "country": "BRN",
+    "year": 2021,
+    "forecast": -1.11,
+    "lower_90": -8.39,
+    "upper_90": 6.09
+  },
+  {
+    "country": "BRN",
+    "year": 2022,
+    "forecast": 1.06,
+    "lower_90": -6.22,
+    "upper_90": 8.35
+  },
+  {
+    "country": "BRN",
+    "year": 2023,
+    "forecast": 1.67,
+    "lower_90": -5.59,
+    "upper_90": 9.15
+  },
+  {
+    "country": "BRN",
+    "year": 2024,
+    "forecast": 2.1,
+    "lower_90": -5.19,
+    "upper_90": 9.37
+  },
+  {
+    "country": "BTN",
+    "year": 2020,
+    "forecast": 8.66,
+    "lower_90": 0.66,
+    "upper_90": 17.04
+  },
+  {
+    "country": "BTN",
+    "year": 2021,
+    "forecast": 3.47,
+    "lower_90": -3.78,
+    "upper_90": 10.81
+  },
+  {
+    "country": "BTN",
+    "year": 2022,
+    "forecast": 3.64,
+    "lower_90": -3.94,
+    "upper_90": 11.05
+  },
+  {
+    "country": "BTN",
+    "year": 2023,
+    "forecast": 3.27,
+    "lower_90": -4.31,
+    "upper_90": 10.81
+  },
+  {
+    "country": "BTN",
+    "year": 2024,
+    "forecast": 5.37,
+    "lower_90": -1.91,
+    "upper_90": 12.6
+  },
+  {
+    "country": "BWA",
+    "year": 2020,
+    "forecast": -3.01,
+    "lower_90": -11.2,
+    "upper_90": 5.48
+  },
+  {
+    "country": "BWA",
+    "year": 2021,
+    "forecast": 11.39,
+    "lower_90": 3.75,
+    "upper_90": 19.14
+  },
+  {
+    "country": "BWA",
+    "year": 2022,
+    "forecast": 5.07,
+    "lower_90": -2.19,
+    "upper_90": 12.43
+  },
+  {
+    "country": "BWA",
+    "year": 2023,
+    "forecast": 3.76,
+    "lower_90": -3.46,
+    "upper_90": 10.95
+  },
+  {
+    "country": "BWA",
+    "year": 2024,
+    "forecast": 4.7,
+    "lower_90": -2.92,
+    "upper_90": 12.22
+  },
+  {
+    "country": "CAF",
+    "year": 2020,
+    "forecast": -0.02,
+    "lower_90": -7.23,
+    "upper_90": 7.18
+  },
+  {
+    "country": "CAF",
+    "year": 2021,
+    "forecast": -0.86,
+    "lower_90": -8.33,
+    "upper_90": 6.78
+  },
+  {
+    "country": "CAF",
+    "year": 2022,
+    "forecast": -0.4,
+    "lower_90": -7.68,
+    "upper_90": 6.81
+  },
+  {
+    "country": "CAF",
+    "year": 2023,
+    "forecast": -0.8,
+    "lower_90": -8.12,
+    "upper_90": 6.4
+  },
+  {
+    "country": "CAF",
+    "year": 2024,
+    "forecast": 0.2,
+    "lower_90": -6.97,
+    "upper_90": 7.59
+  },
+  {
+    "country": "CAN",
+    "year": 2020,
+    "forecast": 0.54,
+    "lower_90": -6.93,
+    "upper_90": 8.03
+  },
+  {
+    "country": "CAN",
+    "year": 2021,
+    "forecast": 4.38,
+    "lower_90": -3.03,
+    "upper_90": 11.7
+  },
+  {
+    "country": "CAN",
+    "year": 2022,
+    "forecast": 2.57,
+    "lower_90": -4.81,
+    "upper_90": 9.92
+  },
+  {
+    "country": "CAN",
+    "year": 2023,
+    "forecast": 2.18,
+    "lower_90": -5.12,
+    "upper_90": 9.44
+  },
+  {
+    "country": "CAN",
+    "year": 2024,
+    "forecast": 2.15,
+    "lower_90": -5.1,
+    "upper_90": 9.35
+  },
+  {
+    "country": "CHE",
+    "year": 2020,
+    "forecast": -1.05,
+    "lower_90": -8.41,
+    "upper_90": 6.42
+  },
+  {
+    "country": "CHE",
+    "year": 2021,
+    "forecast": 1.8,
+    "lower_90": -5.64,
+    "upper_90": 9.31
+  },
+  {
+    "country": "CHE",
+    "year": 2022,
+    "forecast": 1.4,
+    "lower_90": -5.91,
+    "upper_90": 8.77
+  },
+  {
+    "country": "CHE",
+    "year": 2023,
+    "forecast": -2.8,
+    "lower_90": -10.35,
+    "upper_90": 4.88
+  },
+  {
+    "country": "CHE",
+    "year": 2024,
+    "forecast": -0.74,
+    "lower_90": -7.98,
+    "upper_90": 6.49
+  },
+  {
+    "country": "CHI",
+    "year": 2020,
+    "forecast": -8.22,
+    "lower_90": -17.22,
+    "upper_90": 1.01
+  },
+  {
+    "country": "CHI",
+    "year": 2021,
+    "forecast": 6.39,
+    "lower_90": -1.49,
+    "upper_90": 14.45
+  },
+  {
+    "country": "CHI",
+    "year": 2022,
+    "forecast": 3.06,
+    "lower_90": -4.48,
+    "upper_90": 10.46
+  },
+  {
+    "country": "CHI",
+    "year": 2023,
+    "forecast": 1.42,
+    "lower_90": -6.09,
+    "upper_90": 9.01
+  },
+  {
+    "country": "CHL",
+    "year": 2020,
+    "forecast": -1.5,
+    "lower_90": -8.94,
+    "upper_90": 5.88
+  },
+  {
+    "country": "CHL",
+    "year": 2021,
+    "forecast": 6.37,
+    "lower_90": -1.45,
+    "upper_90": 13.85
+  },
+  {
+    "country": "CHL",
+    "year": 2022,
+    "forecast": -0.01,
+    "lower_90": -7.57,
+    "upper_90": 7.59
+  },
+  {
+    "country": "CHL",
+    "year": 2023,
+    "forecast": 2.94,
+    "lower_90": -4.54,
+    "upper_90": 10.48
+  },
+  {
+    "country": "CHL",
+    "year": 2024,
+    "forecast": 2.89,
+    "lower_90": -4.34,
+    "upper_90": 10.22
+  },
+  {
+    "country": "CHN",
+    "year": 2020,
+    "forecast": 2.72,
+    "lower_90": -4.79,
+    "upper_90": 9.98
+  },
+  {
+    "country": "CHN",
+    "year": 2021,
+    "forecast": 5.89,
+    "lower_90": -1.36,
+    "upper_90": 13.09
+  },
+  {
+    "country": "CHN",
+    "year": 2022,
+    "forecast": 2.39,
+    "lower_90": -5.35,
+    "upper_90": 10.29
+  },
+  {
+    "country": "CHN",
+    "year": 2023,
+    "forecast": 3.02,
+    "lower_90": -4.23,
+    "upper_90": 10.22
+  },
+  {
+    "country": "CHN",
+    "year": 2024,
+    "forecast": 1.95,
+    "lower_90": -5.61,
+    "upper_90": 9.39
+  },
+  {
+    "country": "CIV",
+    "year": 2020,
+    "forecast": 2.62,
+    "lower_90": -4.69,
+    "upper_90": 9.9
+  },
+  {
+    "country": "CIV",
+    "year": 2021,
+    "forecast": 5.1,
+    "lower_90": -2.11,
+    "upper_90": 12.41
+  },
+  {
+    "country": "CIV",
+    "year": 2022,
+    "forecast": 3.44,
+    "lower_90": -3.76,
+    "upper_90": 10.66
+  },
+  {
+    "country": "CIV",
+    "year": 2023,
+    "forecast": 5.72,
+    "lower_90": -1.37,
+    "upper_90": 12.98
+  },
+  {
+    "country": "CIV",
+    "year": 2024,
+    "forecast": 4.95,
+    "lower_90": -2.33,
+    "upper_90": 12.18
+  },
+  {
+    "country": "CMR",
+    "year": 2020,
+    "forecast": -2.25,
+    "lower_90": -9.62,
+    "upper_90": 5.28
+  },
+  {
+    "country": "CMR",
+    "year": 2021,
+    "forecast": 2.8,
+    "lower_90": -4.33,
+    "upper_90": 10.01
+  },
+  {
+    "country": "CMR",
+    "year": 2022,
+    "forecast": 2.38,
+    "lower_90": -4.81,
+    "upper_90": 9.75
+  },
+  {
+    "country": "CMR",
+    "year": 2023,
+    "forecast": 3.23,
+    "lower_90": -3.94,
+    "upper_90": 10.51
+  },
+  {
+    "country": "CMR",
+    "year": 2024,
+    "forecast": 3.76,
+    "lower_90": -3.41,
+    "upper_90": 10.93
+  },
+  {
+    "country": "COD",
+    "year": 2020,
+    "forecast": 1.96,
+    "lower_90": -5.49,
+    "upper_90": 9.51
+  },
+  {
+    "country": "COD",
+    "year": 2021,
+    "forecast": 4.88,
+    "lower_90": -2.4,
+    "upper_90": 12.35
+  },
+  {
+    "country": "COD",
+    "year": 2022,
+    "forecast": 7.51,
+    "lower_90": 0.25,
+    "upper_90": 14.72
+  },
+  {
+    "country": "COD",
+    "year": 2023,
+    "forecast": 8.69,
+    "lower_90": 1.33,
+    "upper_90": 16.0
+  },
+  {
+    "country": "COD",
+    "year": 2024,
+    "forecast": 4.95,
+    "lower_90": -2.42,
+    "upper_90": 12.26
+  },
+  {
+    "country": "COG",
+    "year": 2020,
+    "forecast": -0.64,
+    "lower_90": -8.83,
+    "upper_90": 7.42
+  },
+  {
+    "country": "COG",
+    "year": 2021,
+    "forecast": 3.54,
+    "lower_90": -3.85,
+    "upper_90": 10.89
+  },
+  {
+    "country": "COG",
+    "year": 2022,
+    "forecast": -0.05,
+    "lower_90": -7.45,
+    "upper_90": 7.19
+  },
+  {
+    "country": "COG",
+    "year": 2023,
+    "forecast": -0.46,
+    "lower_90": -7.97,
+    "upper_90": 7.18
+  },
+  {
+    "country": "COG",
+    "year": 2024,
+    "forecast": 0.98,
+    "lower_90": -6.35,
+    "upper_90": 8.28
+  },
+  {
+    "country": "COL",
+    "year": 2020,
+    "forecast": 0.42,
+    "lower_90": -6.87,
+    "upper_90": 7.78
+  },
+  {
+    "country": "COL",
+    "year": 2021,
+    "forecast": 5.26,
+    "lower_90": -2.58,
+    "upper_90": 13.12
+  },
+  {
+    "country": "COL",
+    "year": 2022,
+    "forecast": 1.51,
+    "lower_90": -5.95,
+    "upper_90": 9.18
+  },
+  {
+    "country": "COL",
+    "year": 2023,
+    "forecast": 5.26,
+    "lower_90": -2.56,
+    "upper_90": 13.23
+  },
+  {
+    "country": "COL",
+    "year": 2024,
+    "forecast": 4.26,
+    "lower_90": -3.06,
+    "upper_90": 11.47
+  },
+  {
+    "country": "COM",
+    "year": 2020,
+    "forecast": 0.15,
+    "lower_90": -7.17,
+    "upper_90": 7.5
+  },
+  {
+    "country": "COM",
+    "year": 2021,
+    "forecast": 2.15,
+    "lower_90": -5.1,
+    "upper_90": 9.35
+  },
+  {
+    "country": "COM",
+    "year": 2022,
+    "forecast": 0.72,
+    "lower_90": -6.49,
+    "upper_90": 8.02
+  },
+  {
+    "country": "COM",
+    "year": 2023,
+    "forecast": 2.81,
+    "lower_90": -4.54,
+    "upper_90": 10.04
+  },
+  {
+    "country": "COM",
+    "year": 2024,
+    "forecast": 3.6,
+    "lower_90": -3.64,
+    "upper_90": 10.97
+  },
+  {
+    "country": "CPV",
+    "year": 2020,
+    "forecast": 5.43,
+    "lower_90": -2.35,
+    "upper_90": 13.24
+  },
+  {
+    "country": "CPV",
+    "year": 2021,
+    "forecast": 3.2,
+    "lower_90": -4.73,
+    "upper_90": 12.52
+  },
+  {
+    "country": "CPV",
+    "year": 2022,
+    "forecast": 5.8,
+    "lower_90": -1.71,
+    "upper_90": 13.27
+  },
+  {
+    "country": "CPV",
+    "year": 2023,
+    "forecast": 8.04,
+    "lower_90": 0.2,
+    "upper_90": 15.88
+  },
+  {
+    "country": "CPV",
+    "year": 2024,
+    "forecast": 4.81,
+    "lower_90": -3.11,
+    "upper_90": 12.95
+  },
+  {
+    "country": "CRI",
+    "year": 2020,
+    "forecast": -0.45,
+    "lower_90": -7.68,
+    "upper_90": 6.91
+  },
+  {
+    "country": "CRI",
+    "year": 2021,
+    "forecast": 6.35,
+    "lower_90": -1.41,
+    "upper_90": 13.95
+  },
+  {
+    "country": "CRI",
+    "year": 2022,
+    "forecast": 2.01,
+    "lower_90": -5.61,
+    "upper_90": 9.55
+  },
+  {
+    "country": "CRI",
+    "year": 2023,
+    "forecast": 3.81,
+    "lower_90": -3.45,
+    "upper_90": 11.15
+  },
+  {
+    "country": "CRI",
+    "year": 2024,
+    "forecast": 3.27,
+    "lower_90": -4.08,
+    "upper_90": 10.65
+  },
+  {
+    "country": "CUB",
+    "year": 2020,
+    "forecast": -4.31,
+    "lower_90": -12.57,
+    "upper_90": 3.66
+  },
+  {
+    "country": "CUB",
+    "year": 2021,
+    "forecast": 0.11,
+    "lower_90": -7.31,
+    "upper_90": 7.67
+  },
+  {
+    "country": "CUB",
+    "year": 2022,
+    "forecast": 0.48,
+    "lower_90": -6.96,
+    "upper_90": 7.79
+  },
+  {
+    "country": "CUB",
+    "year": 2023,
+    "forecast": -0.47,
+    "lower_90": -7.81,
+    "upper_90": 6.92
+  },
+  {
+    "country": "CUB",
+    "year": 2024,
+    "forecast": -1.47,
+    "lower_90": -8.8,
+    "upper_90": 5.83
+  },
+  {
+    "country": "CUW",
+    "year": 2020,
+    "forecast": 1.79,
+    "lower_90": -10.22,
+    "upper_90": 11.2
+  },
+  {
+    "country": "CUW",
+    "year": 2021,
+    "forecast": 3.46,
+    "lower_90": -6.29,
+    "upper_90": 12.22
+  },
+  {
+    "country": "CUW",
+    "year": 2022,
+    "forecast": 2.28,
+    "lower_90": -5.2,
+    "upper_90": 9.73
+  },
+  {
+    "country": "CUW",
+    "year": 2023,
+    "forecast": 3.6,
+    "lower_90": -3.64,
+    "upper_90": 10.76
+  },
+  {
+    "country": "CUW",
+    "year": 2024,
+    "forecast": 2.72,
+    "lower_90": -4.68,
+    "upper_90": 9.99
+  },
+  {
+    "country": "CYM",
+    "year": 2020,
+    "forecast": -1.99,
+    "lower_90": -9.49,
+    "upper_90": 5.58
+  },
+  {
+    "country": "CYM",
+    "year": 2021,
+    "forecast": 3.25,
+    "lower_90": -4.15,
+    "upper_90": 10.55
+  },
+  {
+    "country": "CYM",
+    "year": 2022,
+    "forecast": 1.49,
+    "lower_90": -6.03,
+    "upper_90": 9.11
+  },
+  {
+    "country": "CYM",
+    "year": 2023,
+    "forecast": 3.31,
+    "lower_90": -3.95,
+    "upper_90": 10.74
+  },
+  {
+    "country": "CYM",
+    "year": 2024,
+    "forecast": 1.72,
+    "lower_90": -5.54,
+    "upper_90": 8.99
+  },
+  {
+    "country": "CYP",
+    "year": 2020,
+    "forecast": -0.6,
+    "lower_90": -8.69,
+    "upper_90": 7.26
+  },
+  {
+    "country": "CYP",
+    "year": 2021,
+    "forecast": 7.6,
+    "lower_90": -0.02,
+    "upper_90": 15.04
+  },
+  {
+    "country": "CYP",
+    "year": 2022,
+    "forecast": 4.38,
+    "lower_90": -4.12,
+    "upper_90": 12.22
+  },
+  {
+    "country": "CYP",
+    "year": 2023,
+    "forecast": 4.16,
+    "lower_90": -3.43,
+    "upper_90": 11.84
+  },
+  {
+    "country": "CYP",
+    "year": 2024,
+    "forecast": 2.99,
+    "lower_90": -4.35,
+    "upper_90": 10.25
+  },
+  {
+    "country": "CZE",
+    "year": 2020,
+    "forecast": -2.07,
+    "lower_90": -9.51,
+    "upper_90": 5.37
+  },
+  {
+    "country": "CZE",
+    "year": 2021,
+    "forecast": 1.88,
+    "lower_90": -5.52,
+    "upper_90": 9.11
+  },
+  {
+    "country": "CZE",
+    "year": 2022,
+    "forecast": 2.31,
+    "lower_90": -4.86,
+    "upper_90": 9.59
+  },
+  {
+    "country": "CZE",
+    "year": 2023,
+    "forecast": 0.22,
+    "lower_90": -7.03,
+    "upper_90": 7.41
+  },
+  {
+    "country": "CZE",
+    "year": 2024,
+    "forecast": 2.83,
+    "lower_90": -4.43,
+    "upper_90": 10.11
+  },
+  {
+    "country": "DEU",
+    "year": 2020,
+    "forecast": 2.17,
+    "lower_90": -5.1,
+    "upper_90": 9.58
+  },
+  {
+    "country": "DEU",
+    "year": 2021,
+    "forecast": 2.94,
+    "lower_90": -4.36,
+    "upper_90": 10.2
+  },
+  {
+    "country": "DEU",
+    "year": 2022,
+    "forecast": 0.67,
+    "lower_90": -6.67,
+    "upper_90": 7.86
+  },
+  {
+    "country": "DEU",
+    "year": 2023,
+    "forecast": 0.8,
+    "lower_90": -6.42,
+    "upper_90": 8.07
+  },
+  {
+    "country": "DEU",
+    "year": 2024,
+    "forecast": 0.75,
+    "lower_90": -6.46,
+    "upper_90": 7.99
+  },
+  {
+    "country": "DJI",
+    "year": 2020,
+    "forecast": 2.27,
+    "lower_90": -5.17,
+    "upper_90": 9.68
+  },
+  {
+    "country": "DJI",
+    "year": 2021,
+    "forecast": 2.87,
+    "lower_90": -4.49,
+    "upper_90": 10.32
+  },
+  {
+    "country": "DJI",
+    "year": 2022,
+    "forecast": 0.3,
+    "lower_90": -7.16,
+    "upper_90": 7.64
+  },
+  {
+    "country": "DJI",
+    "year": 2023,
+    "forecast": 4.88,
+    "lower_90": -2.37,
+    "upper_90": 12.12
+  },
+  {
+    "country": "DJI",
+    "year": 2024,
+    "forecast": 5.37,
+    "lower_90": -2.21,
+    "upper_90": 12.76
+  },
+  {
+    "country": "DMA",
+    "year": 2020,
+    "forecast": 5.48,
+    "lower_90": -7.39,
+    "upper_90": 17.15
+  },
+  {
+    "country": "DMA",
+    "year": 2021,
+    "forecast": 7.12,
+    "lower_90": -1.43,
+    "upper_90": 16.13
+  },
+  {
+    "country": "DMA",
+    "year": 2022,
+    "forecast": 3.21,
+    "lower_90": -5.61,
+    "upper_90": 11.77
+  },
+  {
+    "country": "DMA",
+    "year": 2023,
+    "forecast": 5.01,
+    "lower_90": -2.5,
+    "upper_90": 12.38
+  },
+  {
+    "country": "DMA",
+    "year": 2024,
+    "forecast": 3.93,
+    "lower_90": -3.51,
+    "upper_90": 11.3
+  },
+  {
+    "country": "DNK",
+    "year": 2020,
+    "forecast": -2.4,
+    "lower_90": -9.71,
+    "upper_90": 5.06
+  },
+  {
+    "country": "DNK",
+    "year": 2021,
+    "forecast": 4.43,
+    "lower_90": -2.95,
+    "upper_90": 11.76
+  },
+  {
+    "country": "DNK",
+    "year": 2022,
+    "forecast": 0.05,
+    "lower_90": -7.65,
+    "upper_90": 7.79
+  },
+  {
+    "country": "DNK",
+    "year": 2023,
+    "forecast": 3.43,
+    "lower_90": -3.89,
+    "upper_90": 10.73
+  },
+  {
+    "country": "DNK",
+    "year": 2024,
+    "forecast": 3.81,
+    "lower_90": -3.47,
+    "upper_90": 11.01
+  },
+  {
+    "country": "DOM",
+    "year": 2020,
+    "forecast": 4.35,
+    "lower_90": -2.97,
+    "upper_90": 11.6
+  },
+  {
+    "country": "DOM",
+    "year": 2021,
+    "forecast": 11.29,
+    "lower_90": 3.08,
+    "upper_90": 19.56
+  },
+  {
+    "country": "DOM",
+    "year": 2022,
+    "forecast": 5.99,
+    "lower_90": -2.39,
+    "upper_90": 14.0
+  },
+  {
+    "country": "DOM",
+    "year": 2023,
+    "forecast": 5.13,
+    "lower_90": -2.22,
+    "upper_90": 12.41
+  },
+  {
+    "country": "DOM",
+    "year": 2024,
+    "forecast": 4.73,
+    "lower_90": -2.58,
+    "upper_90": 11.93
+  },
+  {
+    "country": "DZA",
+    "year": 2020,
+    "forecast": 0.0,
+    "lower_90": -7.84,
+    "upper_90": 7.6
+  },
+  {
+    "country": "DZA",
+    "year": 2021,
+    "forecast": -1.22,
+    "lower_90": -8.66,
+    "upper_90": 6.08
+  },
+  {
+    "country": "DZA",
+    "year": 2022,
+    "forecast": 0.36,
+    "lower_90": -6.92,
+    "upper_90": 7.67
+  },
+  {
+    "country": "DZA",
+    "year": 2023,
+    "forecast": 2.32,
+    "lower_90": -5.09,
+    "upper_90": 9.94
+  },
+  {
+    "country": "DZA",
+    "year": 2024,
+    "forecast": 2.85,
+    "lower_90": -4.4,
+    "upper_90": 10.25
+  },
+  {
+    "country": "ECU",
+    "year": 2020,
+    "forecast": -4.51,
+    "lower_90": -12.03,
+    "upper_90": 3.14
+  },
+  {
+    "country": "ECU",
+    "year": 2021,
+    "forecast": 10.85,
+    "lower_90": 3.21,
+    "upper_90": 18.56
+  },
+  {
+    "country": "ECU",
+    "year": 2022,
+    "forecast": 3.94,
+    "lower_90": -3.48,
+    "upper_90": 11.29
+  },
+  {
+    "country": "ECU",
+    "year": 2023,
+    "forecast": -0.95,
+    "lower_90": -9.24,
+    "upper_90": 6.95
+  },
+  {
+    "country": "ECU",
+    "year": 2024,
+    "forecast": 1.88,
+    "lower_90": -5.82,
+    "upper_90": 9.82
+  },
+  {
+    "country": "EGY",
+    "year": 2020,
+    "forecast": 3.74,
+    "lower_90": -3.45,
+    "upper_90": 10.9
+  },
+  {
+    "country": "EGY",
+    "year": 2021,
+    "forecast": 2.89,
+    "lower_90": -4.26,
+    "upper_90": 10.03
+  },
+  {
+    "country": "EGY",
+    "year": 2022,
+    "forecast": 3.75,
+    "lower_90": -3.46,
+    "upper_90": 10.98
+  },
+  {
+    "country": "EGY",
+    "year": 2023,
+    "forecast": 3.86,
+    "lower_90": -4.2,
+    "upper_90": 11.78
+  },
+  {
+    "country": "EGY",
+    "year": 2024,
+    "forecast": 4.8,
+    "lower_90": -2.43,
+    "upper_90": 12.29
+  },
+  {
+    "country": "ESP",
+    "year": 2020,
+    "forecast": 5.58,
+    "lower_90": -3.3,
+    "upper_90": 16.51
+  },
+  {
+    "country": "ESP",
+    "year": 2021,
+    "forecast": 5.99,
+    "lower_90": -1.56,
+    "upper_90": 13.71
+  },
+  {
+    "country": "ESP",
+    "year": 2022,
+    "forecast": 2.63,
+    "lower_90": -4.61,
+    "upper_90": 9.87
+  },
+  {
+    "country": "ESP",
+    "year": 2023,
+    "forecast": 3.36,
+    "lower_90": -3.97,
+    "upper_90": 10.63
+  },
+  {
+    "country": "ESP",
+    "year": 2024,
+    "forecast": 3.38,
+    "lower_90": -3.88,
+    "upper_90": 10.67
+  },
+  {
+    "country": "EST",
+    "year": 2020,
+    "forecast": 1.51,
+    "lower_90": -5.89,
+    "upper_90": 8.81
+  },
+  {
+    "country": "EST",
+    "year": 2021,
+    "forecast": 4.84,
+    "lower_90": -2.64,
+    "upper_90": 12.34
+  },
+  {
+    "country": "EST",
+    "year": 2022,
+    "forecast": -2.12,
+    "lower_90": -9.97,
+    "upper_90": 5.64
+  },
+  {
+    "country": "EST",
+    "year": 2023,
+    "forecast": 0.74,
+    "lower_90": -6.61,
+    "upper_90": 8.0
+  },
+  {
+    "country": "EST",
+    "year": 2024,
+    "forecast": 0.95,
+    "lower_90": -6.3,
+    "upper_90": 8.16
+  },
+  {
+    "country": "ETH",
+    "year": 2020,
+    "forecast": 4.1,
+    "lower_90": -3.24,
+    "upper_90": 11.32
+  },
+  {
+    "country": "ETH",
+    "year": 2021,
+    "forecast": 5.27,
+    "lower_90": -2.04,
+    "upper_90": 12.65
+  },
+  {
+    "country": "ETH",
+    "year": 2022,
+    "forecast": 6.25,
+    "lower_90": -1.14,
+    "upper_90": 13.67
+  },
+  {
+    "country": "ETH",
+    "year": 2023,
+    "forecast": 6.46,
+    "lower_90": -0.87,
+    "upper_90": 13.74
+  },
+  {
+    "country": "ETH",
+    "year": 2024,
+    "forecast": 7.73,
+    "lower_90": 0.58,
+    "upper_90": 14.98
+  },
+  {
+    "country": "FIN",
+    "year": 2020,
+    "forecast": -2.5,
+    "lower_90": -9.72,
+    "upper_90": 4.83
+  },
+  {
+    "country": "FIN",
+    "year": 2021,
+    "forecast": 1.9,
+    "lower_90": -5.32,
+    "upper_90": 9.11
+  },
+  {
+    "country": "FIN",
+    "year": 2022,
+    "forecast": -2.29,
+    "lower_90": -9.54,
+    "upper_90": 5.02
+  },
+  {
+    "country": "FIN",
+    "year": 2023,
+    "forecast": 0.11,
+    "lower_90": -7.21,
+    "upper_90": 7.56
+  },
+  {
+    "country": "FIN",
+    "year": 2024,
+    "forecast": 1.44,
+    "lower_90": -5.69,
+    "upper_90": 8.65
+  },
+  {
+    "country": "FJI",
+    "year": 2020,
+    "forecast": 1.96,
+    "lower_90": -8.73,
+    "upper_90": 11.63
+  },
+  {
+    "country": "FJI",
+    "year": 2021,
+    "forecast": -0.52,
+    "lower_90": -8.53,
+    "upper_90": 7.56
+  },
+  {
+    "country": "FJI",
+    "year": 2022,
+    "forecast": 10.85,
+    "lower_90": -1.26,
+    "upper_90": 22.74
+  },
+  {
+    "country": "FJI",
+    "year": 2023,
+    "forecast": 7.15,
+    "lower_90": -0.53,
+    "upper_90": 14.68
+  },
+  {
+    "country": "FJI",
+    "year": 2024,
+    "forecast": 2.44,
+    "lower_90": -6.37,
+    "upper_90": 10.53
+  },
+  {
+    "country": "FRA",
+    "year": 2020,
+    "forecast": -2.07,
+    "lower_90": -9.83,
+    "upper_90": 5.89
+  },
+  {
+    "country": "FRA",
+    "year": 2021,
+    "forecast": 4.83,
+    "lower_90": -2.86,
+    "upper_90": 12.36
+  },
+  {
+    "country": "FRA",
+    "year": 2022,
+    "forecast": -1.85,
+    "lower_90": -9.3,
+    "upper_90": 5.63
+  },
+  {
+    "country": "FRA",
+    "year": 2023,
+    "forecast": 1.35,
+    "lower_90": -5.9,
+    "upper_90": 8.64
+  },
+  {
+    "country": "FRA",
+    "year": 2024,
+    "forecast": 1.66,
+    "lower_90": -5.55,
+    "upper_90": 8.96
+  },
+  {
+    "country": "FRO",
+    "year": 2020,
+    "forecast": 1.26,
+    "lower_90": -5.99,
+    "upper_90": 8.52
+  },
+  {
+    "country": "FRO",
+    "year": 2021,
+    "forecast": 3.12,
+    "lower_90": -4.33,
+    "upper_90": 10.52
+  },
+  {
+    "country": "FRO",
+    "year": 2022,
+    "forecast": 3.72,
+    "lower_90": -3.6,
+    "upper_90": 11.08
+  },
+  {
+    "country": "FRO",
+    "year": 2023,
+    "forecast": 3.01,
+    "lower_90": -4.22,
+    "upper_90": 10.24
+  },
+  {
+    "country": "FRO",
+    "year": 2024,
+    "forecast": 0.31,
+    "lower_90": -6.85,
+    "upper_90": 7.59
+  },
+  {
+    "country": "FSM",
+    "year": 2020,
+    "forecast": 0.85,
+    "lower_90": -6.35,
+    "upper_90": 8.18
+  },
+  {
+    "country": "FSM",
+    "year": 2021,
+    "forecast": 2.15,
+    "lower_90": -5.18,
+    "upper_90": 9.43
+  },
+  {
+    "country": "FSM",
+    "year": 2022,
+    "forecast": -0.22,
+    "lower_90": -7.74,
+    "upper_90": 7.24
+  },
+  {
+    "country": "FSM",
+    "year": 2023,
+    "forecast": 1.87,
+    "lower_90": -5.45,
+    "upper_90": 9.15
+  },
+  {
+    "country": "FSM",
+    "year": 2024,
+    "forecast": 0.82,
+    "lower_90": -6.51,
+    "upper_90": 8.06
+  },
+  {
+    "country": "GAB",
+    "year": 2020,
+    "forecast": 1.52,
+    "lower_90": -5.88,
+    "upper_90": 9.05
+  },
+  {
+    "country": "GAB",
+    "year": 2021,
+    "forecast": 1.56,
+    "lower_90": -5.92,
+    "upper_90": 8.85
+  },
+  {
+    "country": "GAB",
+    "year": 2022,
+    "forecast": 2.04,
+    "lower_90": -5.53,
+    "upper_90": 9.53
+  },
+  {
+    "country": "GAB",
+    "year": 2023,
+    "forecast": 1.27,
+    "lower_90": -5.98,
+    "upper_90": 8.53
+  },
+  {
+    "country": "GAB",
+    "year": 2024,
+    "forecast": 2.41,
+    "lower_90": -4.74,
+    "upper_90": 9.6
+  },
+  {
+    "country": "GBR",
+    "year": 2020,
+    "forecast": 1.31,
+    "lower_90": -6.28,
+    "upper_90": 8.98
+  },
+  {
+    "country": "GBR",
+    "year": 2021,
+    "forecast": 7.62,
+    "lower_90": 0.12,
+    "upper_90": 14.99
+  },
+  {
+    "country": "GBR",
+    "year": 2022,
+    "forecast": 1.84,
+    "lower_90": -5.62,
+    "upper_90": 9.2
+  },
+  {
+    "country": "GBR",
+    "year": 2023,
+    "forecast": 0.15,
+    "lower_90": -7.27,
+    "upper_90": 7.53
+  },
+  {
+    "country": "GBR",
+    "year": 2024,
+    "forecast": 2.3,
+    "lower_90": -5.0,
+    "upper_90": 9.49
+  },
+  {
+    "country": "GEO",
+    "year": 2020,
+    "forecast": 5.77,
+    "lower_90": -1.84,
+    "upper_90": 13.31
+  },
+  {
+    "country": "GEO",
+    "year": 2021,
+    "forecast": 6.91,
+    "lower_90": -0.98,
+    "upper_90": 14.5
+  },
+  {
+    "country": "GEO",
+    "year": 2022,
+    "forecast": 7.07,
+    "lower_90": -0.32,
+    "upper_90": 14.24
+  },
+  {
+    "country": "GEO",
+    "year": 2023,
+    "forecast": 7.29,
+    "lower_90": -0.06,
+    "upper_90": 14.9
+  },
+  {
+    "country": "GEO",
+    "year": 2024,
+    "forecast": 8.73,
+    "lower_90": 1.42,
+    "upper_90": 15.91
+  },
+  {
+    "country": "GHA",
+    "year": 2020,
+    "forecast": 1.99,
+    "lower_90": -5.19,
+    "upper_90": 9.28
+  },
+  {
+    "country": "GHA",
+    "year": 2021,
+    "forecast": 4.25,
+    "lower_90": -3.03,
+    "upper_90": 11.51
+  },
+  {
+    "country": "GHA",
+    "year": 2022,
+    "forecast": 2.95,
+    "lower_90": -4.26,
+    "upper_90": 10.33
+  },
+  {
+    "country": "GHA",
+    "year": 2023,
+    "forecast": 4.17,
+    "lower_90": -3.26,
+    "upper_90": 11.6
+  },
+  {
+    "country": "GHA",
+    "year": 2024,
+    "forecast": 6.29,
+    "lower_90": -0.94,
+    "upper_90": 13.47
+  },
+  {
+    "country": "GIN",
+    "year": 2020,
+    "forecast": 3.41,
+    "lower_90": -3.9,
+    "upper_90": 10.58
+  },
+  {
+    "country": "GIN",
+    "year": 2021,
+    "forecast": 4.59,
+    "lower_90": -2.76,
+    "upper_90": 11.81
+  },
+  {
+    "country": "GIN",
+    "year": 2022,
+    "forecast": 2.65,
+    "lower_90": -4.6,
+    "upper_90": 9.95
+  },
+  {
+    "country": "GIN",
+    "year": 2023,
+    "forecast": 4.94,
+    "lower_90": -2.35,
+    "upper_90": 12.12
+  },
+  {
+    "country": "GIN",
+    "year": 2024,
+    "forecast": 5.43,
+    "lower_90": -1.94,
+    "upper_90": 12.93
+  },
+  {
+    "country": "GMB",
+    "year": 2020,
+    "forecast": 2.91,
+    "lower_90": -4.32,
+    "upper_90": 10.21
+  },
+  {
+    "country": "GMB",
+    "year": 2021,
+    "forecast": 5.23,
+    "lower_90": -2.02,
+    "upper_90": 12.4
+  },
+  {
+    "country": "GMB",
+    "year": 2022,
+    "forecast": 3.48,
+    "lower_90": -3.77,
+    "upper_90": 10.62
+  },
+  {
+    "country": "GMB",
+    "year": 2023,
+    "forecast": 3.88,
+    "lower_90": -3.41,
+    "upper_90": 11.22
+  },
+  {
+    "country": "GMB",
+    "year": 2024,
+    "forecast": 4.26,
+    "lower_90": -2.94,
+    "upper_90": 11.62
+  },
+  {
+    "country": "GNB",
+    "year": 2020,
+    "forecast": 2.65,
+    "lower_90": -4.5,
+    "upper_90": 9.84
+  },
+  {
+    "country": "GNB",
+    "year": 2021,
+    "forecast": 2.28,
+    "lower_90": -4.98,
+    "upper_90": 9.57
+  },
+  {
+    "country": "GNB",
+    "year": 2022,
+    "forecast": 4.85,
+    "lower_90": -2.47,
+    "upper_90": 12.36
+  },
+  {
+    "country": "GNB",
+    "year": 2023,
+    "forecast": 4.02,
+    "lower_90": -3.2,
+    "upper_90": 11.26
+  },
+  {
+    "country": "GNB",
+    "year": 2024,
+    "forecast": 4.96,
+    "lower_90": -2.18,
+    "upper_90": 12.17
+  },
+  {
+    "country": "GNQ",
+    "year": 2020,
+    "forecast": -3.12,
+    "lower_90": -10.46,
+    "upper_90": 4.21
+  },
+  {
+    "country": "GNQ",
+    "year": 2021,
+    "forecast": 1.58,
+    "lower_90": -5.67,
+    "upper_90": 8.8
+  },
+  {
+    "country": "GNQ",
+    "year": 2022,
+    "forecast": -0.33,
+    "lower_90": -8.05,
+    "upper_90": 7.31
+  },
+  {
+    "country": "GNQ",
+    "year": 2023,
+    "forecast": -1.06,
+    "lower_90": -8.97,
+    "upper_90": 6.74
+  },
+  {
+    "country": "GNQ",
+    "year": 2024,
+    "forecast": -0.16,
+    "lower_90": -7.45,
+    "upper_90": 7.11
+  },
+  {
+    "country": "GRC",
+    "year": 2020,
+    "forecast": -0.11,
+    "lower_90": -7.43,
+    "upper_90": 7.25
+  },
+  {
+    "country": "GRC",
+    "year": 2021,
+    "forecast": 6.06,
+    "lower_90": -2.42,
+    "upper_90": 13.91
+  },
+  {
+    "country": "GRC",
+    "year": 2022,
+    "forecast": 2.02,
+    "lower_90": -6.93,
+    "upper_90": 10.36
+  },
+  {
+    "country": "GRC",
+    "year": 2023,
+    "forecast": 3.79,
+    "lower_90": -3.57,
+    "upper_90": 11.13
+  },
+  {
+    "country": "GRC",
+    "year": 2024,
+    "forecast": 3.03,
+    "lower_90": -4.18,
+    "upper_90": 10.32
+  },
+  {
+    "country": "GRD",
+    "year": 2020,
+    "forecast": 3.74,
+    "lower_90": -4.17,
+    "upper_90": 11.64
+  },
+  {
+    "country": "GRD",
+    "year": 2021,
+    "forecast": 3.92,
+    "lower_90": -4.2,
+    "upper_90": 11.8
+  },
+  {
+    "country": "GRD",
+    "year": 2022,
+    "forecast": -0.06,
+    "lower_90": -8.01,
+    "upper_90": 8.64
+  },
+  {
+    "country": "GRD",
+    "year": 2023,
+    "forecast": 0.77,
+    "lower_90": -6.63,
+    "upper_90": 8.18
+  },
+  {
+    "country": "GRD",
+    "year": 2024,
+    "forecast": 3.52,
+    "lower_90": -3.76,
+    "upper_90": 10.83
+  },
+  {
+    "country": "GRL",
+    "year": 2020,
+    "forecast": -0.16,
+    "lower_90": -7.39,
+    "upper_90": 7.02
+  },
+  {
+    "country": "GRL",
+    "year": 2021,
+    "forecast": 0.53,
+    "lower_90": -6.71,
+    "upper_90": 7.72
+  },
+  {
+    "country": "GRL",
+    "year": 2022,
+    "forecast": 0.47,
+    "lower_90": -6.8,
+    "upper_90": 7.78
+  },
+  {
+    "country": "GRL",
+    "year": 2023,
+    "forecast": -0.02,
+    "lower_90": -7.29,
+    "upper_90": 7.18
+  },
+  {
+    "country": "GTM",
+    "year": 2020,
+    "forecast": 0.2,
+    "lower_90": -7.1,
+    "upper_90": 7.62
+  },
+  {
+    "country": "GTM",
+    "year": 2021,
+    "forecast": 5.9,
+    "lower_90": -1.39,
+    "upper_90": 13.24
+  },
+  {
+    "country": "GTM",
+    "year": 2022,
+    "forecast": 3.75,
+    "lower_90": -3.54,
+    "upper_90": 11.1
+  },
+  {
+    "country": "GTM",
+    "year": 2023,
+    "forecast": 3.62,
+    "lower_90": -3.6,
+    "upper_90": 10.81
+  },
+  {
+    "country": "GTM",
+    "year": 2024,
+    "forecast": 3.95,
+    "lower_90": -3.36,
+    "upper_90": 11.19
+  },
+  {
+    "country": "GUM",
+    "year": 2020,
+    "forecast": 3.56,
+    "lower_90": -5.63,
+    "upper_90": 12.99
+  },
+  {
+    "country": "GUM",
+    "year": 2021,
+    "forecast": 1.48,
+    "lower_90": -5.94,
+    "upper_90": 8.86
+  },
+  {
+    "country": "GUM",
+    "year": 2022,
+    "forecast": 1.78,
+    "lower_90": -5.51,
+    "upper_90": 9.14
+  },
+  {
+    "country": "GUY",
+    "year": 2020,
+    "forecast": 12.53,
+    "lower_90": 4.58,
+    "upper_90": 21.01
+  },
+  {
+    "country": "GUY",
+    "year": 2021,
+    "forecast": -1.68,
+    "lower_90": -12.68,
+    "upper_90": 8.39
+  },
+  {
+    "country": "GUY",
+    "year": 2022,
+    "forecast": 18.09,
+    "lower_90": 8.11,
+    "upper_90": 28.4
+  },
+  {
+    "country": "GUY",
+    "year": 2023,
+    "forecast": 10.58,
+    "lower_90": 2.37,
+    "upper_90": 18.32
+  },
+  {
+    "country": "GUY",
+    "year": 2024,
+    "forecast": 6.08,
+    "lower_90": -4.17,
+    "upper_90": 19.84
+  },
+  {
+    "country": "HKG",
+    "year": 2020,
+    "forecast": 1.8,
+    "lower_90": -5.42,
+    "upper_90": 9.2
+  },
+  {
+    "country": "HKG",
+    "year": 2021,
+    "forecast": 3.25,
+    "lower_90": -4.17,
+    "upper_90": 10.56
+  },
+  {
+    "country": "HKG",
+    "year": 2022,
+    "forecast": 1.1,
+    "lower_90": -6.23,
+    "upper_90": 8.47
+  },
+  {
+    "country": "HKG",
+    "year": 2023,
+    "forecast": 2.63,
+    "lower_90": -4.77,
+    "upper_90": 9.96
+  },
+  {
+    "country": "HKG",
+    "year": 2024,
+    "forecast": 2.49,
+    "lower_90": -4.75,
+    "upper_90": 9.66
+  },
+  {
+    "country": "HND",
+    "year": 2020,
+    "forecast": -2.36,
+    "lower_90": -9.94,
+    "upper_90": 5.13
+  },
+  {
+    "country": "HND",
+    "year": 2021,
+    "forecast": 10.99,
+    "lower_90": 3.42,
+    "upper_90": 18.61
+  },
+  {
+    "country": "HND",
+    "year": 2022,
+    "forecast": 3.93,
+    "lower_90": -4.0,
+    "upper_90": 11.5
+  },
+  {
+    "country": "HND",
+    "year": 2023,
+    "forecast": 4.22,
+    "lower_90": -3.07,
+    "upper_90": 11.58
+  },
+  {
+    "country": "HND",
+    "year": 2024,
+    "forecast": 3.93,
+    "lower_90": -3.29,
+    "upper_90": 11.15
+  },
+  {
+    "country": "HRV",
+    "year": 2020,
+    "forecast": -4.52,
+    "lower_90": -12.18,
+    "upper_90": 3.2
+  },
+  {
+    "country": "HRV",
+    "year": 2021,
+    "forecast": 10.37,
+    "lower_90": 2.36,
+    "upper_90": 18.23
+  },
+  {
+    "country": "HRV",
+    "year": 2022,
+    "forecast": 2.8,
+    "lower_90": -5.69,
+    "upper_90": 11.61
+  },
+  {
+    "country": "HRV",
+    "year": 2023,
+    "forecast": 1.34,
+    "lower_90": -6.37,
+    "upper_90": 8.99
+  },
+  {
+    "country": "HRV",
+    "year": 2024,
+    "forecast": 4.41,
+    "lower_90": -2.8,
+    "upper_90": 11.64
+  },
+  {
+    "country": "HTI",
+    "year": 2020,
+    "forecast": -2.6,
+    "lower_90": -10.91,
+    "upper_90": 5.46
+  },
+  {
+    "country": "HTI",
+    "year": 2021,
+    "forecast": 1.04,
+    "lower_90": -6.69,
+    "upper_90": 8.58
+  },
+  {
+    "country": "HTI",
+    "year": 2022,
+    "forecast": -0.35,
+    "lower_90": -8.3,
+    "upper_90": 7.87
+  },
+  {
+    "country": "HTI",
+    "year": 2023,
+    "forecast": -3.51,
+    "lower_90": -10.74,
+    "upper_90": 3.74
+  },
+  {
+    "country": "HTI",
+    "year": 2024,
+    "forecast": -2.4,
+    "lower_90": -9.95,
+    "upper_90": 5.14
+  },
+  {
+    "country": "HUN",
+    "year": 2020,
+    "forecast": -1.05,
+    "lower_90": -8.47,
+    "upper_90": 6.53
+  },
+  {
+    "country": "HUN",
+    "year": 2021,
+    "forecast": 6.06,
+    "lower_90": -1.34,
+    "upper_90": 13.51
+  },
+  {
+    "country": "HUN",
+    "year": 2022,
+    "forecast": 2.94,
+    "lower_90": -4.36,
+    "upper_90": 10.19
+  },
+  {
+    "country": "HUN",
+    "year": 2023,
+    "forecast": -0.11,
+    "lower_90": -8.25,
+    "upper_90": 7.9
+  },
+  {
+    "country": "HUN",
+    "year": 2024,
+    "forecast": 2.9,
+    "lower_90": -4.35,
+    "upper_90": 10.19
+  },
+  {
+    "country": "IDN",
+    "year": 2020,
+    "forecast": 1.03,
+    "lower_90": -6.2,
+    "upper_90": 8.33
+  },
+  {
+    "country": "IDN",
+    "year": 2021,
+    "forecast": 3.64,
+    "lower_90": -3.65,
+    "upper_90": 10.86
+  },
+  {
+    "country": "IDN",
+    "year": 2022,
+    "forecast": 3.96,
+    "lower_90": -3.34,
+    "upper_90": 11.26
+  },
+  {
+    "country": "IDN",
+    "year": 2023,
+    "forecast": 3.12,
+    "lower_90": -4.07,
+    "upper_90": 10.34
+  },
+  {
+    "country": "IDN",
+    "year": 2024,
+    "forecast": 3.17,
+    "lower_90": -4.16,
+    "upper_90": 10.42
+  },
+  {
+    "country": "IMN",
+    "year": 2020,
+    "forecast": -7.11,
+    "lower_90": -14.69,
+    "upper_90": 0.28
+  },
+  {
+    "country": "IMN",
+    "year": 2021,
+    "forecast": 2.42,
+    "lower_90": -4.71,
+    "upper_90": 9.65
+  },
+  {
+    "country": "IMN",
+    "year": 2022,
+    "forecast": 1.08,
+    "lower_90": -7.27,
+    "upper_90": 9.19
+  },
+  {
+    "country": "IMN",
+    "year": 2023,
+    "forecast": 3.26,
+    "lower_90": -4.08,
+    "upper_90": 10.52
+  },
+  {
+    "country": "IND",
+    "year": 2020,
+    "forecast": 4.33,
+    "lower_90": -3.23,
+    "upper_90": 11.96
+  },
+  {
+    "country": "IND",
+    "year": 2021,
+    "forecast": 7.17,
+    "lower_90": -0.68,
+    "upper_90": 14.93
+  },
+  {
+    "country": "IND",
+    "year": 2022,
+    "forecast": 2.77,
+    "lower_90": -4.61,
+    "upper_90": 10.19
+  },
+  {
+    "country": "IND",
+    "year": 2023,
+    "forecast": 4.81,
+    "lower_90": -2.37,
+    "upper_90": 12.11
+  },
+  {
+    "country": "IND",
+    "year": 2024,
+    "forecast": 5.69,
+    "lower_90": -1.54,
+    "upper_90": 12.93
+  },
+  {
+    "country": "IRL",
+    "year": 2020,
+    "forecast": 2.99,
+    "lower_90": -4.37,
+    "upper_90": 10.6
+  },
+  {
+    "country": "IRL",
+    "year": 2021,
+    "forecast": 4.44,
+    "lower_90": -2.96,
+    "upper_90": 11.62
+  },
+  {
+    "country": "IRL",
+    "year": 2022,
+    "forecast": 6.39,
+    "lower_90": -1.84,
+    "upper_90": 15.65
+  },
+  {
+    "country": "IRL",
+    "year": 2023,
+    "forecast": -1.89,
+    "lower_90": -11.03,
+    "upper_90": 7.05
+  },
+  {
+    "country": "IRL",
+    "year": 2024,
+    "forecast": 4.74,
+    "lower_90": -2.86,
+    "upper_90": 12.23
+  },
+  {
+    "country": "IRN",
+    "year": 2020,
+    "forecast": 1.44,
+    "lower_90": -5.87,
+    "upper_90": 8.82
+  },
+  {
+    "country": "IRN",
+    "year": 2021,
+    "forecast": 0.73,
+    "lower_90": -6.46,
+    "upper_90": 8.03
+  },
+  {
+    "country": "IRN",
+    "year": 2022,
+    "forecast": 3.79,
+    "lower_90": -3.86,
+    "upper_90": 11.32
+  },
+  {
+    "country": "IRN",
+    "year": 2023,
+    "forecast": 4.61,
+    "lower_90": -2.93,
+    "upper_90": 12.1
+  },
+  {
+    "country": "IRN",
+    "year": 2024,
+    "forecast": 4.06,
+    "lower_90": -3.41,
+    "upper_90": 11.78
+  },
+  {
+    "country": "IRQ",
+    "year": 2020,
+    "forecast": 8.69,
+    "lower_90": 0.34,
+    "upper_90": 17.32
+  },
+  {
+    "country": "IRQ",
+    "year": 2021,
+    "forecast": 9.33,
+    "lower_90": 1.73,
+    "upper_90": 16.8
+  },
+  {
+    "country": "IRQ",
+    "year": 2022,
+    "forecast": 4.89,
+    "lower_90": -2.67,
+    "upper_90": 12.44
+  },
+  {
+    "country": "IRQ",
+    "year": 2023,
+    "forecast": 2.95,
+    "lower_90": -5.45,
+    "upper_90": 10.89
+  },
+  {
+    "country": "IRQ",
+    "year": 2024,
+    "forecast": 5.24,
+    "lower_90": -2.43,
+    "upper_90": 12.98
+  },
+  {
+    "country": "ISL",
+    "year": 2020,
+    "forecast": -1.27,
+    "lower_90": -8.6,
+    "upper_90": 6.17
+  },
+  {
+    "country": "ISL",
+    "year": 2021,
+    "forecast": 0.67,
+    "lower_90": -6.68,
+    "upper_90": 7.92
+  },
+  {
+    "country": "ISL",
+    "year": 2022,
+    "forecast": 4.34,
+    "lower_90": -2.97,
+    "upper_90": 11.75
+  },
+  {
+    "country": "ISL",
+    "year": 2023,
+    "forecast": 4.64,
+    "lower_90": -2.59,
+    "upper_90": 11.9
+  },
+  {
+    "country": "ISL",
+    "year": 2024,
+    "forecast": 5.66,
+    "lower_90": -1.79,
+    "upper_90": 13.34
+  },
+  {
+    "country": "ISR",
+    "year": 2020,
+    "forecast": -2.16,
+    "lower_90": -9.46,
+    "upper_90": 5.29
+  },
+  {
+    "country": "ISR",
+    "year": 2021,
+    "forecast": 5.78,
+    "lower_90": -1.91,
+    "upper_90": 13.33
+  },
+  {
+    "country": "ISR",
+    "year": 2022,
+    "forecast": 1.86,
+    "lower_90": -5.49,
+    "upper_90": 9.28
+  },
+  {
+    "country": "ISR",
+    "year": 2023,
+    "forecast": 0.35,
+    "lower_90": -7.03,
+    "upper_90": 7.75
+  },
+  {
+    "country": "ISR",
+    "year": 2024,
+    "forecast": 4.57,
+    "lower_90": -2.88,
+    "upper_90": 12.12
+  },
+  {
+    "country": "ITA",
+    "year": 2020,
+    "forecast": -4.49,
+    "lower_90": -12.68,
+    "upper_90": 3.78
+  },
+  {
+    "country": "ITA",
+    "year": 2021,
+    "forecast": 7.2,
+    "lower_90": -1.21,
+    "upper_90": 14.99
+  },
+  {
+    "country": "ITA",
+    "year": 2022,
+    "forecast": 1.96,
+    "lower_90": -5.44,
+    "upper_90": 9.14
+  },
+  {
+    "country": "ITA",
+    "year": 2023,
+    "forecast": 1.61,
+    "lower_90": -6.04,
+    "upper_90": 9.24
+  },
+  {
+    "country": "ITA",
+    "year": 2024,
+    "forecast": 2.45,
+    "lower_90": -4.76,
+    "upper_90": 9.77
+  },
+  {
+    "country": "JAM",
+    "year": 2020,
+    "forecast": -6.46,
+    "lower_90": -15.38,
+    "upper_90": 4.5
+  },
+  {
+    "country": "JAM",
+    "year": 2021,
+    "forecast": 4.4,
+    "lower_90": -3.29,
+    "upper_90": 12.01
+  },
+  {
+    "country": "JAM",
+    "year": 2022,
+    "forecast": 2.4,
+    "lower_90": -4.83,
+    "upper_90": 9.61
+  },
+  {
+    "country": "JAM",
+    "year": 2023,
+    "forecast": 4.82,
+    "lower_90": -2.52,
+    "upper_90": 12.08
+  },
+  {
+    "country": "JAM",
+    "year": 2024,
+    "forecast": 4.67,
+    "lower_90": -2.6,
+    "upper_90": 11.97
+  },
+  {
+    "country": "JOR",
+    "year": 2020,
+    "forecast": -0.3,
+    "lower_90": -7.69,
+    "upper_90": 6.96
+  },
+  {
+    "country": "JOR",
+    "year": 2021,
+    "forecast": 1.45,
+    "lower_90": -5.95,
+    "upper_90": 8.68
+  },
+  {
+    "country": "JOR",
+    "year": 2022,
+    "forecast": 0.7,
+    "lower_90": -6.57,
+    "upper_90": 7.94
+  },
+  {
+    "country": "JOR",
+    "year": 2023,
+    "forecast": 1.84,
+    "lower_90": -5.55,
+    "upper_90": 9.04
+  },
+  {
+    "country": "JOR",
+    "year": 2024,
+    "forecast": 1.6,
+    "lower_90": -5.75,
+    "upper_90": 8.84
+  },
+  {
+    "country": "JPN",
+    "year": 2020,
+    "forecast": -0.15,
+    "lower_90": -8.11,
+    "upper_90": 7.74
+  },
+  {
+    "country": "JPN",
+    "year": 2021,
+    "forecast": 0.18,
+    "lower_90": -7.14,
+    "upper_90": 7.37
+  },
+  {
+    "country": "JPN",
+    "year": 2022,
+    "forecast": 0.06,
+    "lower_90": -7.37,
+    "upper_90": 7.46
+  },
+  {
+    "country": "JPN",
+    "year": 2023,
+    "forecast": -3.07,
+    "lower_90": -10.61,
+    "upper_90": 4.54
+  },
+  {
+    "country": "JPN",
+    "year": 2024,
+    "forecast": -0.6,
+    "lower_90": -7.79,
+    "upper_90": 6.73
+  },
+  {
+    "country": "KAZ",
+    "year": 2020,
+    "forecast": 2.59,
+    "lower_90": -5.01,
+    "upper_90": 9.98
+  },
+  {
+    "country": "KAZ",
+    "year": 2021,
+    "forecast": 3.37,
+    "lower_90": -3.86,
+    "upper_90": 10.59
+  },
+  {
+    "country": "KAZ",
+    "year": 2022,
+    "forecast": 2.43,
+    "lower_90": -4.74,
+    "upper_90": 9.69
+  },
+  {
+    "country": "KAZ",
+    "year": 2023,
+    "forecast": 4.19,
+    "lower_90": -3.06,
+    "upper_90": 11.38
+  },
+  {
+    "country": "KAZ",
+    "year": 2024,
+    "forecast": 4.86,
+    "lower_90": -2.31,
+    "upper_90": 12.09
+  },
+  {
+    "country": "KEN",
+    "year": 2020,
+    "forecast": 2.13,
+    "lower_90": -5.09,
+    "upper_90": 9.41
+  },
+  {
+    "country": "KEN",
+    "year": 2021,
+    "forecast": 5.44,
+    "lower_90": -1.84,
+    "upper_90": 12.64
+  },
+  {
+    "country": "KEN",
+    "year": 2022,
+    "forecast": 2.94,
+    "lower_90": -4.32,
+    "upper_90": 10.13
+  },
+  {
+    "country": "KEN",
+    "year": 2023,
+    "forecast": 4.49,
+    "lower_90": -2.9,
+    "upper_90": 11.74
+  },
+  {
+    "country": "KEN",
+    "year": 2024,
+    "forecast": 3.84,
+    "lower_90": -3.37,
+    "upper_90": 11.17
+  },
+  {
+    "country": "KGZ",
+    "year": 2020,
+    "forecast": 3.35,
+    "lower_90": -4.13,
+    "upper_90": 10.84
+  },
+  {
+    "country": "KGZ",
+    "year": 2021,
+    "forecast": 5.19,
+    "lower_90": -2.01,
+    "upper_90": 12.44
+  },
+  {
+    "country": "KGZ",
+    "year": 2022,
+    "forecast": 6.11,
+    "lower_90": -1.63,
+    "upper_90": 13.57
+  },
+  {
+    "country": "KGZ",
+    "year": 2023,
+    "forecast": 8.5,
+    "lower_90": 0.96,
+    "upper_90": 15.9
+  },
+  {
+    "country": "KGZ",
+    "year": 2024,
+    "forecast": 7.48,
+    "lower_90": 0.13,
+    "upper_90": 14.74
+  },
+  {
+    "country": "KHM",
+    "year": 2020,
+    "forecast": 2.65,
+    "lower_90": -5.05,
+    "upper_90": 10.1
+  },
+  {
+    "country": "KHM",
+    "year": 2021,
+    "forecast": 2.48,
+    "lower_90": -5.0,
+    "upper_90": 9.78
+  },
+  {
+    "country": "KHM",
+    "year": 2022,
+    "forecast": 2.3,
+    "lower_90": -4.98,
+    "upper_90": 9.48
+  },
+  {
+    "country": "KHM",
+    "year": 2023,
+    "forecast": 3.82,
+    "lower_90": -3.44,
+    "upper_90": 11.1
+  },
+  {
+    "country": "KHM",
+    "year": 2024,
+    "forecast": 5.24,
+    "lower_90": -1.95,
+    "upper_90": 12.43
+  },
+  {
+    "country": "KIR",
+    "year": 2020,
+    "forecast": -1.62,
+    "lower_90": -9.37,
+    "upper_90": 6.91
+  },
+  {
+    "country": "KIR",
+    "year": 2021,
+    "forecast": 3.5,
+    "lower_90": -3.75,
+    "upper_90": 10.84
+  },
+  {
+    "country": "KIR",
+    "year": 2022,
+    "forecast": 2.68,
+    "lower_90": -5.15,
+    "upper_90": 10.34
+  },
+  {
+    "country": "KIR",
+    "year": 2023,
+    "forecast": 1.62,
+    "lower_90": -5.61,
+    "upper_90": 8.91
+  },
+  {
+    "country": "KIR",
+    "year": 2024,
+    "forecast": 4.67,
+    "lower_90": -2.56,
+    "upper_90": 11.93
+  },
+  {
+    "country": "KNA",
+    "year": 2020,
+    "forecast": 4.3,
+    "lower_90": -8.05,
+    "upper_90": 14.85
+  },
+  {
+    "country": "KNA",
+    "year": 2021,
+    "forecast": 1.7,
+    "lower_90": -6.58,
+    "upper_90": 9.63
+  },
+  {
+    "country": "KNA",
+    "year": 2022,
+    "forecast": -1.06,
+    "lower_90": -8.73,
+    "upper_90": 6.95
+  },
+  {
+    "country": "KNA",
+    "year": 2023,
+    "forecast": 1.87,
+    "lower_90": -6.22,
+    "upper_90": 9.58
+  },
+  {
+    "country": "KNA",
+    "year": 2024,
+    "forecast": 0.89,
+    "lower_90": -7.13,
+    "upper_90": 9.02
+  },
+  {
+    "country": "KOR",
+    "year": 2020,
+    "forecast": -0.21,
+    "lower_90": -7.37,
+    "upper_90": 7.06
+  },
+  {
+    "country": "KOR",
+    "year": 2021,
+    "forecast": 2.92,
+    "lower_90": -4.43,
+    "upper_90": 10.22
+  },
+  {
+    "country": "KOR",
+    "year": 2022,
+    "forecast": -0.23,
+    "lower_90": -7.69,
+    "upper_90": 7.23
+  },
+  {
+    "country": "KOR",
+    "year": 2023,
+    "forecast": 2.2,
+    "lower_90": -5.1,
+    "upper_90": 9.49
+  },
+  {
+    "country": "KOR",
+    "year": 2024,
+    "forecast": 2.78,
+    "lower_90": -4.36,
+    "upper_90": 9.97
+  },
+  {
+    "country": "KWT",
+    "year": 2020,
+    "forecast": -2.95,
+    "lower_90": -10.79,
+    "upper_90": 4.77
+  },
+  {
+    "country": "KWT",
+    "year": 2021,
+    "forecast": 4.08,
+    "lower_90": -3.99,
+    "upper_90": 11.86
+  },
+  {
+    "country": "KWT",
+    "year": 2022,
+    "forecast": 1.68,
+    "lower_90": -5.98,
+    "upper_90": 9.24
+  },
+  {
+    "country": "KWT",
+    "year": 2023,
+    "forecast": -7.71,
+    "lower_90": -18.08,
+    "upper_90": 5.25
+  },
+  {
+    "country": "KWT",
+    "year": 2024,
+    "forecast": 3.91,
+    "lower_90": -3.59,
+    "upper_90": 11.49
+  },
+  {
+    "country": "LAO",
+    "year": 2020,
+    "forecast": -2.0,
+    "lower_90": -10.6,
+    "upper_90": 6.25
+  },
+  {
+    "country": "LAO",
+    "year": 2021,
+    "forecast": 3.54,
+    "lower_90": -3.69,
+    "upper_90": 10.71
+  },
+  {
+    "country": "LAO",
+    "year": 2022,
+    "forecast": 1.83,
+    "lower_90": -5.52,
+    "upper_90": 9.26
+  },
+  {
+    "country": "LAO",
+    "year": 2023,
+    "forecast": 4.32,
+    "lower_90": -2.98,
+    "upper_90": 11.57
+  },
+  {
+    "country": "LAO",
+    "year": 2024,
+    "forecast": 5.21,
+    "lower_90": -2.07,
+    "upper_90": 12.53
+  },
+  {
+    "country": "LBN",
+    "year": 2020,
+    "forecast": 5.71,
+    "lower_90": -4.25,
+    "upper_90": 16.2
+  },
+  {
+    "country": "LBN",
+    "year": 2021,
+    "forecast": -2.66,
+    "lower_90": -12.86,
+    "upper_90": 6.09
+  },
+  {
+    "country": "LBN",
+    "year": 2022,
+    "forecast": 6.16,
+    "lower_90": -3.1,
+    "upper_90": 15.14
+  },
+  {
+    "country": "LBN",
+    "year": 2023,
+    "forecast": 4.56,
+    "lower_90": -4.09,
+    "upper_90": 12.5
+  },
+  {
+    "country": "LBN",
+    "year": 2024,
+    "forecast": -5.42,
+    "lower_90": -13.31,
+    "upper_90": 2.16
+  },
+  {
+    "country": "LBR",
+    "year": 2020,
+    "forecast": -2.09,
+    "lower_90": -9.33,
+    "upper_90": 5.16
+  },
+  {
+    "country": "LBR",
+    "year": 2021,
+    "forecast": 2.19,
+    "lower_90": -5.03,
+    "upper_90": 9.58
+  },
+  {
+    "country": "LBR",
+    "year": 2022,
+    "forecast": 2.17,
+    "lower_90": -5.11,
+    "upper_90": 9.47
+  },
+  {
+    "country": "LBR",
+    "year": 2023,
+    "forecast": 3.96,
+    "lower_90": -3.26,
+    "upper_90": 11.2
+  },
+  {
+    "country": "LBR",
+    "year": 2024,
+    "forecast": 4.62,
+    "lower_90": -2.64,
+    "upper_90": 11.81
+  },
+  {
+    "country": "LBY",
+    "year": 2020,
+    "forecast": 14.03,
+    "lower_90": 0.75,
+    "upper_90": 27.35
+  },
+  {
+    "country": "LBY",
+    "year": 2021,
+    "forecast": -0.5,
+    "lower_90": -11.23,
+    "upper_90": 11.22
+  },
+  {
+    "country": "LBY",
+    "year": 2022,
+    "forecast": 10.95,
+    "lower_90": -6.89,
+    "upper_90": 26.37
+  },
+  {
+    "country": "LBY",
+    "year": 2023,
+    "forecast": -0.28,
+    "lower_90": -8.45,
+    "upper_90": 7.61
+  },
+  {
+    "country": "LBY",
+    "year": 2024,
+    "forecast": 4.15,
+    "lower_90": -3.47,
+    "upper_90": 12.15
+  },
+  {
+    "country": "LCA",
+    "year": 2020,
+    "forecast": 2.48,
+    "lower_90": -6.4,
+    "upper_90": 14.25
+  },
+  {
+    "country": "LCA",
+    "year": 2021,
+    "forecast": 5.86,
+    "lower_90": -5.65,
+    "upper_90": 14.81
+  },
+  {
+    "country": "LCA",
+    "year": 2022,
+    "forecast": 6.92,
+    "lower_90": -0.93,
+    "upper_90": 14.97
+  },
+  {
+    "country": "LCA",
+    "year": 2023,
+    "forecast": 8.99,
+    "lower_90": 1.66,
+    "upper_90": 16.42
+  },
+  {
+    "country": "LCA",
+    "year": 2024,
+    "forecast": -3.24,
+    "lower_90": -11.86,
+    "upper_90": 5.57
+  },
+  {
+    "country": "LKA",
+    "year": 2020,
+    "forecast": -0.7,
+    "lower_90": -8.04,
+    "upper_90": 6.77
+  },
+  {
+    "country": "LKA",
+    "year": 2021,
+    "forecast": 3.07,
+    "lower_90": -4.18,
+    "upper_90": 10.57
+  },
+  {
+    "country": "LKA",
+    "year": 2022,
+    "forecast": 1.05,
+    "lower_90": -6.83,
+    "upper_90": 9.16
+  },
+  {
+    "country": "LKA",
+    "year": 2023,
+    "forecast": 5.09,
+    "lower_90": -2.24,
+    "upper_90": 12.46
+  },
+  {
+    "country": "LKA",
+    "year": 2024,
+    "forecast": 3.41,
+    "lower_90": -3.87,
+    "upper_90": 10.75
+  },
+  {
+    "country": "LSO",
+    "year": 2020,
+    "forecast": -3.62,
+    "lower_90": -11.67,
+    "upper_90": 4.38
+  },
+  {
+    "country": "LSO",
+    "year": 2021,
+    "forecast": 3.06,
+    "lower_90": -4.34,
+    "upper_90": 10.59
+  },
+  {
+    "country": "LSO",
+    "year": 2022,
+    "forecast": 1.71,
+    "lower_90": -5.7,
+    "upper_90": 9.07
+  },
+  {
+    "country": "LSO",
+    "year": 2023,
+    "forecast": 1.42,
+    "lower_90": -5.85,
+    "upper_90": 8.76
+  },
+  {
+    "country": "LSO",
+    "year": 2024,
+    "forecast": 4.39,
+    "lower_90": -2.81,
+    "upper_90": 11.64
+  },
+  {
+    "country": "LTU",
+    "year": 2020,
+    "forecast": 1.62,
+    "lower_90": -5.77,
+    "upper_90": 9.05
+  },
+  {
+    "country": "LTU",
+    "year": 2021,
+    "forecast": 1.69,
+    "lower_90": -5.98,
+    "upper_90": 9.51
+  },
+  {
+    "country": "LTU",
+    "year": 2022,
+    "forecast": -0.6,
+    "lower_90": -7.97,
+    "upper_90": 6.74
+  },
+  {
+    "country": "LTU",
+    "year": 2023,
+    "forecast": 3.49,
+    "lower_90": -3.8,
+    "upper_90": 10.74
+  },
+  {
+    "country": "LTU",
+    "year": 2024,
+    "forecast": 3.96,
+    "lower_90": -3.26,
+    "upper_90": 11.17
+  },
+  {
+    "country": "LUX",
+    "year": 2020,
+    "forecast": 1.26,
+    "lower_90": -6.02,
+    "upper_90": 8.41
+  },
+  {
+    "country": "LUX",
+    "year": 2021,
+    "forecast": 3.83,
+    "lower_90": -3.69,
+    "upper_90": 11.09
+  },
+  {
+    "country": "LUX",
+    "year": 2022,
+    "forecast": -2.0,
+    "lower_90": -9.21,
+    "upper_90": 5.31
+  },
+  {
+    "country": "LUX",
+    "year": 2023,
+    "forecast": 3.59,
+    "lower_90": -3.58,
+    "upper_90": 10.88
+  },
+  {
+    "country": "LUX",
+    "year": 2024,
+    "forecast": 0.75,
+    "lower_90": -6.5,
+    "upper_90": 8.08
+  },
+  {
+    "country": "LVA",
+    "year": 2020,
+    "forecast": 0.66,
+    "lower_90": -6.58,
+    "upper_90": 8.01
+  },
+  {
+    "country": "LVA",
+    "year": 2021,
+    "forecast": 4.69,
+    "lower_90": -2.51,
+    "upper_90": 11.88
+  },
+  {
+    "country": "LVA",
+    "year": 2022,
+    "forecast": -1.05,
+    "lower_90": -9.13,
+    "upper_90": 6.93
+  },
+  {
+    "country": "LVA",
+    "year": 2023,
+    "forecast": 2.66,
+    "lower_90": -4.6,
+    "upper_90": 9.95
+  },
+  {
+    "country": "LVA",
+    "year": 2024,
+    "forecast": 2.15,
+    "lower_90": -5.03,
+    "upper_90": 9.42
+  },
+  {
+    "country": "MAC",
+    "year": 2020,
+    "forecast": 6.99,
+    "lower_90": -6.15,
+    "upper_90": 21.69
+  },
+  {
+    "country": "MAC",
+    "year": 2021,
+    "forecast": 6.09,
+    "lower_90": -3.79,
+    "upper_90": 16.76
+  },
+  {
+    "country": "MAC",
+    "year": 2022,
+    "forecast": 1.88,
+    "lower_90": -5.86,
+    "upper_90": 9.69
+  },
+  {
+    "country": "MAC",
+    "year": 2023,
+    "forecast": 0.54,
+    "lower_90": -10.05,
+    "upper_90": 11.37
+  },
+  {
+    "country": "MAC",
+    "year": 2024,
+    "forecast": 1.81,
+    "lower_90": -8.32,
+    "upper_90": 11.47
+  },
+  {
+    "country": "MAF",
+    "year": 2020,
+    "forecast": 6.31,
+    "lower_90": -8.23,
+    "upper_90": 16.63
+  },
+  {
+    "country": "MAF",
+    "year": 2021,
+    "forecast": 1.97,
+    "lower_90": -5.94,
+    "upper_90": 9.59
+  },
+  {
+    "country": "MAR",
+    "year": 2020,
+    "forecast": -2.26,
+    "lower_90": -9.59,
+    "upper_90": 5.07
+  },
+  {
+    "country": "MAR",
+    "year": 2021,
+    "forecast": 4.11,
+    "lower_90": -3.61,
+    "upper_90": 11.69
+  },
+  {
+    "country": "MAR",
+    "year": 2022,
+    "forecast": 1.92,
+    "lower_90": -5.5,
+    "upper_90": 9.31
+  },
+  {
+    "country": "MAR",
+    "year": 2023,
+    "forecast": 2.49,
+    "lower_90": -4.68,
+    "upper_90": 9.78
+  },
+  {
+    "country": "MAR",
+    "year": 2024,
+    "forecast": 3.87,
+    "lower_90": -3.41,
+    "upper_90": 11.02
+  },
+  {
+    "country": "MCO",
+    "year": 2020,
+    "forecast": 3.42,
+    "lower_90": -10.01,
+    "upper_90": 13.14
+  },
+  {
+    "country": "MCO",
+    "year": 2021,
+    "forecast": 7.71,
+    "lower_90": -0.02,
+    "upper_90": 15.57
+  },
+  {
+    "country": "MCO",
+    "year": 2022,
+    "forecast": 7.96,
+    "lower_90": -1.75,
+    "upper_90": 18.68
+  },
+  {
+    "country": "MCO",
+    "year": 2023,
+    "forecast": 6.97,
+    "lower_90": -1.73,
+    "upper_90": 15.88
+  },
+  {
+    "country": "MCO",
+    "year": 2024,
+    "forecast": 5.65,
+    "lower_90": -1.9,
+    "upper_90": 13.05
+  },
+  {
+    "country": "MDA",
+    "year": 2020,
+    "forecast": 1.0,
+    "lower_90": -6.74,
+    "upper_90": 8.69
+  },
+  {
+    "country": "MDA",
+    "year": 2021,
+    "forecast": 11.91,
+    "lower_90": 3.51,
+    "upper_90": 20.31
+  },
+  {
+    "country": "MDA",
+    "year": 2022,
+    "forecast": 3.5,
+    "lower_90": -4.1,
+    "upper_90": 11.1
+  },
+  {
+    "country": "MDA",
+    "year": 2023,
+    "forecast": 5.94,
+    "lower_90": -1.76,
+    "upper_90": 13.46
+  },
+  {
+    "country": "MDA",
+    "year": 2024,
+    "forecast": 2.35,
+    "lower_90": -4.9,
+    "upper_90": 9.56
+  },
+  {
+    "country": "MDG",
+    "year": 2020,
+    "forecast": 2.31,
+    "lower_90": -4.9,
+    "upper_90": 9.58
+  },
+  {
+    "country": "MDG",
+    "year": 2021,
+    "forecast": 3.35,
+    "lower_90": -3.91,
+    "upper_90": 10.6
+  },
+  {
+    "country": "MDG",
+    "year": 2022,
+    "forecast": 2.5,
+    "lower_90": -4.7,
+    "upper_90": 9.79
+  },
+  {
+    "country": "MDG",
+    "year": 2023,
+    "forecast": 2.8,
+    "lower_90": -4.4,
+    "upper_90": 10.02
+  },
+  {
+    "country": "MDG",
+    "year": 2024,
+    "forecast": 4.24,
+    "lower_90": -2.97,
+    "upper_90": 11.56
+  },
+  {
+    "country": "MDV",
+    "year": 2020,
+    "forecast": 9.22,
+    "lower_90": -2.81,
+    "upper_90": 24.43
+  },
+  {
+    "country": "MDV",
+    "year": 2021,
+    "forecast": 3.32,
+    "lower_90": -7.72,
+    "upper_90": 12.89
+  },
+  {
+    "country": "MDV",
+    "year": 2022,
+    "forecast": 4.79,
+    "lower_90": -3.82,
+    "upper_90": 13.92
+  },
+  {
+    "country": "MDV",
+    "year": 2023,
+    "forecast": -4.21,
+    "lower_90": -14.45,
+    "upper_90": 6.6
+  },
+  {
+    "country": "MDV",
+    "year": 2024,
+    "forecast": 0.88,
+    "lower_90": -6.98,
+    "upper_90": 9.23
+  },
+  {
+    "country": "MEX",
+    "year": 2020,
+    "forecast": -3.66,
+    "lower_90": -10.94,
+    "upper_90": 3.59
+  },
+  {
+    "country": "MEX",
+    "year": 2021,
+    "forecast": 4.83,
+    "lower_90": -2.41,
+    "upper_90": 12.2
+  },
+  {
+    "country": "MEX",
+    "year": 2022,
+    "forecast": 1.26,
+    "lower_90": -6.09,
+    "upper_90": 8.55
+  },
+  {
+    "country": "MEX",
+    "year": 2023,
+    "forecast": 2.38,
+    "lower_90": -4.92,
+    "upper_90": 9.68
+  },
+  {
+    "country": "MEX",
+    "year": 2024,
+    "forecast": 1.27,
+    "lower_90": -5.89,
+    "upper_90": 8.52
+  },
+  {
+    "country": "MHL",
+    "year": 2020,
+    "forecast": -4.04,
+    "lower_90": -12.5,
+    "upper_90": 5.85
+  },
+  {
+    "country": "MHL",
+    "year": 2021,
+    "forecast": 5.22,
+    "lower_90": -3.18,
+    "upper_90": 13.03
+  },
+  {
+    "country": "MHL",
+    "year": 2022,
+    "forecast": 1.84,
+    "lower_90": -5.43,
+    "upper_90": 9.15
+  },
+  {
+    "country": "MHL",
+    "year": 2023,
+    "forecast": -2.47,
+    "lower_90": -9.97,
+    "upper_90": 5.18
+  },
+  {
+    "country": "MHL",
+    "year": 2024,
+    "forecast": -1.43,
+    "lower_90": -10.53,
+    "upper_90": 7.59
+  },
+  {
+    "country": "MKD",
+    "year": 2020,
+    "forecast": 1.48,
+    "lower_90": -6.22,
+    "upper_90": 9.24
+  },
+  {
+    "country": "MKD",
+    "year": 2021,
+    "forecast": 2.23,
+    "lower_90": -5.37,
+    "upper_90": 9.62
+  },
+  {
+    "country": "MKD",
+    "year": 2022,
+    "forecast": 0.41,
+    "lower_90": -6.97,
+    "upper_90": 7.79
+  },
+  {
+    "country": "MKD",
+    "year": 2023,
+    "forecast": 2.98,
+    "lower_90": -4.34,
+    "upper_90": 10.21
+  },
+  {
+    "country": "MKD",
+    "year": 2024,
+    "forecast": 2.99,
+    "lower_90": -4.21,
+    "upper_90": 10.26
+  },
+  {
+    "country": "MLI",
+    "year": 2020,
+    "forecast": 3.8,
+    "lower_90": -4.06,
+    "upper_90": 11.36
+  },
+  {
+    "country": "MLI",
+    "year": 2021,
+    "forecast": 3.33,
+    "lower_90": -3.9,
+    "upper_90": 10.54
+  },
+  {
+    "country": "MLI",
+    "year": 2022,
+    "forecast": 1.1,
+    "lower_90": -6.27,
+    "upper_90": 8.49
+  },
+  {
+    "country": "MLI",
+    "year": 2023,
+    "forecast": 4.71,
+    "lower_90": -2.5,
+    "upper_90": 11.95
+  },
+  {
+    "country": "MLI",
+    "year": 2024,
+    "forecast": 4.22,
+    "lower_90": -3.31,
+    "upper_90": 11.61
+  },
+  {
+    "country": "MLT",
+    "year": 2020,
+    "forecast": 1.35,
+    "lower_90": -6.51,
+    "upper_90": 8.91
+  },
+  {
+    "country": "MLT",
+    "year": 2021,
+    "forecast": 7.25,
+    "lower_90": -1.12,
+    "upper_90": 16.15
+  },
+  {
+    "country": "MLT",
+    "year": 2022,
+    "forecast": 1.04,
+    "lower_90": -7.8,
+    "upper_90": 9.13
+  },
+  {
+    "country": "MLT",
+    "year": 2023,
+    "forecast": 3.61,
+    "lower_90": -3.72,
+    "upper_90": 10.86
+  },
+  {
+    "country": "MLT",
+    "year": 2024,
+    "forecast": 3.06,
+    "lower_90": -4.27,
+    "upper_90": 10.38
+  },
+  {
+    "country": "MMR",
+    "year": 2020,
+    "forecast": 3.28,
+    "lower_90": -4.56,
+    "upper_90": 11.3
+  },
+  {
+    "country": "MMR",
+    "year": 2021,
+    "forecast": -1.08,
+    "lower_90": -9.14,
+    "upper_90": 7.45
+  },
+  {
+    "country": "MMR",
+    "year": 2022,
+    "forecast": -0.94,
+    "lower_90": -9.04,
+    "upper_90": 7.07
+  },
+  {
+    "country": "MMR",
+    "year": 2023,
+    "forecast": 2.06,
+    "lower_90": -5.97,
+    "upper_90": 9.72
+  },
+  {
+    "country": "MMR",
+    "year": 2024,
+    "forecast": 3.73,
+    "lower_90": -3.56,
+    "upper_90": 10.91
+  },
+  {
+    "country": "MNE",
+    "year": 2020,
+    "forecast": 1.63,
+    "lower_90": -7.35,
+    "upper_90": 9.93
+  },
+  {
+    "country": "MNE",
+    "year": 2021,
+    "forecast": 9.99,
+    "lower_90": 2.12,
+    "upper_90": 18.02
+  },
+  {
+    "country": "MNE",
+    "year": 2022,
+    "forecast": 5.37,
+    "lower_90": -2.84,
+    "upper_90": 13.14
+  },
+  {
+    "country": "MNE",
+    "year": 2023,
+    "forecast": 5.53,
+    "lower_90": -1.69,
+    "upper_90": 12.88
+  },
+  {
+    "country": "MNE",
+    "year": 2024,
+    "forecast": 3.49,
+    "lower_90": -3.82,
+    "upper_90": 10.7
+  },
+  {
+    "country": "MNG",
+    "year": 2020,
+    "forecast": 4.23,
+    "lower_90": -3.1,
+    "upper_90": 11.5
+  },
+  {
+    "country": "MNG",
+    "year": 2021,
+    "forecast": 2.77,
+    "lower_90": -4.4,
+    "upper_90": 10.07
+  },
+  {
+    "country": "MNG",
+    "year": 2022,
+    "forecast": 3.94,
+    "lower_90": -3.55,
+    "upper_90": 11.29
+  },
+  {
+    "country": "MNG",
+    "year": 2023,
+    "forecast": 4.77,
+    "lower_90": -2.6,
+    "upper_90": 12.29
+  },
+  {
+    "country": "MNG",
+    "year": 2024,
+    "forecast": 4.18,
+    "lower_90": -3.09,
+    "upper_90": 11.4
+  },
+  {
+    "country": "MNP",
+    "year": 2020,
+    "forecast": -0.48,
+    "lower_90": -10.29,
+    "upper_90": 11.91
+  },
+  {
+    "country": "MNP",
+    "year": 2021,
+    "forecast": -1.91,
+    "lower_90": -10.77,
+    "upper_90": 6.3
+  },
+  {
+    "country": "MNP",
+    "year": 2022,
+    "forecast": 3.25,
+    "lower_90": -4.19,
+    "upper_90": 10.64
+  },
+  {
+    "country": "MOZ",
+    "year": 2020,
+    "forecast": -1.37,
+    "lower_90": -8.9,
+    "upper_90": 6.34
+  },
+  {
+    "country": "MOZ",
+    "year": 2021,
+    "forecast": 1.19,
+    "lower_90": -6.08,
+    "upper_90": 8.56
+  },
+  {
+    "country": "MOZ",
+    "year": 2022,
+    "forecast": 3.26,
+    "lower_90": -4.09,
+    "upper_90": 10.67
+  },
+  {
+    "country": "MOZ",
+    "year": 2023,
+    "forecast": 4.53,
+    "lower_90": -2.79,
+    "upper_90": 11.73
+  },
+  {
+    "country": "MOZ",
+    "year": 2024,
+    "forecast": 2.48,
+    "lower_90": -5.04,
+    "upper_90": 10.28
+  },
+  {
+    "country": "MRT",
+    "year": 2020,
+    "forecast": 1.03,
+    "lower_90": -6.23,
+    "upper_90": 8.38
+  },
+  {
+    "country": "MRT",
+    "year": 2021,
+    "forecast": 1.03,
+    "lower_90": -6.28,
+    "upper_90": 8.29
+  },
+  {
+    "country": "MRT",
+    "year": 2022,
+    "forecast": 1.82,
+    "lower_90": -5.62,
+    "upper_90": 9.4
+  },
+  {
+    "country": "MRT",
+    "year": 2023,
+    "forecast": 4.81,
+    "lower_90": -2.51,
+    "upper_90": 12.06
+  },
+  {
+    "country": "MRT",
+    "year": 2024,
+    "forecast": 5.04,
+    "lower_90": -2.19,
+    "upper_90": 12.32
+  },
+  {
+    "country": "MUS",
+    "year": 2020,
+    "forecast": 4.04,
+    "lower_90": -4.35,
+    "upper_90": 12.24
+  },
+  {
+    "country": "MUS",
+    "year": 2021,
+    "forecast": 3.81,
+    "lower_90": -3.81,
+    "upper_90": 11.3
+  },
+  {
+    "country": "MUS",
+    "year": 2022,
+    "forecast": 3.33,
+    "lower_90": -4.61,
+    "upper_90": 11.24
+  },
+  {
+    "country": "MUS",
+    "year": 2023,
+    "forecast": 3.62,
+    "lower_90": -3.77,
+    "upper_90": 10.88
+  },
+  {
+    "country": "MUS",
+    "year": 2024,
+    "forecast": 4.74,
+    "lower_90": -2.46,
+    "upper_90": 12.02
+  },
+  {
+    "country": "MWI",
+    "year": 2020,
+    "forecast": 1.31,
+    "lower_90": -6.08,
+    "upper_90": 8.85
+  },
+  {
+    "country": "MWI",
+    "year": 2021,
+    "forecast": 3.8,
+    "lower_90": -3.37,
+    "upper_90": 11.15
+  },
+  {
+    "country": "MWI",
+    "year": 2022,
+    "forecast": 0.3,
+    "lower_90": -7.3,
+    "upper_90": 7.94
+  },
+  {
+    "country": "MWI",
+    "year": 2023,
+    "forecast": 2.25,
+    "lower_90": -5.05,
+    "upper_90": 9.53
+  },
+  {
+    "country": "MWI",
+    "year": 2024,
+    "forecast": 2.31,
+    "lower_90": -5.15,
+    "upper_90": 9.87
+  },
+  {
+    "country": "MYS",
+    "year": 2020,
+    "forecast": 1.75,
+    "lower_90": -5.82,
+    "upper_90": 9.3
+  },
+  {
+    "country": "MYS",
+    "year": 2021,
+    "forecast": 3.76,
+    "lower_90": -3.51,
+    "upper_90": 10.96
+  },
+  {
+    "country": "MYS",
+    "year": 2022,
+    "forecast": 6.6,
+    "lower_90": -2.04,
+    "upper_90": 15.2
+  },
+  {
+    "country": "MYS",
+    "year": 2023,
+    "forecast": 1.83,
+    "lower_90": -5.55,
+    "upper_90": 9.5
+  },
+  {
+    "country": "MYS",
+    "year": 2024,
+    "forecast": 3.33,
+    "lower_90": -3.9,
+    "upper_90": 10.61
+  },
+  {
+    "country": "NAM",
+    "year": 2020,
+    "forecast": -2.36,
+    "lower_90": -9.87,
+    "upper_90": 5.39
+  },
+  {
+    "country": "NAM",
+    "year": 2021,
+    "forecast": 3.42,
+    "lower_90": -3.87,
+    "upper_90": 10.75
+  },
+  {
+    "country": "NAM",
+    "year": 2022,
+    "forecast": 2.48,
+    "lower_90": -4.67,
+    "upper_90": 9.71
+  },
+  {
+    "country": "NAM",
+    "year": 2023,
+    "forecast": 1.93,
+    "lower_90": -5.23,
+    "upper_90": 9.18
+  },
+  {
+    "country": "NAM",
+    "year": 2024,
+    "forecast": 3.02,
+    "lower_90": -4.11,
+    "upper_90": 10.22
+  },
+  {
+    "country": "NCL",
+    "year": 2020,
+    "forecast": -1.21,
+    "lower_90": -8.49,
+    "upper_90": 5.98
+  },
+  {
+    "country": "NCL",
+    "year": 2021,
+    "forecast": -1.79,
+    "lower_90": -9.04,
+    "upper_90": 5.5
+  },
+  {
+    "country": "NCL",
+    "year": 2022,
+    "forecast": 1.16,
+    "lower_90": -6.03,
+    "upper_90": 8.51
+  },
+  {
+    "country": "NCL",
+    "year": 2023,
+    "forecast": 2.79,
+    "lower_90": -4.52,
+    "upper_90": 10.08
+  },
+  {
+    "country": "NCL",
+    "year": 2024,
+    "forecast": -0.63,
+    "lower_90": -9.3,
+    "upper_90": 7.55
+  },
+  {
+    "country": "NER",
+    "year": 2020,
+    "forecast": 3.63,
+    "lower_90": -3.89,
+    "upper_90": 10.86
+  },
+  {
+    "country": "NER",
+    "year": 2021,
+    "forecast": -0.39,
+    "lower_90": -8.65,
+    "upper_90": 7.53
+  },
+  {
+    "country": "NER",
+    "year": 2022,
+    "forecast": 3.49,
+    "lower_90": -4.19,
+    "upper_90": 11.07
+  },
+  {
+    "country": "NER",
+    "year": 2023,
+    "forecast": 2.91,
+    "lower_90": -5.25,
+    "upper_90": 10.91
+  },
+  {
+    "country": "NER",
+    "year": 2024,
+    "forecast": 6.26,
+    "lower_90": -0.93,
+    "upper_90": 13.48
+  },
+  {
+    "country": "NGA",
+    "year": 2020,
+    "forecast": -3.78,
+    "lower_90": -11.24,
+    "upper_90": 3.67
+  },
+  {
+    "country": "NGA",
+    "year": 2021,
+    "forecast": 0.85,
+    "lower_90": -6.61,
+    "upper_90": 8.26
+  },
+  {
+    "country": "NGA",
+    "year": 2022,
+    "forecast": 2.68,
+    "lower_90": -4.45,
+    "upper_90": 10.01
+  },
+  {
+    "country": "NGA",
+    "year": 2023,
+    "forecast": 2.4,
+    "lower_90": -4.9,
+    "upper_90": 9.78
+  },
+  {
+    "country": "NGA",
+    "year": 2024,
+    "forecast": 6.46,
+    "lower_90": -0.93,
+    "upper_90": 13.89
+  },
+  {
+    "country": "NIC",
+    "year": 2020,
+    "forecast": -0.68,
+    "lower_90": -7.99,
+    "upper_90": 6.75
+  },
+  {
+    "country": "NIC",
+    "year": 2021,
+    "forecast": 4.4,
+    "lower_90": -3.23,
+    "upper_90": 11.98
+  },
+  {
+    "country": "NIC",
+    "year": 2022,
+    "forecast": 2.28,
+    "lower_90": -5.17,
+    "upper_90": 9.58
+  },
+  {
+    "country": "NIC",
+    "year": 2023,
+    "forecast": 5.62,
+    "lower_90": -1.9,
+    "upper_90": 13.01
+  },
+  {
+    "country": "NIC",
+    "year": 2024,
+    "forecast": 4.11,
+    "lower_90": -3.12,
+    "upper_90": 11.44
+  },
+  {
+    "country": "NLD",
+    "year": 2020,
+    "forecast": 1.26,
+    "lower_90": -5.98,
+    "upper_90": 8.57
+  },
+  {
+    "country": "NLD",
+    "year": 2021,
+    "forecast": 4.78,
+    "lower_90": -2.55,
+    "upper_90": 12.01
+  },
+  {
+    "country": "NLD",
+    "year": 2022,
+    "forecast": 0.97,
+    "lower_90": -6.87,
+    "upper_90": 8.92
+  },
+  {
+    "country": "NLD",
+    "year": 2023,
+    "forecast": 1.9,
+    "lower_90": -5.33,
+    "upper_90": 9.34
+  },
+  {
+    "country": "NLD",
+    "year": 2024,
+    "forecast": 2.76,
+    "lower_90": -4.41,
+    "upper_90": 10.01
+  },
+  {
+    "country": "NOR",
+    "year": 2020,
+    "forecast": 0.21,
+    "lower_90": -6.97,
+    "upper_90": 7.54
+  },
+  {
+    "country": "NOR",
+    "year": 2021,
+    "forecast": 1.99,
+    "lower_90": -5.66,
+    "upper_90": 9.52
+  },
+  {
+    "country": "NOR",
+    "year": 2022,
+    "forecast": 3.43,
+    "lower_90": -4.18,
+    "upper_90": 10.93
+  },
+  {
+    "country": "NOR",
+    "year": 2023,
+    "forecast": 0.58,
+    "lower_90": -6.67,
+    "upper_90": 7.8
+  },
+  {
+    "country": "NOR",
+    "year": 2024,
+    "forecast": 2.6,
+    "lower_90": -4.69,
+    "upper_90": 9.9
+  },
+  {
+    "country": "NPL",
+    "year": 2020,
+    "forecast": 2.81,
+    "lower_90": -4.94,
+    "upper_90": 10.63
+  },
+  {
+    "country": "NPL",
+    "year": 2021,
+    "forecast": 4.62,
+    "lower_90": -2.76,
+    "upper_90": 11.94
+  },
+  {
+    "country": "NPL",
+    "year": 2022,
+    "forecast": 3.29,
+    "lower_90": -4.01,
+    "upper_90": 10.75
+  },
+  {
+    "country": "NPL",
+    "year": 2023,
+    "forecast": 2.88,
+    "lower_90": -4.42,
+    "upper_90": 10.11
+  },
+  {
+    "country": "NPL",
+    "year": 2024,
+    "forecast": 4.06,
+    "lower_90": -3.03,
+    "upper_90": 11.35
+  },
+  {
+    "country": "NRU",
+    "year": 2020,
+    "forecast": 3.25,
+    "lower_90": -4.09,
+    "upper_90": 10.62
+  },
+  {
+    "country": "NRU",
+    "year": 2021,
+    "forecast": 5.35,
+    "lower_90": -2.14,
+    "upper_90": 12.67
+  },
+  {
+    "country": "NRU",
+    "year": 2022,
+    "forecast": 2.61,
+    "lower_90": -4.61,
+    "upper_90": 9.92
+  },
+  {
+    "country": "NRU",
+    "year": 2023,
+    "forecast": 1.41,
+    "lower_90": -5.83,
+    "upper_90": 8.71
+  },
+  {
+    "country": "NRU",
+    "year": 2024,
+    "forecast": 1.49,
+    "lower_90": -5.79,
+    "upper_90": 8.88
+  },
+  {
+    "country": "NZL",
+    "year": 2020,
+    "forecast": -1.97,
+    "lower_90": -9.18,
+    "upper_90": 5.44
+  },
+  {
+    "country": "NZL",
+    "year": 2021,
+    "forecast": 2.73,
+    "lower_90": -4.43,
+    "upper_90": 10.04
+  },
+  {
+    "country": "NZL",
+    "year": 2022,
+    "forecast": 2.07,
+    "lower_90": -5.16,
+    "upper_90": 9.47
+  },
+  {
+    "country": "NZL",
+    "year": 2023,
+    "forecast": 2.89,
+    "lower_90": -4.36,
+    "upper_90": 10.08
+  },
+  {
+    "country": "NZL",
+    "year": 2024,
+    "forecast": 0.16,
+    "lower_90": -7.08,
+    "upper_90": 7.47
+  },
+  {
+    "country": "OMN",
+    "year": 2020,
+    "forecast": -1.74,
+    "lower_90": -9.18,
+    "upper_90": 5.65
+  },
+  {
+    "country": "OMN",
+    "year": 2021,
+    "forecast": 2.33,
+    "lower_90": -5.01,
+    "upper_90": 9.51
+  },
+  {
+    "country": "OMN",
+    "year": 2022,
+    "forecast": 2.77,
+    "lower_90": -4.52,
+    "upper_90": 10.02
+  },
+  {
+    "country": "OMN",
+    "year": 2023,
+    "forecast": 1.65,
+    "lower_90": -5.62,
+    "upper_90": 8.96
+  },
+  {
+    "country": "OMN",
+    "year": 2024,
+    "forecast": 1.7,
+    "lower_90": -5.76,
+    "upper_90": 9.15
+  },
+  {
+    "country": "PAK",
+    "year": 2020,
+    "forecast": 3.07,
+    "lower_90": -4.13,
+    "upper_90": 10.36
+  },
+  {
+    "country": "PAK",
+    "year": 2021,
+    "forecast": 4.68,
+    "lower_90": -2.56,
+    "upper_90": 11.98
+  },
+  {
+    "country": "PAK",
+    "year": 2022,
+    "forecast": 3.5,
+    "lower_90": -3.74,
+    "upper_90": 10.97
+  },
+  {
+    "country": "PAK",
+    "year": 2023,
+    "forecast": 1.01,
+    "lower_90": -7.23,
+    "upper_90": 9.38
+  },
+  {
+    "country": "PAK",
+    "year": 2024,
+    "forecast": 4.79,
+    "lower_90": -2.49,
+    "upper_90": 12.12
+  },
+  {
+    "country": "PAN",
+    "year": 2020,
+    "forecast": 1.09,
+    "lower_90": -8.61,
+    "upper_90": 12.63
+  },
+  {
+    "country": "PAN",
+    "year": 2021,
+    "forecast": 6.14,
+    "lower_90": -5.52,
+    "upper_90": 15.28
+  },
+  {
+    "country": "PAN",
+    "year": 2022,
+    "forecast": 9.69,
+    "lower_90": 1.65,
+    "upper_90": 17.37
+  },
+  {
+    "country": "PAN",
+    "year": 2023,
+    "forecast": 4.78,
+    "lower_90": -3.91,
+    "upper_90": 12.98
+  },
+  {
+    "country": "PAN",
+    "year": 2024,
+    "forecast": 3.86,
+    "lower_90": -3.38,
+    "upper_90": 11.26
+  },
+  {
+    "country": "PER",
+    "year": 2020,
+    "forecast": 1.92,
+    "lower_90": -6.57,
+    "upper_90": 10.31
+  },
+  {
+    "country": "PER",
+    "year": 2021,
+    "forecast": 8.58,
+    "lower_90": -0.11,
+    "upper_90": 16.97
+  },
+  {
+    "country": "PER",
+    "year": 2022,
+    "forecast": 5.48,
+    "lower_90": -2.3,
+    "upper_90": 13.61
+  },
+  {
+    "country": "PER",
+    "year": 2023,
+    "forecast": 3.32,
+    "lower_90": -4.23,
+    "upper_90": 11.0
+  },
+  {
+    "country": "PER",
+    "year": 2024,
+    "forecast": 4.18,
+    "lower_90": -3.14,
+    "upper_90": 11.45
+  },
+  {
+    "country": "PHL",
+    "year": 2020,
+    "forecast": 6.11,
+    "lower_90": -1.47,
+    "upper_90": 13.56
+  },
+  {
+    "country": "PHL",
+    "year": 2021,
+    "forecast": 4.58,
+    "lower_90": -3.06,
+    "upper_90": 12.07
+  },
+  {
+    "country": "PHL",
+    "year": 2022,
+    "forecast": 2.47,
+    "lower_90": -5.32,
+    "upper_90": 10.13
+  },
+  {
+    "country": "PHL",
+    "year": 2023,
+    "forecast": 4.09,
+    "lower_90": -3.14,
+    "upper_90": 11.25
+  },
+  {
+    "country": "PHL",
+    "year": 2024,
+    "forecast": 5.17,
+    "lower_90": -2.02,
+    "upper_90": 12.47
+  },
+  {
+    "country": "PLW",
+    "year": 2020,
+    "forecast": 2.34,
+    "lower_90": -7.53,
+    "upper_90": 10.52
+  },
+  {
+    "country": "PLW",
+    "year": 2021,
+    "forecast": -4.66,
+    "lower_90": -12.63,
+    "upper_90": 3.64
+  },
+  {
+    "country": "PLW",
+    "year": 2022,
+    "forecast": 2.06,
+    "lower_90": -7.19,
+    "upper_90": 10.37
+  },
+  {
+    "country": "PLW",
+    "year": 2023,
+    "forecast": 6.21,
+    "lower_90": -2.35,
+    "upper_90": 14.57
+  },
+  {
+    "country": "PLW",
+    "year": 2024,
+    "forecast": 3.99,
+    "lower_90": -3.77,
+    "upper_90": 11.73
+  },
+  {
+    "country": "PNG",
+    "year": 2020,
+    "forecast": 2.68,
+    "lower_90": -4.73,
+    "upper_90": 10.04
+  },
+  {
+    "country": "PNG",
+    "year": 2021,
+    "forecast": 3.51,
+    "lower_90": -4.06,
+    "upper_90": 10.89
+  },
+  {
+    "country": "PNG",
+    "year": 2022,
+    "forecast": 2.07,
+    "lower_90": -5.24,
+    "upper_90": 9.29
+  },
+  {
+    "country": "PNG",
+    "year": 2023,
+    "forecast": 3.3,
+    "lower_90": -3.96,
+    "upper_90": 10.52
+  },
+  {
+    "country": "PNG",
+    "year": 2024,
+    "forecast": 3.39,
+    "lower_90": -3.88,
+    "upper_90": 10.7
+  },
+  {
+    "country": "POL",
+    "year": 2020,
+    "forecast": 1.62,
+    "lower_90": -5.8,
+    "upper_90": 9.02
+  },
+  {
+    "country": "POL",
+    "year": 2021,
+    "forecast": 3.44,
+    "lower_90": -3.8,
+    "upper_90": 10.81
+  },
+  {
+    "country": "POL",
+    "year": 2022,
+    "forecast": 2.9,
+    "lower_90": -4.34,
+    "upper_90": 10.14
+  },
+  {
+    "country": "POL",
+    "year": 2023,
+    "forecast": 3.15,
+    "lower_90": -4.36,
+    "upper_90": 10.66
+  },
+  {
+    "country": "POL",
+    "year": 2024,
+    "forecast": 5.06,
+    "lower_90": -2.18,
+    "upper_90": 12.23
+  },
+  {
+    "country": "PRI",
+    "year": 2020,
+    "forecast": 0.04,
+    "lower_90": -7.4,
+    "upper_90": 7.34
+  },
+  {
+    "country": "PRI",
+    "year": 2021,
+    "forecast": 0.41,
+    "lower_90": -6.9,
+    "upper_90": 7.61
+  },
+  {
+    "country": "PRI",
+    "year": 2022,
+    "forecast": -0.28,
+    "lower_90": -7.83,
+    "upper_90": 7.33
+  },
+  {
+    "country": "PRI",
+    "year": 2023,
+    "forecast": 1.47,
+    "lower_90": -5.84,
+    "upper_90": 8.68
+  },
+  {
+    "country": "PRI",
+    "year": 2024,
+    "forecast": 1.95,
+    "lower_90": -5.27,
+    "upper_90": 9.13
+  },
+  {
+    "country": "PRT",
+    "year": 2020,
+    "forecast": -3.71,
+    "lower_90": -11.08,
+    "upper_90": 3.61
+  },
+  {
+    "country": "PRT",
+    "year": 2021,
+    "forecast": 5.16,
+    "lower_90": -2.22,
+    "upper_90": 12.49
+  },
+  {
+    "country": "PRT",
+    "year": 2022,
+    "forecast": 0.64,
+    "lower_90": -7.18,
+    "upper_90": 8.62
+  },
+  {
+    "country": "PRT",
+    "year": 2023,
+    "forecast": 2.82,
+    "lower_90": -4.41,
+    "upper_90": 10.18
+  },
+  {
+    "country": "PRT",
+    "year": 2024,
+    "forecast": 2.77,
+    "lower_90": -4.47,
+    "upper_90": 9.97
+  },
+  {
+    "country": "PRY",
+    "year": 2020,
+    "forecast": 0.47,
+    "lower_90": -6.82,
+    "upper_90": 7.66
+  },
+  {
+    "country": "PRY",
+    "year": 2021,
+    "forecast": 1.67,
+    "lower_90": -5.76,
+    "upper_90": 8.99
+  },
+  {
+    "country": "PRY",
+    "year": 2022,
+    "forecast": 0.69,
+    "lower_90": -6.84,
+    "upper_90": 8.03
+  },
+  {
+    "country": "PRY",
+    "year": 2023,
+    "forecast": 4.79,
+    "lower_90": -2.53,
+    "upper_90": 12.0
+  },
+  {
+    "country": "PRY",
+    "year": 2024,
+    "forecast": 3.9,
+    "lower_90": -3.38,
+    "upper_90": 11.21
+  },
+  {
+    "country": "PSE",
+    "year": 2020,
+    "forecast": 2.21,
+    "lower_90": -7.1,
+    "upper_90": 15.22
+  },
+  {
+    "country": "PSE",
+    "year": 2021,
+    "forecast": 7.16,
+    "lower_90": -0.45,
+    "upper_90": 15.07
+  },
+  {
+    "country": "PSE",
+    "year": 2022,
+    "forecast": 2.26,
+    "lower_90": -5.34,
+    "upper_90": 9.73
+  },
+  {
+    "country": "PSE",
+    "year": 2023,
+    "forecast": -1.33,
+    "lower_90": -8.74,
+    "upper_90": 6.02
+  },
+  {
+    "country": "PSE",
+    "year": 2024,
+    "forecast": -0.57,
+    "lower_90": -10.03,
+    "upper_90": 8.19
+  },
+  {
+    "country": "PYF",
+    "year": 2020,
+    "forecast": 1.92,
+    "lower_90": -6.8,
+    "upper_90": 12.01
+  },
+  {
+    "country": "PYF",
+    "year": 2021,
+    "forecast": 2.29,
+    "lower_90": -5.29,
+    "upper_90": 9.7
+  },
+  {
+    "country": "PYF",
+    "year": 2022,
+    "forecast": 2.41,
+    "lower_90": -5.0,
+    "upper_90": 9.7
+  },
+  {
+    "country": "PYF",
+    "year": 2023,
+    "forecast": 1.65,
+    "lower_90": -5.58,
+    "upper_90": 8.91
+  },
+  {
+    "country": "PYF",
+    "year": 2024,
+    "forecast": 1.24,
+    "lower_90": -5.97,
+    "upper_90": 8.46
+  },
+  {
+    "country": "QAT",
+    "year": 2020,
+    "forecast": -1.61,
+    "lower_90": -9.01,
+    "upper_90": 5.93
+  },
+  {
+    "country": "QAT",
+    "year": 2021,
+    "forecast": 2.15,
+    "lower_90": -5.27,
+    "upper_90": 9.4
+  },
+  {
+    "country": "QAT",
+    "year": 2022,
+    "forecast": 1.24,
+    "lower_90": -6.51,
+    "upper_90": 8.97
+  },
+  {
+    "country": "QAT",
+    "year": 2023,
+    "forecast": -1.05,
+    "lower_90": -8.3,
+    "upper_90": 6.14
+  },
+  {
+    "country": "QAT",
+    "year": 2024,
+    "forecast": 3.34,
+    "lower_90": -3.92,
+    "upper_90": 10.64
+  },
+  {
+    "country": "ROU",
+    "year": 2020,
+    "forecast": 1.93,
+    "lower_90": -5.55,
+    "upper_90": 9.33
+  },
+  {
+    "country": "ROU",
+    "year": 2021,
+    "forecast": 4.51,
+    "lower_90": -2.84,
+    "upper_90": 11.65
+  },
+  {
+    "country": "ROU",
+    "year": 2022,
+    "forecast": 1.59,
+    "lower_90": -5.67,
+    "upper_90": 8.87
+  },
+  {
+    "country": "ROU",
+    "year": 2023,
+    "forecast": 3.82,
+    "lower_90": -3.46,
+    "upper_90": 11.04
+  },
+  {
+    "country": "ROU",
+    "year": 2024,
+    "forecast": 2.81,
+    "lower_90": -4.58,
+    "upper_90": 10.2
+  },
+  {
+    "country": "RUS",
+    "year": 2020,
+    "forecast": -1.54,
+    "lower_90": -8.92,
+    "upper_90": 6.04
+  },
+  {
+    "country": "RUS",
+    "year": 2021,
+    "forecast": 3.11,
+    "lower_90": -4.15,
+    "upper_90": 10.42
+  },
+  {
+    "country": "RUS",
+    "year": 2022,
+    "forecast": 4.15,
+    "lower_90": -3.75,
+    "upper_90": 11.86
+  },
+  {
+    "country": "RUS",
+    "year": 2023,
+    "forecast": 5.32,
+    "lower_90": -1.85,
+    "upper_90": 12.47
+  },
+  {
+    "country": "RUS",
+    "year": 2024,
+    "forecast": 3.99,
+    "lower_90": -3.33,
+    "upper_90": 11.36
+  },
+  {
+    "country": "RWA",
+    "year": 2020,
+    "forecast": 1.69,
+    "lower_90": -6.19,
+    "upper_90": 9.46
+  },
+  {
+    "country": "RWA",
+    "year": 2021,
+    "forecast": 8.03,
+    "lower_90": 0.48,
+    "upper_90": 15.67
+  },
+  {
+    "country": "RWA",
+    "year": 2022,
+    "forecast": 6.71,
+    "lower_90": -0.83,
+    "upper_90": 14.17
+  },
+  {
+    "country": "RWA",
+    "year": 2023,
+    "forecast": 4.29,
+    "lower_90": -2.94,
+    "upper_90": 11.61
+  },
+  {
+    "country": "RWA",
+    "year": 2024,
+    "forecast": 6.68,
+    "lower_90": -0.71,
+    "upper_90": 14.23
+  },
+  {
+    "country": "SAU",
+    "year": 2020,
+    "forecast": -1.14,
+    "lower_90": -9.34,
+    "upper_90": 6.71
+  },
+  {
+    "country": "SAU",
+    "year": 2021,
+    "forecast": 1.52,
+    "lower_90": -6.25,
+    "upper_90": 9.33
+  },
+  {
+    "country": "SAU",
+    "year": 2022,
+    "forecast": 9.56,
+    "lower_90": 1.77,
+    "upper_90": 17.34
+  },
+  {
+    "country": "SAU",
+    "year": 2023,
+    "forecast": 0.15,
+    "lower_90": -7.62,
+    "upper_90": 7.72
+  },
+  {
+    "country": "SAU",
+    "year": 2024,
+    "forecast": 6.53,
+    "lower_90": -0.83,
+    "upper_90": 13.81
+  },
+  {
+    "country": "SDN",
+    "year": 2020,
+    "forecast": -5.15,
+    "lower_90": -13.22,
+    "upper_90": 2.92
+  },
+  {
+    "country": "SDN",
+    "year": 2021,
+    "forecast": -0.4,
+    "lower_90": -7.82,
+    "upper_90": 7.09
+  },
+  {
+    "country": "SDN",
+    "year": 2022,
+    "forecast": -1.11,
+    "lower_90": -8.69,
+    "upper_90": 6.33
+  },
+  {
+    "country": "SDN",
+    "year": 2023,
+    "forecast": 5.38,
+    "lower_90": -10.45,
+    "upper_90": 21.61
+  },
+  {
+    "country": "SDN",
+    "year": 2024,
+    "forecast": -12.69,
+    "lower_90": -23.73,
+    "upper_90": -3.01
+  },
+  {
+    "country": "SEN",
+    "year": 2020,
+    "forecast": 2.01,
+    "lower_90": -5.39,
+    "upper_90": 9.35
+  },
+  {
+    "country": "SEN",
+    "year": 2021,
+    "forecast": 3.38,
+    "lower_90": -3.97,
+    "upper_90": 10.69
+  },
+  {
+    "country": "SEN",
+    "year": 2022,
+    "forecast": 5.19,
+    "lower_90": -2.38,
+    "upper_90": 12.73
+  },
+  {
+    "country": "SEN",
+    "year": 2023,
+    "forecast": 4.19,
+    "lower_90": -3.11,
+    "upper_90": 11.54
+  },
+  {
+    "country": "SEN",
+    "year": 2024,
+    "forecast": 4.75,
+    "lower_90": -2.62,
+    "upper_90": 12.07
+  },
+  {
+    "country": "SGP",
+    "year": 2020,
+    "forecast": -1.66,
+    "lower_90": -8.97,
+    "upper_90": 5.66
+  },
+  {
+    "country": "SGP",
+    "year": 2021,
+    "forecast": 9.75,
+    "lower_90": 2.48,
+    "upper_90": 17.1
+  },
+  {
+    "country": "SGP",
+    "year": 2022,
+    "forecast": 2.24,
+    "lower_90": -6.53,
+    "upper_90": 10.51
+  },
+  {
+    "country": "SGP",
+    "year": 2023,
+    "forecast": 2.35,
+    "lower_90": -5.33,
+    "upper_90": 10.38
+  },
+  {
+    "country": "SGP",
+    "year": 2024,
+    "forecast": 3.94,
+    "lower_90": -3.32,
+    "upper_90": 11.31
+  },
+  {
+    "country": "SLB",
+    "year": 2020,
+    "forecast": -1.74,
+    "lower_90": -9.39,
+    "upper_90": 5.92
+  },
+  {
+    "country": "SLB",
+    "year": 2021,
+    "forecast": -0.25,
+    "lower_90": -7.59,
+    "upper_90": 7.01
+  },
+  {
+    "country": "SLB",
+    "year": 2022,
+    "forecast": -1.43,
+    "lower_90": -8.93,
+    "upper_90": 6.02
+  },
+  {
+    "country": "SLB",
+    "year": 2023,
+    "forecast": 1.43,
+    "lower_90": -6.04,
+    "upper_90": 8.86
+  },
+  {
+    "country": "SLB",
+    "year": 2024,
+    "forecast": 1.91,
+    "lower_90": -5.36,
+    "upper_90": 9.14
+  },
+  {
+    "country": "SLE",
+    "year": 2020,
+    "forecast": 3.84,
+    "lower_90": -3.38,
+    "upper_90": 11.06
+  },
+  {
+    "country": "SLE",
+    "year": 2021,
+    "forecast": 5.28,
+    "lower_90": -2.01,
+    "upper_90": 12.46
+  },
+  {
+    "country": "SLE",
+    "year": 2022,
+    "forecast": 3.24,
+    "lower_90": -3.99,
+    "upper_90": 10.57
+  },
+  {
+    "country": "SLE",
+    "year": 2023,
+    "forecast": 5.42,
+    "lower_90": -1.76,
+    "upper_90": 12.58
+  },
+  {
+    "country": "SLE",
+    "year": 2024,
+    "forecast": 5.19,
+    "lower_90": -2.07,
+    "upper_90": 12.4
+  },
+  {
+    "country": "SLV",
+    "year": 2020,
+    "forecast": 0.31,
+    "lower_90": -7.42,
+    "upper_90": 8.23
+  },
+  {
+    "country": "SLV",
+    "year": 2021,
+    "forecast": 11.95,
+    "lower_90": 3.74,
+    "upper_90": 19.95
+  },
+  {
+    "country": "SLV",
+    "year": 2022,
+    "forecast": 2.41,
+    "lower_90": -6.32,
+    "upper_90": 11.09
+  },
+  {
+    "country": "SLV",
+    "year": 2023,
+    "forecast": 3.84,
+    "lower_90": -3.49,
+    "upper_90": 11.19
+  },
+  {
+    "country": "SLV",
+    "year": 2024,
+    "forecast": 3.76,
+    "lower_90": -3.55,
+    "upper_90": 11.0
+  },
+  {
+    "country": "SMR",
+    "year": 2020,
+    "forecast": -0.58,
+    "lower_90": -8.85,
+    "upper_90": 8.83
+  },
+  {
+    "country": "SMR",
+    "year": 2021,
+    "forecast": 10.41,
+    "lower_90": 0.98,
+    "upper_90": 19.22
+  },
+  {
+    "country": "SMR",
+    "year": 2022,
+    "forecast": 3.81,
+    "lower_90": -4.74,
+    "upper_90": 12.01
+  },
+  {
+    "country": "SMR",
+    "year": 2023,
+    "forecast": 5.69,
+    "lower_90": -2.18,
+    "upper_90": 13.51
+  },
+  {
+    "country": "SMR",
+    "year": 2024,
+    "forecast": 3.97,
+    "lower_90": -3.43,
+    "upper_90": 11.29
+  },
+  {
+    "country": "SOM",
+    "year": 2020,
+    "forecast": 3.09,
+    "lower_90": -4.48,
+    "upper_90": 10.6
+  },
+  {
+    "country": "SOM",
+    "year": 2021,
+    "forecast": 1.1,
+    "lower_90": -6.14,
+    "upper_90": 8.31
+  },
+  {
+    "country": "SOM",
+    "year": 2022,
+    "forecast": 2.32,
+    "lower_90": -4.99,
+    "upper_90": 9.61
+  },
+  {
+    "country": "SOM",
+    "year": 2023,
+    "forecast": 3.46,
+    "lower_90": -3.77,
+    "upper_90": 10.7
+  },
+  {
+    "country": "SOM",
+    "year": 2024,
+    "forecast": 4.48,
+    "lower_90": -2.72,
+    "upper_90": 11.66
+  },
+  {
+    "country": "SRB",
+    "year": 2020,
+    "forecast": 3.05,
+    "lower_90": -4.25,
+    "upper_90": 10.32
+  },
+  {
+    "country": "SRB",
+    "year": 2021,
+    "forecast": 4.25,
+    "lower_90": -3.06,
+    "upper_90": 11.65
+  },
+  {
+    "country": "SRB",
+    "year": 2022,
+    "forecast": 1.06,
+    "lower_90": -6.27,
+    "upper_90": 8.28
+  },
+  {
+    "country": "SRB",
+    "year": 2023,
+    "forecast": 3.7,
+    "lower_90": -3.68,
+    "upper_90": 11.21
+  },
+  {
+    "country": "SRB",
+    "year": 2024,
+    "forecast": 4.51,
+    "lower_90": -2.77,
+    "upper_90": 11.83
+  },
+  {
+    "country": "SSD",
+    "year": 2020,
+    "forecast": 6.36,
+    "lower_90": -0.9,
+    "upper_90": 13.63
+  },
+  {
+    "country": "SSD",
+    "year": 2021,
+    "forecast": 4.8,
+    "lower_90": -2.53,
+    "upper_90": 12.1
+  },
+  {
+    "country": "SSD",
+    "year": 2022,
+    "forecast": 2.5,
+    "lower_90": -4.68,
+    "upper_90": 9.98
+  },
+  {
+    "country": "SSD",
+    "year": 2023,
+    "forecast": 2.18,
+    "lower_90": -5.15,
+    "upper_90": 9.51
+  },
+  {
+    "country": "SSD",
+    "year": 2024,
+    "forecast": -2.86,
+    "lower_90": -10.44,
+    "upper_90": 4.51
+  },
+  {
+    "country": "STP",
+    "year": 2020,
+    "forecast": 3.35,
+    "lower_90": -3.9,
+    "upper_90": 10.54
+  },
+  {
+    "country": "STP",
+    "year": 2021,
+    "forecast": 1.59,
+    "lower_90": -5.58,
+    "upper_90": 9.0
+  },
+  {
+    "country": "STP",
+    "year": 2022,
+    "forecast": 0.19,
+    "lower_90": -7.35,
+    "upper_90": 7.64
+  },
+  {
+    "country": "STP",
+    "year": 2023,
+    "forecast": -2.09,
+    "lower_90": -9.41,
+    "upper_90": 5.21
+  },
+  {
+    "country": "STP",
+    "year": 2024,
+    "forecast": 0.35,
+    "lower_90": -7.53,
+    "upper_90": 8.1
+  },
+  {
+    "country": "SUR",
+    "year": 2020,
+    "forecast": 0.72,
+    "lower_90": -6.8,
+    "upper_90": 8.54
+  },
+  {
+    "country": "SUR",
+    "year": 2021,
+    "forecast": 3.75,
+    "lower_90": -3.74,
+    "upper_90": 11.31
+  },
+  {
+    "country": "SUR",
+    "year": 2022,
+    "forecast": 4.71,
+    "lower_90": -3.05,
+    "upper_90": 12.58
+  },
+  {
+    "country": "SUR",
+    "year": 2023,
+    "forecast": 2.71,
+    "lower_90": -4.65,
+    "upper_90": 9.98
+  },
+  {
+    "country": "SUR",
+    "year": 2024,
+    "forecast": 1.13,
+    "lower_90": -6.24,
+    "upper_90": 8.61
+  },
+  {
+    "country": "SVK",
+    "year": 2020,
+    "forecast": 0.18,
+    "lower_90": -7.04,
+    "upper_90": 7.38
+  },
+  {
+    "country": "SVK",
+    "year": 2021,
+    "forecast": 3.7,
+    "lower_90": -3.55,
+    "upper_90": 11.03
+  },
+  {
+    "country": "SVK",
+    "year": 2022,
+    "forecast": -2.76,
+    "lower_90": -10.23,
+    "upper_90": 4.46
+  },
+  {
+    "country": "SVK",
+    "year": 2023,
+    "forecast": 1.78,
+    "lower_90": -5.77,
+    "upper_90": 9.2
+  },
+  {
+    "country": "SVK",
+    "year": 2024,
+    "forecast": 3.34,
+    "lower_90": -3.92,
+    "upper_90": 10.57
+  },
+  {
+    "country": "SVN",
+    "year": 2020,
+    "forecast": 0.22,
+    "lower_90": -7.24,
+    "upper_90": 7.63
+  },
+  {
+    "country": "SVN",
+    "year": 2021,
+    "forecast": 6.32,
+    "lower_90": -1.4,
+    "upper_90": 14.19
+  },
+  {
+    "country": "SVN",
+    "year": 2022,
+    "forecast": -0.2,
+    "lower_90": -7.9,
+    "upper_90": 7.33
+  },
+  {
+    "country": "SVN",
+    "year": 2023,
+    "forecast": 2.72,
+    "lower_90": -4.61,
+    "upper_90": 9.88
+  },
+  {
+    "country": "SVN",
+    "year": 2024,
+    "forecast": 2.69,
+    "lower_90": -4.48,
+    "upper_90": 9.96
+  },
+  {
+    "country": "SWE",
+    "year": 2020,
+    "forecast": -0.2,
+    "lower_90": -7.54,
+    "upper_90": 7.33
+  },
+  {
+    "country": "SWE",
+    "year": 2021,
+    "forecast": 4.34,
+    "lower_90": -3.04,
+    "upper_90": 11.57
+  },
+  {
+    "country": "SWE",
+    "year": 2022,
+    "forecast": -0.34,
+    "lower_90": -7.68,
+    "upper_90": 6.96
+  },
+  {
+    "country": "SWE",
+    "year": 2023,
+    "forecast": 0.31,
+    "lower_90": -6.99,
+    "upper_90": 7.67
+  },
+  {
+    "country": "SWE",
+    "year": 2024,
+    "forecast": 2.52,
+    "lower_90": -4.71,
+    "upper_90": 9.79
+  },
+  {
+    "country": "SWZ",
+    "year": 2020,
+    "forecast": -0.29,
+    "lower_90": -7.92,
+    "upper_90": 7.75
+  },
+  {
+    "country": "SWZ",
+    "year": 2021,
+    "forecast": 3.75,
+    "lower_90": -3.6,
+    "upper_90": 11.06
+  },
+  {
+    "country": "SWZ",
+    "year": 2022,
+    "forecast": 1.58,
+    "lower_90": -5.74,
+    "upper_90": 8.79
+  },
+  {
+    "country": "SWZ",
+    "year": 2023,
+    "forecast": 2.96,
+    "lower_90": -4.2,
+    "upper_90": 10.16
+  },
+  {
+    "country": "SWZ",
+    "year": 2024,
+    "forecast": 3.21,
+    "lower_90": -4.0,
+    "upper_90": 10.49
+  },
+  {
+    "country": "SXM",
+    "year": 2020,
+    "forecast": 4.49,
+    "lower_90": -7.64,
+    "upper_90": 16.03
+  },
+  {
+    "country": "SXM",
+    "year": 2021,
+    "forecast": 2.61,
+    "lower_90": -5.61,
+    "upper_90": 10.58
+  },
+  {
+    "country": "SXM",
+    "year": 2022,
+    "forecast": 4.07,
+    "lower_90": -3.29,
+    "upper_90": 11.46
+  },
+  {
+    "country": "SXM",
+    "year": 2023,
+    "forecast": 5.93,
+    "lower_90": -1.52,
+    "upper_90": 13.2
+  },
+  {
+    "country": "SXM",
+    "year": 2024,
+    "forecast": 2.47,
+    "lower_90": -5.31,
+    "upper_90": 10.37
+  },
+  {
+    "country": "SYC",
+    "year": 2020,
+    "forecast": 6.54,
+    "lower_90": -2.62,
+    "upper_90": 15.3
+  },
+  {
+    "country": "SYC",
+    "year": 2021,
+    "forecast": 3.33,
+    "lower_90": -4.06,
+    "upper_90": 10.81
+  },
+  {
+    "country": "SYC",
+    "year": 2022,
+    "forecast": 2.59,
+    "lower_90": -5.48,
+    "upper_90": 10.43
+  },
+  {
+    "country": "SYC",
+    "year": 2023,
+    "forecast": 2.92,
+    "lower_90": -4.45,
+    "upper_90": 10.11
+  },
+  {
+    "country": "SYC",
+    "year": 2024,
+    "forecast": 2.81,
+    "lower_90": -5.26,
+    "upper_90": 10.85
+  },
+  {
+    "country": "SYR",
+    "year": 2020,
+    "forecast": 0.63,
+    "lower_90": -6.75,
+    "upper_90": 7.96
+  },
+  {
+    "country": "SYR",
+    "year": 2021,
+    "forecast": -0.17,
+    "lower_90": -7.41,
+    "upper_90": 7.11
+  },
+  {
+    "country": "SYR",
+    "year": 2022,
+    "forecast": 0.15,
+    "lower_90": -7.19,
+    "upper_90": 7.36
+  },
+  {
+    "country": "SYR",
+    "year": 2023,
+    "forecast": 0.94,
+    "lower_90": -6.3,
+    "upper_90": 8.21
+  },
+  {
+    "country": "TCA",
+    "year": 2020,
+    "forecast": -0.65,
+    "lower_90": -9.04,
+    "upper_90": 7.9
+  },
+  {
+    "country": "TCA",
+    "year": 2021,
+    "forecast": 3.24,
+    "lower_90": -7.68,
+    "upper_90": 12.97
+  },
+  {
+    "country": "TCA",
+    "year": 2022,
+    "forecast": 1.97,
+    "lower_90": -7.45,
+    "upper_90": 13.26
+  },
+  {
+    "country": "TCA",
+    "year": 2023,
+    "forecast": 5.1,
+    "lower_90": -3.74,
+    "upper_90": 13.62
+  },
+  {
+    "country": "TCA",
+    "year": 2024,
+    "forecast": 1.67,
+    "lower_90": -8.7,
+    "upper_90": 11.18
+  },
+  {
+    "country": "TCD",
+    "year": 2020,
+    "forecast": 2.46,
+    "lower_90": -4.85,
+    "upper_90": 9.65
+  },
+  {
+    "country": "TCD",
+    "year": 2021,
+    "forecast": 2.77,
+    "lower_90": -4.66,
+    "upper_90": 10.21
+  },
+  {
+    "country": "TCD",
+    "year": 2022,
+    "forecast": 3.41,
+    "lower_90": -4.02,
+    "upper_90": 10.79
+  },
+  {
+    "country": "TCD",
+    "year": 2023,
+    "forecast": 2.19,
+    "lower_90": -5.12,
+    "upper_90": 9.68
+  },
+  {
+    "country": "TCD",
+    "year": 2024,
+    "forecast": 4.98,
+    "lower_90": -2.18,
+    "upper_90": 12.2
+  },
+  {
+    "country": "TGO",
+    "year": 2020,
+    "forecast": 1.28,
+    "lower_90": -5.99,
+    "upper_90": 8.56
+  },
+  {
+    "country": "TGO",
+    "year": 2021,
+    "forecast": 2.99,
+    "lower_90": -4.22,
+    "upper_90": 10.25
+  },
+  {
+    "country": "TGO",
+    "year": 2022,
+    "forecast": 4.0,
+    "lower_90": -3.5,
+    "upper_90": 11.39
+  },
+  {
+    "country": "TGO",
+    "year": 2023,
+    "forecast": 4.33,
+    "lower_90": -2.85,
+    "upper_90": 11.48
+  },
+  {
+    "country": "TGO",
+    "year": 2024,
+    "forecast": 5.69,
+    "lower_90": -1.61,
+    "upper_90": 12.94
+  },
+  {
+    "country": "THA",
+    "year": 2020,
+    "forecast": -0.18,
+    "lower_90": -7.7,
+    "upper_90": 7.25
+  },
+  {
+    "country": "THA",
+    "year": 2021,
+    "forecast": -0.13,
+    "lower_90": -7.54,
+    "upper_90": 7.12
+  },
+  {
+    "country": "THA",
+    "year": 2022,
+    "forecast": -1.27,
+    "lower_90": -9.35,
+    "upper_90": 6.88
+  },
+  {
+    "country": "THA",
+    "year": 2023,
+    "forecast": 2.28,
+    "lower_90": -4.93,
+    "upper_90": 9.45
+  },
+  {
+    "country": "THA",
+    "year": 2024,
+    "forecast": 1.98,
+    "lower_90": -5.3,
+    "upper_90": 9.21
+  },
+  {
+    "country": "TJK",
+    "year": 2020,
+    "forecast": 4.88,
+    "lower_90": -2.48,
+    "upper_90": 12.06
+  },
+  {
+    "country": "TJK",
+    "year": 2021,
+    "forecast": 10.53,
+    "lower_90": 3.15,
+    "upper_90": 17.87
+  },
+  {
+    "country": "TJK",
+    "year": 2022,
+    "forecast": 11.25,
+    "lower_90": 3.65,
+    "upper_90": 18.81
+  },
+  {
+    "country": "TJK",
+    "year": 2023,
+    "forecast": 8.22,
+    "lower_90": 0.87,
+    "upper_90": 15.56
+  },
+  {
+    "country": "TJK",
+    "year": 2024,
+    "forecast": 9.49,
+    "lower_90": 1.8,
+    "upper_90": 17.17
+  },
+  {
+    "country": "TKM",
+    "year": 2020,
+    "forecast": 4.61,
+    "lower_90": -2.71,
+    "upper_90": 11.86
+  },
+  {
+    "country": "TKM",
+    "year": 2021,
+    "forecast": 4.44,
+    "lower_90": -2.82,
+    "upper_90": 11.76
+  },
+  {
+    "country": "TKM",
+    "year": 2022,
+    "forecast": 4.7,
+    "lower_90": -2.97,
+    "upper_90": 12.31
+  },
+  {
+    "country": "TKM",
+    "year": 2023,
+    "forecast": 5.75,
+    "lower_90": -1.57,
+    "upper_90": 13.13
+  },
+  {
+    "country": "TKM",
+    "year": 2024,
+    "forecast": 5.63,
+    "lower_90": -1.66,
+    "upper_90": 13.0
+  },
+  {
+    "country": "TLS",
+    "year": 2020,
+    "forecast": 14.83,
+    "lower_90": 6.02,
+    "upper_90": 23.28
+  },
+  {
+    "country": "TLS",
+    "year": 2021,
+    "forecast": 2.78,
+    "lower_90": -5.52,
+    "upper_90": 11.02
+  },
+  {
+    "country": "TLS",
+    "year": 2022,
+    "forecast": -8.62,
+    "lower_90": -19.56,
+    "upper_90": 3.29
+  },
+  {
+    "country": "TLS",
+    "year": 2023,
+    "forecast": -5.07,
+    "lower_90": -14.5,
+    "upper_90": 4.22
+  },
+  {
+    "country": "TLS",
+    "year": 2024,
+    "forecast": -6.17,
+    "lower_90": -14.19,
+    "upper_90": 1.61
+  },
+  {
+    "country": "TON",
+    "year": 2020,
+    "forecast": 0.44,
+    "lower_90": -6.97,
+    "upper_90": 7.73
+  },
+  {
+    "country": "TON",
+    "year": 2021,
+    "forecast": -0.64,
+    "lower_90": -7.89,
+    "upper_90": 6.59
+  },
+  {
+    "country": "TON",
+    "year": 2022,
+    "forecast": -3.6,
+    "lower_90": -11.04,
+    "upper_90": 3.75
+  },
+  {
+    "country": "TON",
+    "year": 2023,
+    "forecast": 1.92,
+    "lower_90": -5.57,
+    "upper_90": 9.29
+  },
+  {
+    "country": "TON",
+    "year": 2024,
+    "forecast": 2.24,
+    "lower_90": -4.99,
+    "upper_90": 9.44
+  },
+  {
+    "country": "TTO",
+    "year": 2020,
+    "forecast": -7.19,
+    "lower_90": -15.79,
+    "upper_90": 0.61
+  },
+  {
+    "country": "TTO",
+    "year": 2021,
+    "forecast": 3.41,
+    "lower_90": -4.04,
+    "upper_90": 10.79
+  },
+  {
+    "country": "TTO",
+    "year": 2022,
+    "forecast": 0.28,
+    "lower_90": -7.31,
+    "upper_90": 7.67
+  },
+  {
+    "country": "TTO",
+    "year": 2023,
+    "forecast": 2.93,
+    "lower_90": -4.34,
+    "upper_90": 10.07
+  },
+  {
+    "country": "TTO",
+    "year": 2024,
+    "forecast": 1.84,
+    "lower_90": -5.36,
+    "upper_90": 8.99
+  },
+  {
+    "country": "TUN",
+    "year": 2020,
+    "forecast": -2.47,
+    "lower_90": -11.36,
+    "upper_90": 6.82
+  },
+  {
+    "country": "TUN",
+    "year": 2021,
+    "forecast": 3.69,
+    "lower_90": -3.51,
+    "upper_90": 10.88
+  },
+  {
+    "country": "TUN",
+    "year": 2022,
+    "forecast": 3.67,
+    "lower_90": -4.09,
+    "upper_90": 11.13
+  },
+  {
+    "country": "TUN",
+    "year": 2023,
+    "forecast": 2.66,
+    "lower_90": -4.83,
+    "upper_90": 9.88
+  },
+  {
+    "country": "TUN",
+    "year": 2024,
+    "forecast": 2.05,
+    "lower_90": -5.05,
+    "upper_90": 9.3
+  },
+  {
+    "country": "TUR",
+    "year": 2020,
+    "forecast": 2.41,
+    "lower_90": -4.83,
+    "upper_90": 9.61
+  },
+  {
+    "country": "TUR",
+    "year": 2021,
+    "forecast": 3.62,
+    "lower_90": -3.73,
+    "upper_90": 10.85
+  },
+  {
+    "country": "TUR",
+    "year": 2022,
+    "forecast": 6.89,
+    "lower_90": -0.61,
+    "upper_90": 14.29
+  },
+  {
+    "country": "TUR",
+    "year": 2023,
+    "forecast": 6.55,
+    "lower_90": -0.72,
+    "upper_90": 13.73
+  },
+  {
+    "country": "TUR",
+    "year": 2024,
+    "forecast": 5.21,
+    "lower_90": -2.0,
+    "upper_90": 12.52
+  },
+  {
+    "country": "TUV",
+    "year": 2020,
+    "forecast": 1.83,
+    "lower_90": -5.8,
+    "upper_90": 9.4
+  },
+  {
+    "country": "TUV",
+    "year": 2021,
+    "forecast": 10.14,
+    "lower_90": 0.5,
+    "upper_90": 18.51
+  },
+  {
+    "country": "TUV",
+    "year": 2022,
+    "forecast": -4.69,
+    "lower_90": -13.8,
+    "upper_90": 3.76
+  },
+  {
+    "country": "TUV",
+    "year": 2023,
+    "forecast": -0.8,
+    "lower_90": -8.69,
+    "upper_90": 7.19
+  },
+  {
+    "country": "TUV",
+    "year": 2024,
+    "forecast": 2.63,
+    "lower_90": -4.77,
+    "upper_90": 9.99
+  },
+  {
+    "country": "TZA",
+    "year": 2020,
+    "forecast": 1.69,
+    "lower_90": -5.5,
+    "upper_90": 8.93
+  },
+  {
+    "country": "TZA",
+    "year": 2021,
+    "forecast": 3.78,
+    "lower_90": -3.36,
+    "upper_90": 11.01
+  },
+  {
+    "country": "TZA",
+    "year": 2022,
+    "forecast": 3.8,
+    "lower_90": -3.4,
+    "upper_90": 11.01
+  },
+  {
+    "country": "TZA",
+    "year": 2023,
+    "forecast": 3.52,
+    "lower_90": -3.77,
+    "upper_90": 10.78
+  },
+  {
+    "country": "TZA",
+    "year": 2024,
+    "forecast": 4.08,
+    "lower_90": -3.18,
+    "upper_90": 11.29
+  },
+  {
+    "country": "UGA",
+    "year": 2020,
+    "forecast": 1.98,
+    "lower_90": -5.34,
+    "upper_90": 9.34
+  },
+  {
+    "country": "UGA",
+    "year": 2021,
+    "forecast": 3.02,
+    "lower_90": -4.19,
+    "upper_90": 10.23
+  },
+  {
+    "country": "UGA",
+    "year": 2022,
+    "forecast": 3.7,
+    "lower_90": -3.57,
+    "upper_90": 10.88
+  },
+  {
+    "country": "UGA",
+    "year": 2023,
+    "forecast": 4.97,
+    "lower_90": -2.25,
+    "upper_90": 12.15
+  },
+  {
+    "country": "UGA",
+    "year": 2024,
+    "forecast": 5.55,
+    "lower_90": -1.66,
+    "upper_90": 12.7
+  },
+  {
+    "country": "UKR",
+    "year": 2020,
+    "forecast": 0.96,
+    "lower_90": -6.3,
+    "upper_90": 8.2
+  },
+  {
+    "country": "UKR",
+    "year": 2021,
+    "forecast": 2.45,
+    "lower_90": -4.84,
+    "upper_90": 9.68
+  },
+  {
+    "country": "UKR",
+    "year": 2022,
+    "forecast": 9.21,
+    "lower_90": -3.74,
+    "upper_90": 21.1
+  },
+  {
+    "country": "UKR",
+    "year": 2023,
+    "forecast": 3.45,
+    "lower_90": -6.35,
+    "upper_90": 13.49
+  },
+  {
+    "country": "UKR",
+    "year": 2024,
+    "forecast": 5.44,
+    "lower_90": -3.36,
+    "upper_90": 13.32
+  },
+  {
+    "country": "URY",
+    "year": 2020,
+    "forecast": -1.43,
+    "lower_90": -8.94,
+    "upper_90": 6.21
+  },
+  {
+    "country": "URY",
+    "year": 2021,
+    "forecast": 4.19,
+    "lower_90": -3.07,
+    "upper_90": 11.55
+  },
+  {
+    "country": "URY",
+    "year": 2022,
+    "forecast": 2.93,
+    "lower_90": -4.34,
+    "upper_90": 10.32
+  },
+  {
+    "country": "URY",
+    "year": 2023,
+    "forecast": 3.04,
+    "lower_90": -4.26,
+    "upper_90": 10.35
+  },
+  {
+    "country": "URY",
+    "year": 2024,
+    "forecast": 3.45,
+    "lower_90": -3.72,
+    "upper_90": 10.65
+  },
+  {
+    "country": "USA",
+    "year": 2020,
+    "forecast": 1.65,
+    "lower_90": -5.59,
+    "upper_90": 8.83
+  },
+  {
+    "country": "USA",
+    "year": 2021,
+    "forecast": 3.58,
+    "lower_90": -3.68,
+    "upper_90": 10.89
+  },
+  {
+    "country": "USA",
+    "year": 2022,
+    "forecast": 0.53,
+    "lower_90": -6.75,
+    "upper_90": 7.74
+  },
+  {
+    "country": "USA",
+    "year": 2023,
+    "forecast": 2.89,
+    "lower_90": -4.4,
+    "upper_90": 10.14
+  },
+  {
+    "country": "USA",
+    "year": 2024,
+    "forecast": 2.52,
+    "lower_90": -4.71,
+    "upper_90": 9.71
+  },
+  {
+    "country": "UZB",
+    "year": 2020,
+    "forecast": 4.7,
+    "lower_90": -2.76,
+    "upper_90": 12.26
+  },
+  {
+    "country": "UZB",
+    "year": 2021,
+    "forecast": 7.4,
+    "lower_90": 0.02,
+    "upper_90": 14.59
+  },
+  {
+    "country": "UZB",
+    "year": 2022,
+    "forecast": 4.34,
+    "lower_90": -3.16,
+    "upper_90": 11.61
+  },
+  {
+    "country": "UZB",
+    "year": 2023,
+    "forecast": 5.49,
+    "lower_90": -1.85,
+    "upper_90": 12.88
+  },
+  {
+    "country": "UZB",
+    "year": 2024,
+    "forecast": 6.02,
+    "lower_90": -1.24,
+    "upper_90": 13.18
+  },
+  {
+    "country": "VCT",
+    "year": 2020,
+    "forecast": 0.01,
+    "lower_90": -7.34,
+    "upper_90": 7.45
+  },
+  {
+    "country": "VCT",
+    "year": 2021,
+    "forecast": -1.53,
+    "lower_90": -9.2,
+    "upper_90": 6.08
+  },
+  {
+    "country": "VCT",
+    "year": 2022,
+    "forecast": -3.13,
+    "lower_90": -11.02,
+    "upper_90": 5.31
+  },
+  {
+    "country": "VCT",
+    "year": 2023,
+    "forecast": 2.22,
+    "lower_90": -5.08,
+    "upper_90": 9.49
+  },
+  {
+    "country": "VCT",
+    "year": 2024,
+    "forecast": 3.9,
+    "lower_90": -3.34,
+    "upper_90": 11.07
+  },
+  {
+    "country": "VEN",
+    "year": 2020,
+    "forecast": -14.12,
+    "lower_90": -24.83,
+    "upper_90": -5.04
+  },
+  {
+    "country": "VEN",
+    "year": 2021,
+    "forecast": -1.32,
+    "lower_90": -8.92,
+    "upper_90": 6.18
+  },
+  {
+    "country": "VEN",
+    "year": 2022,
+    "forecast": 1.52,
+    "lower_90": -5.91,
+    "upper_90": 9.11
+  },
+  {
+    "country": "VEN",
+    "year": 2023,
+    "forecast": 4.15,
+    "lower_90": -3.1,
+    "upper_90": 11.5
+  },
+  {
+    "country": "VEN",
+    "year": 2024,
+    "forecast": 3.54,
+    "lower_90": -3.73,
+    "upper_90": 10.82
+  },
+  {
+    "country": "VIR",
+    "year": 2020,
+    "forecast": -0.46,
+    "lower_90": -7.94,
+    "upper_90": 6.95
+  },
+  {
+    "country": "VIR",
+    "year": 2021,
+    "forecast": 1.93,
+    "lower_90": -5.33,
+    "upper_90": 9.12
+  },
+  {
+    "country": "VIR",
+    "year": 2022,
+    "forecast": 1.71,
+    "lower_90": -5.5,
+    "upper_90": 8.91
+  },
+  {
+    "country": "VNM",
+    "year": 2020,
+    "forecast": 3.77,
+    "lower_90": -3.49,
+    "upper_90": 11.07
+  },
+  {
+    "country": "VNM",
+    "year": 2021,
+    "forecast": 1.19,
+    "lower_90": -6.06,
+    "upper_90": 8.48
+  },
+  {
+    "country": "VNM",
+    "year": 2022,
+    "forecast": 5.53,
+    "lower_90": -1.84,
+    "upper_90": 12.8
+  },
+  {
+    "country": "VNM",
+    "year": 2023,
+    "forecast": 2.79,
+    "lower_90": -4.48,
+    "upper_90": 10.11
+  },
+  {
+    "country": "VNM",
+    "year": 2024,
+    "forecast": 4.76,
+    "lower_90": -2.48,
+    "upper_90": 12.08
+  },
+  {
+    "country": "VUT",
+    "year": 2020,
+    "forecast": -1.28,
+    "lower_90": -8.57,
+    "upper_90": 6.05
+  },
+  {
+    "country": "VUT",
+    "year": 2021,
+    "forecast": 2.18,
+    "lower_90": -5.1,
+    "upper_90": 9.47
+  },
+  {
+    "country": "VUT",
+    "year": 2022,
+    "forecast": -0.05,
+    "lower_90": -7.51,
+    "upper_90": 7.58
+  },
+  {
+    "country": "VUT",
+    "year": 2023,
+    "forecast": 2.99,
+    "lower_90": -4.23,
+    "upper_90": 10.29
+  },
+  {
+    "country": "VUT",
+    "year": 2024,
+    "forecast": 4.73,
+    "lower_90": -2.47,
+    "upper_90": 11.97
+  },
+  {
+    "country": "WSM",
+    "year": 2020,
+    "forecast": 0.69,
+    "lower_90": -6.65,
+    "upper_90": 7.97
+  },
+  {
+    "country": "WSM",
+    "year": 2021,
+    "forecast": -0.57,
+    "lower_90": -8.97,
+    "upper_90": 7.41
+  },
+  {
+    "country": "WSM",
+    "year": 2022,
+    "forecast": -1.21,
+    "lower_90": -8.71,
+    "upper_90": 6.24
+  },
+  {
+    "country": "WSM",
+    "year": 2023,
+    "forecast": 8.58,
+    "lower_90": 0.96,
+    "upper_90": 16.53
+  },
+  {
+    "country": "WSM",
+    "year": 2024,
+    "forecast": 6.68,
+    "lower_90": -1.16,
+    "upper_90": 14.47
+  },
+  {
+    "country": "XKX",
+    "year": 2020,
+    "forecast": -0.59,
+    "lower_90": -7.94,
+    "upper_90": 6.76
+  },
+  {
+    "country": "XKX",
+    "year": 2021,
+    "forecast": 8.59,
+    "lower_90": 0.91,
+    "upper_90": 16.4
+  },
+  {
+    "country": "XKX",
+    "year": 2022,
+    "forecast": 1.49,
+    "lower_90": -6.27,
+    "upper_90": 9.12
+  },
+  {
+    "country": "XKX",
+    "year": 2023,
+    "forecast": 5.6,
+    "lower_90": -1.69,
+    "upper_90": 12.86
+  },
+  {
+    "country": "XKX",
+    "year": 2024,
+    "forecast": 5.16,
+    "lower_90": -2.18,
+    "upper_90": 12.35
+  },
+  {
+    "country": "ZAF",
+    "year": 2020,
+    "forecast": -0.1,
+    "lower_90": -7.63,
+    "upper_90": 7.55
+  },
+  {
+    "country": "ZAF",
+    "year": 2021,
+    "forecast": 2.71,
+    "lower_90": -4.57,
+    "upper_90": 10.0
+  },
+  {
+    "country": "ZAF",
+    "year": 2022,
+    "forecast": 1.46,
+    "lower_90": -5.93,
+    "upper_90": 8.89
+  },
+  {
+    "country": "ZAF",
+    "year": 2023,
+    "forecast": 0.35,
+    "lower_90": -6.85,
+    "upper_90": 7.66
+  },
+  {
+    "country": "ZAF",
+    "year": 2024,
+    "forecast": 0.37,
+    "lower_90": -6.81,
+    "upper_90": 7.61
+  },
+  {
+    "country": "ZMB",
+    "year": 2020,
+    "forecast": -1.56,
+    "lower_90": -9.06,
+    "upper_90": 6.02
+  },
+  {
+    "country": "ZMB",
+    "year": 2021,
+    "forecast": 3.19,
+    "lower_90": -4.06,
+    "upper_90": 10.34
+  },
+  {
+    "country": "ZMB",
+    "year": 2022,
+    "forecast": 4.56,
+    "lower_90": -2.55,
+    "upper_90": 11.9
+  },
+  {
+    "country": "ZMB",
+    "year": 2023,
+    "forecast": 4.59,
+    "lower_90": -2.7,
+    "upper_90": 11.92
+  },
+  {
+    "country": "ZMB",
+    "year": 2024,
+    "forecast": 4.45,
+    "lower_90": -2.75,
+    "upper_90": 11.77
+  },
+  {
+    "country": "ZWE",
+    "year": 2020,
+    "forecast": -4.37,
+    "lower_90": -12.52,
+    "upper_90": 4.03
+  },
+  {
+    "country": "ZWE",
+    "year": 2021,
+    "forecast": 6.36,
+    "lower_90": -1.61,
+    "upper_90": 14.3
+  },
+  {
+    "country": "ZWE",
+    "year": 2022,
+    "forecast": 5.42,
+    "lower_90": -1.81,
+    "upper_90": 12.76
+  },
+  {
+    "country": "ZWE",
+    "year": 2023,
+    "forecast": 6.02,
+    "lower_90": -1.24,
+    "upper_90": 13.21
+  },
+  {
+    "country": "ZWE",
+    "year": 2024,
+    "forecast": 2.48,
+    "lower_90": -4.8,
+    "upper_90": 9.76
+  }
+]
