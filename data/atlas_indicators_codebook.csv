@@ -1,0 +1,9 @@
+indicator_code,name,category,unit,source,description
+NY.GDP.MKTP.KD.ZG,GDP Growth (Annual %),economy,%,WDI,Annual percentage growth rate of GDP at market prices based on constant local currency.
+FP.CPI.TOTL.ZG,"Inflation, Consumer Prices (Annual %)",inflation,%,WDI,Inflation as measured by the consumer price index reflects the annual percentage change in the cost to the average consumer.
+DT.DOD.DECT.GN.ZS,External Debt Stocks (% of GNI),debt,% of GNI,WDI,Total external debt stocks to gross national income. Indicator of long-term external solvency.
+BN.CAB.XOKA.GD.ZS,Current Account Balance (% of GDP),trade,% of GDP,WDI,"Current account balance is the sum of net exports of goods and services, net primary income, and net secondary income."
+FI.RES.TOTL.MO,Total Reserves in Months of Imports,debt,Months,WDI,"Total reserves comprise holdings of monetary gold, SDRs, and reserve position in the IMF, measured in months of imports."
+AG.PRD.FOOD.XD,Food Production Index (2014-2016 = 100),food_energy,Index,WDI,Food production index covers food crops that are considered edible and that contain nutrients.
+SI.POV.DDAY,Poverty Headcount Ratio at $2.15 a Day (2017 PPP) (% of population),social,%,WDI,Percentage of the population living on less than $2.15 a day at 2017 international prices.
+NY.GNP.PCAP.KD.ZG,GNI Per Capita Growth (Annual %),economy,%,WDI,Annual percentage growth rate of GNI per capita.

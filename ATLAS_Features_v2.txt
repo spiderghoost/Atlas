@@ -1,0 +1,535 @@
+================================================================================================
+ATLAS — Features Guide v2 (Functional Requirements for the SRS)
+Team: Omar Mohamed, Mostafa, Abdelrahman, Abdalla, Zeyad  |  Supervisors: Dr. Sara Saad & Eng. Rodaina Ayman
+================================================================================================
+
+WHAT IS ATLAS?:
+  ATLAS translates big world economics and breaking news into what they mean for a normal
+  family's pocket. It has two layers: a Macro layer that helps analysts and governments spot
+  crises early, and a Household layer that helps normal people protect their monthly budget
+  and savings.
+
+GOLDEN RULE:
+  Every number is calculated by our Machine Learning models (XGBoost, LightGBM, MAPIE, SHAP),
+  math formulas, or real reported prices. The local AI (Qwen) only reads news and writes
+  simple explanations. It never invents numbers.
+
+NOTE ON EXAMPLES:
+  Numbers inside the examples are for illustration only. Money impacts are always shown as a
+  range (for example 120–240 EGP), never as one exact number.
+
+================================================================================================
+WHAT CHANGED FROM VERSION 1
+================================================================================================
+- Added (11 new):
+    60-Second Start & Guest Mode, Arabic-First App, Daily Wallet Brief, Ask ATLAS Chat
+    (proposal Module 11), Seasonal Planner, Community Price Reports, Food & Energy Security
+    Monitor (Module 3), Debt Health Check (Module 5), Teaching & Simulation Lab (Module 13),
+    ATLAS Track Record, Admin Control Panel.
+
+- Merged:
+    Wallet Dictionary → inside Ask ATLAS. Trusted Source Badge + Anti-Panic Guard → inside the
+    PocketRipple Feed. Shared Family Wallet → inside the Smart Basket. Animated 2000–2026 map →
+    stretch option of the Crisis Map.
+
+- Renamed:
+    "Price-Tag Shock Checker (Store Greed)" → "Fair Price Range Checker". We show the fair
+    range; we never accuse a store.
+
+- Moved:
+    Data Quality Monitor → Admin Control Panel. WhatsApp bot → stretch (Telegram is the main
+    bot). Installable mobile app → quality rule NFR-07.
+
+- Fixed:
+    All household money numbers are now ranges, matching our proposal rule "every number comes
+    with uncertainty".
+
+- Result:
+    v1 had 18 features. v2 has 26 features in 7 areas, plus 10 quality rules (non-functional
+    requirements).
+
+================================================================================================
+WHO USES ATLAS (ACTORS FOR THE USE CASE DIAGRAM)
+================================================================================================
+- Citizen: A normal person or family using ATLAS to protect their budget and savings.
+- Analyst / Policymaker: Ministries, central bank researchers, NGOs, investors, researchers.
+- Teacher: A professor who creates economic crisis challenges for a class.
+- Student: Solves the teacher's challenges in the simulation sandbox.
+- Admin: Manages news sources, reviews community prices and AI outputs, monitors data quality.
+- System (automatic): Refreshes news, prices and weather, runs the AI analysis chain, sends alerts and daily briefs.
+
+================================================================================================
+MILESTONE ROADMAP (60% → 80% → 100%)
+================================================================================================
+- 60% | Core platform — 8 features
+    FR-01, FR-02, FR-03 (basic impact), FR-04, FR-07, FR-15, FR-16, FR-17
+
+- 80% | Interactive + Telegram — +10 = 18 features
+    FR-05, FR-06, FR-08, FR-11 (text), FR-12, FR-14, FR-18, FR-20, FR-21, FR-26. Upgrades:
+    FR-03 full 6-stage AI analysis, FR-07 Family Mode.
+
+- 100% | Full showcase — +8 = 26 features
+    FR-09, FR-10, FR-13, FR-19, FR-22, FR-23, FR-24, FR-25. Upgrade: FR-11 voice notes.
+
+- Stretch | Only if time remains
+    WhatsApp bot, receipt photo reading in the bot, animated 2000–2026 world map player.
+
+================================================================================================
+AREA A — GETTING STARTED (Citizen)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-01: 60-Second Start & Guest Mode
+  Who uses it: Citizen   |   Milestone: 60%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    New users get value in under one minute without creating an account. They pick their
+    country, city, family size and an income RANGE (like 10,000–15,000 EGP, not the exact
+    salary). ATLAS personalizes the feed, live bar and basket right away. They can create an
+    account later to save their data, and delete everything with one button.
+- Data & AI used:
+    Country table (217 countries), city list, household profile (UserHousehold table).
+- Example:
+    Mona opens ATLAS for the first time: Egypt → Alexandria → family of 3 → 8,000–12,000 EGP.
+    In 45 seconds her feed shows only news that affects Alexandria households.
+
+------------------------------------------------------------------------------------------------
+FR-02: Arabic-First Bilingual App
+  Who uses it: All users   |   Milestone: 60%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The whole app works in Arabic and English with a one-tap switch. Arabic mode flips the
+    layout right-to-left. AI explanations and Telegram bot replies follow the user's language.
+- Data & AI used:
+    Translation files for the interface; the local Qwen AI writes explanations in the chosen
+    language.
+- Example:
+    A retired father who doesn't read English taps "عربي". His card now reads: "أسعار الشحن في
+    البحر الأحمر زادت — ممكن تأثر على سعر الزيت والدقيق عندك".
+
+================================================================================================
+AREA B — LIVE WORLD → MY WALLET (Citizen)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-03: PocketRipple News Feed (with Trusted Source Badge & Anti-Panic Guard)
+  Who uses it: Citizen   |   Milestone: 60% basic → 80% full AI
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    An Instagram-style vertical feed of economic news cards. Each card shows the impact level,
+    a category (Food, Fuel, Shipping, Currency) and a trust badge: "Confirmed by 3 sources" or
+    "Unconfirmed — single source". Tapping a card opens 3 slides: (1) what happened, (2) how it
+    may affect YOUR monthly bills (always a range), (3) what to do today and which past crisis
+    looks similar. Anti-Panic Guard: ATLAS never recommends extra buying for unconfirmed news,
+    and limits bulk-buying advice (maximum one extra month) so users don't cause shortages.
+- Data & AI used:
+    Live news feeds (RSS) → relevance filter → 6-stage local AI analysis → match with past
+    crises → user profile.
+- Example:
+    Card: "Red Sea shipping costs up 40% — HIGH impact — Confirmed by Reuters, BBC, Ahram".
+    Slide 2: "Your kitchen bill may rise 120–240 EGP in the next 1–2 months". Slide 3:
+    "PRE-EMPT: buy one extra month of rice and oil — not more. Similar to: Suez blockage 2021."
+- Honesty note:
+    At 60% the impact uses simple rules. The full 6-stage AI analysis has not been run yet (0
+    saved analyses), so it is planned for 80%. The past-crisis library must grow from 7 to 50+
+    events.
+
+------------------------------------------------------------------------------------------------
+FR-04: Country-Adaptive Live Bar (Currency + Gold per Gram + Oil + Weather)
+  Who uses it: Citizen   |   Milestone: 60%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    A live bar at the top of the app that changes with the user's country and city: local
+    exchange rate, gold price in LOCAL currency per GRAM (24K / 21K, because families buy gold
+    by the gram), Brent oil, and city weather with a wallet hint.
+- Data & AI used:
+    Live prices every 5 minutes (CommodityLivePrice) and city weather every 30 minutes
+    (WeatherObservation).
+- Example:
+    Cairo: "USD/EGP 49.2 | 21K gold ≈ … EGP/gram | Brent $78 | 39°C — heatwave this week:
+    expect a higher electricity bill and faster vegetable spoilage."
+
+------------------------------------------------------------------------------------------------
+FR-05: Daily Wallet Brief
+  Who uses it: Citizen   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Every morning the user gets one short message (in the app and on Telegram) with the 3
+    things that matter for their wallet today. Users choose the time or turn it off.
+- Data & AI used:
+    Top relevant news for the user's country, live prices, weather, and the user's remaining
+    monthly budget.
+- Example:
+    8:00 AM: "صباح الخير ☀️ ١) الدهب زاد ٢٪ امبارح ٢) مفيش تغيير في البنزين ٣) موجة حر الخميس —
+    قلل التكييف وقت الذروة. ميزانية المطبخ: فاضل ٢٣٠٠ جنيه."
+
+------------------------------------------------------------------------------------------------
+FR-06: Ask ATLAS Chat + Wallet Dictionary
+  Who uses it: Citizen + Analyst   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Users ask questions in normal Arabic or English and get answers with sources and charts.
+    Any number in an answer comes from our models or database, never from the AI's imagination.
+    Includes the "What does this mean for my wallet?" dictionary: tap any hard economic word to
+    get a 2-sentence plain explanation. (This is proposal Core Module 11.)
+- Data & AI used:
+    All ATLAS models and data; the local Qwen AI writes the words; search over the past-crises
+    library.
+- Example:
+    User asks: "ليه الدهب بيغلى؟" → answer with the live gold price and 2 news sources. Tapping
+    "Foreign Reserves" → "The country's dollar savings used to import wheat, medicine and fuel.
+    When it falls under 3 months, imported goods usually get more expensive."
+
+================================================================================================
+AREA C — MY MONEY (Citizen)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-07: Smart Monthly Basket & Wealth Guard (with Family Mode)
+  Who uses it: Citizen   |   Milestone: 60% → Family Mode 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The user enters income range, rent, family size and food needs. ATLAS builds a monthly plan
+    across Kitchen, Transport and Utilities with action badges (PRE-EMPT, SUBSTITUTE, ADAPT,
+    PROTECT), plus a Wealth Guard split of savings (cash buffer / gold / bulk staples). Family
+    Mode: up to 5 family members share one wallet and all of them can log expenses.
+- Data & AI used:
+    Household profile, the country's inflation forecast, live prices.
+- Example:
+    Family of 4, income 15,000 EGP, rent 4,000 EGP → Kitchen ~5,500, Transport ~2,750,
+    Utilities ~2,750. "SUBSTITUTE imported beef with chicken or legumes: save 500–800 EGP this
+    month." Husband and wife see the same remaining balance.
+
+------------------------------------------------------------------------------------------------
+FR-08: My Personal Inflation & Salary-Raise Calculator
+  Who uses it: Citizen   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Official inflation is a national average. A student, a family of 5 and a retiree spend
+    differently. The user picks a persona (Student, Family of 4, Retiree) or moves spending
+    sliders to see their own inflation rate, how much buying power they lose in 12 months, and
+    the raise they need next year to keep the same lifestyle — all as ranges.
+- Data & AI used:
+    Monthly inflation by category (new source: CAPMAS Egypt), community prices (FR-12), the
+    inflation forecast.
+- Example:
+    "Official inflation ≈ 24%. Your personal inflation: 27–32%, because 60% of your spending is
+    food. On a 12,000 EGP salary you need about +3,200 to +3,800 EGP/month next year to buy the
+    same things."
+
+------------------------------------------------------------------------------------------------
+FR-09: Savings Protection & Family Survival Runway
+  Who uses it: Citizen   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Two tools: (1) compare what happens to savings kept 100% in cash vs. the Wealth Guard mix
+    (cash + gold + bulk staples) over past years or the next 12 months; (2) Survival Runway:
+    how many months the family's savings last if prices jump 25% or income drops 20%, with a
+    "Crisis-Mode Basket" that makes the money last longer.
+- Data & AI used:
+    25 years of World Bank inflation data, the inflation forecast, gold price history, the
+    user's wallet.
+- Example:
+    "50,000 EGP kept in cash would lose about 9,000–13,000 EGP of buying power in a year.
+    Runway now: 3 months → 4.5–5 months with the Crisis-Mode Basket."
+
+------------------------------------------------------------------------------------------------
+FR-10: Seasonal Planner (Ramadan, Eid, School, Summer Bills)
+  Who uses it: Citizen   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The biggest spending spikes for Egyptian families are seasonal. ATLAS warns the user weeks
+    before each season, estimates the extra cost as a range, and suggests a small weekly saving
+    amount to be ready.
+- Data & AI used:
+    Season calendar, past monthly price patterns (monthly inflation + community prices), the
+    user's basket.
+- Example:
+    "Ramadan starts in 6 weeks. Expected basket increase: 18–25% (about +1,000 to +1,400 EGP).
+    Save 250 EGP per week starting now."
+
+------------------------------------------------------------------------------------------------
+FR-11: Telegram Wallet Bot (main bot)
+  Who uses it: Citizen   |   Milestone: 80% text → 100% voice notes
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The user links their account to Telegram and sends what they spent, in Arabic or English.
+    The bot finds the amount and the category, subtracts it from the monthly budget, updates
+    the website, and replies with what is left. It also delivers the Daily Brief and urgent
+    alerts. Commands: /balance, /report, /brief. At 100% it accepts voice notes. WhatsApp and
+    receipt photos are stretch.
+- Data & AI used:
+    Telegram Bot API (free), expense parser, the user's wallet and basket.
+- Example:
+    User: "دفعت ٥٥٠ سوبر ماركت رز وزيت" → Bot: "✅ اتسجل ٥٥٠ جنيه في المطبخ. فاضل ٤٩٥٠ جنيه لمدة
+    ٢٠ يوم. أنت ماشي كويس 👍"
+
+================================================================================================
+AREA D — SMART SHOPPER (Citizen + Community)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-12: Community Price Reports
+  Who uses it: Citizen (reports) + Admin (reviews)   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Users report the price of up to 20 basic items (bread, rice, oil, sugar, eggs, chicken,
+    fuel…) in their area. ATLAS shows the area average and the trend. Protection: very unusual
+    prices are flagged automatically, one user cannot flood reports, and the Admin reviews
+    suspicious ones. This is how ATLAS gets REAL local prices, which yearly official data does
+    not have.
+- Data & AI used:
+    New price-reports table, item and area lists, simple statistics to catch unusual values.
+- Example:
+    37 users in Nasr City reported 1L cooking oil this week: average 72 EGP (range 68–76), up
+    6% from last month. A report of "250 EGP" is flagged as suspicious.
+- Honesty note:
+    This is the honest fix for our data gap: features FR-08, FR-13 and FR-14 depend on it.
+
+------------------------------------------------------------------------------------------------
+FR-13: Fair Price Range Checker
+  Who uses it: Citizen   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The user types an item and the price they saw. ATLAS shows the normal price range in their
+    area and whether the recent increase matches the general trend. It never accuses a store;
+    it only shows the fair range so the user can decide.
+- Data & AI used:
+    Community price reports (FR-12), monthly inflation by category, commodity trends.
+- Example:
+    "You saw cooking oil at 85 EGP. Usual range in your area this week: 68–76 EGP. This price
+    is above the usual range — you may find it cheaper nearby or in another brand."
+
+------------------------------------------------------------------------------------------------
+FR-14: "Buy Now or Wait?" Advisor
+  Who uses it: Citizen   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Before a big purchase (imported electronics, home appliances, car parts, gold, bulk food)
+    the user asks ATLAS. It answers Green / Yellow / Red with the reasons, a confidence level,
+    and a clear note: "guidance, not financial advice".
+- Data & AI used:
+    Country crisis probability, foreign-reserves trend, inflation forecast, currency and gold
+    movement, community price trends.
+- Example:
+    "Imported laptop: 🔴 Leaning BUY SOON (medium confidence). Why: reserves under 3.5 months,
+    currency pressure rising, electronics up 4% last month in community reports."
+
+================================================================================================
+AREA E — COUNTRY INTELLIGENCE (Analyst / Policymaker)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-15: Global Crisis Risk Map & Ranking
+  Who uses it: Analyst   |   Milestone: 60% (animated timeline = stretch)
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    A world map of 214 countries colored green → red, plus a ranked list. Clicking a country
+    shows the probability (%) of a banking, currency or debt crisis in the next 1–2 years.
+    Stretch: a "Play 2000 → 2026" button that animates 25 years of crises on the map.
+- Data & AI used:
+    XGBoost trained on World Bank data 2000–2019, tested on 2020–2024, with IMF crisis records
+    (Laeven & Valencia) as the answer key.
+- Example:
+    An analyst clicks Egypt: "Crisis risk: High tier for next year", ranked next to other
+    emerging markets.
+
+------------------------------------------------------------------------------------------------
+FR-16: GDP & Inflation Forecast with 90% Range
+  Who uses it: Analyst   |   Milestone: 60%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Official reports arrive months late. ATLAS estimates next year's GDP growth and inflation
+    early, always with a 90% range (lowest to highest expected) instead of one fake exact
+    number.
+- Data & AI used:
+    LightGBM + MAPIE conformal prediction on 12 indicators; the 90% range covered 88.4% of real
+    outcomes in testing.
+- Example:
+    "Predicted inflation: 22% (90% range: 16–28%)" on a chart from 2000 to next year.
+
+------------------------------------------------------------------------------------------------
+FR-17: "Why This Number?" Explainer & Model Report Card
+  Who uses it: Analyst   |   Milestone: 60%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Opens the AI "black box": a ranked bar chart of the indicators that pushed a risk or
+    forecast up or down, plus an honest report card comparing our models with standard
+    baselines (including where the baseline did better).
+- Data & AI used:
+    SHAP explanations; results of XGBoost vs. Logistic Regression and LightGBM vs. Ridge
+    Regression.
+- Example:
+    "Why high risk?" → 1) Foreign reserves (0.93), 2) Inflation (0.61), 3) GDP growth (0.41),
+    4) External debt (0.36).
+
+------------------------------------------------------------------------------------------------
+FR-18: What-If Policy Simulator
+  Who uses it: Analyst   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The analyst picks a country and moves sliders (raise reserves, cut debt, lower inflation)
+    to watch the crisis risk recalculate live.
+- Data & AI used:
+    The saved XGBoost model file + live SHAP recalculation.
+- Example:
+    Moving Egypt's reserves from 3.0 to 5.5 months of imports: risk drops from High to Moderate
+    on screen.
+
+------------------------------------------------------------------------------------------------
+FR-19: Country Comparison & "Find Similar Economies"
+  Who uses it: Analyst   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Compare 2–5 countries side by side, or click one button so ATLAS finds the 5 countries with
+    the most similar economy.
+- Data & AI used:
+    Distance matching across the 6 indicators for all 214 countries.
+- Example:
+    "Find similar to Egypt" → Turkey, Pakistan, Kenya, Tunisia shown side by side.
+
+------------------------------------------------------------------------------------------------
+FR-20: Watchlists & Alerts
+  Who uses it: Analyst   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Save a group of countries and set alarm rules ("alert me if reserves < 3 months"). When a
+    rule is crossed, an explained alert appears in the app and can also be sent to Telegram.
+- Data & AI used:
+    Watchlist, AlertRule and AlertHistory tables (already in the database).
+- Example:
+    An import company watches Egypt, Morocco and Turkey; an alert fires when one country's
+    reserves fall under 3 months.
+
+------------------------------------------------------------------------------------------------
+FR-21: Food & Energy Security Monitor
+  Who uses it: Analyst + Citizen   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    A country dashboard for food and energy stress: food production, food price trends, oil
+    price impact and import dependence, with alerts when stress rises. Citizens see a simple
+    "Food & Energy Weather" summary. (This is proposal Core Module 3.)
+- Data & AI used:
+    World Bank food production index (registered, needs loading), inflation, Brent oil, FAO
+    Food Price Index (new source), weather.
+- Example:
+    "Egypt — Food Security: 🟡 Watch. High wheat import dependence + global grain prices up this
+    month."
+
+------------------------------------------------------------------------------------------------
+FR-22: Debt Health Check
+  Who uses it: Analyst   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    A simple traffic light showing whether a country's debt is safe, using official-style
+    safety lines (debt vs. income, reserves cover, current account), plus one simple stress
+    test: "what if the currency loses 20%?". (This is proposal Core Module 5.)
+- Data & AI used:
+    External debt, reserves, current account and growth from the World Bank warehouse;
+    IMF-style thresholds.
+- Example:
+    "Country X — Debt Health: 🔴 Stressed: external debt 92% of income, reserves 2.1 months
+    (below the 3-month safety line)."
+
+------------------------------------------------------------------------------------------------
+FR-23: Shock Studio & One-Click Country Brief (PDF / CSV)
+  Who uses it: Analyst   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    Simulate a big shock (port closure, drought, 30% oil jump) on a country and see the impact
+    range on GDP and inflation, compared to real past crises. Export a Country Brief as PDF or
+    the data as CSV with one click.
+- Data & AI used:
+    Past-crises library, simple shock-transmission rules, report generator.
+- Example:
+    "Canal blockade + 20% grain spike" on Egypt → impact range compared with 2021 and 2022 →
+    "Export PDF" for a meeting.
+
+================================================================================================
+AREA F — TEACHING & SIMULATION LAB (Teacher + Student)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-24: Teaching & Simulation Lab
+  Who uses it: Teacher + Student   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    The teacher picks a real country or creates a simple practice country (about 20 settings),
+    chooses a challenge from a bank of real crises (Ukraine grain 2022, Sri Lanka debt 2022,
+    2008 food crisis) and assigns it to a class. Students change policy levers step by step
+    (subsidies, price caps, reserves, imports). After each move ATLAS explains the economic
+    result in simple words and scores it on a real goal (keep food affordable without running
+    out of budget or creating shortages). The teacher sees every student's score and path.
+    (This is proposal Core Module 13.)
+- Data & AI used:
+    Reuses the What-If Simulator, Shock Studio and past-crises library. Scores come from math
+    rules, not from the AI.
+- Example:
+    Dr. Sara assigns "Sri Lanka 2022: reserves almost empty". A student sets a fuel price cap
+    below the market price → ATLAS: "A cap below market price creates a shortage — queues at
+    fuel stations. Score −15." The student then adds support to reserves → the score improves.
+
+================================================================================================
+AREA G — TRUST & ADMIN (Everyone + Admin)
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+FR-25: ATLAS Track Record & "Was This Useful?"
+  Who uses it: Everyone   |   Milestone: 100%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    A public page comparing what ATLAS predicted with what actually happened — both right and
+    wrong — plus a thumbs up/down on every card and recommendation. This builds trust and shows
+    us what to improve.
+- Data & AI used:
+    Saved predictions compared with new data when it arrives; a feedback table.
+- Example:
+    "Last month we said fuel may rise 5–10%. Actual: +7% ✅. In March we said gold would stay
+    stable; it rose 6% ❌."
+
+------------------------------------------------------------------------------------------------
+FR-26: Admin Control Panel
+  Who uses it: Admin   |   Milestone: 80%
+------------------------------------------------------------------------------------------------
+- Simple explanation:
+    One place to: manage news sources (add, remove, trust level), review flagged community
+    prices, review AI analyses that failed our checks, watch data quality and freshness
+    (missing or old data), and manage users and teaching classes.
+- Data & AI used:
+    Django admin, DataQualityAudit table, AI analysis status, price reports.
+- Example:
+    The admin sees 4 flagged oil prices from one user in 10 minutes → removes them and warns
+    the user.
+
+================================================================================================
+QUALITY RULES (NON-FUNCTIONAL REQUIREMENTS)
+================================================================================================
+- NFR-01 Honest numbers: Every forecast and money impact is shown as a range, never one exact number.
+- NFR-02 AI never calculates: All numbers come from ML models, math rules or reported prices. The AI only writes words.
+- NFR-03 Privacy: Income as ranges, guest mode, "delete my data" button, encrypted passwords, user data is never sold or shared.
+- NFR-04 Not financial advice: Every recommendation shows the reasons, a confidence level and a clear disclaimer.
+- NFR-05 Safety & anti-panic: No buy-more advice on unconfirmed news; bulk advice is capped; the shock tools assess consequences only, never attack planning.
+- NFR-06 Speed: Pages load in under 3 seconds; new headlines appear within 10 minutes; Telegram replies in under 3 seconds.
+- NFR-07 Mobile-first: Installable web app (Add to Home Screen) with push notifications; works on low-end phones and slow internet.
+- NFR-08 Language & accessibility: Arabic and English, right-to-left layout, large-text option, simple words.
+- NFR-09 Zero running cost: Local AI (Ollama + Qwen), free public data sources, free Telegram bot.
+- NFR-10 Reliability & audit: Every AI step is logged. If the AI fails, the card still shows the basic news and prices.
+
+================================================================================================
+DATA: WHAT WE HAVE vs. WHAT WE STILL NEED
+================================================================================================
+We already have:
+  - World Bank WDI: 6 indicators, 24,703 values, 214 countries, 2000–2024
+  - Live news: 204 headlines stored · Live prices: gold, oil, currencies · City weather
+  - Trained models: XGBoost crisis model, LightGBM + MAPIE GDP & inflation models, SHAP results
+  - Past-crises library: 7 events
+
+We still need to add:
+  - Monthly inflation by category (CAPMAS Egypt)  →  needed by FR-08, FR-10, FR-13
+  - FAO Food Price Index (monthly)  →  needed by FR-21
+  - Community price reports (new table, built by us)  →  needed by FR-12, FR-13, FR-14
+  - Past-crises library grown from 7 to 50+ events  →  needed by FR-03, FR-23, FR-24
+  - World Bank food production index (load into the database)  →  needed by FR-21
+  - Telegram bot token (free)  →  needed by FR-05, FR-11, FR-20
+
+================================================================================================
