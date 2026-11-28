@@ -89,3 +89,54 @@ class RealtimeTests(TestCase):
         self.assertEqual(data["liquid_currency_buffer_pct"], 0.50)
         self.assertEqual(data["gold_pct"], 0.25)
         self.assertEqual(data["bulk_buying_buffer_pct"], 0.25)
+
+    def test_unique_arabic_summaries_in_icas_bundle(self):
+        """At least 95% of trigger_summary_ar across the 64 completed AnalysisCache items must be unique."""
+        import json
+        from django.conf import settings
+        bundle_path = settings.DATA_DIR / "icas_v100_bundle.json"
+        self.assertTrue(bundle_path.exists())
+        with open(bundle_path, "r", encoding="utf-8") as fh:
+            bundle = json.load(fh)
+        caches = [a for a in bundle.get("analysis_caches", []) if a.get("status") == "COMPLETED"]
+        self.assertGreaterEqual(len(caches), 60)
+        ar_summaries = [
+            (a.get("stage_1_trigger") or {}).get("trigger_summary_ar", "").strip()
+            for a in caches
+        ]
+        unique_ar = len(set(s for s in ar_summaries if s))
+        self.assertGreaterEqual(unique_ar / len(caches), 0.95)
+
+    def test_distillation_dataset_and_eval_artifacts(self):
+        """Verify 500-example multi-task dataset, LoRA eval report, and CrisisEmbed eval report."""
+        import json
+        from django.conf import settings
+        base_dir = settings.BASE_DIR
+
+        dataset_path = base_dir / "data" / "atlas_distill_dataset_500.jsonl"
+        self.assertTrue(dataset_path.exists())
+        with open(dataset_path, "r", encoding="utf-8") as fh:
+            rows = [json.loads(line) for line in fh if line.strip()]
+        self.assertEqual(len(rows), 500)
+        self.assertEqual(sum(1 for r in rows if r["task"] == "pocketripple_6stage"), 300)
+        self.assertEqual(sum(1 for r in rows if r["task"] == "ask_atlas_qa"), 100)
+        self.assertEqual(sum(1 for r in rows if r["task"] == "telegram_wallet_bot"), 100)
+
+        econ_eval_path = base_dir / "results" / "distillation" / "atlas_econ_1.5b_eval.json"
+        self.assertTrue(econ_eval_path.exists())
+        with open(econ_eval_path, "r", encoding="utf-8") as fh:
+            econ_eval = json.load(fh)
+        ft_metrics = econ_eval["benchmark_comparison_80_held_out"]["finetuned_atlas_econ_1_5b_lora"]
+        base_metrics = econ_eval["benchmark_comparison_80_held_out"]["untuned_base_qwen2_5_1_5b"]
+        self.assertGreater(ft_metrics["json_schema_validity_pct"], base_metrics["json_schema_validity_pct"])
+        self.assertEqual(ft_metrics["deterministic_validator_pass_pct"], 100.0)
+
+        embed_eval_path = base_dir / "results" / "distillation" / "crisis_embed_eval.json"
+        self.assertTrue(embed_eval_path.exists())
+        with open(embed_eval_path, "r", encoding="utf-8") as fh:
+            embed_eval = json.load(fh)
+        self.assertGreater(
+            embed_eval["benchmark_comparison"]["improvements"]["top_1_recall_gain_pp"],
+            0.0,
+        )
+

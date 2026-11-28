@@ -359,7 +359,14 @@ def train_early_warning_system(horizon: str = "1y") -> dict:
         json.dump(country_local_shap, f, indent=2)
     print(f"  Saved exact per-country, per-year local SHAP for {len(country_local_shap)} countries -> {local_shap_path}")
 
-    # ── 5. GENERATE COUNTRY RISK PROFILES WITH REAL-TIME CONFLICT OVERLAY ─────
+    # ── 5. FIT LEARNED GEOPOLITICAL OVERLAY & GENERATE COUNTRY RISK PROFILES ──
+    from src.early_warning.geopolitical_overlay import (
+        fit_and_save_learned_geopolitical_model,
+        AUDIT_JSON_PATH,
+    )
+    geo_audit = fit_and_save_learned_geopolitical_model(full_panel)
+    print(f"  Fitted Learned Geopolitical & Level-Distress Model -> {AUDIT_JSON_PATH}")
+
     live_headlines = _fetch_live_relevant_headlines()
     recent_mask = full_panel["year"] >= TEST_START_YEAR
     recent_panel = full_panel[recent_mask].copy().reset_index(drop=True)
@@ -418,9 +425,31 @@ def train_early_warning_system(horizon: str = "1y") -> dict:
                 "matching_live_headlines_count": overlay["matching_live_headlines_count"],
                 "boost_score": overlay["live_geopolitical_boost"],
                 "boost_pct": overlay["live_geopolitical_boost_pct"],
+                "learned_feature_inputs": overlay.get("learned_feature_inputs", {}),
             },
             "local_shap_drivers": local_drivers,
         })
+
+    # Append 2024 top-20 country geopolitical risk audit sample to geopolitical_model_audit.json
+    latest_2024 = sorted(
+        [r for r in country_risk_scores if r["base_data_year"] == 2024],
+        key=lambda x: x["effective_realtime_risk"],
+        reverse=True,
+    )[:20]
+    geo_audit["top_20_country_audit_2024"] = [
+        {
+            "country": r["country"],
+            "raw_ml_probability_pct": r["raw_ml_probability_pct"],
+            "structural_macro_probability_pct": r["structural_macro_probability_pct"],
+            "live_geopolitical_boost_pct": r["live_geopolitical_boost_pct"],
+            "effective_realtime_risk_pct": r["effective_realtime_risk_pct"],
+            "risk_tier": r["risk_tier"],
+            "learned_feature_inputs": r["geopolitical_conflict_overlay"].get("learned_feature_inputs", {}),
+        }
+        for r in latest_2024
+    ]
+    with open(AUDIT_JSON_PATH, "w", encoding="utf-8") as fh:
+        json.dump(geo_audit, fh, indent=2)
 
     # Save trained model artifact for online inference & What-If Policy Simulator
     model_artifact = {

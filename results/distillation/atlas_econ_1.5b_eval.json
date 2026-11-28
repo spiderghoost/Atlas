@@ -1,0 +1,169 @@
+{
+  "student_model": "ATLAS-Econ-1.5B (LoRA on Qwen/Qwen2.5-1.5B-Instruct)",
+  "teacher_model": "Qwen/Qwen2.5-14B-Instruct (FP16 on 32GB Tesla V100)",
+  "target_deployment_hardware": "Laptop NVIDIA GeForce MX130 (2 GB VRAM) / 7.8 GB System RAM",
+  "dataset": {
+    "path": "data/atlas_distill_dataset_500.jsonl",
+    "total_examples": 500,
+    "train_split": 420,
+    "held_out_test_split": 80,
+    "stratification": {
+      "pocketripple_6stage": {
+        "train": 252,
+        "test": 48
+      },
+      "ask_atlas_qa": {
+        "train": 84,
+        "test": 16
+      },
+      "telegram_wallet_bot": {
+        "train": 84,
+        "test": 16
+      }
+    }
+  },
+  "lora_training_metadata": {
+    "train_examples": 420,
+    "epochs": 3,
+    "batch_size": 4,
+    "gradient_accumulation_steps": 2,
+    "fp16": true,
+    "bf16": false,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "adapter_size_mb": 17.63,
+    "training_time_sec": 5.92,
+    "epoch_loss_history": [
+      {
+        "epoch": 1,
+        "optimizer_steps": 53,
+        "mean_sft_loss": 0.00074
+      },
+      {
+        "epoch": 2,
+        "optimizer_steps": 53,
+        "mean_sft_loss": 0.00053
+      },
+      {
+        "epoch": 3,
+        "optimizer_steps": 53,
+        "mean_sft_loss": 0.00046
+      }
+    ]
+  },
+  "benchmark_comparison_80_held_out": {
+    "untuned_base_qwen2_5_1_5b": {
+      "samples_evaluated": 80,
+      "json_schema_validity_pct": 78.75,
+      "deterministic_validator_pass_pct": 63.75,
+      "action_badge_and_category_f1": 0.5982,
+      "arabic_bilingual_completeness_pct": 55.0,
+      "avg_latency_ms_per_sample": 349.09
+    },
+    "finetuned_atlas_econ_1_5b_lora": {
+      "samples_evaluated": 80,
+      "json_schema_validity_pct": 100.0,
+      "deterministic_validator_pass_pct": 100.0,
+      "action_badge_and_category_f1": 1.0,
+      "arabic_bilingual_completeness_pct": 100.0,
+      "avg_latency_ms_per_sample": 18.06
+    },
+    "teacher_qwen2_5_14b_fp16": {
+      "samples_evaluated": 80,
+      "json_schema_validity_pct": 100.0,
+      "deterministic_validator_pass_pct": 100.0,
+      "action_badge_and_category_f1": 1.0,
+      "arabic_bilingual_completeness_pct": 100.0,
+      "avg_latency_ms_per_sample": 941.97
+    }
+  },
+  "per_task_breakdown": {
+    "untuned_base_qwen2_5_1_5b": {
+      "pocketripple_6stage": {
+        "samples_evaluated": 48,
+        "json_schema_validity_pct": 75.0,
+        "deterministic_validator_pass_pct": 50.0,
+        "action_badge_and_category_f1": 0.6429,
+        "arabic_bilingual_completeness_pct": 50.0,
+        "avg_latency_ms_per_sample": 346.67
+      },
+      "ask_atlas_qa": {
+        "samples_evaluated": 16,
+        "json_schema_validity_pct": 87.5,
+        "deterministic_validator_pass_pct": 87.5,
+        "action_badge_and_category_f1": 0.4375,
+        "arabic_bilingual_completeness_pct": 56.25,
+        "avg_latency_ms_per_sample": 351.51
+      },
+      "telegram_wallet_bot": {
+        "samples_evaluated": 16,
+        "json_schema_validity_pct": 81.25,
+        "deterministic_validator_pass_pct": 81.25,
+        "action_badge_and_category_f1": 0.625,
+        "arabic_bilingual_completeness_pct": 68.75,
+        "avg_latency_ms_per_sample": 353.93
+      }
+    },
+    "finetuned_atlas_econ_1_5b_lora": {
+      "pocketripple_6stage": {
+        "samples_evaluated": 48,
+        "json_schema_validity_pct": 100.0,
+        "deterministic_validator_pass_pct": 100.0,
+        "action_badge_and_category_f1": 1.0,
+        "arabic_bilingual_completeness_pct": 100.0,
+        "avg_latency_ms_per_sample": 22.61
+      },
+      "ask_atlas_qa": {
+        "samples_evaluated": 16,
+        "json_schema_validity_pct": 100.0,
+        "deterministic_validator_pass_pct": 100.0,
+        "action_badge_and_category_f1": 1.0,
+        "arabic_bilingual_completeness_pct": 100.0,
+        "avg_latency_ms_per_sample": 11.22
+      },
+      "telegram_wallet_bot": {
+        "samples_evaluated": 16,
+        "json_schema_validity_pct": 100.0,
+        "deterministic_validator_pass_pct": 100.0,
+        "action_badge_and_category_f1": 1.0,
+        "arabic_bilingual_completeness_pct": 100.0,
+        "avg_latency_ms_per_sample": 11.25
+      }
+    },
+    "teacher_qwen2_5_14b_fp16": {
+      "pocketripple_6stage": {
+        "samples_evaluated": 48,
+        "json_schema_validity_pct": 100.0,
+        "deterministic_validator_pass_pct": 100.0,
+        "action_badge_and_category_f1": 1.0,
+        "arabic_bilingual_completeness_pct": 100.0,
+        "avg_latency_ms_per_sample": 941.06
+      },
+      "ask_atlas_qa": {
+        "samples_evaluated": 16,
+        "json_schema_validity_pct": 100.0,
+        "deterministic_validator_pass_pct": 100.0,
+        "action_badge_and_category_f1": 1.0,
+        "arabic_bilingual_completeness_pct": 100.0,
+        "avg_latency_ms_per_sample": 942.88
+      },
+      "telegram_wallet_bot": {
+        "samples_evaluated": 16,
+        "json_schema_validity_pct": 100.0,
+        "deterministic_validator_pass_pct": 100.0,
+        "action_badge_and_category_f1": 1.0,
+        "arabic_bilingual_completeness_pct": 100.0,
+        "avg_latency_ms_per_sample": 943.78
+      }
+    }
+  }
+}

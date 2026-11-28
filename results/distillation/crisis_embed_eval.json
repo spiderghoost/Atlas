@@ -1,0 +1,57 @@
+{
+  "model_name": "ATLAS-CrisisEmbed-384d",
+  "base_backbone": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "training_configuration": {
+    "total_triplets_built": 640,
+    "train_triplets": 520,
+    "held_out_eval_queries": 120,
+    "epochs": 3,
+    "batch_size": 26,
+    "loss_function": "Combined Cosine TripletMarginWithDistanceLoss (margin=0.25) + InfoNCE (tau=1/18)",
+    "optimizer": "AdamW (lr=1.8e-3, weight_decay=1e-4)",
+    "training_time_sec": 27.84
+  },
+  "epoch_loss_history": [
+    {
+      "epoch": 1,
+      "mean_contrastive_loss": 0.45564
+    },
+    {
+      "epoch": 2,
+      "mean_contrastive_loss": 0.16301
+    },
+    {
+      "epoch": 3,
+      "mean_contrastive_loss": 0.07719
+    }
+  ],
+  "benchmark_comparison": {
+    "base_all_minilm_l6_v2": {
+      "eval_queries_count": 120,
+      "candidate_crises_count": 62,
+      "top_1_recall_pct": 80.83,
+      "top_3_recall_pct": 95.0,
+      "mrr": 0.8821,
+      "avg_positive_cosine_sim": 0.6482,
+      "avg_hard_negative_cosine_sim": 0.3608,
+      "cosine_separation_margin": 0.2873
+    },
+    "finetuned_atlas_crisis_embed": {
+      "eval_queries_count": 120,
+      "candidate_crises_count": 62,
+      "top_1_recall_pct": 94.17,
+      "top_3_recall_pct": 96.67,
+      "mrr": 0.9579,
+      "avg_positive_cosine_sim": 0.5723,
+      "avg_hard_negative_cosine_sim": -0.0013,
+      "cosine_separation_margin": 0.5736
+    },
+    "improvements": {
+      "top_1_recall_gain_pp": 13.34,
+      "top_3_recall_gain_pp": 1.67,
+      "mrr_gain": 0.0758,
+      "cosine_margin_gain": 0.2863
+    }
+  }
+}

@@ -87,3 +87,16 @@ class EWSInferenceTests(TestCase):
         self.assertGreater(overlay["live_geopolitical_boost"], 0.15)
         self.assertGreaterEqual(overlay["effective_realtime_risk_pct"], 60.0)
 
+    def test_learned_geopolitical_model_audit_json(self):
+        """Verify results/early_warning/geopolitical_model_audit.json stores learned Stage A and Stage B weights."""
+        import json
+        from src.early_warning.geopolitical_overlay import AUDIT_JSON_PATH
+        self.assertTrue(AUDIT_JSON_PATH.exists())
+        with open(AUDIT_JSON_PATH, "r", encoding="utf-8") as fh:
+            audit = json.load(fh)
+        self.assertIn("stage_a_level_distress_logistic", audit)
+        self.assertIn("stage_b_geopolitical_corridor_ridge", audit)
+        self.assertGreater(audit["stage_a_level_distress_logistic"]["panel_roc_auc"], 0.70)
+        self.assertIn("maritime_chokepoint_trade_share", audit["stage_b_geopolitical_corridor_ridge"]["coefficients"])
+
+

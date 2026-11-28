@@ -1,0 +1,339 @@
+{
+  "model_name": "ATLAS Two-Stage Learned Level-Distress & Geopolitical Conflict Risk Overlay",
+  "methodology": "Stage A fits an L2-regularized LogisticRegression on 2000-2024 WDI country-year observations to calibrate persistent structural level distress (preventing false risk collapse when delta_inflation_1y < 0). Stage B fits a non-negative Ridge regression on empirical maritime chokepoint trade share (IMF PortWatch), Caldara-Iacoviello (2022) GPR country sensitivity beta, UCDP/ACLED border conflict intensity, WDI food/energy import dependence, and log-scaled live NewsHeadline shock density.",
+  "stage_a_level_distress_logistic": {
+    "intercept": -2.97188,
+    "coefficients": {
+      "high_inflation_excess": 4.7643,
+      "multi_year_cpi_persistence": 0.07161,
+      "external_debt_solvency_stress": 1.62123,
+      "twin_deficit_interaction": -0.22814,
+      "reserve_coverage_shortfall": 2.28816,
+      "stagflation_drag": 2.15303
+    },
+    "panel_roc_auc": 0.8317,
+    "samples_fitted": 5227
+  },
+  "stage_b_geopolitical_corridor_ridge": {
+    "intercept": 0.0,
+    "coefficients": {
+      "maritime_chokepoint_trade_share": 0.10809,
+      "caldara_iacoviello_gpr_beta": 0.08197,
+      "active_border_conflict_intensity": 0.14208,
+      "food_energy_import_dependence": 0.03991,
+      "live_headline_corridor_shock_density": 0.04109
+    },
+    "calibration_r2": 0.9564,
+    "samples_fitted": 1040
+  },
+  "data_sources": [
+    "World Bank WDI Warehouse (2000-2024, 214 countries)",
+    "IMF Systemic Banking & Sovereign Crises Database (Laeven & Valencia 2020)",
+    "IMF PortWatch & UNCTAD Maritime Chokepoint Trade Dependency (Bab el-Mandeb/Suez & Strait of Hormuz)",
+    "Caldara & Iacoviello (2022, American Economic Review) Country Geopolitical Risk (GPR) Index",
+    "UCDP / ACLED Armed Conflict & Cross-Border War Intensity Dataset",
+    "ATLAS Real-Time NewsHeadline Stream (Stage 0 Relevance Gate + 384-d ATLAS-CrisisEmbed)"
+  ],
+  "top_20_country_audit_2024": [
+    {
+      "country": "LBN",
+      "raw_ml_probability_pct": 75.6,
+      "structural_macro_probability_pct": 78.0,
+      "live_geopolitical_boost_pct": 21.5,
+      "effective_realtime_risk_pct": 96.5,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.68,
+        "caldara_iacoviello_gpr_beta": 0.9,
+        "active_border_conflict_intensity": 0.88,
+        "food_energy_import_dependence": 0.25,
+        "live_headline_corridor_shock_density": 0.5667
+      }
+    },
+    {
+      "country": "PSE",
+      "raw_ml_probability_pct": 94.7,
+      "structural_macro_probability_pct": 94.7,
+      "live_geopolitical_boost_pct": 21.4,
+      "effective_realtime_risk_pct": 96.5,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.75,
+        "caldara_iacoviello_gpr_beta": 0.95,
+        "active_border_conflict_intensity": 0.99,
+        "food_energy_import_dependence": 0.8665,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "SSD",
+      "raw_ml_probability_pct": 88.1,
+      "structural_macro_probability_pct": 88.1,
+      "live_geopolitical_boost_pct": 18.1,
+      "effective_realtime_risk_pct": 96.5,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.7,
+        "caldara_iacoviello_gpr_beta": 0.82,
+        "active_border_conflict_intensity": 0.84,
+        "food_energy_import_dependence": 0.25,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "TUR",
+      "raw_ml_probability_pct": 48.0,
+      "structural_macro_probability_pct": 78.0,
+      "live_geopolitical_boost_pct": 16.2,
+      "effective_realtime_risk_pct": 94.2,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.58,
+        "caldara_iacoviello_gpr_beta": 0.75,
+        "active_border_conflict_intensity": 0.48,
+        "food_energy_import_dependence": 0.3094,
+        "live_headline_corridor_shock_density": 0.6398
+      }
+    },
+    {
+      "country": "HTI",
+      "raw_ml_probability_pct": 5.1,
+      "structural_macro_probability_pct": 75.9,
+      "live_geopolitical_boost_pct": 16.9,
+      "effective_realtime_risk_pct": 92.8,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.45,
+        "caldara_iacoviello_gpr_beta": 0.72,
+        "active_border_conflict_intensity": 0.85,
+        "food_energy_import_dependence": 0.2164,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "ARG",
+      "raw_ml_probability_pct": 61.8,
+      "structural_macro_probability_pct": 78.0,
+      "live_geopolitical_boost_pct": 9.6,
+      "effective_realtime_risk_pct": 87.6,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.3,
+        "caldara_iacoviello_gpr_beta": 0.58,
+        "active_border_conflict_intensity": 0.15,
+        "food_energy_import_dependence": 0.3508,
+        "live_headline_corridor_shock_density": 0.5218
+      }
+    },
+    {
+      "country": "NGA",
+      "raw_ml_probability_pct": 13.0,
+      "structural_macro_probability_pct": 69.2,
+      "live_geopolitical_boost_pct": 13.2,
+      "effective_realtime_risk_pct": 82.4,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.42,
+        "caldara_iacoviello_gpr_beta": 0.62,
+        "active_border_conflict_intensity": 0.52,
+        "food_energy_import_dependence": 0.2374,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "LAO",
+      "raw_ml_probability_pct": 81.6,
+      "structural_macro_probability_pct": 81.6,
+      "live_geopolitical_boost_pct": 0.0,
+      "effective_realtime_risk_pct": 81.6,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.12,
+        "caldara_iacoviello_gpr_beta": 0.2,
+        "active_border_conflict_intensity": 0.05,
+        "food_energy_import_dependence": 0.3584,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "DJI",
+      "raw_ml_probability_pct": 39.0,
+      "structural_macro_probability_pct": 58.4,
+      "live_geopolitical_boost_pct": 18.5,
+      "effective_realtime_risk_pct": 76.9,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.9,
+        "caldara_iacoviello_gpr_beta": 0.68,
+        "active_border_conflict_intensity": 0.45,
+        "food_energy_import_dependence": 0.3056,
+        "live_headline_corridor_shock_density": 0.2018
+      }
+    },
+    {
+      "country": "ZMB",
+      "raw_ml_probability_pct": 65.5,
+      "structural_macro_probability_pct": 65.5,
+      "live_geopolitical_boost_pct": 9.5,
+      "effective_realtime_risk_pct": 75.0,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.38,
+        "caldara_iacoviello_gpr_beta": 0.5,
+        "active_border_conflict_intensity": 0.2,
+        "food_energy_import_dependence": 0.403,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "MWI",
+      "raw_ml_probability_pct": 51.5,
+      "structural_macro_probability_pct": 61.1,
+      "live_geopolitical_boost_pct": 11.2,
+      "effective_realtime_risk_pct": 72.4,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.44,
+        "caldara_iacoviello_gpr_beta": 0.52,
+        "active_border_conflict_intensity": 0.22,
+        "food_energy_import_dependence": 0.6299,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "IRN",
+      "raw_ml_probability_pct": 14.3,
+      "structural_macro_probability_pct": 46.8,
+      "live_geopolitical_boost_pct": 25.1,
+      "effective_realtime_risk_pct": 71.9,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.86,
+        "caldara_iacoviello_gpr_beta": 0.91,
+        "active_border_conflict_intensity": 0.72,
+        "food_energy_import_dependence": 0.2318,
+        "live_headline_corridor_shock_density": 0.6398
+      }
+    },
+    {
+      "country": "EGY",
+      "raw_ml_probability_pct": 22.1,
+      "structural_macro_probability_pct": 46.7,
+      "live_geopolitical_boost_pct": 25.1,
+      "effective_realtime_risk_pct": 71.8,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.88,
+        "caldara_iacoviello_gpr_beta": 0.79,
+        "active_border_conflict_intensity": 0.62,
+        "food_energy_import_dependence": 0.4616,
+        "live_headline_corridor_shock_density": 0.9488
+      }
+    },
+    {
+      "country": "SDN",
+      "raw_ml_probability_pct": 41.7,
+      "structural_macro_probability_pct": 41.7,
+      "live_geopolitical_boost_pct": 27.0,
+      "effective_realtime_risk_pct": 68.7,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.74,
+        "caldara_iacoviello_gpr_beta": 0.85,
+        "active_border_conflict_intensity": 0.96,
+        "food_energy_import_dependence": 0.2076,
+        "live_headline_corridor_shock_density": 0.6398
+      }
+    },
+    {
+      "country": "MNG",
+      "raw_ml_probability_pct": 62.7,
+      "structural_macro_probability_pct": 62.7,
+      "live_geopolitical_boost_pct": 0.0,
+      "effective_realtime_risk_pct": 62.7,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.12,
+        "caldara_iacoviello_gpr_beta": 0.2,
+        "active_border_conflict_intensity": 0.05,
+        "food_energy_import_dependence": 0.5608,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "AGO",
+      "raw_ml_probability_pct": 14.1,
+      "structural_macro_probability_pct": 61.6,
+      "live_geopolitical_boost_pct": 0.0,
+      "effective_realtime_risk_pct": 61.6,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.12,
+        "caldara_iacoviello_gpr_beta": 0.2,
+        "active_border_conflict_intensity": 0.05,
+        "food_energy_import_dependence": 0.2017,
+        "live_headline_corridor_shock_density": 0.0505
+      }
+    },
+    {
+      "country": "SLE",
+      "raw_ml_probability_pct": 7.3,
+      "structural_macro_probability_pct": 60.9,
+      "live_geopolitical_boost_pct": 0.0,
+      "effective_realtime_risk_pct": 60.9,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.12,
+        "caldara_iacoviello_gpr_beta": 0.2,
+        "active_border_conflict_intensity": 0.05,
+        "food_energy_import_dependence": 0.832,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "ETH",
+      "raw_ml_probability_pct": 25.9,
+      "structural_macro_probability_pct": 35.5,
+      "live_geopolitical_boost_pct": 23.5,
+      "effective_realtime_risk_pct": 59.0,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.72,
+        "caldara_iacoviello_gpr_beta": 0.7,
+        "active_border_conflict_intensity": 0.66,
+        "food_energy_import_dependence": 0.4769,
+        "live_headline_corridor_shock_density": 0.5667
+      }
+    },
+    {
+      "country": "CYM",
+      "raw_ml_probability_pct": 58.0,
+      "structural_macro_probability_pct": 58.0,
+      "live_geopolitical_boost_pct": 0.0,
+      "effective_realtime_risk_pct": 58.0,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.12,
+        "caldara_iacoviello_gpr_beta": 0.2,
+        "active_border_conflict_intensity": 0.05,
+        "food_energy_import_dependence": 0.7063,
+        "live_headline_corridor_shock_density": 0.0
+      }
+    },
+    {
+      "country": "GHA",
+      "raw_ml_probability_pct": 5.0,
+      "structural_macro_probability_pct": 44.2,
+      "live_geopolitical_boost_pct": 12.0,
+      "effective_realtime_risk_pct": 56.2,
+      "risk_tier": "High",
+      "learned_feature_inputs": {
+        "maritime_chokepoint_trade_share": 0.4,
+        "caldara_iacoviello_gpr_beta": 0.54,
+        "active_border_conflict_intensity": 0.25,
+        "food_energy_import_dependence": 0.3307,
+        "live_headline_corridor_shock_density": 0.2018
+      }
+    }
+  ]
+}

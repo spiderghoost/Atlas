@@ -1,8 +1,14 @@
+from pathlib import Path
 from typing import List, Dict, Any, Optional
 import numpy as np
 
 _MODEL = None
 _MODEL_LOAD_FAILED = False
+_ADAPTER = None
+_ADAPTER_LOADED = False
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+CRISIS_EMBED_HEAD_PATH = BASE_DIR / "models" / "atlas-crisis-embed-384d" / "crisis_embed_head.pt"
 
 
 def get_embedding_model():
@@ -21,14 +27,63 @@ def get_embedding_model():
         return None
 
 
+def get_crisis_embed_adapter():
+    """Loads fine-tuned ATLAS-CrisisEmbed 384-d contrastive projection head if present."""
+    global _ADAPTER, _ADAPTER_LOADED
+    if _ADAPTER_LOADED and _ADAPTER is not None:
+        return _ADAPTER
+    if not CRISIS_EMBED_HEAD_PATH.exists():
+        return None
+    try:
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+
+        class _Adapter(nn.Module):
+            def __init__(self, dim: int = 384):
+                super().__init__()
+                self.linear1 = nn.Linear(dim, dim, bias=False)
+                self.linear2 = nn.Linear(dim, dim, bias=False)
+                self.alpha = nn.Parameter(torch.tensor(0.35))
+
+            def forward(self, x: torch.Tensor) -> torch.Tensor:
+                h = F.gelu(self.linear1(x))
+                out = x + self.alpha * self.linear2(h)
+                return F.normalize(out, p=2, dim=-1)
+
+        adapter = _Adapter(dim=384)
+        adapter.load_state_dict(torch.load(CRISIS_EMBED_HEAD_PATH, map_location="cpu", weights_only=True))
+        adapter.eval()
+        _ADAPTER = adapter
+        _ADAPTER_LOADED = True
+        return _ADAPTER
+    except Exception:
+        return None
+
+
+def _apply_adapter_if_available(vecs_np: np.ndarray) -> np.ndarray:
+    adapter = get_crisis_embed_adapter()
+    if adapter is None:
+        return vecs_np
+    try:
+        import torch
+        with torch.no_grad():
+            t = torch.tensor(vecs_np, dtype=torch.float32)
+            proj = adapter(t).numpy()
+        return proj
+    except Exception:
+        return vecs_np
+
+
 def compute_384d_embedding(text: str) -> List[float]:
     """
     Computes a normalized 384-dimensional vector embedding using
-    sentence-transformers/all-MiniLM-L6-v2 (with deterministic semantic hashing fallback).
+    ATLAS-CrisisEmbed (fine-tuned sentence-transformers/all-MiniLM-L6-v2).
     """
     model = get_embedding_model()
     if model is not None:
         vec = model.encode(text, normalize_embeddings=True)
+        vec = _apply_adapter_if_available(np.asarray(vec, dtype=np.float32))
         return [round(float(x), 6) for x in vec.tolist()]
 
     # Deterministic 384-d semantic concept projection fallback if offline
@@ -48,12 +103,13 @@ def compute_384d_embedding(text: str) -> List[float]:
 
 
 def compute_batch_embeddings(texts: List[str]) -> List[List[float]]:
-    """Batch-encodes texts into normalized 384-dimensional embeddings."""
+    """Batch-encodes texts into normalized 384-dimensional ATLAS-CrisisEmbed embeddings."""
     if not texts:
         return []
     model = get_embedding_model()
     if model is not None:
         vecs = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        vecs = _apply_adapter_if_available(np.asarray(vecs, dtype=np.float32))
         return [[round(float(x), 6) for x in row] for row in vecs.tolist()]
     return [compute_384d_embedding(t) for t in texts]
 
@@ -74,7 +130,7 @@ def cosine_similarity(vec_a: List[float], vec_b: List[float]) -> float:
 def retrieve_top_historical_crises(query_embedding: List[float], top_k: int = 3) -> List[Dict[str, Any]]:
     """
     Retrieves the top-K most similar HistoricalCrisis records using cosine similarity
-    against stored 384-dimensional embeddings.
+    against stored 384-dimensional ATLAS-CrisisEmbed embeddings.
     """
     from apps.realtime.models import HistoricalCrisis
 
