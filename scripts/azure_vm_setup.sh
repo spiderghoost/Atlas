@@ -181,7 +181,7 @@ sudo systemctl enable --now atlas-llm.service atlas-web.service caddy.service
 sudo systemctl restart caddy.service
 
 # Schedule live news + market sync every 6 hours
-(crontab -l 2>/dev/null | grep -v "ingest_realtime"; echo "0 */6 * * * cd ${APP_DIR} && ${APP_DIR}/.venv/bin/python manage.py ingest_realtime >> ${APP_DIR}/logs/cron_sync.log 2>&1") | crontab -
+({ crontab -l 2>/dev/null || true; } | grep -v "ingest_realtime" || true; echo "0 */6 * * * cd ${APP_DIR} && ${APP_DIR}/.venv/bin/python manage.py ingest_realtime >> ${APP_DIR}/logs/cron_sync.log 2>&1") | crontab -
 
 echo ""
 echo "=============================================================="

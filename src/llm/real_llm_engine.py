@@ -59,18 +59,19 @@ def _find_llama_server_bin() -> Optional[Path]:
 def _ensure_local_llama_server() -> bool:
     """
     Ensures the local llama.cpp HTTP server serving Qwen2.5-1.5B-Instruct GGUF
-    is running on localhost:11435 (Windows .exe or Linux binary in Docker/HF Spaces).
+    is running on localhost:11435 (Windows .exe or Linux binary in Docker/Azure systemd).
     """
     global _LLAMA_PROC, _LLAMA_FAILED
-    if _LLAMA_FAILED or os.getenv("ATLAS_SKIP_LOCAL_LLM_SPAWN") == "1":
-        return False
-    # Fast check if already serving (even across Django reloads or tunneled GPU)
+    # Fast check if already serving (e.g. systemd atlas-llm.service, Docker, or tunneled GPU)
     try:
         r = requests.get(f"{LLAMA_SERVER_URL}/health", timeout=0.6)
         if r.status_code == 200:
             return True
     except Exception:
         pass
+
+    if _LLAMA_FAILED or os.getenv("ATLAS_SKIP_LOCAL_LLM_SPAWN") == "1":
+        return False
 
     llama_bin = _find_llama_server_bin()
     if not llama_bin or not GGUF_PATH.exists() or GGUF_PATH.stat().st_size < 400_000_000:
