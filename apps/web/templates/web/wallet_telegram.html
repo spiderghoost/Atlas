@@ -1,0 +1,241 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Telegram Wallet Bot Hub{% endblock %}
+{% block extra_head %}
+<style>
+  .tg-hero {
+    background: linear-gradient(135deg, #0A2540 0%, #10426D 60%, #1B6CA8 100%);
+    color: #F0F9FF; border-radius: 22px; padding: 24px 28px; margin-bottom: 22px;
+    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 20px 44px rgba(10,37,64,0.16);
+  }
+  .tg-connect-strip {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px;
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px; padding: 16px; margin-top: 16px; backdrop-filter: blur(14px);
+  }
+  @media (max-width: 900px) { .tg-connect-strip { grid-template-columns: 1fr; } }
+  .chat-stream {
+    height: 360px; overflow-y: auto; background: #F1F5F9; border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 0.87rem; white-space: pre-line; line-height: 1.5; }
+  .bubble.user { align-self: flex-end; background: #10426D; color: #FFFFFF; border-bottom-right-radius: 4px; }
+  .bubble.bot { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--hairline); color: var(--ink); border-bottom-left-radius: 4px; }
+  .bubble-meta { font-size: 0.68rem; color: var(--ink-muted); margin-top: 4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <!-- Distinct Telegram Messaging Hub Hero + Real Telegram Account Linking -->
+  <section class="tg-hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">TELEGRAM MESSAGING HUB · FR-11</div>
+        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.9rem;letter-spacing:-0.03em;">Telegram Wallet Bot &amp; Live Account Sync</h1>
+        <p style="margin:6px 0 0;color:#BAE6FD;max-width:680px;font-size:0.9rem;">
+          Link your real Telegram account to chat with ATLAS directly inside Telegram, log everyday expenses in Arabic or English by typing naturally (only real spending amounts are logged), and track your shared family wallet in real time.
+        </p>
+      </div>
+      <span class="pill" id="tg-llm-badge" style="background:rgba(255,255,255,0.14);color:#FFFFFF;">Local Neural LLM</span>
+    </div>
+
+    <!-- Real Telegram Account Linking Panel -->
+    <div class="tg-connect-strip">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:0.9rem;">1. Link Your Real Telegram Account</strong>
+          <span class="pill pill-amber" id="tg-link-status">Not Linked Yet</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="tg-username-in" placeholder="@your_telegram_username" style="flex:1;min-width:180px;background:rgba(255,255,255,0.92);color:#0E1116;" />
+          <button class="btn-glass-on-dark btn-sm" onclick="TG.saveUsername()">Save Account</button>
+          <a id="tg-open-app-btn" href="https://t.me/ATLAS_WalletBot" target="_blank" class="btn-glass btn-sm" style="color:#0A2540;font-weight:700;">Open in Telegram</a>
+        </div>
+        <div style="font-size:0.76rem;color:#BAE6FD;margin-top:8px;">
+          One-click link command: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — tapping Open in Telegram binds your real chat automatically.
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <strong style="font-size:0.86rem;">2. Live @BotFather Token (Optional)</strong>
+          <span class="pill" id="tg-bot-cfg-pill" style="background:rgba(255,255,255,0.14);color:#E0F2FE;font-size:0.7rem;">Web Sync Active</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token (123456:ABC...)" style="flex:1;background:rgba(255,255,255,0.92);color:#0E1116;font-size:0.8rem;" />
+          <button class="btn-glass-on-dark btn-sm" onclick="TG.saveBotToken()">Connect Bot</button>
+        </div>
+        <div style="font-size:0.74rem;color:#BAE6FD;margin-top:6px;">
+          Create a free bot with <strong>@BotFather</strong> on Telegram, paste its token here, then run <code>python manage.py run_telegram_bot</code> to reply live inside Telegram.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <div>
+          <h3 class="studio-card-title">Live Wallet Bot Chat</h3>
+          <p class="muted" style="margin:2px 0 0;font-size:0.78rem;">Say hello, ask about your balance, or log an expense like "paid 420 chicken" — powered by our real LLM.</p>
+        </div>
+        <span class="pill pill-blue">Synced to SQLite</span>
+      </div>
+      <div class="chat-stream" id="tg-box">
+        <div class="bubble bot">Welcome to ATLAS Wallet Bot. Chat naturally in Arabic or English, ask about your remaining budget, log an expense (e.g. "دفعت ٤٢٠ جنيه فراخ" or "spent 350 on petrol"), or use /balance, /report, /brief.</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;">
+        <input id="tg-in" placeholder="Chat naturally, type an expense, or /balance..." onkeydown="if(event.key==='Enter')TG.send(false)" />
+        <span class="ai-btn-wrapper" data-no-i18n="1">
+          <button type="button" class="ai-btn ai-btn-sm" id="tg-send-btn" onclick="TG.send(false)"
+            data-en-idle="Ask Bot" data-en-busy="Thinking" data-ar-idle="إرسال" data-ar-busy="جاري الرد" data-no-i18n="1">
+            <svg class="ai-btn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+            </svg>
+            <span class="txt-wrapper">
+              <span class="txt-sizer">Thinking</span>
+              <span class="txt-1"><span class="ai-btn-letter">A</span><span class="ai-btn-letter">s</span><span class="ai-btn-letter">k</span><span class="ai-btn-letter is-space">&nbsp;</span><span class="ai-btn-letter">B</span><span class="ai-btn-letter">o</span><span class="ai-btn-letter">t</span></span>
+              <span class="txt-2"><span class="ai-btn-letter">T</span><span class="ai-btn-letter">h</span><span class="ai-btn-letter">i</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">k</span><span class="ai-btn-letter">i</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">g</span></span>
+            </span>
+          </button>
+        </span>
+        <button class="btn-glass btn-sm" data-min-ms="100" onclick="TG.send(true)">Voice Note</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn-glass btn-sm" onclick="TG.quick('Hi, how much budget do I have left this month?')">Check My Balance</button>
+        <button class="btn-glass btn-sm" onclick="TG.quick('دفعت ٤٢٠ جنيه فراخ وبيض')">Log 420 Poultry</button>
+        <button class="btn-glass btn-sm" onclick="TG.quick('صبيت بنزين 92 ب 350 جنيه')">Log 350 Petrol</button>
+        <button class="btn-glass btn-sm" onclick="TG.quick('/report')">/report</button>
+      </div>
+    </div>
+
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <div>
+          <h3 class="studio-card-title">Recent Logged Expenses</h3>
+          <p class="muted" style="margin:2px 0 0;font-size:0.78rem;">Only genuine expense messages are recorded here — casual chats never add fake entries.</p>
+        </div>
+      </div>
+      <div class="grid-3" id="exp-totals" style="gap:10px;margin-bottom:14px;"></div>
+      <div class="table-wrap" style="max-height:330px;overflow-y:auto;">
+        <table class="studio-table">
+          <thead><tr><th>Member</th><th>Category</th><th>Amount</th><th>Channel</th><th></th></tr></thead>
+          <tbody id="exp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const TG = {
+  history: [],
+  async init() {
+    await ATLAS_CORE.bootShared();
+    this.syncProfileUI();
+    this.loadExpenses();
+    try {
+      const st = await ATLAS_CORE.api("/ai/status");
+      document.getElementById("tg-llm-badge").textContent = st.label || "Local Neural LLM";
+    } catch (e) {}
+  },
+  syncProfileUI() {
+    const p = ATLAS_CORE.session?.profile;
+    if (!p) return;
+    if (p.telegram_username) document.getElementById("tg-username-in").value = "@" + p.telegram_username;
+    const code = p.telegram_link_code || "ATLAS-LINK";
+    document.getElementById("tg-start-cmd").textContent = `/start ${code}`;
+    document.getElementById("tg-open-app-btn").href = p.telegram_deep_link || `https://t.me/${p.telegram_bot_username || "ATLAS_WalletBot"}?start=${code}`;
+    const st = document.getElementById("tg-link-status");
+    if (p.telegram_connected) {
+      st.textContent = "Linked Live";
+      st.className = "pill pill-green";
+    } else if (p.telegram_username) {
+      st.textContent = "@" + p.telegram_username + " Saved";
+      st.className = "pill pill-blue";
+    }
+    const cfg = document.getElementById("tg-bot-cfg-pill");
+    if (p.telegram_bot_configured) {
+      cfg.textContent = "@" + p.telegram_bot_username + " Ready";
+      cfg.style.background = "rgba(16,185,129,0.28)";
+    }
+  },
+  async saveUsername() {
+    const raw = (document.getElementById("tg-username-in").value || "").trim();
+    if (!raw) { ATLAS_CORE.toast("Enter your Telegram @username first."); return; }
+    try {
+      const r = await ATLAS_CORE.api("/auth/telegram/connect", { method: "POST", body: JSON.stringify({ telegram_username: raw }) });
+      document.getElementById("tg-open-app-btn").href = r.deep_link;
+      document.getElementById("tg-start-cmd").textContent = r.command_to_send;
+      document.getElementById("tg-link-status").textContent = "@" + r.telegram_username + " Saved";
+      document.getElementById("tg-link-status").className = "pill pill-green";
+      ATLAS_CORE.toast("Telegram username saved. Click 'Open in Telegram' to bind your chat.");
+    } catch (e) {}
+  },
+  async saveBotToken() {
+    const tok = (document.getElementById("tg-bot-token").value || "").trim();
+    if (!tok) return;
+    try {
+      const r = await ATLAS_CORE.api("/auth/telegram/config-bot", { method: "POST", body: JSON.stringify({ bot_token: tok }) });
+      document.getElementById("tg-bot-token").value = "";
+      ATLAS_CORE.toast(`Connected @${r.bot_username}! Run 'python manage.py run_telegram_bot' to listen live.`);
+      await ATLAS_CORE.refreshSession();
+      this.syncProfileUI();
+    } catch (e) {}
+  },
+  quick(m) { document.getElementById("tg-in").value = m; this.send(false); },
+  async send(voice) {
+    const inp = document.getElementById("tg-in");
+    const btn = document.getElementById("tg-send-btn");
+    let msg = inp.value.trim();
+    if (voice && !msg) msg = "رسالة صوتية: اشتريت خضار ب 180 جنيه";
+    if (!msg) return;
+    const box = document.getElementById("tg-box");
+    box.innerHTML += `<div class="bubble user">${msg}</div>`;
+    inp.value = "";
+    const thinkingId = "tg-wait-" + Date.now();
+    box.innerHTML += `<div class="bubble bot muted" id="${thinkingId}">${ATLAS_CORE.lang === "ar" ? "جاري التفكير..." : "Thinking..."}</div>`;
+    box.scrollTop = box.scrollHeight;
+    ATLAS_CORE.setAiBtnLoading(btn, true);
+    try {
+      const r = await ATLAS_CORE.api("/bot/telegram/simulate", {
+        method: "POST",
+        body: JSON.stringify({ message: msg, is_voice_note: voice, lang: ATLAS_CORE.lang, history: this.history.slice(-6) }),
+      });
+      const reply = ATLAS_CORE.lang === "ar" ? r.reply_ar : r.reply_en;
+      const badge = r.logged_expense ? `Logged ${r.logged_expense.amount} ${r.logged_expense.currency} (${r.logged_expense.category})` : (r.provider || "ATLAS Bot");
+      document.getElementById(thinkingId).outerHTML = `<div class="bubble bot">${reply}<div class="bubble-meta">${badge}</div></div>`;
+      this.history.push({ role: "user", content: msg }, { role: "assistant", content: reply });
+      box.scrollTop = box.scrollHeight;
+      if (r.logged_expense) this.loadExpenses();
+    } catch (e) {
+      document.getElementById(thinkingId).outerHTML = `<div class="bubble bot">Sign in (Switch Role -> Citizen) to connect your personal wallet.</div>`;
+    } finally {
+      ATLAS_CORE.setAiBtnLoading(btn, false);
+    }
+  },
+  async loadExpenses() {
+    try {
+      const d = await ATLAS_CORE.api("/personal/expenses");
+      document.getElementById("exp-totals").innerHTML = Object.entries(d.totals || {}).map(([k, v]) => `<div style="padding:10px;background:var(--studio-surface-soft);border-radius:10px;"><div class="muted" style="font-size:0.74rem;">${k}</div><strong>${Math.round(v)} ${d.currency || "EGP"}</strong></div>`).join("");
+      document.getElementById("exp-tbody").innerHTML = (d.expenses || []).map((e) => `<tr>
+        <td>${e.member_name}</td>
+        <td><span class="pill pill-blue">${e.category}</span></td>
+        <td><strong>${e.amount} ${e.currency}</strong></td>
+        <td class="muted">${e.source_channel}</td>
+        <td><button class="btn-glass btn-sm" style="padding:2px 8px;font-size:0.72rem;" onclick="TG.delExp(${e.id})" title="Delete">×</button></td>
+      </tr>`).join("") || `<tr><td colspan="5" class="muted">No expenses logged yet.</td></tr>`;
+      if (ATLAS_CORE.lang === "ar" && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+    } catch (e) {}
+  },
+  async delExp(id) {
+    await ATLAS_CORE.api(`/personal/expenses/${id}`, { method: "DELETE" });
+    this.loadExpenses();
+  },
+};
+document.addEventListener("DOMContentLoaded", () => TG.init());
+window.addEventListener("atlas:lang", () => TG.loadExpenses());
+</script>
+{% endblock %}

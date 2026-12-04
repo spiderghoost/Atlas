@@ -1,0 +1,266 @@
+/**
+ * ATLAS Core Shared Frontend Module (Zero-Emoji, Bilingual AR/EN, Auth/RBAC, Live Bar)
+ */
+(function () {
+  const MS = (window.ATLAS_CONFIG && window.ATLAS_CONFIG.active_milestone) || 100;
+
+  const ICONS = {
+    overview: '<svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    globe: '<svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    news: '<svg class="svg-ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
+    market: '<svg class="svg-ic" viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M6 6L5 3H2"/></svg>',
+    analytics: '<svg class="svg-ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-7"/></svg>',
+    wallet: '<svg class="svg-ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M16 12h4"/><circle cx="16" cy="12" r="1"/></svg>',
+    lab: '<svg class="svg-ic" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>',
+    trust: '<svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+    admin: '<svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  };
+
+  const CORE = {
+    ms: MS,
+    lang: localStorage.getItem("atlas_lang") || "en",
+    token: localStorage.getItem("atlas_token") || "",
+    session: { authenticated: false, user: null, profile: null },
+    icons: ICONS,
+
+    async api(path, opts = {}) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      if (this.token) headers["Authorization"] = "Bearer " + this.token;
+      const csrf = document.cookie.match(/csrftoken=([^;]+)/);
+      if (csrf && opts.method && opts.method !== "GET") headers["X-CSRFToken"] = csrf[1];
+      const res = await fetch("/api" + path, Object.assign({ credentials: "same-origin" }, opts, { headers }));
+      const txt = await res.text();
+      let data = {};
+      try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { raw: txt }; }
+      if (!res.ok) {
+        const msg = data.detail || data.error || `HTTP ${res.status}`;
+        this.toast(msg);
+        throw new Error(msg);
+      }
+      return data;
+    },
+
+    toast(msg) {
+      const el = document.getElementById("atlas-toast");
+      if (!el) return;
+      const displayMsg = (this.lang === "ar" && window.ATLAS_I18N_ENGINE)
+        ? window.ATLAS_I18N_ENGINE.translateString(String(msg))
+        : String(msg);
+      el.textContent = displayMsg;
+      el.style.display = "block";
+      clearTimeout(this._t);
+      this._t = setTimeout(() => { el.style.display = "none"; }, 3400);
+    },
+
+    openModal(id) { document.getElementById(id)?.classList.add("open"); },
+    closeModal(id) { document.getElementById(id)?.classList.remove("open"); },
+
+    applyLang(lang) {
+      this.lang = lang || this.lang;
+      localStorage.setItem("atlas_lang", this.lang);
+      document.documentElement.lang = this.lang;
+      document.documentElement.dir = this.lang === "ar" ? "rtl" : "ltr";
+      const lbl = document.getElementById("lang-label");
+      if (lbl) lbl.textContent = this.lang === "ar" ? "English" : "العربية";
+      if (window.ATLAS_I18N_ENGINE) {
+        window.ATLAS_I18N_ENGINE.startObserver();
+        window.ATLAS_I18N_ENGINE.translateDOM(this.lang);
+      }
+      this.syncAiButtonsLang(this.lang);
+      this.loadLiveBar().catch(() => {});
+      window.dispatchEvent(new CustomEvent("atlas:lang", { detail: this.lang }));
+    },
+
+    aiBtnMarkup(opts) {
+      const idAttr = opts.id ? `id="${opts.id}"` : "";
+      const smCls = opts.sm ? " ai-btn-sm" : "";
+      const onclickAttr = opts.onclick ? `onclick="${opts.onclick}"` : "";
+      const enIdle = opts.enIdle || "Generate";
+      const enBusy = opts.enBusy || "Generating";
+      const arIdle = opts.arIdle || "توليد";
+      const arBusy = opts.arBusy || "جاري التوليد";
+      const ar = this.lang === "ar";
+      const toLetters = (txt) => txt.split("").map((ch) =>
+        ch === " " ? `<span class="ai-btn-letter is-space">&nbsp;</span>` : `<span class="ai-btn-letter">${ch}</span>`
+      ).join("");
+      const t1 = ar ? `<span class="ai-btn-word">${arIdle}</span>` : toLetters(enIdle);
+      const t2 = ar ? `<span class="ai-btn-word">${arBusy}</span>` : toLetters(enBusy);
+      const longest = ar
+        ? (arBusy.length >= arIdle.length ? arBusy : arIdle)
+        : (enBusy.length >= enIdle.length ? enBusy : enIdle);
+      return `<span class="ai-btn-wrapper" data-no-i18n="1"${opts.wrapStyle ? ` style="${opts.wrapStyle}"` : ""}>
+        <button type="button" ${idAttr} class="ai-btn${smCls}" ${onclickAttr}
+          data-en-idle="${enIdle}" data-en-busy="${enBusy}" data-ar-idle="${arIdle}" data-ar-busy="${arBusy}" data-no-i18n="1">
+          <svg class="ai-btn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+          </svg>
+          <span class="txt-wrapper">
+            <span class="txt-sizer">${longest}</span>
+            <span class="txt-1">${t1}</span>
+            <span class="txt-2">${t2}</span>
+          </span>
+        </button>
+      </span>`;
+    },
+
+    syncAiButtonsLang(lang) {
+      const ar = (lang || this.lang) === "ar";
+      const toLetters = (txt) => txt.split("").map((ch) =>
+        ch === " " ? `<span class="ai-btn-letter is-space">&nbsp;</span>` : `<span class="ai-btn-letter">${ch}</span>`
+      ).join("");
+      document.querySelectorAll("button.ai-btn[data-en-idle]").forEach((btn) => {
+        const enIdle = btn.dataset.enIdle || "Generate";
+        const enBusy = btn.dataset.enBusy || "Generating";
+        const arIdle = btn.dataset.arIdle || "توليد";
+        const arBusy = btn.dataset.arBusy || "جاري التوليد";
+        const t1El = btn.querySelector(".txt-1");
+        const t2El = btn.querySelector(".txt-2");
+        const szEl = btn.querySelector(".txt-sizer");
+        if (t1El) t1El.innerHTML = ar ? `<span class="ai-btn-word">${arIdle}</span>` : toLetters(enIdle);
+        if (t2El) t2El.innerHTML = ar ? `<span class="ai-btn-word">${arBusy}</span>` : toLetters(enBusy);
+        if (szEl) {
+          szEl.textContent = ar
+            ? (arBusy.length >= arIdle.length ? arBusy : arIdle)
+            : (enBusy.length >= enIdle.length ? enBusy : enIdle);
+        }
+      });
+    },
+
+    setAiBtnLoading(btnOrId, loading) {
+      const el = typeof btnOrId === "string" ? document.getElementById(btnOrId) : btnOrId;
+      if (!el) return;
+      el.classList.toggle("is-loading", !!loading);
+      el.disabled = !!loading;
+    },
+
+    toggleLang() {
+      this.applyLang(this.lang === "en" ? "ar" : "en");
+      if (this.session.authenticated) {
+        this.api("/auth/profile", { method: "PATCH", body: JSON.stringify({ preferred_lang: this.lang }) }).catch(() => {});
+      }
+    },
+
+    toggleLargeText() {
+      document.body.classList.toggle("large-text");
+      localStorage.setItem("atlas_large_text", document.body.classList.contains("large-text") ? "1" : "0");
+    },
+
+    applyMilestoneGating() {
+      document.querySelectorAll("[data-min-ms]").forEach((el) => {
+        const req = parseInt(el.getAttribute("data-min-ms") || "60", 10);
+        if (MS < req) el.style.display = "none";
+      });
+    },
+
+    async refreshSession() {
+      try {
+        this.session = await this.api("/auth/me");
+      } catch (e) {
+        this.session = { authenticated: false, user: null, profile: null };
+      }
+      this.renderUserChrome();
+      return this.session;
+    },
+
+    renderUserChrome() {
+      const u = this.session?.user;
+      const role = u?.role || "visitor";
+      const nameEl = document.getElementById("side-user-name");
+      const roleEl = document.getElementById("side-user-role");
+      const avEl = document.getElementById("side-user-avatar");
+      if (nameEl) nameEl.textContent = u ? u.full_name : "Guest Visitor";
+      if (roleEl) roleEl.textContent = u ? role.toUpperCase() : "NOT SIGNED IN";
+      if (avEl) avEl.textContent = u ? (u.full_name || "A").slice(0, 2).toUpperCase() : "AT";
+
+      const adminLink = document.getElementById("side-link-admin");
+      if (adminLink) {
+        adminLink.style.display = MS >= 80 && role === "admin" ? "flex" : "none";
+      }
+    },
+
+    async loadLiveBar() {
+      const fxEl = document.getElementById("lb-fx");
+      if (!fxEl) return;
+      const iso = this.session?.profile?.country_iso3 || "EGY";
+      const city = this.session?.profile?.city || "Cairo";
+      try {
+        const d = await this.api(`/realtime/live-bar?country_iso3=${iso}&city=${encodeURIComponent(city)}`);
+        document.getElementById("lb-country").textContent = `${d.country_iso3} · ${d.city}`;
+        fxEl.textContent = `${d.fx_pair} ${d.fx_rate}`;
+        document.getElementById("lb-gold").textContent = `21K ${d.gold_21k_gram} ${d.currency}/g`;
+        document.getElementById("lb-oil").textContent = `Brent $${d.brent_oil_usd}`;
+        const w = document.getElementById("lb-weather");
+        if (w) w.textContent = `${d.weather.temperature_c}°C · ${this.lang === "ar" ? d.weather.wallet_hint_ar : d.weather.wallet_hint_en}`;
+      } catch (e) {}
+    },
+
+    async demoLogin(role, redirectTo) {
+      const d = await this.api("/auth/demo-login", { method: "POST", body: JSON.stringify({ role }) });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      this.toast(`Signed in as ${d.user.full_name} (${d.user.role.toUpperCase()})`);
+      if (redirectTo) window.location.href = redirectTo;
+    },
+
+    async login(username, password, redirectTo) {
+      const d = await this.api("/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      if (redirectTo) window.location.href = redirectTo;
+      return d;
+    },
+
+    async register(payload, redirectTo) {
+      const d = await this.api("/auth/register", { method: "POST", body: JSON.stringify(payload) });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      if (redirectTo) window.location.href = redirectTo;
+      return d;
+    },
+
+    async startGuest(payload, redirectTo) {
+      const d = await this.api("/auth/guest", { method: "POST", body: JSON.stringify(payload) });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      if (redirectTo) window.location.href = redirectTo;
+      return d;
+    },
+
+    async logout() {
+      await this.api("/auth/logout", { method: "POST" }).catch(() => {});
+      this.token = "";
+      localStorage.removeItem("atlas_token");
+      window.location.href = "/";
+    },
+
+    async deleteMyData() {
+      if (!confirm("Permanently delete all your household, expense, and session data (NFR-03)?")) return;
+      await this.api("/auth/delete-my-data", { method: "DELETE" });
+      this.token = "";
+      localStorage.removeItem("atlas_token");
+      this.toast("All personal data deleted.");
+      setTimeout(() => { window.location.href = "/"; }, 900);
+    },
+
+    async bootShared() {
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+      if (localStorage.getItem("atlas_large_text") === "1") document.body.classList.add("large-text");
+      const urlLang = new URLSearchParams(location.search).get("lang");
+      if (urlLang === "ar" || urlLang === "en") this.lang = urlLang;
+      this.applyLang(this.lang);
+      this.applyMilestoneGating();
+      await this.refreshSession();
+      this.loadLiveBar();
+    },
+  };
+
+  window.ATLAS_CORE = CORE;
+})();

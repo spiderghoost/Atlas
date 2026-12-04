@@ -1,0 +1,387 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — PocketRipple News Reels{% endblock %}
+{% block extra_head %}
+<style>
+  .reels-shell {
+    position: relative; height: calc(100vh - 64px); background: #0B0E14;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .reels-topbar {
+    position: absolute; top: 16px; left: 24px; right: 24px; z-index: 25;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .reels-topbar > * { pointer-events: auto; }
+  .reels-scroller {
+    flex: 1; height: 100%; overflow-y: scroll;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth;
+    padding: 0 20px;
+  }
+  .reels-scroller::-webkit-scrollbar { width: 0; }
+  .reel-slide {
+    height: calc(100vh - 64px); min-height: 580px;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; align-items: center; justify-content: center;
+    padding: 72px 0 24px; position: relative;
+  }
+  .reel-frame {
+    position: relative; width: 100%; max-width: 560px; height: 100%; max-height: 820px;
+    border-radius: 28px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.65);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    padding: 24px 82px 24px 26px; color: #F8FAFC;
+  }
+  .reel-lower {
+    position: relative; z-index: 2;
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    overflow: hidden;
+  }
+  .reel-body-scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(125,211,252,0.55) rgba(255,255,255,0.06);
+    touch-action: pan-y;
+  }
+  .reel-body-scroll::-webkit-scrollbar,
+  .reel-ai-scroll::-webkit-scrollbar { width: 6px; }
+  .reel-body-scroll::-webkit-scrollbar-track,
+  .reel-ai-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); border-radius: 999px; }
+  .reel-body-scroll::-webkit-scrollbar-thumb,
+  .reel-ai-scroll::-webkit-scrollbar-thumb { background: rgba(125,211,252,0.55); border-radius: 999px; }
+  .reel-ai-box {
+    margin-top: 10px;
+    background: rgba(14, 30, 48, 0.82);
+    border: 1px solid rgba(125, 211, 252, 0.38);
+    backdrop-filter: blur(18px);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .reel-ai-scroll {
+    max-height: 195px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 6px;
+    margin-top: 6px;
+    color: #F8FAFC;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre-line;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(125,211,252,0.72) rgba(255,255,255,0.08);
+    touch-action: pan-y;
+  }
+  .reel-bg-energy { background: radial-gradient(circle at 80% 18%, rgba(228,99,74,0.42), transparent 52%), linear-gradient(165deg, #161820 0%, #090B10 100%); }
+  .reel-bg-food { background: radial-gradient(circle at 80% 18%, rgba(217,130,43,0.40), transparent 52%), linear-gradient(165deg, #171A1E 0%, #0A0D12 100%); }
+  .reel-bg-trade { background: radial-gradient(circle at 80% 18%, rgba(0,149,217,0.44), transparent 52%), linear-gradient(165deg, #0D1926 0%, #070A10 100%); }
+  .reel-bg-monetary { background: radial-gradient(circle at 80% 18%, rgba(29,143,154,0.42), transparent 52%), linear-gradient(165deg, #101C22 0%, #080B10 100%); }
+
+  /* Abstract liquid metallic sheen inside reel card */
+  .reel-orb {
+    position: absolute; top: -60px; right: -40px; width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.22), rgba(255,255,255,0.03) 55%, transparent 72%);
+    filter: blur(2px); pointer-events: none;
+  }
+
+  /* TikTok-style Right Floating Vertical iOS Glass Action Rail */
+  .reel-rail {
+    position: absolute; right: 16px; bottom: 28px; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .glass-orb-btn {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28);
+    background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.08) 100%);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 26px rgba(0,0,0,0.4);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .glass-orb-btn:hover { transform: scale(1.08); background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.14) 100%); }
+  .rail-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: #CBD5E1; font-weight: 600; }
+
+  .reel-slide-tabs {
+    display: inline-flex; gap: 5px; padding: 4px; border-radius: 999px;
+    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(18px); margin-bottom: 14px;
+  }
+  .reel-stab {
+    border: none; background: transparent; color: #CBD5E1; font-size: 0.74rem; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .reel-stab.active { background: rgba(255,255,255,0.92); color: #0B0E14; }
+  .reel-impact-box {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(16px); border-radius: 16px; padding: 14px 16px; margin-top: 14px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reels-shell">
+  <div class="reels-topbar">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn-glass-on-dark btn-sm" onclick="REELS.filter('all')">All Reels</button>
+      <button class="btn-glass-on-dark btn-sm" onclick="REELS.filter('Trade')">Shipping</button>
+      <button class="btn-glass-on-dark btn-sm" onclick="REELS.filter('Energy')">Energy</button>
+      <button class="btn-glass-on-dark btn-sm" onclick="REELS.filter('Food')">Food &amp; Grain</button>
+      <button class="btn-glass-on-dark btn-sm" onclick="REELS.filter('Monetary')">FX &amp; Gold</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="neon-glass-btn neon-blue neon-sm" data-min-ms="80"><button type="button" onclick="REELS.openBrief()">Daily Wallet Brief</button></span>
+      <span class="btn-glass-on-dark btn-sm" id="reels-counter">1 / --</span>
+    </div>
+  </div>
+
+  <div class="reels-scroller" id="reels-scroller"></div>
+</div>
+
+<!-- FR-05 Daily Brief Glass Modal -->
+<div class="modal-backdrop" id="modal-brief">
+  <div class="modal-glass">
+    <div class="studio-card-head">
+      <h3 class="studio-card-title">Daily Wallet Brief (FR-05)</h3>
+      <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-brief')">Close</button>
+    </div>
+    <div id="brief-modal-body" style="white-space:pre-line;font-size:0.93rem;line-height:1.65;">Loading morning brief...</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const REELS = {
+  cards: [],
+  activeSlideByCard: {},
+  async init(cat = "all") {
+    const data = await ATLAS_CORE.api(`/realtime/feed?category=${encodeURIComponent(cat)}&limit=24`);
+    this.cards = data.cards || [];
+    this.render();
+  },
+  filter(cat) { this.init(cat); },
+  bgClass(cat) {
+    const c = (cat || "").toLowerCase();
+    if (c.includes("energy") || c.includes("oil")) return "reel-bg-energy";
+    if (c.includes("food") || c.includes("grain")) return "reel-bg-food";
+    if (c.includes("monetary") || c.includes("fx") || c.includes("gold")) return "reel-bg-monetary";
+    return "reel-bg-trade";
+  },
+  aiExplanations: {},
+  trapScroll(e, el) {
+    if (!el) return;
+    if (el.scrollHeight > el.clientHeight + 2) {
+      e.stopPropagation();
+    }
+  },
+  closeAiBox(idx) {
+    const box = document.getElementById(`reel-ai-exp-${idx}`);
+    if (box) box.style.display = "none";
+  },
+  async explainWithAI(idx) {
+    const c = this.cards[idx];
+    if (!c) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const box = document.getElementById(`reel-ai-exp-${idx}`);
+    const bodyEl = document.getElementById(`reel-ai-body-${idx}`);
+    const btn = document.getElementById(`reel-ai-btn-${idx}`);
+    ATLAS_CORE.setAiBtnLoading(btn, true);
+    if (box) {
+      box.style.display = "block";
+      if (bodyEl) {
+        bodyEl.textContent = ar ? "جاري تحليل أثر هذا الخبر على ميزانيتك بالذكاء الاصطناعي..." : "ATLAS AI is reading this headline and checking your household profile...";
+      }
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    try {
+      const r = await ATLAS_CORE.api(`/realtime/reel/${c.id}/explain`, {
+        method: "POST",
+        body: JSON.stringify({ lang: ATLAS_CORE.lang }),
+      });
+      this.aiExplanations[c.id] = r;
+      if (box) {
+        box.innerHTML = this.renderAiInner(c, r, idx);
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } catch (e) {
+      if (bodyEl) bodyEl.textContent = ar ? "تعذر تحميل الشرح بالذكاء حالياً." : "Could not load AI explanation right now.";
+    } finally {
+      ATLAS_CORE.setAiBtnLoading(btn, false);
+    }
+  },
+  renderAiInner(c, r, idx) {
+    const ar = ATLAS_CORE.lang === "ar";
+    const askHref = `/wallet/ask/?ask=${encodeURIComponent("Why does this headline affect my monthly bills? " + c.title)}`;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(125,211,252,0.2);padding-bottom:6px;">
+        <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${r.provider || "ATLAS AI"} · ${ar ? "تحليل الأثر الشخصي" : "Personalized Impact Analysis"}</div>
+        <button type="button" class="btn-glass-on-dark btn-sm" style="padding:2px 8px;font-size:0.72rem;" onclick="REELS.closeAiBox(${idx})" title="Close">×</button>
+      </div>
+      <div id="reel-ai-body-${idx}" class="reel-ai-scroll" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()">${r.explanation}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);font-size:0.72rem;color:#94A3B8;">
+        <span>${ar ? "مرّر داخل الصندوق لقراءة الشرح كاملاً" : "Scroll inside box for full analysis"}</span>
+        <a href="${askHref}" style="color:#7DD3FC;font-weight:600;text-decoration:underline;">${ar ? "اسأل المزيد في محادثة AI" : "Continue in Ask AI"}</a>
+      </div>`;
+  },
+  slideHtml(c, step, idx) {
+    const ar = ATLAS_CORE.lang === "ar";
+    const s2 = c.slides.slide_2_your_bills_range;
+    const cachedAi = this.aiExplanations[c.id];
+    const aiBtn = ATLAS_CORE.aiBtnMarkup({
+      id: `reel-ai-btn-${idx}`,
+      sm: true,
+      enIdle: "Ask AI",
+      enBusy: "Analyzing",
+      arIdle: "اشرح بالذكاء",
+      arBusy: "جاري التحليل",
+      onclick: `REELS.explainWithAI(${idx})`,
+    });
+    const aiBlock = `<div id="reel-ai-exp-${idx}" class="reel-ai-box" style="display:${cachedAi ? "block" : "none"};" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()">
+      ${cachedAi ? this.renderAiInner(c, cachedAi, idx) : `<div id="reel-ai-body-${idx}" class="reel-ai-scroll" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()"></div>`}
+    </div>`;
+    if (step === 1) {
+      return `<p style="font-size:0.93rem;line-height:1.55;color:#E2E8F0;margin:0;">${ar ? c.slides.slide_1_what_happened.ar : c.slides.slide_1_what_happened.en}</p>
+        <div class="reel-impact-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${c.transmission_channel === "indirect_monitor" ? "Indirect / Monitor Impact Range" : "Estimated Monthly Bill Range"}</div>
+              <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-top:3px;">+${s2.monthly_impact_range[0]} to +${s2.monthly_impact_range[1]} ${s2.currency} / mo</div>
+            </div>
+            ${aiBtn}
+          </div>
+        </div>
+        ${aiBlock}`;
+    }
+    if (step === 2) {
+      return `<div class="reel-impact-box" style="margin-top:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#FDBA74;font-weight:700;">Household Pocketbook Impact (NFR-01)</div>
+            ${aiBtn}
+          </div>
+          <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin:6px 0;">+${s2.monthly_impact_range[0]} – +${s2.monthly_impact_range[1]} ${s2.currency}</div>
+          <p style="margin:0;color:#CBD5E1;font-size:0.86rem;">${ar ? s2.text_ar : s2.text_en}</p>
+        </div>
+        ${aiBlock}
+        <div style="margin-top:10px;font-size:0.76rem;color:#94A3B8;">${ar ? c.anti_panic_guard.rule_ar : c.anti_panic_guard.rule_en}</div>`;
+    }
+    const s3 = c.slides.slide_3_action_and_analog;
+    return `<div class="reel-impact-box" style="margin-top:0;">
+        <span class="pill pill-blue" style="margin-bottom:8px;">${s3.badge}</span>
+        <p style="margin:0;font-size:0.92rem;color:#F8FAFC;line-height:1.55;">${ar ? s3.action_ar : s3.action_en}</p>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:6px;">Historical Crisis Analogs (62-Event Library)</div>
+        ${(s3.historical_matches || []).map((m) => `<div style="font-size:0.82rem;color:#CBD5E1;padding:3px 0;">• ${m.name || m.crisis_id} (${m.year || ""})</div>`).join("") || `<div style="font-size:0.82rem;color:#94A3B8;">Matched via ATLAS-CrisisEmbed 384-d</div>`}
+      </div>
+      ${aiBlock}`;
+  },
+  setSlide(idx, step) {
+    this.activeSlideByCard[idx] = step;
+    const c = this.cards[idx];
+    document.getElementById(`reel-body-${idx}`).innerHTML = this.slideHtml(c, step, idx);
+    [1, 2, 3].forEach((n) => document.getElementById(`rtab-${idx}-${n}`)?.classList.toggle("active", n === step));
+  },
+  scrollByCard(delta) {
+    const sc = document.getElementById("reels-scroller");
+    sc.scrollBy({ top: delta * sc.clientHeight, behavior: "smooth" });
+  },
+  async vote(id, useful) {
+    if (ATLAS_CORE.ms < 100) { ATLAS_CORE.toast("Feedback logging unlocks at 100% milestone."); return; }
+    await ATLAS_CORE.api("/trust/feedback", { method: "POST", body: JSON.stringify({ target_type: "headline", target_id: String(id), is_useful: useful }) });
+    ATLAS_CORE.toast(useful ? "Marked useful — thank you." : "Feedback recorded.");
+    this.init("all");
+  },
+  async openBrief() {
+    ATLAS_CORE.openModal("modal-brief");
+    const b = await ATLAS_CORE.api("/personal/daily-brief");
+    document.getElementById("brief-modal-body").textContent = ATLAS_CORE.lang === "ar" ? b.brief_ar : b.brief_en;
+  },
+  render() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const sc = document.getElementById("reels-scroller");
+    sc.innerHTML = this.cards.map((c, idx) => {
+      const step = this.activeSlideByCard[idx] || 1;
+      const trustCls = c.trust_badge.is_confirmed ? "pill-green" : "pill-amber";
+      const arCardHeadline = (c.full_6stage?.stage_6_pocketbook?.bilingual_card_ar || c.slides.slide_1_what_happened.ar || c.title)
+        .split(/[.!؟\n]/)[0].trim().slice(0, 115);
+      const displayHeadline = ar ? arCardHeadline : c.title;
+      return `<section class="reel-slide" data-idx="${idx}">
+        <article class="reel-frame ${this.bgClass(c.category)}">
+          <div class="reel-orb"></div>
+          <div style="position:relative;z-index:2;flex-shrink:0;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <span class="pill ${trustCls}">${ar ? c.trust_badge.label_ar : c.trust_badge.label_en}</span>
+              <span class="pill" style="background:rgba(255,255,255,0.14);color:#F8FAFC;">${c.impact_level}</span>
+              <span class="pill" style="background:rgba(0,149,217,0.28);color:#BAE6FD;">${c.action_badge}</span>
+            </div>
+            <div style="font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:600;">${c.source} · ${c.location}</div>
+            <h2 style="font-family:var(--font-display);font-size:1.35rem;line-height:1.25;margin:6px 0 6px;letter-spacing:-0.01em;">${displayHeadline}</h2>
+          </div>
+
+          <div class="reel-lower">
+            <div class="reel-slide-tabs" style="align-self:flex-start;flex-shrink:0;">
+              <button class="reel-stab ${step === 1 ? "active" : ""}" id="rtab-${idx}-1" onclick="REELS.setSlide(${idx},1)">01 Story</button>
+              <button class="reel-stab ${step === 2 ? "active" : ""}" id="rtab-${idx}-2" onclick="REELS.setSlide(${idx},2)">02 Your Bills</button>
+              <button class="reel-stab ${step === 3 ? "active" : ""}" id="rtab-${idx}-3" onclick="REELS.setSlide(${idx},3)">03 Action</button>
+            </div>
+            <div id="reel-body-${idx}" class="reel-body-scroll" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()">${this.slideHtml(c, step, idx)}</div>
+          </div>
+
+          <!-- TikTok-Style Right Floating Vertical iOS Glass Buttons (Zero Emojis) -->
+          <div class="reel-rail">
+            <div class="rail-item">
+              <button class="glass-orb-btn" onclick="REELS.vote(${c.id}, true)" title="Useful">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+              </button>
+              <span>${c.feedback.useful}</span>
+            </div>
+            <div class="rail-item">
+              <button class="glass-orb-btn" onclick="REELS.vote(${c.id}, false)" title="Not Useful">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg>
+              </button>
+              <span>${c.feedback.not_useful}</span>
+            </div>
+            <div class="rail-item">
+              <button type="button" class="glass-orb-btn" onclick="REELS.explainWithAI(${idx})" title="Ask ATLAS AI">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </button>
+              <span>Ask AI</span>
+            </div>
+            <div class="rail-item">
+              <a class="glass-orb-btn" href="${c.url}" target="_blank" title="Read Source">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+              </a>
+              <span>Source</span>
+            </div>
+            <div class="rail-item">
+              <button class="glass-orb-btn" onclick="REELS.scrollByCard(-1)" title="Previous Reel">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+              </button>
+              <button class="glass-orb-btn" onclick="REELS.scrollByCard(1)" title="Next Reel">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>`;
+    }).join("");
+
+    document.getElementById("reels-counter").textContent = `1 / ${this.cards.length}`;
+    sc.onscroll = () => {
+      const idx = Math.min(this.cards.length, Math.max(1, Math.round(sc.scrollTop / sc.clientHeight) + 1));
+      document.getElementById("reels-counter").textContent = `${idx} / ${this.cards.length}`;
+    };
+  },
+};
+document.addEventListener("DOMContentLoaded", () => REELS.init());
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") REELS.scrollByCard(1);
+  if (e.key === "ArrowUp") REELS.scrollByCard(-1);
+});
+window.addEventListener("atlas:lang", () => REELS.render());
+</script>
+{% endblock %}

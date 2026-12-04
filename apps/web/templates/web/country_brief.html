@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATLAS Country Brief — {{ country.name|default:iso3 }} ({{ iso3 }})</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: #0f172a; margin: 0; padding: 28px; background: #f8fafc; }
+    .sheet { max-width: 920px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 32px; box-shadow: 0 8px 30px rgba(15,23,42,.08); }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; color: #fff; background: #0f172a; }
+    .badge.High, .badge.RED { background: #dc2626; }
+    .badge.Moderate, .badge.YELLOW { background: #d97706; }
+    .badge.Low, .badge.GREEN { background: #059669; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+    .kpi { background: #f1f5f9; border-radius: 10px; padding: 14px; border: 1px solid #e2e8f0; }
+    .kpi label { display: block; font-size: 11px; text-transform: uppercase; color: #475569; font-weight: 700; }
+    .kpi strong { display: block; font-size: 22px; margin-top: 4px; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+    th { background: #f8fafc; font-weight: 700; }
+    .actions { margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      position: relative; isolation: isolate; overflow: visible;
+      padding: 10px 18px; border-radius: 1e3px; border: none;
+      background: transparent; color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center; transition: transform 0.22s ease;
+    }
+    .btn::before {
+      --vibrance: 50%; content: " "; position: absolute; inset: 8px 8px -7px;
+      background: linear-gradient(to right in oklch longer hue, oklch(95% var(--vibrance) 0) 0 100%);
+      filter: blur(12px); border-radius: inherit; z-index: -2; opacity: 0.84; pointer-events: none;
+    }
+    .btn::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background: #000; border: 1px solid rgba(255,255,255,0.14); z-index: -1; pointer-events: none;
+    }
+    .btn:hover { transform: translateY(-1.5px); }
+    .btn.sec {
+      background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.36) 50%, rgba(255,255,255,0.16) 100%);
+      color: #0E1116; border: 1px solid rgba(15, 20, 25, 0.14);
+      backdrop-filter: blur(12px) saturate(165%);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 6px 18px rgba(15,20,25,0.08);
+    }
+    .btn.sec::before, .btn.sec::after { display: none; }
+    @media print { .actions { display: none; } body { padding: 0; background: #fff; } .sheet { box-shadow: none; border: none; } }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="actions">
+      <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+      <a class="btn sec" href="/api/macro/country-brief/{{ iso3 }}/csv">Download CSV Data</a>
+      <button class="btn sec" id="brief-lang-btn" onclick="toggleBriefLang()">العربية</button>
+      <a class="btn sec" href="/analytics/?country={{ iso3 }}">Back to Analytics</a>
+    </div>
+    <div class="head">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img src="/static/web/img/atlas_logo.png" alt="ATLAS" style="height:44px;" />
+        <div>
+          <div style="font-size:12px;letter-spacing:1.2px;font-weight:700;color:#0284c7;">ATLAS ECONOMIC INTELLIGENCE BRIEF (FR-23)</div>
+          <h1 style="margin:4px 0 4px;">{{ country.name|default:iso3 }} ({{ iso3 }})</h1>
+          <div style="color:#475569;font-size:13px;">Region: {{ country.region|default:"Global" }} · Income: {{ country.income_group|default:"N/A" }} · Capital: {{ country.capital|default:"N/A" }}</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <span class="badge {{ risk.risk_tier|default:'Moderate' }}">{{ risk.risk_tier|default:"N/A" }} Risk Tier</span>
+        <div style="font-size:12px;color:#64748b;margin-top:6px;">Generated {{ generated_at }}</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kpi">
+        <label>Effective Real-Time Risk</label>
+        <strong>{{ risk.effective_realtime_risk_pct|default:"--" }}%</strong>
+        <small>Structural {{ risk.structural_macro_probability_pct|default:"--" }}% + Geo +{{ risk.live_geopolitical_boost_pct|default:"0" }}%</small>
+      </div>
+      <div class="kpi">
+        <label>Next-Year GDP Forecast (90%)</label>
+        <strong>{{ gdp_fc.forecast|floatformat:2|default:"--" }}%</strong>
+        <small>90% Range: [{{ gdp_fc.lower_90|floatformat:2|default:"--" }}%, {{ gdp_fc.upper_90|floatformat:2|default:"--" }}%]</small>
+      </div>
+      <div class="kpi">
+        <label>Next-Year CPI Forecast (90%)</label>
+        <strong>{{ cpi_fc.forecast|floatformat:2|default:"--" }}%</strong>
+        <small>90% Range: [{{ cpi_fc.lower_90|floatformat:2|default:"--" }}%, {{ cpi_fc.upper_90|floatformat:2|default:"--" }}%]</small>
+      </div>
+    </div>
+
+    <h3>1. Top Local SHAP Vulnerability Drivers (FR-17)</h3>
+    <table>
+      <thead><tr><th>Indicator</th><th>SHAP Impact</th><th>Direction</th></tr></thead>
+      <tbody>
+        {% for d in shap_drivers %}
+        <tr><td>{{ d.label|default:d.indicator }}</td><td>{{ d.shap_value|default:d.shap_importance }}</td><td>{{ d.direction }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3">No local SHAP drivers stored for this country.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>2. Debt Health Check &amp; -20% FX Stress Test (FR-22)</h3>
+    <p><span class="badge {{ debt.overall_light }}" data-en="{{ debt.overall_light }} — {{ debt.label_en }}" data-ar="{{ debt.overall_light }} — {{ debt.label_ar }}">{{ debt.overall_light }} — {{ debt.label_en }}</span> &nbsp; <span data-en="{{ debt.fx_depreciation_20pct_stress_test.explanation_en }}" data-ar="{{ debt.fx_depreciation_20pct_stress_test.explanation_ar }}">{{ debt.fx_depreciation_20pct_stress_test.explanation_en }}</span></p>
+    <table>
+      <thead><tr><th>Metric</th><th>Latest Value</th><th>IMF-Style Threshold</th><th>Light</th></tr></thead>
+      <tbody>
+        {% for chk in debt.checks %}
+        <tr><td>{{ chk.metric }}</td><td>{{ chk.value }}</td><td>{{ chk.threshold }}</td><td><strong>{{ chk.status|upper }}</strong></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>3. Food &amp; Energy Security (FR-21) &amp; Structural Peers (FR-19)</h3>
+    <p><strong data-en="{{ food_energy.citizen_weather_en }}" data-ar="{{ food_energy.citizen_weather_ar }}">{{ food_energy.citizen_weather_en }}</strong> (Stress Score: {{ food_energy.stress_index_0_100 }}/100)</p>
+    <p><strong>Most Similar Economies:</strong> {% for p in peers %}{{ p.name }} ({{ p.iso3 }}, {{ p.similarity_pct }}% match){% if not forloop.last %} · {% endif %}{% endfor %}</p>
+
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;" />
+    <p style="font-size:11px;color:#64748b;">NFR-01 / NFR-02 / NFR-04 Notice: Every figure above originates from World Bank WDI records (2000–2024), LightGBM+MAPIE conformal models, and IMF Laeven-Valencia crisis early warning models. Forecasts include 90% uncertainty intervals and constitute educational/analytical guidance, not investment advice.</p>
+  </div>
+  <script src="/static/web/js/i18n_full.js"></script>
+  <script>
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    let bLang = (urlLang === "ar" || urlLang === "en") ? urlLang : (localStorage.getItem("atlas_lang") || "en");
+    function applyBriefLang(l) {
+      bLang = l;
+      localStorage.setItem("atlas_lang", l);
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+      document.getElementById("brief-lang-btn").textContent = l === "ar" ? "English" : "العربية";
+      document.querySelectorAll("[data-en][data-ar]").forEach((el) => {
+        el.textContent = l === "ar" ? el.getAttribute("data-ar") : el.getAttribute("data-en");
+      });
+      if (window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM(l);
+    }
+    function toggleBriefLang() { applyBriefLang(bLang === "en" ? "ar" : "en"); }
+    document.addEventListener("DOMContentLoaded", () => applyBriefLang(bLang));
+  </script>
+</body>
+</html>

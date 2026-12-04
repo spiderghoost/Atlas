@@ -1,0 +1,486 @@
+{% extends "web/base_app.html" %}
+{% load static %}
+{% block title %}ATLAS — Smart Grocery Market &amp; Basket{% endblock %}
+{% block extra_head %}
+<style>
+  .market-layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start;
+  }
+  @media (max-width: 1120px) { .market-layout { grid-template-columns: 1fr; } }
+
+  .product-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 18px;
+  }
+  .product-card {
+    background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 18px;
+    overflow: hidden; box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .product-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15,20,25,0.10); }
+  .product-img-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; background: #EFEFE9; overflow: hidden;
+  }
+  .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+  .product-card:hover .product-img-wrap img { transform: scale(1.04); }
+  .product-badge-top {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(13, 17, 23, 0.80); color: #FFFFFF; backdrop-filter: blur(12px);
+    padding: 4px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em;
+  }
+  .product-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .product-price { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+  .cart-sticky { position: sticky; top: 82px; }
+  .cart-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--hairline); font-size: 0.84rem;
+  }
+  .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; background: #F1F2F4; border-radius: 999px; padding: 2px 6px; }
+  .qty-ctrl button { border: none; background: transparent; width: 22px; height: 22px; font-weight: 700; cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Smart Grocery Market &amp; Monthly Basket</h1>
+      <p class="page-sub">Real local staple prices, community fair ranges, and your Anti-Panic monthly household cart (FR-07, FR-12, FR-13, FR-14).</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-glass" data-min-ms="80" onclick="ATLAS_CORE.openModal('modal-buywait')">Buy Now or Wait Advisor</button>
+      <button class="btn-glass-dark" data-min-ms="80" onclick="MKT.openReportModal('cooking_oil')">Report Local Price</button>
+    </div>
+  </div>
+
+  <!-- Amazon-Style Search & Category Bar -->
+  <div class="studio-card" style="padding:14px 18px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <input id="mkt-search" placeholder="Search 20 household staples (rice, cooking oil, eggs, chicken, fuel)..." style="max-width:360px;" oninput="MKT.renderGrid()" />
+    <div class="segment-bar">
+      <button class="segment-btn active" onclick="MKT.setCat('all', this)">All Staples</button>
+      <button class="segment-btn" onclick="MKT.setCat('pantry', this)">Grains &amp; Pantry</button>
+      <button class="segment-btn" onclick="MKT.setCat('protein', this)">Proteins &amp; Dairy</button>
+      <button class="segment-btn" onclick="MKT.setCat('produce', this)">Fresh Produce</button>
+      <button class="segment-btn" onclick="MKT.setCat('fuel', this)">Fuel &amp; Gas</button>
+    </div>
+    <select id="mkt-area" style="width:160px;" onchange="MKT.loadPrices()">
+      <option value="all">All Areas</option>
+      <option value="Nasr City">Nasr City</option>
+      <option value="Maadi">Maadi</option>
+      <option value="Dokki">Dokki</option>
+      <option value="Smouha">Smouha</option>
+    </select>
+  </div>
+
+  <div class="market-layout">
+    <!-- Left: Amazon-Style Product Grid with 20 Real Studio Photos -->
+    <div class="product-grid" id="product-grid"></div>
+
+    <!-- Right: Sticky Smart Monthly Basket Cart + Wealth Guard + Family Mode -->
+    <aside class="cart-sticky" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="studio-card">
+        <div class="studio-card-head" style="margin-bottom:10px;">
+          <h3 class="studio-card-title">Monthly Basket Cart</h3>
+          <span class="pill pill-blue" id="cart-count-pill">0 items</span>
+        </div>
+
+        <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+          <div><label class="field-label">Monthly Income</label><input id="c-sal" type="number" value="15000" onchange="MKT.recalcBudget()" /></div>
+          <div><label class="field-label">Monthly Rent</label><input id="c-rent" type="number" value="4000" onchange="MKT.recalcBudget()" /></div>
+        </div>
+
+        <!-- Additional Monthly Spending Obligations beyond Rent -->
+        <div style="border:1px solid var(--hairline);border-radius:12px;padding:10px;margin-bottom:12px;background:#FAFAF7;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">Additional Spending</span>
+            <strong id="c-extra-total" style="font-size:0.78rem;color:var(--coral);">0 EGP</strong>
+          </div>
+          <div id="c-extra-list" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;"></div>
+          <div style="display:flex;gap:5px;">
+            <input id="c-ex-name" placeholder="Tuition, Loan, Bills..." style="flex:1;padding:6px 8px;font-size:0.76rem;" />
+            <input id="c-ex-amt" type="number" placeholder="1500" style="width:74px;padding:6px 8px;font-size:0.76rem;" />
+            <button class="btn-glass btn-sm" style="padding:5px 10px;" onclick="MKT.addExtraObligation()">+ Add</button>
+          </div>
+        </div>
+
+        <div style="background:var(--studio-surface-soft);padding:12px;border-radius:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.83rem;">
+            <span class="muted">Cart Total</span>
+            <strong id="cart-total-val">0 EGP</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.83rem;margin-top:4px;">
+            <span class="muted">Disposable Budget</span>
+            <strong id="cart-disp-val">11,000 EGP</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="cart-bar" style="width:0%;background:var(--teal);"></div></div>
+        </div>
+
+        <div id="cart-items-list" style="max-height:220px;overflow-y:auto;"></div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;align-items:center;">
+          <span class="ai-btn-wrapper" style="flex:1;" data-no-i18n="1">
+            <button type="button" class="ai-btn ai-btn-sm" id="btn-ai-basket" style="width:100%;" onclick="MKT.aiRecommendBasket()"
+              data-en-idle="AI Basket" data-en-busy="Generating" data-ar-idle="سلة الذكاء" data-ar-busy="جاري التصميم" data-no-i18n="1">
+              <svg class="ai-btn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+              </svg>
+              <span class="txt-wrapper">
+                <span class="txt-sizer">Generating</span>
+                <span class="txt-1"><span class="ai-btn-letter">A</span><span class="ai-btn-letter">I</span><span class="ai-btn-letter is-space">&nbsp;</span><span class="ai-btn-letter">B</span><span class="ai-btn-letter">a</span><span class="ai-btn-letter">s</span><span class="ai-btn-letter">k</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">t</span></span>
+                <span class="txt-2"><span class="ai-btn-letter">G</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">r</span><span class="ai-btn-letter">a</span><span class="ai-btn-letter">t</span><span class="ai-btn-letter">i</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">g</span></span>
+              </span>
+            </button>
+          </span>
+          <button class="btn-glass btn-sm" onclick="MKT.clearCart()">Clear</button>
+        </div>
+        <div id="ai-basket-note" style="display:none;margin-top:10px;padding:11px 12px;border-radius:12px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:0.79rem;line-height:1.5;color:#1E3A8A;"></div>
+      </div>
+
+      <!-- Wealth Guard + Family Mode Card -->
+      <div class="studio-card">
+        <div class="studio-card-head" style="margin-bottom:10px;">
+          <h3 class="studio-card-title">Wealth Guard Split</h3>
+          <span class="pill pill-green">Max 1m Cap</span>
+        </div>
+        <div id="mkt-wealth-box" class="muted" style="font-size:0.83rem;">Loading 50 / 25 / 25 savings protection...</div>
+
+        <div data-min-ms="80" style="margin-top:14px;border-top:1px solid var(--hairline);padding-top:12px;">
+          <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;">Family Mode Shared Wallet (Up to 5)</div>
+          <div id="mkt-family-box" class="muted" style="font-size:0.8rem;"></div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="mf-name" placeholder="Add member" style="padding:7px 10px;font-size:0.8rem;" />
+            <button class="btn-glass btn-sm" onclick="MKT.addFamily()">Add</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- FR-12 Report Community Price Modal -->
+<div class="modal-backdrop" id="modal-report">
+  <div class="modal-glass">
+    <div class="studio-card-head">
+      <h3 class="studio-card-title">Report Local Staple Price (FR-12)</h3>
+      <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-report')">Close</button>
+    </div>
+    <p class="muted" style="margin-top:0;">Statistical IQR outlier protection flags extreme prices automatically for Admin review.</p>
+    <div class="form-group"><label class="field-label">Product</label><select id="rp-code"></select></div>
+    <div class="grid-2" style="gap:10px;">
+      <div class="form-group"><label class="field-label">Area</label><input id="rp-area" value="Nasr City" /></div>
+      <div class="form-group"><label class="field-label">Observed Price (EGP)</label><input id="rp-price" type="number" step="0.5" value="72" /></div>
+    </div>
+    <button class="btn-glass-dark" style="width:100%;" onclick="MKT.submitReport()">Publish Price Report</button>
+    <div id="rp-msg" style="margin-top:10px;font-size:0.84rem;"></div>
+  </div>
+</div>
+
+<!-- FR-13 Fair Price Range Checker Modal -->
+<div class="modal-backdrop" id="modal-fair">
+  <div class="modal-glass">
+    <div class="studio-card-head">
+      <h3 class="studio-card-title">Fair Price Range Checker (FR-13)</h3>
+      <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-fair')">Close</button>
+    </div>
+    <p class="muted" style="margin-top:0;">Neutral market range check based on verified community reports — never accuses any store.</p>
+    <div class="form-group"><label class="field-label">Product</label><select id="fp-code"></select></div>
+    <div class="grid-2" style="gap:10px;">
+      <div class="form-group"><label class="field-label">Area</label><input id="fp-area" value="Nasr City" /></div>
+      <div class="form-group"><label class="field-label">Price You Saw (EGP)</label><input id="fp-price" type="number" step="0.5" value="85" /></div>
+    </div>
+    <button class="btn-glass-dark" style="width:100%;" onclick="MKT.runFairCheck()">Check Usual Range</button>
+    <div id="fp-out" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<!-- FR-14 Buy Now or Wait? Advisor Modal -->
+<div class="modal-backdrop" id="modal-buywait">
+  <div class="modal-glass">
+    <div class="studio-card-head">
+      <h3 class="studio-card-title">Buy Now or Wait? Advisor (FR-14)</h3>
+      <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-buywait')">Close</button>
+    </div>
+    <div class="grid-2" style="gap:10px;">
+      <div class="form-group"><label class="field-label">Category</label>
+        <select id="bw-cat">
+          <option value="electronics">Imported Electronics / Laptop</option>
+          <option value="appliances">Home Appliances</option>
+          <option value="car_parts">Car Parts</option>
+          <option value="gold">Physical Gold (21K / 24K)</option>
+          <option value="bulk_food">Bulk Pantry Staples (1m Cap)</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="field-label">Planned Budget (EGP)</label><input id="bw-amt" type="number" value="25000" /></div>
+    </div>
+    <button class="btn-glass-dark" style="width:100%;" onclick="MKT.runBuyWait()">Get Guidance</button>
+    <div id="bw-out" style="margin-top:12px;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const STAPLE_CATALOG = [
+  { code: "rice", en: "Egyptian White Rice", ar: "أرز مصري أبيض", unit: "1 kg", cat: "pantry", badge: "PRE-EMPT", price: 36 },
+  { code: "cooking_oil", en: "Sunflower Cooking Oil", ar: "زيت طعام عباد شمس", unit: "1 L", cat: "pantry", badge: "PROTECT", price: 72 },
+  { code: "bread", en: "Baladi Flat Bread", ar: "خبز بلدي طازج", unit: "1 pack", cat: "pantry", badge: "PROTECT", price: 22 },
+  { code: "sugar", en: "White Granulated Sugar", ar: "سكر أبيض ناعم", unit: "1 kg", cat: "pantry", badge: "PRE-EMPT", price: 35 },
+  { code: "pasta", en: "Durum Wheat Pasta", ar: "مكرونة قمح صلب", unit: "1 kg", cat: "pantry", badge: "SUBSTITUTE", price: 31 },
+  { code: "flour", en: "All-Purpose White Flour", ar: "دقيق أبيض فاخر", unit: "1 kg", cat: "pantry", badge: "PRE-EMPT", price: 29 },
+  { code: "lentils", en: "Yellow & Brown Lentils", ar: "عدس أصفر وبجبة", unit: "1 kg", cat: "pantry", badge: "SUBSTITUTE", price: 66 },
+  { code: "fava_beans", en: "Dry Fava Beans (Ful)", ar: "فول تدميس بلدي", unit: "1 kg", cat: "pantry", badge: "SUBSTITUTE", price: 58 },
+  { code: "tea", en: "Black Tea Pack", ar: "شاي أسود (٢٥٠ جم)", unit: "250 g", cat: "pantry", badge: "ADAPT", price: 64 },
+  { code: "eggs", en: "Farm Eggs Carton (30)", ar: "كرتونة بيض (٣٠ بيضة)", unit: "30 pcs", cat: "protein", badge: "SUBSTITUTE", price: 158 },
+  { code: "chicken", en: "Fresh Whole Chicken", ar: "دجاج أبيض طازج", unit: "1 kg", cat: "protein", badge: "SUBSTITUTE", price: 94 },
+  { code: "beef", en: "Local Red Beef", ar: "لحم بقري بلدي", unit: "1 kg", cat: "protein", badge: "ADAPT", price: 390 },
+  { code: "milk", en: "Full-Cream Milk Carton", ar: "لبن كامل الدسم", unit: "1 L", cat: "protein", badge: "PROTECT", price: 44 },
+  { code: "white_cheese", en: "Packaged White Cheese", ar: "جبنة بيضاء (٥٠٠ جم)", unit: "500 g", cat: "protein", badge: "PROTECT", price: 48 },
+  { code: "potatoes", en: "Fresh Potatoes", ar: "بطاطس طازجة", unit: "1 kg", cat: "produce", badge: "ADAPT", price: 24 },
+  { code: "tomatoes", en: "Fresh Tomatoes", ar: "طماطم طازجة", unit: "1 kg", cat: "produce", badge: "ADAPT", price: 18 },
+  { code: "onions", en: "Red & Yellow Onions", ar: "بصل أحمر وأصفر", unit: "1 kg", cat: "produce", badge: "ADAPT", price: 21 },
+  { code: "petrol_92", en: "Petrol 92 Octane", ar: "بنزين ٩٢", unit: "1 L", cat: "fuel", badge: "ADAPT", price: 15.25 },
+  { code: "diesel", en: "Solar / Diesel Fuel", ar: "سولار", unit: "1 L", cat: "fuel", badge: "ADAPT", price: 13.5 },
+  { code: "cooking_gas", en: "LPG Cooking Cylinder", ar: "أنبوبة بوتاجاز", unit: "1 cyl", cat: "fuel", badge: "PROTECT", price: 155 },
+];
+
+const MKT = {
+  cat: "all",
+  priceMap: {},
+  extraObligations: [],
+  cart: { rice: 4, cooking_oil: 3, eggs: 2, chicken: 3, milk: 6, lentils: 2, potatoes: 5 },
+  async init() {
+    await ATLAS_CORE.bootShared();
+    const prof = ATLAS_CORE.session?.profile;
+    if (prof) {
+      document.getElementById("c-sal").value = Math.round(prof.income_midpoint || 15000);
+      document.getElementById("c-rent").value = Math.round(prof.monthly_rent || 3500);
+      this.extraObligations = Array.isArray(prof.additional_expenses) ? prof.additional_expenses.map((x) => ({ name: x.name, amount: Number(x.amount || 0) })) : [];
+    }
+    this.renderExtras();
+    const opts = STAPLE_CATALOG.map((x) => `<option value="${x.code}">${x.en} (${x.unit})</option>`).join("");
+    document.getElementById("rp-code").innerHTML = opts;
+    document.getElementById("fp-code").innerHTML = opts;
+    await this.loadPrices();
+    this.recalcBudget();
+    this.loadFamily();
+  },
+  extraTotal() {
+    return this.extraObligations.reduce((s, x) => s + Math.max(0, Number(x.amount || 0)), 0);
+  },
+  renderExtras() {
+    const ar = ATLAS_CORE.lang === "ar";
+    document.getElementById("c-extra-total").textContent = `${Math.round(this.extraTotal()).toLocaleString()} ${ar ? "ج.م" : "EGP"}`;
+    document.getElementById("c-extra-list").innerHTML = this.extraObligations.map((x, i) =>
+      `<span class="pill pill-neutral" style="font-size:0.72rem;cursor:pointer;" onclick="MKT.removeExtra(${i})" title="Remove">${x.name}: ${x.amount} ×</span>`
+    ).join("") || `<span class="muted" style="font-size:0.74rem;">${ar ? "لا توجد التزامات إضافية مضافة بعد." : "No extra monthly obligations added yet."}</span>`;
+  },
+  async addExtraObligation() {
+    const nm = (document.getElementById("c-ex-name").value || "").trim();
+    const amt = parseFloat(document.getElementById("c-ex-amt").value || "0");
+    if (!nm || amt <= 0) return;
+    this.extraObligations.push({ name: nm, amount: amt });
+    document.getElementById("c-ex-name").value = "";
+    document.getElementById("c-ex-amt").value = "";
+    this.renderExtras();
+    this.recalcBudget();
+    if (ATLAS_CORE.session?.authenticated) {
+      ATLAS_CORE.api("/auth/profile", { method: "PATCH", body: JSON.stringify({ additional_expenses: this.extraObligations }) }).catch(() => {});
+    }
+  },
+  async removeExtra(idx) {
+    this.extraObligations.splice(idx, 1);
+    this.renderExtras();
+    this.recalcBudget();
+    if (ATLAS_CORE.session?.authenticated) {
+      ATLAS_CORE.api("/auth/profile", { method: "PATCH", body: JSON.stringify({ additional_expenses: this.extraObligations }) }).catch(() => {});
+    }
+  },
+  setCat(cat, btn) {
+    this.cat = cat;
+    document.querySelectorAll(".segment-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    this.renderGrid();
+  },
+  async loadPrices() {
+    const area = document.getElementById("mkt-area").value;
+    if (ATLAS_CORE.ms >= 80) {
+      try {
+        const d = await ATLAS_CORE.api(`/shopper/community-prices?country_iso3=EGY&area=${encodeURIComponent(area)}`);
+        this.priceMap = {};
+        for (const s of (d.summaries || [])) this.priceMap[s.item_code] = s;
+      } catch (e) {}
+    }
+    this.renderGrid();
+    this.renderCart();
+  },
+  getPrice(code) {
+    const live = this.priceMap[code];
+    if (live) return { avg: live.avg_price, range: live.price_range, count: live.report_count };
+    const base = STAPLE_CATALOG.find((x) => x.code === code)?.price || 50;
+    return { avg: base, range: [+(base * 0.94).toFixed(1), +(base * 1.06).toFixed(1)], count: 4 };
+  },
+  renderGrid() {
+    const q = (document.getElementById("mkt-search").value || "").toLowerCase();
+    const ar = ATLAS_CORE.lang === "ar";
+    const items = STAPLE_CATALOG.filter((it) => (this.cat === "all" || it.cat === this.cat) && (!q || it.en.toLowerCase().includes(q) || it.ar.includes(q)));
+    document.getElementById("product-grid").innerHTML = items.map((it) => {
+      const p = this.getPrice(it.code);
+      return `<article class="product-card">
+        <div class="product-img-wrap">
+          <img src="/static/web/img/products/${it.code}.jpg" alt="${it.en}" loading="lazy" />
+          <span class="product-badge-top">${it.badge}</span>
+        </div>
+        <div class="product-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="muted" style="font-size:0.74rem;">${it.unit}</span>
+            <span class="pill pill-neutral" style="font-size:0.68rem;">${p.count} reports</span>
+          </div>
+          <div style="font-weight:700;font-size:0.95rem;line-height:1.25;">${ar ? it.ar : it.en}</div>
+          <div>
+            <div class="product-price">${p.avg} <span style="font-size:0.8rem;font-weight:500;color:var(--ink-secondary);">EGP</span></div>
+            <div class="muted" style="font-size:0.75rem;">Fair range: ${p.range[0]} – ${p.range[1]} EGP</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:auto;padding-top:6px;">
+            <button class="btn-glass-dark btn-sm" style="flex:1;" onclick="MKT.addToCart('${it.code}')">Add to Basket</button>
+            ${ATLAS_CORE.ms >= 100 ? `<button class="btn-glass btn-sm" onclick="MKT.openFairModal('${it.code}', ${p.avg})">Check</button>` : ""}
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  },
+  addToCart(code) { this.cart[code] = (this.cart[code] || 0) + 1; this.renderCart(); ATLAS_CORE.toast("Added to monthly basket."); },
+  deltaCart(code, d) {
+    const next = (this.cart[code] || 0) + d;
+    if (next <= 0) delete this.cart[code]; else this.cart[code] = next;
+    this.renderCart();
+  },
+  clearCart() { this.cart = {}; this.renderCart(); document.getElementById("ai-basket-note").style.display = "none"; },
+  async aiRecommendBasket() {
+    const btn = document.getElementById("btn-ai-basket");
+    const note = document.getElementById("ai-basket-note");
+    const ar = ATLAS_CORE.lang === "ar";
+    ATLAS_CORE.setAiBtnLoading(btn, true);
+    note.style.display = "block";
+    note.textContent = ar ? "جاري تصميم سلتك الشهرية بالذكاء الاصطناعي حسب دخلك والتزاماتك..." : "ATLAS LLM is building a custom monthly basket for your family & obligations...";
+    try {
+      const r = await ATLAS_CORE.api("/personal/basket/ai-recommend", {
+        method: "POST",
+        body: JSON.stringify({
+          monthly_salary: parseFloat(document.getElementById("c-sal").value || "15000"),
+          monthly_rent: parseFloat(document.getElementById("c-rent").value || "4000"),
+          additional_expenses: this.extraObligations,
+          family_size: ATLAS_CORE.session?.profile?.family_size || 4,
+          area: document.getElementById("mkt-area").value || "all",
+          lang: ATLAS_CORE.lang,
+        }),
+      });
+      this.cart = r.quantities || {};
+      this.renderCart();
+      note.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${r.provider || "ATLAS LLM"} · ${ar ? "خطة السلة الموصى بها" : "Recommended Plan"}</div><div>${r.rationale}</div>`;
+      ATLAS_CORE.toast(ar ? "تم تجهيز سلة المشتريات الموصى بها بالذكاء الاصطناعي." : "AI-recommended monthly basket loaded.");
+    } catch (e) {
+      note.textContent = "Could not generate AI basket right now.";
+    } finally {
+      ATLAS_CORE.setAiBtnLoading(btn, false);
+    }
+  },
+  renderCart() {
+    const entries = Object.entries(this.cart);
+    let total = 0, qtySum = 0;
+    const ar = ATLAS_CORE.lang === "ar";
+    document.getElementById("cart-items-list").innerHTML = entries.map(([code, qty]) => {
+      const it = STAPLE_CATALOG.find((x) => x.code === code);
+      const p = this.getPrice(code).avg;
+      const line = p * qty;
+      total += line; qtySum += qty;
+      return `<div class="cart-row">
+        <div><strong>${it ? (ar ? it.ar : it.en) : code}</strong><div class="muted" style="font-size:0.74rem;">${p} ${ar ? "ج.م" : "EGP"} × ${qty}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong>${Math.round(line)}</strong>
+          <span class="qty-ctrl"><button onclick="MKT.deltaCart('${code}',-1)">-</button><span>${qty}</span><button onclick="MKT.deltaCart('${code}',1)">+</button></span>
+        </div>
+      </div>`;
+    }).join("") || `<p class="muted">Your basket is empty. Add staples from the storefront.</p>`;
+
+    const disp = Math.max(1, parseFloat(document.getElementById("c-sal").value || "15000") - parseFloat(document.getElementById("c-rent").value || "4000") - this.extraTotal());
+    const pct = Math.min(100, Math.round((total / disp) * 100));
+    document.getElementById("cart-count-pill").textContent = `${qtySum} units`;
+    document.getElementById("cart-total-val").textContent = `${Math.round(total).toLocaleString()} EGP`;
+    document.getElementById("cart-disp-val").textContent = `${Math.round(disp).toLocaleString()} EGP`;
+    const bar = document.getElementById("cart-bar");
+    bar.style.width = pct + "%";
+    bar.style.background = pct > 70 ? "#C93B3B" : "#1D8F9A";
+  },
+  async recalcBudget() {
+    this.renderCart();
+    const sal = parseFloat(document.getElementById("c-sal").value || "15000");
+    const fixed = parseFloat(document.getElementById("c-rent").value || "4000") + this.extraTotal();
+    const w = await ATLAS_CORE.api("/personal/wealth/allocate", {
+      method: "POST",
+      body: JSON.stringify({ city: ATLAS_CORE.session?.profile?.city || "Cairo", monthly_salary: sal, currency: "EGP", monthly_rent: fixed, family_size: ATLAS_CORE.session?.profile?.family_size || 4 }),
+    });
+    document.getElementById("mkt-wealth-box").innerHTML = w.recommendations.map((r) => `<div style="padding:5px 0;border-bottom:1px solid var(--hairline);">${r}</div>`).join("");
+  },
+  async loadFamily() {
+    if (ATLAS_CORE.ms < 80) return;
+    if (!ATLAS_CORE.session?.authenticated) {
+      document.getElementById("mkt-family-box").textContent = "Sign in to manage Family Mode shared wallet.";
+      return;
+    }
+    try {
+      const f = await ATLAS_CORE.api("/personal/family-members");
+      document.getElementById("mkt-family-box").innerHTML = (f.members || []).map((m) => `<span class="pill pill-neutral" style="margin:2px;">${m.member_name} (${m.relation})</span>`).join("") || "No members added yet.";
+    } catch (e) {
+      document.getElementById("mkt-family-box").textContent = "Sign in to manage Family Mode shared wallet.";
+    }
+  },
+  async addFamily() {
+    const nm = document.getElementById("mf-name").value.trim();
+    if (!nm) return;
+    await ATLAS_CORE.api("/personal/family-members", { method: "POST", body: JSON.stringify({ member_name: nm, relation: "Family" }) });
+    document.getElementById("mf-name").value = "";
+    ATLAS_CORE.toast("Family member added.");
+    this.loadFamily();
+  },
+  openReportModal(code) { document.getElementById("rp-code").value = code; ATLAS_CORE.openModal("modal-report"); },
+  openFairModal(code, avg) {
+    document.getElementById("fp-code").value = code;
+    document.getElementById("fp-price").value = Math.round(avg * 1.15);
+    ATLAS_CORE.openModal("modal-fair");
+  },
+  async submitReport() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const r = await ATLAS_CORE.api("/shopper/community-prices", {
+      method: "POST",
+      body: JSON.stringify({ country_iso3: "EGY", city: "Cairo", area: document.getElementById("rp-area").value || "Nasr City", item_code: document.getElementById("rp-code").value, reported_price: parseFloat(document.getElementById("rp-price").value || "0"), currency: "EGP" }),
+    });
+    document.getElementById("rp-msg").innerHTML = `<span class="pill ${r.is_flagged_outlier ? "pill-amber" : "pill-green"}">${ar ? r.message_ar : r.message_en}</span>`;
+    this.loadPrices();
+  },
+  async runFairCheck() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const r = await ATLAS_CORE.api("/shopper/fair-price-check", {
+      method: "POST",
+      body: JSON.stringify({ country_iso3: "EGY", area: document.getElementById("fp-area").value, item_code: document.getElementById("fp-code").value, seen_price: parseFloat(document.getElementById("fp-price").value || "0") }),
+    });
+    const cls = r.status === "within_range" ? "pill-green" : r.status === "above_usual_range" ? "pill-amber" : "pill-blue";
+    document.getElementById("fp-out").innerHTML = `<span class="pill ${cls}">${r.status.replace(/_/g, " ").toUpperCase()}</span><p style="margin:8px 0 4px;">${ar ? r.verdict_ar : r.verdict_en}</p><div class="muted" style="font-size:0.76rem;">${ar ? r.disclaimer_ar : r.disclaimer_en}</div>`;
+  },
+  async runBuyWait() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const r = await ATLAS_CORE.api("/shopper/buy-or-wait", {
+      method: "POST",
+      body: JSON.stringify({ country_iso3: "EGY", item_category: document.getElementById("bw-cat").value, budget_amount: parseFloat(document.getElementById("bw-amt").value || "20000"), currency: "EGP" }),
+    });
+    const cls = r.signal === "RED" ? "pill-red" : r.signal === "YELLOW" ? "pill-amber" : "pill-green";
+    const reasons = ar ? r.reasons_ar : r.reasons_en;
+    document.getElementById("bw-out").innerHTML = `<span class="pill ${cls}">${r.signal} · ${ar ? r.verdict_ar : r.verdict_en}</span>
+      <div style="margin:8px 0;font-size:0.86rem;">${ar ? "التحرك المتوقع خلال ٦ شهور" : "Expected 6m shift"}: <strong>+${r.expected_6m_price_change_pct_range[0]}% to +${r.expected_6m_price_change_pct_range[1]}%</strong> (+${r.potential_cost_increase_range[0]}–${r.potential_cost_increase_range[1]} ${r.currency})</div>
+      <ul style="padding-inline-start:18px;font-size:0.83rem;margin:6px 0;">${reasons.map((x) => `<li>${x}</li>`).join("")}</ul>
+      <div class="muted" style="font-size:0.74rem;">${ar ? r.disclaimer_ar : r.disclaimer_en}</div>`;
+  },
+};
+document.addEventListener("DOMContentLoaded", () => MKT.init());
+window.addEventListener("atlas:lang", () => { MKT.renderGrid(); MKT.renderCart(); });
+</script>
+{% endblock %}

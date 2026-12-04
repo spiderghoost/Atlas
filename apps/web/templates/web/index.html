@@ -1,0 +1,720 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>ATLAS — Global &amp; Household Economic Intelligence ({{ active_milestone }}%)</title>
+  <link rel="stylesheet" href="{% static 'web/css/atlas.css' %}" />
+  <script>
+    window.ATLAS_CONFIG = {{ milestone_json|safe }};
+  </script>
+</head>
+<body>
+  <!-- TOP NAVBAR + FR-04 LIVE BAR -->
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">
+        <div class="brand-logo">🌍</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span>ATLAS</span>
+            <span class="milestone-pill" id="milestone-badge">{{ active_milestone }}% · {{ enabled_count }}/26 FRs</span>
+          </div>
+          <div class="sub-muted" style="font-size:0.74rem;" data-i18n="brand_sub">Dual-Layer Economic Intelligence</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-lang" onclick="ATLAS.toggleLang()">عربي / EN</button>
+        <button class="btn btn-ghost btn-sm" id="btn-textsize" onclick="ATLAS.toggleLargeText()" title="Large Text Accessibility (NFR-08)">A+</button>
+        <button class="btn btn-ghost btn-sm" onclick="ATLAS.openModal('modal-guest')" data-i18n="btn_guest">⚡ 60s Quick Start</button>
+        <span id="user-badge-wrap"></span>
+        <button class="btn btn-sm" id="btn-auth-open" onclick="ATLAS.openModal('modal-auth')" data-i18n="btn_login">Sign In / Roles</button>
+        <a class="btn btn-ghost btn-sm" href="/api/docs" target="_blank" title="Swagger REST API Docs">API</a>
+      </div>
+    </div>
+
+    <!-- FR-04 Country-Adaptive Live Bar -->
+    <div class="live-bar">
+      <div class="live-bar-inner">
+        <div class="ticker-chips" id="live-bar-tickers">
+          <span class="ticker-chip">🌍 <strong id="lb-country">EGY · Cairo</strong></span>
+          <span class="ticker-chip">💵 <span id="lb-fx">USD/EGP --</span></span>
+          <span class="ticker-chip">🪙 <span id="lb-gold21">21K Gold --</span></span>
+          <span class="ticker-chip">✨ <span id="lb-gold24">24K Gold --</span></span>
+          <span class="ticker-chip">🛢️ <span id="lb-oil">Brent --</span></span>
+        </div>
+        <div class="weather-hint" id="lb-weather">☀️ Loading live city weather &amp; wallet hint...</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION TABS (Dynamically gated by ATLAS_MILESTONE & User Role) -->
+  <nav class="nav-tabs" id="main-nav-tabs">
+    <button class="nav-tab active" data-tab="tab-globe" data-min-ms="60">🌍 <span data-i18n="tab_globe">3D Crisis Globe &amp; Macro</span></button>
+    <button class="nav-tab" data-tab="tab-feed" data-min-ms="60">📰 <span data-i18n="tab_feed">PocketRipple Feed</span></button>
+    <button class="nav-tab" data-tab="tab-money" data-min-ms="60">💰 <span data-i18n="tab_money">My Money</span></button>
+    <button class="nav-tab" data-tab="tab-bot" data-min-ms="80">🤖 <span data-i18n="tab_bot">Telegram Wallet Bot</span></button>
+    <button class="nav-tab" data-tab="tab-shopper" data-min-ms="80">🛒 <span data-i18n="tab_shopper">Smart Shopper</span></button>
+    <button class="nav-tab" data-tab="tab-ask" data-min-ms="80">💬 <span data-i18n="tab_ask">Ask ATLAS &amp; Dictionary</span></button>
+    <button class="nav-tab" data-tab="tab-lab" data-min-ms="100">🎓 <span data-i18n="tab_lab">Teaching Lab</span></button>
+    <button class="nav-tab" data-tab="tab-trust" data-min-ms="100">✅ <span data-i18n="tab_trust">Track Record</span></button>
+    <button class="nav-tab" data-tab="tab-admin" data-min-ms="80" data-role="admin">🛡️ <span data-i18n="tab_admin">Admin Panel</span></button>
+  </nav>
+
+  <main class="container">
+    <!-- ================================================================== -->
+    <!-- TAB 1: 3D WORLD GLOBE & COUNTRY INTELLIGENCE (FR-15 .. FR-23)      -->
+    <!-- ================================================================== -->
+    <section id="tab-globe" class="tab-panel active">
+      <div class="globe-layout">
+        <!-- LEFT: 3D INTERACTIVE WORLD GLOBE -->
+        <div class="card" style="padding:14px;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-title">🌍 <span data-i18n="globe_title">Interactive 3D Global Crisis Risk Globe (214 Countries)</span></h2>
+              <div class="sub-muted" data-i18n="globe_hint">Click any country on the 3D globe to zoom in &amp; inspect real-time threat percentage, SHAP drivers &amp; 90% forecasts.</div>
+            </div>
+          </div>
+
+          <div class="globe-stage">
+            <div class="globe-hud-top">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="globe-country-select" style="width:210px;padding:6px 10px;font-size:0.82rem;background:rgba(7,11,20,0.88);" onchange="ATLAS.selectCountry(this.value, true)">
+                  <option value="EGY">Egypt (EGY)</option>
+                </select>
+                <button class="btn btn-ghost btn-sm" onclick="ATLAS.globe && ATLAS.globe.resetView()" data-i18n="reset_globe">Reset View</button>
+                <button class="btn btn-ghost btn-sm" onclick="ATLAS.toggleGlobeRotate()" id="btn-globe-rot" data-i18n="toggle_rotate">Auto-Rotate</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="ATLAS.switchGlobeRenderer()" id="btn-globe-mode">3D WebGL / Vector</button>
+            </div>
+
+            <div id="atlas-globe-canvas"></div>
+            <div class="globe-tooltip" id="globe-tooltip"></div>
+
+            <div class="globe-legend">
+              <div class="legend-items">
+                <span><i class="legend-dot" style="background:#10b981;"></i><span data-i18n="tier_low">Low (&lt;25%)</span></span>
+                <span><i class="legend-dot" style="background:#f59e0b;"></i><span data-i18n="tier_mod">Moderate (25–45%)</span></span>
+                <span><i class="legend-dot" style="background:#f97316;"></i><span data-i18n="tier_elev">Elevated (45–65%)</span></span>
+                <span><i class="legend-dot" style="background:#ef4444;"></i><span data-i18n="tier_high">High (65–80%)</span></span>
+                <span><i class="legend-dot" style="background:#b91c1c;"></i><span data-i18n="tier_crit">Critical (80%+)</span></span>
+              </div>
+              <span class="sub-muted" id="globe-tier-summary">Loading 214 economies...</span>
+            </div>
+          </div>
+
+          <!-- Global Risk Leaderboard below globe -->
+          <div style="margin-top:14px;">
+            <div class="card-header" style="margin-bottom:6px;">
+              <h3 class="card-title">📊 Global Crisis Risk Leaderboard (Click any row to fly the 3D Globe)</h3>
+              <input id="leaderboard-filter" placeholder="Filter country or region..." style="width:210px;padding:6px 10px;font-size:0.82rem;" oninput="ATLAS.renderLeaderboard()" />
+            </div>
+            <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>#</th><th>Country</th><th>Structural</th><th>Live Geo</th><th>Effective Threat</th><th>Tier</th></tr>
+                </thead>
+                <tbody id="leaderboard-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: SELECTED COUNTRY INTELLIGENCE INSPECTOR -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="ci-country-title">Egypt (EGY)</h2>
+              <div class="sub-muted" id="ci-country-meta">Middle East &amp; North Africa · Forecast Window 2025–2026</div>
+            </div>
+            <span class="badge badge-red" id="ci-risk-badge">--%</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="kpi-box">
+              <div class="kpi-label">Structural Base</div>
+              <div class="kpi-val" id="ci-struct">--%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Live Geo Boost</div>
+              <div class="kpi-val" style="color:#fb923c;" id="ci-geo">+--%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Effective Risk</div>
+              <div class="kpi-val" id="ci-eff">--%</div>
+            </div>
+          </div>
+
+          <div id="ci-corridors" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+
+          <!-- Macro Sub-Navigation (Milestone Gated) -->
+          <div class="subtabs" id="macro-subtabs">
+            <button class="subtab active" data-sub="msub-overview" data-min-ms="60" data-i18n="sub_overview">Forecast &amp; SHAP</button>
+            <button class="subtab" data-sub="msub-whatif" data-min-ms="80" data-i18n="sub_whatif">What-If Simulator</button>
+            <button class="subtab" data-sub="msub-food" data-min-ms="80" data-i18n="sub_food">Food &amp; Energy</button>
+            <button class="subtab" data-sub="msub-watch" data-min-ms="80" data-i18n="sub_watch">Watchlists</button>
+            <button class="subtab" data-sub="msub-peers" data-min-ms="100" data-i18n="sub_peers">Compare &amp; Peers</button>
+            <button class="subtab" data-sub="msub-debt" data-min-ms="100" data-i18n="sub_debt">Debt Health</button>
+            <button class="subtab" data-sub="msub-shock" data-min-ms="100" data-i18n="sub_shock">Shock &amp; Brief</button>
+          </div>
+
+          <!-- Sub-panel 1: FR-16 Nowcast 90% Fan Chart + FR-17 Local SHAP & Model Card -->
+          <div class="msub-panel" id="msub-overview">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div class="kpi-box">
+                <div class="kpi-label">GDP Next-Year (90% Range)</div>
+                <div class="kpi-val" id="ci-gdp-fc" style="font-size:1.1rem;">--</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">CPI Inflation (90% Range)</div>
+                <div class="kpi-val" id="ci-cpi-fc" style="font-size:1.1rem;">--</div>
+              </div>
+            </div>
+            <div style="height:195px;margin-bottom:12px;"><canvas id="nowcast-chart"></canvas></div>
+            <h4 style="margin:8px 0 6px;font-size:0.9rem;">🔍 "Why This Number?" Local SHAP Drivers (FR-17)</h4>
+            <div id="ci-shap-bars"></div>
+            <details style="margin-top:12px;">
+              <summary style="cursor:pointer;font-size:0.84rem;color:var(--accent);font-weight:700;">📋 View Honest 4-Model Report Card (XGBoost vs Logistic/RF/LGBM)</summary>
+              <div id="ci-model-card" style="margin-top:8px;font-size:0.8rem;"></div>
+            </details>
+          </div>
+
+          <!-- Sub-panel 2: FR-18 What-If Policy Simulator (80%) -->
+          <div class="msub-panel" id="msub-whatif" style="display:none;">
+            <p class="sub-muted" style="margin-top:0;">Drag policy sliders to watch crisis probability &amp; live SHAP recalculate immediately.</p>
+            <div class="form-row"><label class="field-label">FX Reserves (Months of Imports): <strong id="wi-res-v">4.5</strong></label><input type="range" id="wi-res" min="0.5" max="12" step="0.1" value="4.5" oninput="ATLAS.runWhatIf()" /></div>
+            <div class="form-row"><label class="field-label">CPI Inflation (%): <strong id="wi-inf-v">28</strong></label><input type="range" id="wi-inf" min="0" max="80" step="0.5" value="28" oninput="ATLAS.runWhatIf()" /></div>
+            <div class="form-row"><label class="field-label">External Debt (% of GNI): <strong id="wi-debt-v">42</strong></label><input type="range" id="wi-debt" min="5" max="140" step="1" value="42" oninput="ATLAS.runWhatIf()" /></div>
+            <div class="form-row"><label class="field-label">Real GDP Growth (%): <strong id="wi-gdp-v">2.8</strong></label><input type="range" id="wi-gdp" min="-10" max="10" step="0.2" value="2.8" oninput="ATLAS.runWhatIf()" /></div>
+            <div class="form-row"><label class="field-label">Current Account (% GDP): <strong id="wi-ca-v">-5.5</strong></label><input type="range" id="wi-ca" min="-18" max="12" step="0.5" value="-5.5" oninput="ATLAS.runWhatIf()" /></div>
+            <div id="whatif-output" class="kpi-box" style="margin-top:10px;">Adjust a slider to simulate...</div>
+          </div>
+
+          <!-- Sub-panel 3: FR-21 Food & Energy Security Monitor (80%) -->
+          <div class="msub-panel" id="msub-food" style="display:none;">
+            <div id="food-energy-box">Loading Food &amp; Energy Security Monitor...</div>
+          </div>
+
+          <!-- Sub-panel 4: FR-20 Watchlists & Alerts (80%) -->
+          <div class="msub-panel" id="msub-watch" style="display:none;">
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <input id="wl-name" placeholder="New Watchlist Name (e.g. Import Suppliers)" style="flex:1;" />
+              <input id="wl-isos" placeholder="EGY,TUR,MAR" style="width:140px;" />
+              <button class="btn btn-sm" onclick="ATLAS.createWatchlist()">+ Save</button>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+              <select id="al-ind" style="flex:1;">
+                <option value="FI.RES.TOTL.MO">FX Reserves (Months)</option>
+                <option value="FP.CPI.TOTL.ZG">CPI Inflation (%)</option>
+                <option value="DT.DOD.DECT.GN.ZS">External Debt (% GNI)</option>
+              </select>
+              <select id="al-op" style="width:76px;"><option value="LT">&lt;</option><option value="GT">&gt;</option></select>
+              <input id="al-val" type="number" step="0.5" value="3.5" style="width:82px;" />
+              <button class="btn btn-sm" onclick="ATLAS.createAlertRule()">+ Alert</button>
+              <button class="btn btn-ghost btn-sm" onclick="ATLAS.evaluateAlerts()">⚡ Run Check</button>
+            </div>
+            <div id="watchlists-box"></div>
+          </div>
+
+          <!-- Sub-panel 5: FR-19 Compare & Similar Economies (100%) -->
+          <div class="msub-panel" id="msub-peers" style="display:none;">
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="compare-isos" value="EGY,TUR,MAR,KEN" placeholder="EGY,TUR,MAR,KEN" />
+              <button class="btn btn-sm" onclick="ATLAS.runCompare()">Compare</button>
+            </div>
+            <div id="peers-box"></div>
+            <div id="compare-box" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- Sub-panel 6: FR-22 Debt Health Check (100%) -->
+          <div class="msub-panel" id="msub-debt" style="display:none;">
+            <div id="debt-health-box">Loading Debt Health Check...</div>
+          </div>
+
+          <!-- Sub-panel 7: FR-23 Shock Studio & Country Brief PDF/CSV (100%) -->
+          <div class="msub-panel" id="msub-shock" style="display:none;">
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <select id="shock-type" style="flex:1;">
+                <option value="port_blockade">Maritime / Canal Blockade</option>
+                <option value="oil_spike">Global Oil Price Spike</option>
+                <option value="grain_shock">Global Grain / Wheat Shock</option>
+                <option value="drought_climate">Severe Drought / Heatwave</option>
+                <option value="fx_sudden_stop">Currency / Capital Outflow Shock</option>
+              </select>
+              <input id="shock-sev" type="number" value="30" min="10" max="80" style="width:85px;" />
+              <button class="btn btn-sm" onclick="ATLAS.runShockStudio()">Simulate</button>
+            </div>
+            <div id="shock-output"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <a id="btn-brief-pdf" class="btn btn-sm" href="/brief/EGY/" target="_blank">📄 Open Printable Country Brief (PDF)</a>
+              <a id="btn-brief-csv" class="btn btn-ghost btn-sm" href="/api/macro/country-brief/EGY/csv">📥 Export CSV</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 2: POCKETRIPPLE FEED (FR-03) + DAILY WALLET BRIEF (FR-05)      -->
+    <!-- ================================================================== -->
+    <section id="tab-feed" class="tab-panel">
+      <!-- FR-05 Daily Wallet Brief (80%+) -->
+      <div class="card" id="daily-brief-card" data-min-ms="80" style="margin-bottom:16px;border-color:rgba(245,158,11,.4);">
+        <div class="card-header">
+          <h3 class="card-title">☀️ Daily Wallet Brief (FR-05)</h3>
+          <button class="btn btn-ghost btn-sm" onclick="ATLAS.loadDailyBrief()">↻ Refresh Brief</button>
+        </div>
+        <div id="daily-brief-body" style="white-space:pre-line;font-size:0.92rem;">Loading morning brief...</div>
+      </div>
+
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📰 PocketRipple News-to-Wallet Feed (FR-03)</h2>
+          <div class="sub-muted" id="feed-mode-label">Trusted Source Badge + Anti-Panic Guard (max 1-month bulk cap, no PRE-EMPT on unconfirmed news)</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <select id="feed-cat-filter" style="width:180px;" onchange="ATLAS.loadFeed()">
+            <option value="all">All Categories</option>
+            <option value="Energy">Energy &amp; Oil</option>
+            <option value="Food">Food &amp; Grain</option>
+            <option value="Trade">Shipping &amp; Trade</option>
+            <option value="Monetary">FX &amp; Inflation</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="ATLAS.loadFeed()">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="feed-grid" id="pocketripple-feed-grid"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: MY MONEY (FR-07, FR-08, FR-09, FR-10)                       -->
+    <!-- ================================================================== -->
+    <section id="tab-money" class="tab-panel">
+      <div class="grid-2">
+        <!-- FR-07 Smart Monthly Basket & Wealth Guard -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🧺 Smart Monthly Basket &amp; Wealth Guard (FR-07)</h3>
+          </div>
+          <div class="grid-2">
+            <div class="form-row"><label class="field-label">City</label><input id="bk-city" value="Cairo" /></div>
+            <div class="form-row"><label class="field-label">Currency</label><input id="bk-cur" value="EGP" /></div>
+            <div class="form-row"><label class="field-label">Monthly Income Midpoint</label><input id="bk-sal" type="number" value="15000" /></div>
+            <div class="form-row"><label class="field-label">Monthly Rent</label><input id="bk-rent" type="number" value="4000" /></div>
+            <div class="form-row"><label class="field-label">Family Size</label><input id="bk-fam" type="number" value="4" min="1" max="12" /></div>
+            <div class="form-row"><label class="field-label">Dietary Needs</label>
+              <select id="bk-diet"><option value="halal">Halal Standard</option><option value="vegetarian">Vegetarian / Plant-Heavy</option></select>
+            </div>
+          </div>
+          <button class="btn" onclick="ATLAS.runBasketAndWealth()">Calculate Basket &amp; Wealth Guard</button>
+          <div id="basket-results" style="margin-top:14px;"></div>
+          <div id="wealth-results" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- FR-07 Family Mode (80%) + FR-08 Personal Inflation (80%) -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card" data-min-ms="80">
+            <div class="card-header">
+              <h3 class="card-title">👨‍👩‍👧‍👦 Shared Family Mode Wallet (FR-07 · Up to 5 Members)</h3>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="fm-name" placeholder="Name (e.g. Nadia)" />
+              <input id="fm-rel" placeholder="Relation (Spouse)" style="width:140px;" />
+              <button class="btn btn-sm" onclick="ATLAS.addFamilyMember()">+ Add</button>
+            </div>
+            <div id="family-mode-box">Loading shared wallet...</div>
+          </div>
+
+          <div class="card" data-min-ms="80">
+            <div class="card-header">
+              <h3 class="card-title">📈 My Personal Inflation &amp; Salary-Raise Calculator (FR-08)</h3>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="ATLAS.applyInflationPreset('student')">🎓 Student</button>
+              <button class="btn btn-ghost btn-sm" onclick="ATLAS.applyInflationPreset('family_4')">👨‍👩‍👧‍👦 Family of 4</button>
+              <button class="btn btn-ghost btn-sm" onclick="ATLAS.applyInflationPreset('retiree')">👴 Retiree</button>
+            </div>
+            <div class="grid-3">
+              <div class="form-row"><label class="field-label">Food %</label><input id="pi-food" type="number" value="50" /></div>
+              <div class="form-row"><label class="field-label">Transport %</label><input id="pi-trans" type="number" value="18" /></div>
+              <div class="form-row"><label class="field-label">Utilities %</label><input id="pi-util" type="number" value="12" /></div>
+            </div>
+            <button class="btn btn-sm" onclick="ATLAS.runPersonalInflation()">Calculate Personal Inflation Range</button>
+            <div id="pi-result" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 100% Row: FR-09 Savings Runway + FR-10 Seasonal Planner -->
+      <div class="grid-2" style="margin-top:16px;" data-min-ms="100">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">🛡️ Savings Protection &amp; Family Survival Runway (FR-09)</h3></div>
+          <div class="grid-3">
+            <div class="form-row"><label class="field-label">Current Savings</label><input id="sr-sav" type="number" value="50000" /></div>
+            <div class="form-row"><label class="field-label">Monthly Expenses</label><input id="sr-exp" type="number" value="11000" /></div>
+            <div class="form-row"><label class="field-label">Monthly Income</label><input id="sr-inc" type="number" value="13000" /></div>
+          </div>
+          <button class="btn btn-sm" onclick="ATLAS.runSavingsRunway()">Run Cash vs. Wealth Guard &amp; +25% Shock</button>
+          <div id="sr-result" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">🌙 Seasonal Planner: Ramadan, Eid, School &amp; Summer (FR-10)</h3></div>
+          <div id="seasonal-planner-box">Loading seasonal buffer plan...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 4: TELEGRAM WALLET BOT (FR-11)                                 -->
+    <!-- ================================================================== -->
+    <section id="tab-bot" class="tab-panel" data-min-ms="80">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🤖 ATLAS Telegram Wallet Bot Simulator (FR-11)</h3>
+            <span class="badge badge-blue">Synced to SQLite Wallet</span>
+          </div>
+          <p class="sub-muted" style="margin-top:0;">Send natural Egyptian Arabic or English expenses, or commands <code>/balance</code>, <code>/report</code>, <code>/brief</code>.</p>
+          <div class="chat-box" id="tg-chat-box">
+            <div class="msg bot">👋 أهلاً بك في بوت محفظة ATLAS! اكتب مصروفك مثلاً: "دفعت ٥٥٠ سوبر ماركت رز وزيت" أو "Paid 320 petrol 92" أو اكتب /balance</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="tg-input" placeholder='e.g. دفعت ٥٥٠ سوبر ماركت رز وزيت' onkeydown="if(event.key==='Enter')ATLAS.sendTelegramMsg(false)" />
+            <button class="btn" onclick="ATLAS.sendTelegramMsg(false)">Send</button>
+            <button class="btn btn-ghost" data-min-ms="100" onclick="ATLAS.sendTelegramMsg(true)" title="Voice Note Logging (100% Milestone)">🎤 Voice</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickTg('دفعت ٤٢٠ جنيه فراخ وبيض ولبن')">🍗 420 فراخ وبيض</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickTg('صبيت بنزين 92 ب 350 جنيه')">⛽ 350 بنزين</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickTg('/balance')">💰 /balance</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickTg('/report')">📊 /report</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickTg('/brief')">☀️ /brief</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">🧾 Live Logged Household Expenses</h3></div>
+          <div id="expenses-totals" class="grid-3" style="margin-bottom:10px;"></div>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+            <table class="data-table">
+              <thead><tr><th>Member</th><th>Category</th><th>Amount</th><th>Channel</th><th>Note</th></tr></thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 5: SMART SHOPPER (FR-12, FR-13, FR-14)                         -->
+    <!-- ================================================================== -->
+    <section id="tab-shopper" class="tab-panel" data-min-ms="80">
+      <div class="grid-2">
+        <!-- FR-12 Community Price Reports -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🏪 Community Price Reports — 20 Basic Staples (FR-12)</h3>
+          </div>
+          <div class="grid-3">
+            <div class="form-row"><label class="field-label">Item</label><select id="cp-item"></select></div>
+            <div class="form-row"><label class="field-label">Area</label><input id="cp-area" value="Nasr City" /></div>
+            <div class="form-row"><label class="field-label">Price (EGP)</label><input id="cp-price" type="number" step="0.5" value="72" /></div>
+          </div>
+          <button class="btn btn-sm" onclick="ATLAS.submitCommunityPrice()">+ Submit Local Price (Outlier-Guarded)</button>
+          <div id="cp-submit-msg" style="margin-top:8px;font-size:0.84rem;"></div>
+          <div class="table-wrap" style="margin-top:12px;max-height:340px;overflow-y:auto;">
+            <table class="data-table">
+              <thead><tr><th>Staple Item</th><th>Area Avg</th><th>Normal Range</th><th>Reports</th></tr></thead>
+              <tbody id="cp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- FR-14 Buy Now or Wait? Advisor (80%) -->
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">🚦 "Buy Now or Wait?" Advisor (FR-14)</h3></div>
+            <div class="grid-2">
+              <div class="form-row"><label class="field-label">Purchase Category</label>
+                <select id="bw-cat">
+                  <option value="electronics">Imported Electronics / Laptop</option>
+                  <option value="appliances">Home Appliances</option>
+                  <option value="car_parts">Car Parts &amp; Tires</option>
+                  <option value="gold">Physical Gold (21K / 24K)</option>
+                  <option value="bulk_food">Bulk Pantry Staples (1-Month Cap)</option>
+                </select>
+              </div>
+              <div class="form-row"><label class="field-label">Planned Budget (EGP)</label><input id="bw-amt" type="number" value="25000" /></div>
+            </div>
+            <button class="btn btn-sm" onclick="ATLAS.runBuyOrWait()">Check Recommendation</button>
+            <div id="bw-result" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- FR-13 Fair Price Range Checker (100%) -->
+          <div class="card" data-min-ms="100">
+            <div class="card-header"><h3 class="card-title">⚖️ Fair Price Range Checker (FR-13)</h3></div>
+            <div class="grid-3">
+              <div class="form-row"><label class="field-label">Item</label><select id="fp-item"></select></div>
+              <div class="form-row"><label class="field-label">Area</label><input id="fp-area" value="Nasr City" /></div>
+              <div class="form-row"><label class="field-label">Price You Saw</label><input id="fp-price" type="number" value="85" /></div>
+            </div>
+            <button class="btn btn-sm" onclick="ATLAS.runFairPriceCheck()">Check Usual Range</button>
+            <div id="fp-result" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 6: ASK ATLAS CHAT + WALLET DICTIONARY (FR-06)                  -->
+    <!-- ================================================================== -->
+    <section id="tab-ask" class="tab-panel" data-min-ms="80">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">💬 Ask ATLAS — Grounded Bilingual Q&amp;A (FR-06)</h3>
+            <span class="badge badge-green">Zero Invented Numbers (NFR-02)</span>
+          </div>
+          <div class="chat-box" id="ask-chat-box">
+            <div class="msg bot">مرحباً! اسألني بالعربي أو الإنجليزي عن الذهب، التضخم، الاحتياطي الأجنبي، أو قرار شراء جهاز جديد. كل رقم مصدره قاعدة بيانات ونماذج ATLAS فقط.</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="ask-input" placeholder='e.g. ليه الدهب بيغلى؟ or Why is Egypt crisis risk 71.8%?' onkeydown="if(event.key==='Enter')ATLAS.sendAskAtlas()" />
+            <button class="btn" onclick="ATLAS.sendAskAtlas()">Ask</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickAsk('ليه الدهب بيغلى؟')">🪙 ليه الدهب بيغلى؟</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickAsk('أشتري لابتوب دلوقتي ولا أستنى؟')">💻 أشتري لابتوب دلوقتي؟</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickAsk('What are Foreign Reserves?')">🏦 Foreign Reserves</button>
+            <button class="btn btn-ghost btn-sm" onclick="ATLAS.quickAsk('Why is Egypt effective crisis risk elevated in 2024?')">📊 Why High Risk?</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">📖 "What Does This Mean For My Wallet?" Dictionary</h3></div>
+          <input id="dict-search" placeholder="Search economic term (Reserves, Inflation, SHAP, Debt)..." oninput="ATLAS.loadDictionary()" style="margin-bottom:10px;" />
+          <div id="dict-list" style="display:flex;flex-direction:column;gap:10px;max-height:390px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 7: TEACHING & SIMULATION LAB (FR-24, 100%)                     -->
+    <!-- ================================================================== -->
+    <section id="tab-lab" class="tab-panel" data-min-ms="100">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🎓 University Crisis Challenges (FR-24)</h3>
+            <button class="btn btn-sm" id="btn-create-challenge" onclick="ATLAS.toggleTeacherForm()">+ Create Challenge (Teacher)</button>
+          </div>
+          <div id="teacher-create-box" style="display:none;margin-bottom:14px;padding:12px;background:var(--bg-soft);border-radius:12px;">
+            <div class="form-row"><label class="field-label">Challenge Title</label><input id="tc-title" placeholder="e.g. Mediterranean Grain Shock 2026" /></div>
+            <div class="form-row"><label class="field-label">Scenario Brief</label><textarea id="tc-desc" rows="2" placeholder="Reserves dropped to 2.0 months..."></textarea></div>
+            <div class="grid-3">
+              <div class="form-row"><label class="field-label">Country ISO3</label><input id="tc-iso" value="EGY" /></div>
+              <div class="form-row"><label class="field-label">Initial Reserves (m)</label><input id="tc-res" type="number" step="0.2" value="2.1" /></div>
+              <div class="form-row"><label class="field-label">Initial Inflation %</label><input id="tc-inf" type="number" value="35" /></div>
+            </div>
+            <button class="btn btn-sm" onclick="ATLAS.createChallenge()">Publish Challenge to Class</button>
+          </div>
+          <div id="challenges-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">🕹️ Student Policy Sandbox &amp; Class Leaderboard</h3></div>
+          <div id="active-challenge-banner" class="kpi-box" style="margin-bottom:12px;">Select a challenge on the left to play!</div>
+          <div class="form-row"><label class="field-label">Targeted Food Subsidy %: <strong id="lab-sub-v">25%</strong></label><input type="range" id="lab-sub" min="0" max="65" value="25" oninput="document.getElementById('lab-sub-v').textContent=this.value+'%'" /></div>
+          <div class="form-row"><label class="field-label">FX Reserve Support (+Months): <strong id="lab-res-v">+1.0m</strong></label><input type="range" id="lab-res" min="-0.5" max="2.5" step="0.1" value="1.0" oninput="document.getElementById('lab-res-v').textContent=(this.value>=0?'+':'')+this.value+'m'" /></div>
+          <div class="form-row"><label class="field-label">Strategic Import Buffer (Months): <strong id="lab-imp-v">1.0m</strong></label><input type="range" id="lab-imp" min="0" max="2.5" step="0.1" value="1.0" oninput="document.getElementById('lab-imp-v').textContent=this.value+'m'" /></div>
+          <div class="form-row" style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="lab-cap" style="width:auto;" />
+            <label for="lab-cap" style="font-size:0.86rem;cursor:pointer;">Enforce Fuel/Food Price Cap Below Market Cost (test economic consequence!)</label>
+          </div>
+          <button class="btn" onclick="ATLAS.submitLabStep()">Execute Policy Step &amp; Score</button>
+          <div id="lab-step-result" style="margin-top:12px;"></div>
+          <h4 style="margin:14px 0 6px;">🏆 Class Submissions Leaderboard</h4>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Student</th><th>Score</th><th>Shortage Risk</th><th>Affordability</th><th>Status</th></tr></thead><tbody id="lab-lb-tbody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 8: ATLAS TRACK RECORD (FR-25, 100%)                            -->
+    <!-- ================================================================== -->
+    <section id="tab-trust" class="tab-panel" data-min-ms="100">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">✅ Public ATLAS Track Record — Predicted vs. Actual (FR-25)</h2>
+            <div class="sub-muted">Radical transparency: we publish both accurate range forecasts and misses so users trust our numbers.</div>
+          </div>
+        </div>
+        <div class="grid-4" id="track-kpis" style="margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Country</th><th>Category</th><th>ATLAS Prediction Range</th><th>Actual</th><th>Status</th><th>Lesson Learned</th></tr></thead>
+            <tbody id="track-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 9: ADMIN CONTROL PANEL (FR-26, 80%, RBAC Admin Only)           -->
+    <!-- ================================================================== -->
+    <section id="tab-admin" class="tab-panel" data-min-ms="80">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🛡️ Admin Control Panel (FR-26 · RBAC Protected)</h2>
+            <div class="sub-muted">Manage RSS trust tiers, moderate flagged community price outliers, audit data quality, manage user roles &amp; sync today's live news.</div>
+          </div>
+          <button class="btn btn-sm" onclick="ATLAS.adminSyncLive()">⚡ Sync Live News &amp; Prices Now</button>
+        </div>
+        <div class="grid-4" id="admin-kpis"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">🚨 Flagged Community Price Reports (Outlier Queue)</h3>
+          <div id="admin-flagged-prices"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">📡 News Sources &amp; Trust Tiers</h3>
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <input id="adm-src-name" placeholder="Source name" />
+            <input id="adm-src-url" placeholder="https://..." />
+            <select id="adm-src-tier" style="width:130px;"><option value="confirmed">Confirmed</option><option value="standard">Standard</option><option value="unverified">Unverified</option></select>
+            <button class="btn btn-sm" onclick="ATLAS.adminAddSource()">+ Add</button>
+          </div>
+          <div id="admin-sources-list"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">👥 User Accounts &amp; RBAC Role Manager</h3>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Username</th><th>Role</th><th>Country</th><th>Change Role</th></tr></thead><tbody id="admin-users-tbody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">🩺 Data Quality &amp; AI Pipeline Audits</h3>
+          <div class="table-wrap" style="max-height:280px;overflow-y:auto;"><table class="data-table"><thead><tr><th>Country</th><th>Indicator</th><th>Missing %</th><th>Last Year</th></tr></thead><tbody id="admin-dq-tbody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer-strip" data-i18n="nfr_disclaimer">
+      Guidance grounded in ATLAS ML models &amp; WDI records — not personalized financial advice (NFR-04). All money impacts are ranges (NFR-01).
+    </div>
+  </main>
+
+  <!-- MODAL 1: 60-SECOND START & GUEST MODE (FR-01) -->
+  <div class="modal-backdrop" id="modal-guest">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">⚡ 60-Second Start &amp; Guest Mode (FR-01)</h3>
+        <button class="btn btn-ghost btn-sm" onclick="ATLAS.closeModal('modal-guest')">✕</button>
+      </div>
+      <p class="sub-muted">No account needed. Pick your country, city, family size, and an income RANGE (never your exact salary — NFR-03).</p>
+      <div class="grid-2">
+        <div class="form-row"><label class="field-label">Country</label>
+          <select id="g-iso"><option value="EGY">Egypt (EGY)</option><option value="SAU">Saudi Arabia (SAU)</option><option value="TUR">Turkey (TUR)</option><option value="MAR">Morocco (MAR)</option><option value="JOR">Jordan (JOR)</option><option value="USA">United States (USA)</option><option value="GBR">United Kingdom (GBR)</option></select>
+        </div>
+        <div class="form-row"><label class="field-label">City</label><input id="g-city" value="Alexandria" /></div>
+        <div class="form-row"><label class="field-label">Family Size</label><input id="g-fam" type="number" value="3" min="1" max="12" /></div>
+        <div class="form-row"><label class="field-label">Monthly Income Range (Privacy NFR-03)</label>
+          <select id="g-inc">
+            <option value="0-5000">Under 5,000</option>
+            <option value="5000-10000">5,000 – 10,000</option>
+            <option value="10000-15000" selected>10,000 – 15,000</option>
+            <option value="15000-25000">15,000 – 25,000</option>
+            <option value="25000-45000">25,000 – 45,000</option>
+            <option value="45000+">45,000+</option>
+          </select>
+        </div>
+        <div class="form-row"><label class="field-label">Monthly Rent</label><input id="g-rent" type="number" value="3000" /></div>
+        <div class="form-row"><label class="field-label">Language</label>
+          <select id="g-lang"><option value="ar">العربية (Arabic RTL)</option><option value="en">English (LTR)</option></select>
+        </div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:6px;" onclick="ATLAS.startGuestMode()">Start Personalized ATLAS Now →</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AUTHENTICATION, REGISTER & 1-CLICK RBAC DEMO SWITCHER -->
+  <div class="modal-backdrop" id="modal-auth">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">🔐 Sign In, Register &amp; RBAC Roles</h3>
+        <button class="btn btn-ghost btn-sm" onclick="ATLAS.closeModal('modal-auth')">✕</button>
+      </div>
+      <div class="kpi-box" style="margin-bottom:14px;">
+        <div class="kpi-label" style="margin-bottom:6px;">⚡ Graduation Defense 1-Click Role Switcher (Seeded RBAC Accounts)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="ATLAS.demoLogin('citizen')">👤 Citizen</button>
+          <button class="btn btn-sm" onclick="ATLAS.demoLogin('analyst')">📊 Analyst</button>
+          <button class="btn btn-sm" onclick="ATLAS.demoLogin('teacher')">👨‍🏫 Teacher</button>
+          <button class="btn btn-sm" onclick="ATLAS.demoLogin('student')">🎓 Student</button>
+          <button class="btn btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ATLAS.demoLogin('admin')">🛡️ Admin</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin:0 0 8px;">Sign In</h4>
+          <div class="form-row"><label class="field-label">Username</label><input id="l-user" value="citizen_demo" /></div>
+          <div class="form-row"><label class="field-label">Password</label><input id="l-pass" type="password" value="AtlasCitizen2026!" /></div>
+          <button class="btn btn-sm" style="width:100%;" onclick="ATLAS.login()">Sign In</button>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px;">Create Account</h4>
+          <div class="form-row"><label class="field-label">Username</label><input id="r-user" placeholder="mona_alex" /></div>
+          <div class="form-row"><label class="field-label">Password (6+ chars)</label><input id="r-pass" type="password" placeholder="••••••" /></div>
+          <div class="form-row"><label class="field-label">Role</label>
+            <select id="r-role"><option value="citizen">Citizen</option><option value="analyst">Analyst</option><option value="teacher">Teacher</option><option value="student">Student</option></select>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="ATLAS.register()">Register &amp; Sign In</button>
+        </div>
+      </div>
+
+      <div id="modal-auth-footer" style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:12px;">
+        <button class="btn btn-ghost btn-sm" onclick="ATLAS.logout()" data-i18n="btn_logout">Log Out</button>
+        <button class="btn btn-danger btn-sm" onclick="ATLAS.deleteMyData()" data-i18n="btn_delete_data">🗑️ Delete All My Data (NFR-03)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: POCKETRIPPLE 3-SLIDE STORY MODAL (FR-03) -->
+  <div class="modal-backdrop" id="modal-ripple">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title" id="rp-modal-title">PocketRipple Story</h3>
+        <button class="btn btn-ghost btn-sm" onclick="ATLAS.closeModal('modal-ripple')">✕</button>
+      </div>
+      <div id="rp-modal-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+      <div class="slide-pills">
+        <button class="slide-pill active" id="sp-1" onclick="ATLAS.showRippleSlide(1)">1. What Happened</button>
+        <button class="slide-pill" id="sp-2" onclick="ATLAS.showRippleSlide(2)">2. Your Bills (Range)</button>
+        <button class="slide-pill" id="sp-3" onclick="ATLAS.showRippleSlide(3)">3. Action &amp; Past Crisis</button>
+      </div>
+      <div id="rp-modal-content" class="kpi-box" style="min-height:130px;font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="atlas-toast"></div>
+
+  <!-- Locally Bundled Libraries (Offline-Ready, Zero CDN Dependency!) -->
+  <script src="{% static 'web/vendor/d3.min.js' %}"></script>
+  <script src="{% static 'web/vendor/globe.gl.min.js' %}"></script>
+  <script src="{% static 'web/vendor/chart.umd.min.js' %}"></script>
+  <script src="{% static 'web/js/i18n.js' %}"></script>
+  <script src="{% static 'web/js/globe3d.js' %}"></script>
+  <script src="{% static 'web/js/app.js' %}"></script>
+</body>
+</html>

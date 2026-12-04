@@ -1,0 +1,78 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Seasonal Buffer Planner{% endblock %}
+{% block extra_head %}
+<style>
+  .season-hero {
+    background: linear-gradient(135deg, #432818 0%, #6F3D1E 58%, #99582A 100%);
+    color: #FFFBF5; border-radius: 22px; padding: 26px 28px; margin-bottom: 22px;
+    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 20px 44px rgba(67,40,24,0.16);
+  }
+  .season-card {
+    background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 18px;
+    padding: 20px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; justify-content: space-between;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <!-- Distinct Warm Sand/Amber Seasonal Readiness Studio Hero -->
+  <section class="season-hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#FDE68A;font-weight:700;">CALENDAR READINESS STUDIO · FR-10</div>
+        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.95rem;letter-spacing:-0.03em;">Seasonal Cost Buffer Planner</h1>
+        <p style="margin:6px 0 0;color:#FEF3C7;max-width:700px;font-size:0.92rem;">
+          Ramadan groceries, Eid clothing &amp; travel, peak summer electricity bills, and Back-to-School tuition happen every single year — yet they surprise family budgets when planned at the last minute. This calendar breaks each seasonal spike into calm weekly savings tailored to your disposable budget.
+        </p>
+      </div>
+      <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:12px 16px;">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:#FDE68A;">Base Monthly Budget</div>
+        <div style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;" id="sea-base-val">-- EGP</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-3" id="season-grid" style="gap:16px;"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const SEA = {
+  async init() {
+    await ATLAS_CORE.bootShared();
+    await this.load();
+  },
+  async load() {
+    const p = ATLAS_CORE.session?.profile;
+    const disp = p ? Math.round(p.disposable_budget ?? ((p.income_midpoint || 12500) - (p.total_fixed_obligations || p.monthly_rent || 3500))) : 9000;
+    const cur = p?.currency || "EGP";
+    document.getElementById("sea-base-val").textContent = `${disp.toLocaleString()} ${cur}`;
+    const d = await ATLAS_CORE.api(`/personal/seasonal-planner?monthly_basket=${disp}&currency=${encodeURIComponent(cur)}`);
+    const ar = ATLAS_CORE.lang === "ar";
+    document.getElementById("season-grid").innerHTML = (d.seasons || []).map((s) => `
+      <div class="season-card">
+        <div>
+          <span class="pill pill-amber">In ${s.weeks_away} weeks</span>
+          <h3 style="font-family:var(--font-display);margin:10px 0 6px;font-size:1.18rem;">${ar ? s.name_ar : s.name_en}</h3>
+          <p class="muted" style="font-size:0.84rem;margin:0 0 14px;line-height:1.5;">${ar ? s.tip_ar : s.tip_en}</p>
+        </div>
+        <div style="background:var(--studio-surface-soft);border-radius:12px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+            <span class="muted">Extra Cost:</span>
+            <strong>+${s.expected_extra_cost_range[0]}–${s.expected_extra_cost_range[1]} ${s.currency}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-top:6px;color:var(--atlas-blue);">
+            <span>Weekly Buffer:</span>
+            <strong>Save ${s.weekly_saving_buffer_range[0]}–${s.weekly_saving_buffer_range[1]} ${s.currency}/wk</strong>
+          </div>
+        </div>
+      </div>`).join("");
+    if (ar && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+};
+document.addEventListener("DOMContentLoaded", () => SEA.init());
+window.addEventListener("atlas:lang", () => SEA.load().catch(() => {}));
+</script>
+{% endblock %}

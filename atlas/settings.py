@@ -1,12 +1,24 @@
+import importlib.util
 import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load key=value pairs from .env if present (safe no-op if absent)
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding='utf-8', errors='ignore').splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _k, _v = _line.split('=', 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+IS_HF_SPACE = bool(os.getenv('SPACE_ID') or os.getenv('HF_SPACE'))
+IS_AZURE_PROD = bool(os.getenv('ATLAS_PRODUCTION') or os.getenv('ATLAS_DOMAIN'))
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'atlas-insecure-dev-key-graduation-project-2026')
 
-DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
+DEBUG = os.getenv('DEBUG', 'False' if (IS_HF_SPACE or IS_AZURE_PROD) else 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = ['*']
 
@@ -22,18 +34,25 @@ INSTALLED_APPS = [
     # Internal ATLAS applications
     'apps.warehouse',
     'apps.realtime',
+    'apps.platform_core',
     'apps.api',
+    'apps.web',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+]
+if importlib.util.find_spec('whitenoise'):
+    MIDDLEWARE.append('whitenoise.middleware.WhiteNoiseMiddleware')
+MIDDLEWARE += [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+if not IS_HF_SPACE:
+    MIDDLEWARE.append('django.middleware.clickjacking.XFrameOptionsMiddleware')
 
 ROOT_URLCONF = 'atlas.urls'
 
@@ -90,8 +109,47 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+if importlib.util.find_spec('whitenoise'):
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+    }
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+    'http://127.0.0.1:8080',
+    'http://localhost:8080',
+    'http://127.0.0.1:7860',
+    'http://localhost:7860',
+    'https://*.hf.space',
+    'https://huggingface.co',
+    'https://*.huggingface.co',
+]
+if os.getenv('EXTRA_CSRF_ORIGIN'):
+    CSRF_TRUSTED_ORIGINS.append(os.getenv('EXTRA_CSRF_ORIGIN'))
+if os.getenv('ATLAS_DOMAIN'):
+    _dom = os.getenv('ATLAS_DOMAIN').strip().removeprefix('https://').removeprefix('http://').rstrip('/')
+    CSRF_TRUSTED_ORIGINS += [f'https://{_dom}', f'https://www.{_dom}', f'http://{_dom}']
+if os.getenv('ATLAS_PUBLIC_IP'):
+    _ip = os.getenv('ATLAS_PUBLIC_IP').strip()
+    CSRF_TRUSTED_ORIGINS += [f'http://{_ip}', f'https://{_ip}']
+
+SESSION_COOKIE_HTTPONLY = True
+if IS_HF_SPACE:
+    SESSION_COOKIE_SAMESITE = 'None'
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SAMESITE = 'None'
+    CSRF_COOKIE_SECURE = True
+else:
+    SESSION_COOKIE_SAMESITE = 'Lax'
+
+from atlas.milestone_config import get_active_milestone
+ATLAS_MILESTONE = get_active_milestone()
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

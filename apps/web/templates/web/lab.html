@@ -1,0 +1,97 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Teaching &amp; Simulation Lab{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Teaching &amp; Simulation Lab</h1>
+      <p class="page-sub">Assign real or synthetic crisis scenarios and score student policy levers deterministically (FR-24).</p>
+    </div>
+    <button class="btn-glass-dark" onclick="document.getElementById('lab-new-box').style.display = document.getElementById('lab-new-box').style.display === 'none' ? 'block' : 'none'">Create Challenge (Teacher)</button>
+  </div>
+
+  <div id="lab-new-box" class="studio-card" style="display:none;margin-bottom:20px;">
+    <h3 class="studio-card-title" style="margin-bottom:12px;">New Classroom Crisis Scenario</h3>
+    <div class="grid-3">
+      <div class="form-group"><label class="field-label">Title</label><input id="tc-title" placeholder="Mediterranean Grain Shock 2026" /></div>
+      <div class="form-group"><label class="field-label">Country ISO3</label><input id="tc-iso" value="EGY" /></div>
+      <div class="form-group"><label class="field-label">Initial Reserves (mo)</label><input id="tc-res" type="number" step="0.2" value="2.0" /></div>
+    </div>
+    <div class="form-group"><label class="field-label">Scenario Brief</label><textarea id="tc-desc" rows="2"></textarea></div>
+    <button class="btn-glass-dark btn-sm" onclick="LAB.create()">Publish to Class</button>
+  </div>
+
+  <div class="grid-2">
+    <div class="studio-card">
+      <div class="studio-card-head"><h3 class="studio-card-title">Assigned Challenges</h3></div>
+      <div id="lab-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="studio-card">
+      <div class="studio-card-head"><h3 class="studio-card-title">Student Policy Sandbox</h3><span class="pill pill-blue" id="lab-active-tag">Select Challenge</span></div>
+      <div class="form-group"><label class="field-label">Targeted Food Subsidy: <strong id="ls-sub-v">25%</strong></label><input type="range" id="ls-sub" min="0" max="65" value="25" oninput="document.getElementById('ls-sub-v').textContent=this.value+'%'" /></div>
+      <div class="form-group"><label class="field-label">FX Reserve Support: <strong id="ls-res-v">+1.0m</strong></label><input type="range" id="ls-res" min="-0.5" max="2.5" step="0.1" value="1.0" oninput="document.getElementById('ls-res-v').textContent=(this.value>=0?'+':'')+this.value+'m'" /></div>
+      <div class="form-group"><label class="field-label">Strategic Import Buffer: <strong id="ls-imp-v">1.0m</strong></label><input type="range" id="ls-imp" min="0" max="2.5" step="0.1" value="1.0" oninput="document.getElementById('ls-imp-v').textContent=this.value+'m'" /></div>
+      <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="ls-cap" style="width:auto;" />
+        <label for="ls-cap" style="font-size:0.86rem;">Enforce below-market price cap (tests shortage penalty)</label>
+      </div>
+      <button class="btn-glass-dark" onclick="LAB.submitStep()">Execute Policy Step</button>
+      <div id="lab-res-box" style="margin-top:14px;"></div>
+
+      <h4 style="margin:20px 0 8px;">Class Leaderboard</h4>
+      <table class="studio-table">
+        <thead><tr><th>Student</th><th>Score</th><th>Shortage</th><th>Affordability</th><th>Status</th></tr></thead>
+        <tbody id="lab-lb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const LAB = {
+  activeId: null,
+  async init() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const d = await ATLAS_CORE.api("/teaching/challenges");
+    document.getElementById("lab-list").innerHTML = (d.challenges || []).map((ch) => `
+      <div style="padding:14px;border:1px solid var(--hairline);border-radius:14px;cursor:pointer;" onclick="LAB.pick(${ch.id}, '${(ar ? ch.title_ar : ch.title).replace(/'/g, "")}')">
+        <div style="display:flex;justify-content:space-between;"><strong>${ar ? ch.title_ar : ch.title}</strong><span class="pill pill-neutral">${ch.classroom_code}</span></div>
+        <p class="muted" style="margin:6px 0;">${ar ? ch.description_ar : ch.description}</p>
+        <div style="font-size:0.78rem;color:var(--atlas-blue);">Goal: ${ch.goal_description}</div>
+      </div>`).join("");
+    if (d.challenges && d.challenges.length) this.pick(d.challenges[0].id, ar ? d.challenges[0].title_ar : d.challenges[0].title);
+  },
+  async pick(id, title) {
+    this.activeId = id;
+    document.getElementById("lab-active-tag").textContent = title.slice(0, 32);
+    const lb = await ATLAS_CORE.api(`/teaching/challenges/${id}/leaderboard`);
+    document.getElementById("lab-lb").innerHTML = (lb.submissions || []).map((s) => `<tr><td>${s.student_name}</td><td><strong>${s.score}/100</strong></td><td>${s.shortage_risk_pct}%</td><td>${s.food_affordability_pct}%</td><td><span class="pill ${s.completed ? "pill-green" : "pill-amber"}">${s.completed ? "PASSED" : "ACTIVE"}</span></td></tr>`).join("") || `<tr><td colspan="5" class="muted">No submissions yet.</td></tr>`;
+  },
+  async create() {
+    await ATLAS_CORE.api("/teaching/challenges", { method: "POST", body: JSON.stringify({ title: document.getElementById("tc-title").value || "Crisis Challenge", description: document.getElementById("tc-desc").value || "Stabilize economy", country_iso3: document.getElementById("tc-iso").value || "EGY", reserves_months: parseFloat(document.getElementById("tc-res").value || "2") }) });
+    ATLAS_CORE.toast("Challenge published.");
+    document.getElementById("lab-new-box").style.display = "none";
+    this.init();
+  },
+  async submitStep() {
+    if (!this.activeId) return;
+    const r = await ATLAS_CORE.api(`/teaching/challenges/${this.activeId}/step`, {
+      method: "POST",
+      body: JSON.stringify({ subsidy_pct: parseInt(document.getElementById("ls-sub").value, 10), reserve_support_months: parseFloat(document.getElementById("ls-res").value), import_buffer_months: parseFloat(document.getElementById("ls-imp").value), price_cap_below_market: document.getElementById("ls-cap").checked }),
+    });
+    const ar = ATLAS_CORE.lang === "ar";
+    const fb = ar ? r.feedback_ar : r.feedback_en;
+    document.getElementById("lab-res-box").innerHTML = `<div style="padding:14px;background:var(--studio-surface-soft);border-radius:12px;">
+      <strong>Score: ${r.score}/100</strong> · ${ar ? "خطر نقص السلع" : "Shortage Risk"}: ${r.shortage_risk_pct}% · ${ar ? "القدرة الشرائية" : "Affordability"}: ${r.food_affordability_pct}%
+      <ul style="padding-inline-start:18px;font-size:0.84rem;margin:8px 0 0;">${fb.map((x) => `<li>${x}</li>`).join("")}</ul>
+    </div>`;
+    this.pick(this.activeId, document.getElementById("lab-active-tag").textContent);
+  },
+};
+document.addEventListener("DOMContentLoaded", () => LAB.init());
+window.addEventListener("atlas:lang", () => LAB.init());
+</script>
+{% endblock %}

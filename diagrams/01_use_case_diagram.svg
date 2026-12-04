@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="100%" height="100%">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+      </marker>
+      <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+      </marker>
+      <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+        <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0f172a" flood-opacity="0.10"/>
+      </filter>
+    </defs>
+    <rect width="1120" height="680" fill="#ffffff"/><rect x="175" y="18" width="770" height="644" rx="10" fill="#f8fafc" stroke="#0f2b5b" stroke-width="2.4"/><rect x="175" y="18" width="770" height="32" rx="10" fill="#0f2b5b"/><text x="560" y="39" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#ffffff">&lt;&lt;System&gt;&gt; ATLAS Dual-Layer Macro &amp; Household Economic Intelligence Platform (9 Core Use Cases)</text>
+    <g transform="translate(78,325)">
+      <circle cx="0" cy="-28" r="11" fill="#ffffff" stroke="#047857" stroke-width="2.5"/>
+      <line x1="0" y1="-17" x2="0" y2="10" stroke="#047857" stroke-width="2.5"/>
+      <line x1="-17" y1="-6" x2="17" y2="-6" stroke="#047857" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="-14" y2="29" stroke="#047857" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="14" y2="29" stroke="#047857" stroke-width="2.5"/>
+      <text x="0" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700" fill="#047857">Citizen</text>
+      <text x="0" y="59" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" fill="#475569">(Household User)</text>
+    </g>
+    
+    <g transform="translate(1042,75)">
+      <circle cx="0" cy="-28" r="11" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
+      <line x1="0" y1="-17" x2="0" y2="10" stroke="#0369a1" stroke-width="2.5"/>
+      <line x1="-17" y1="-6" x2="17" y2="-6" stroke="#0369a1" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="-14" y2="29" stroke="#0369a1" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="14" y2="29" stroke="#0369a1" stroke-width="2.5"/>
+      <text x="0" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700" fill="#0369a1">System Scheduler</text>
+      <text x="0" y="59" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" fill="#475569">(Automated ETL &amp; Bot)</text>
+    </g>
+    
+    <g transform="translate(1042,205)">
+      <circle cx="0" cy="-28" r="11" fill="#ffffff" stroke="#0f2b5b" stroke-width="2.5"/>
+      <line x1="0" y1="-17" x2="0" y2="10" stroke="#0f2b5b" stroke-width="2.5"/>
+      <line x1="-17" y1="-6" x2="17" y2="-6" stroke="#0f2b5b" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="-14" y2="29" stroke="#0f2b5b" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="14" y2="29" stroke="#0f2b5b" stroke-width="2.5"/>
+      <text x="0" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700" fill="#0f2b5b">Analyst / Policymaker</text>
+      <text x="0" y="59" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" fill="#475569">(Ministry / Bank / NGO)</text>
+    </g>
+    
+    <g transform="translate(1042,365)">
+      <circle cx="0" cy="-28" r="11" fill="#ffffff" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="0" y1="-17" x2="0" y2="10" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="-17" y1="-6" x2="17" y2="-6" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="-14" y2="29" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="14" y2="29" stroke="#6d28d9" stroke-width="2.5"/>
+      <text x="0" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700" fill="#6d28d9">Student</text>
+      <text x="0" y="59" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" fill="#475569">(Sandbox Learner)</text>
+    </g>
+    
+    <g transform="translate(1042,470)">
+      <circle cx="0" cy="-28" r="11" fill="#ffffff" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="0" y1="-17" x2="0" y2="10" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="-17" y1="-6" x2="17" y2="-6" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="-14" y2="29" stroke="#6d28d9" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="14" y2="29" stroke="#6d28d9" stroke-width="2.5"/>
+      <text x="0" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700" fill="#6d28d9">Teacher</text>
+      <text x="0" y="59" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" fill="#475569">(Professor)</text>
+    </g>
+    
+    <g transform="translate(1042,585)">
+      <circle cx="0" cy="-28" r="11" fill="#ffffff" stroke="#be123c" stroke-width="2.5"/>
+      <line x1="0" y1="-17" x2="0" y2="10" stroke="#be123c" stroke-width="2.5"/>
+      <line x1="-17" y1="-6" x2="17" y2="-6" stroke="#be123c" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="-14" y2="29" stroke="#be123c" stroke-width="2.5"/>
+      <line x1="0" y1="10" x2="14" y2="29" stroke="#be123c" stroke-width="2.5"/>
+      <text x="0" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700" fill="#be123c">Admin</text>
+      <text x="0" y="59" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.2" fill="#475569">(System Moderator)</text>
+    </g>
+    <line x1="100" y1="312" x2="224" y2="98" stroke="#047857" stroke-width="1.8"/><line x1="102" y1="318" x2="222" y2="215" stroke="#047857" stroke-width="1.8"/><line x1="104" y1="325" x2="222" y2="325" stroke="#047857" stroke-width="1.8"/><line x1="102" y1="332" x2="222" y2="435" stroke="#047857" stroke-width="1.8"/><line x1="100" y1="338" x2="224" y2="540" stroke="#047857" stroke-width="1.8"/><line x1="1018" y1="75" x2="895" y2="118" stroke="#0369a1" stroke-width="1.8"/><line x1="1018" y1="195" x2="896" y2="140" stroke="#0f2b5b" stroke-width="1.8"/><line x1="1018" y1="205" x2="896" y2="262" stroke="#0f2b5b" stroke-width="1.8"/><line x1="1018" y1="365" x2="896" y2="405" stroke="#6d28d9" stroke-width="1.8"/><line x1="1018" y1="470" x2="896" y2="420" stroke="#6d28d9" stroke-width="1.8"/><line x1="1018" y1="585" x2="896" y2="556" stroke="#be123c" stroke-width="1.8"/>
+    <g>
+      <ellipse cx="360" cy="105" rx="138" ry="33" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" filter="url(#shadow)"/>
+      <text x="360" y="95" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#1d4ed8">UC-01</text>
+      <text x="360" y="109" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Explore PocketRipple &amp; Wallet Impact</text>
+      <text x="360" y="123" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-01, FR-02, FR-03, FR-04)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="360" cy="215" rx="138" ry="33" fill="#ecfdf5" stroke="#047857" stroke-width="2" filter="url(#shadow)"/>
+      <text x="360" y="205" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">UC-02</text>
+      <text x="360" y="219" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Manage Household Basket &amp; Inflation</text>
+      <text x="360" y="233" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-07, FR-08, FR-09, FR-10)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="360" cy="325" rx="138" ry="33" fill="#ecfdf5" stroke="#047857" stroke-width="2" filter="url(#shadow)"/>
+      <text x="360" y="315" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">UC-03</text>
+      <text x="360" y="329" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Log Expenses &amp; Briefs via Telegram Bot</text>
+      <text x="360" y="343" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-05, FR-11)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="360" cy="435" rx="138" ry="33" fill="#fffbeb" stroke="#b45309" stroke-width="2" filter="url(#shadow)"/>
+      <text x="360" y="425" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#b45309">UC-04</text>
+      <text x="360" y="439" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Report &amp; Check Local Fair Prices</text>
+      <text x="360" y="453" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-12, FR-13, FR-14)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="360" cy="545" rx="138" ry="33" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" filter="url(#shadow)"/>
+      <text x="360" y="535" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#1d4ed8">UC-05</text>
+      <text x="360" y="549" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Query Ask-ATLAS Chat &amp; Dictionary</text>
+      <text x="360" y="563" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-06: Grounded AI Q&amp;A)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="760" cy="130" rx="138" ry="33" fill="#e0f2fe" stroke="#0369a1" stroke-width="2" filter="url(#shadow)"/>
+      <text x="760" y="120" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0369a1">UC-06</text>
+      <text x="760" y="134" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Monitor Crisis Risk, Forecasts &amp; Alerts</text>
+      <text x="760" y="148" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-15..17, FR-19..22)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="760" cy="270" rx="138" ry="33" fill="#e0f2fe" stroke="#0369a1" stroke-width="2" filter="url(#shadow)"/>
+      <text x="760" y="260" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0369a1">UC-07</text>
+      <text x="760" y="274" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Simulate Policy What-Ifs &amp; Export Briefs</text>
+      <text x="760" y="288" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-18, FR-23)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="760" cy="410" rx="138" ry="33" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" filter="url(#shadow)"/>
+      <text x="760" y="400" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#6d28d9">UC-08</text>
+      <text x="760" y="414" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Conduct Crisis Simulation Lab</text>
+      <text x="760" y="428" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-24: Teacher &amp; Student Sandbox)</text>
+    </g>
+    
+    <g>
+      <ellipse cx="760" cy="550" rx="138" ry="33" fill="#fef2f2" stroke="#be123c" stroke-width="2" filter="url(#shadow)"/>
+      <text x="760" y="540" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#be123c">UC-09</text>
+      <text x="760" y="554" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.4" font-weight="700" fill="#0f172a">Govern Data Quality, Sources &amp; Track Record</text>
+      <text x="760" y="568" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#475569">(FR-25, FR-26)</text>
+    </g>
+    <line x1="360" y1="292" x2="360" y2="248" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-open)"/><rect x="314" y="264" width="92" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/><text x="360" y="274" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" font-style="italic" font-weight="700" fill="#1e293b">&lt;&lt;extend&gt;&gt;</text><line x1="760" y1="237" x2="760" y2="163" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-open)"/><rect x="714" y="194" width="92" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/><text x="760" y="204" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" font-style="italic" font-weight="700" fill="#1e293b">&lt;&lt;include&gt;&gt;</text><line x1="760" y1="377" x2="760" y2="303" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-open)"/><rect x="714" y="334" width="92" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/><text x="760" y="344" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" font-style="italic" font-weight="700" fill="#1e293b">&lt;&lt;include&gt;&gt;</text></svg>

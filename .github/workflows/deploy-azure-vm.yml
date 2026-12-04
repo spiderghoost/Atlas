@@ -1,0 +1,20 @@
+name: Auto-Deploy ATLAS to Azure VM
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_AZURE_AUTODEPLOY == 'true' }}
+    steps:
+      - name: Pull & Restart ATLAS on Azure VM
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: azureuser
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          script: |
+            bash /home/azureuser/Atlas/scripts/update_atlas.sh

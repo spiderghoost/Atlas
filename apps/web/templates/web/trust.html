@@ -1,0 +1,55 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Public Track Record{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Public Track Record</h1>
+      <p class="page-sub">Radical transparency: comparing ATLAS forecast ranges against verified outcomes — wins and misses alike (FR-25).</p>
+    </div>
+  </div>
+
+  <div class="grid-4" id="tr-kpis" style="margin-bottom:22px;"></div>
+
+  <div class="studio-card">
+    <div class="table-wrap">
+      <table class="studio-table">
+        <thead><tr><th>Country</th><th>Category</th><th>Predicted Range</th><th>Actual</th><th>Outcome</th><th>Lesson Learned</th></tr></thead>
+        <tbody id="tr-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const TRUST = {
+  data: null,
+  async init() {
+    this.data = await ATLAS_CORE.api("/trust/track-record");
+    this.render();
+  },
+  render() {
+    if (!this.data) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const s = this.data.summary;
+    document.getElementById("tr-kpis").innerHTML = `
+      <div class="metric-tile"><div class="metric-tile-label">Verified Entries</div><div class="metric-tile-val">${s.verified_count}</div><span class="muted">Logged publicly</span></div>
+      <div class="metric-tile"><div class="metric-tile-label">Within Predicted Range</div><div class="metric-tile-val" style="color:var(--emerald);">${s.accurate_count}</div><span class="pill pill-green" style="width:fit-content;">Accurate</span></div>
+      <div class="metric-tile"><div class="metric-tile-label">Documented Misses</div><div class="metric-tile-val" style="color:var(--amber);">${s.missed_count}</div><span class="pill pill-amber" style="width:fit-content;">Recalibrated</span></div>
+      <div class="metric-tile"><div class="metric-tile-label">Historical Hit Rate</div><div class="metric-tile-val">${s.hit_rate_pct}%</div><span class="muted">Feedback positive: ${s.user_useful_pct}%</span></div>`;
+    document.getElementById("tr-tbody").innerHTML = (this.data.entries || []).map((e) => `<tr>
+      <td><strong>${e.country_iso3}</strong></td>
+      <td>${e.category}</td>
+      <td>${ar ? e.predicted_summary_ar : e.predicted_summary_en} (${e.predicted_range[0]} to ${e.predicted_range[1]}${e.unit})</td>
+      <td><strong>${e.actual_value}${e.unit}</strong></td>
+      <td><span class="pill ${e.outcome_status === "accurate" ? "pill-green" : "pill-red"}">${e.outcome_status.toUpperCase()}</span></td>
+      <td class="muted">${ar ? e.lesson_learned_ar : e.lesson_learned_en}</td>
+    </tr>`).join("");
+  },
+};
+document.addEventListener("DOMContentLoaded", () => TRUST.init());
+window.addEventListener("atlas:lang", () => TRUST.render());
+</script>
+{% endblock %}

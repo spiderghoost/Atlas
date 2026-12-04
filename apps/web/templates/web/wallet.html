@@ -1,0 +1,244 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Personal Wallet, Bot &amp; Ask AI{% endblock %}
+{% block extra_head %}
+<style>
+  .chat-stream {
+    height: 340px; overflow-y: auto; background: #F7F7F4; border: 1px solid var(--hairline);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .bubble { max-width: 84%; padding: 10px 14px; border-radius: 14px; font-size: 0.86rem; white-space: pre-line; }
+  .bubble.user { align-self: flex-end; background: var(--obsidian); color: #F8FAFC; }
+  .bubble.bot { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--hairline); color: var(--ink); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Personal Resilience, Bot &amp; Ask ATLAS</h1>
+      <p class="page-sub">Calculate your personal inflation, test your survival runway, plan seasonal buffers, log expenses via Telegram, or ask ATLAS.</p>
+    </div>
+    <div class="segment-bar">
+      <button class="segment-btn active" onclick="WLT.tab('calc', this)">Inflation &amp; Runway</button>
+      <button class="segment-btn" onclick="WLT.tab('bot', this)">Telegram Wallet Bot</button>
+      <button class="segment-btn" onclick="WLT.tab('ask', this)">Ask ATLAS &amp; Dictionary</button>
+      <button class="segment-btn" data-min-ms="100" onclick="WLT.tab('season', this)">Seasonal Planner</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: FR-08 Personal Inflation + FR-09 Survival Runway -->
+  <div class="wlt-sec" id="wlt-calc">
+    <div class="grid-2">
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">My Personal Inflation &amp; Salary Raise (FR-08)</h3></div>
+        <div style="display:flex;gap:6px;margin-bottom:14px;">
+          <button class="btn-glass btn-sm" onclick="WLT.preset('student')">Student</button>
+          <button class="btn-glass btn-sm" onclick="WLT.preset('family_4')">Family of 4</button>
+          <button class="btn-glass btn-sm" onclick="WLT.preset('retiree')">Retiree</button>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group"><label class="field-label">Monthly Salary (EGP)</label><input id="pi-sal" type="number" value="12000" /></div>
+          <div class="form-group"><label class="field-label">Food Spending %</label><input id="pi-food" type="number" value="52" /></div>
+          <div class="form-group"><label class="field-label">Transport %</label><input id="pi-trans" type="number" value="18" /></div>
+          <div class="form-group"><label class="field-label">Utilities %</label><input id="pi-util" type="number" value="12" /></div>
+        </div>
+        <button class="btn-glass-dark" onclick="WLT.runInflation()">Calculate Personal Inflation Range</button>
+        <div id="pi-out" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="studio-card" data-min-ms="100">
+        <div class="studio-card-head"><h3 class="studio-card-title">Savings Protection &amp; Survival Runway (FR-09)</h3></div>
+        <div class="grid-3" style="gap:10px;">
+          <div class="form-group"><label class="field-label">Savings (EGP)</label><input id="sr-sav" type="number" value="50000" /></div>
+          <div class="form-group"><label class="field-label">Expenses/mo</label><input id="sr-exp" type="number" value="11000" /></div>
+          <div class="form-group"><label class="field-label">Income/mo</label><input id="sr-inc" type="number" value="13000" /></div>
+        </div>
+        <button class="btn-glass-dark" onclick="WLT.runRunway()">Simulate Cash vs. Wealth Guard (+25% Shock)</button>
+        <div id="sr-out" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: FR-11 Telegram Wallet Bot -->
+  <div class="wlt-sec" id="wlt-bot" style="display:none;">
+    <div class="grid-2">
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Telegram Wallet Bot (FR-11)</h3><span class="pill pill-blue">Synced to SQLite</span></div>
+        <div class="chat-stream" id="tg-box">
+          <div class="bubble bot">Send an expense in Arabic or English, e.g. "دفعت ٥٥٠ سوبر ماركت رز وزيت" or try /balance, /report, /brief.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <input id="tg-in" placeholder="Type expense or /balance..." onkeydown="if(event.key==='Enter')WLT.sendTg(false)" />
+          <button class="btn-glass-dark btn-sm" onclick="WLT.sendTg(false)">Send</button>
+          <button class="btn-glass btn-sm" data-min-ms="100" onclick="WLT.sendTg(true)">Voice Note</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn-glass btn-sm" onclick="WLT.quickTg('دفعت ٤٢٠ جنيه فراخ وبيض')">420 Poultry</button>
+          <button class="btn-glass btn-sm" onclick="WLT.quickTg('صبيت بنزين 92 ب 350 جنيه')">350 Petrol</button>
+          <button class="btn-glass btn-sm" onclick="WLT.quickTg('/balance')">/balance</button>
+          <button class="btn-glass btn-sm" onclick="WLT.quickTg('/report')">/report</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Recent Logged Expenses</h3></div>
+        <div class="grid-3" id="exp-totals" style="gap:10px;margin-bottom:14px;"></div>
+        <div class="table-wrap" style="max-height:300px;overflow-y:auto;">
+          <table class="studio-table">
+            <thead><tr><th>Member</th><th>Category</th><th>Amount</th><th>Channel</th></tr></thead>
+            <tbody id="exp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: FR-06 Ask ATLAS & Wallet Dictionary -->
+  <div class="wlt-sec" id="wlt-ask" style="display:none;">
+    <div class="grid-2">
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Ask ATLAS — Grounded Q&amp;A (FR-06)</h3><span class="pill pill-green">Zero Invented Numbers</span></div>
+        <div class="chat-stream" id="ask-box">
+          <div class="bubble bot">Ask any economic question in Arabic or English. Every number is grounded directly in ATLAS WDI records and ML models.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <input id="ask-in" placeholder="e.g. ليه الدهب بيغلى؟ or What are Foreign Reserves?" onkeydown="if(event.key==='Enter')WLT.sendAsk()" />
+          <button class="btn-glass-dark btn-sm" onclick="WLT.sendAsk()">Ask</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn-glass btn-sm" onclick="WLT.quickAsk('ليه الدهب بيغلى؟')">Why is Gold rising?</button>
+          <button class="btn-glass btn-sm" onclick="WLT.quickAsk('أشتري لابتوب دلوقتي ولا أستنى؟')">Buy Laptop Now?</button>
+          <button class="btn-glass btn-sm" onclick="WLT.quickAsk('What are Foreign Reserves?')">Foreign Reserves</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Wallet Dictionary</h3></div>
+        <input id="dict-q" placeholder="Filter economic terms..." oninput="WLT.loadDict()" style="margin-bottom:12px;" />
+        <div id="dict-out" style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: FR-10 Seasonal Planner -->
+  <div class="wlt-sec" id="wlt-season" style="display:none;" data-min-ms="100">
+    <div class="studio-card">
+      <div class="studio-card-head"><h3 class="studio-card-title">Seasonal Cost Buffer Planner (FR-10)</h3><span class="pill pill-amber">Ramadan · Eid · Summer · School</span></div>
+      <div class="grid-3" id="season-grid" style="gap:14px;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const WLT = {
+  tab(id, btn) {
+    document.querySelectorAll(".segment-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".wlt-sec").forEach((s) => (s.style.display = "none"));
+    document.getElementById("wlt-" + id).style.display = "block";
+    if (id === "bot") this.loadExpenses();
+    if (id === "ask") this.loadDict();
+    if (id === "season") this.loadSeason();
+  },
+  preset(p) {
+    const m = { student: [40, 28, 12], family_4: [55, 16, 14], retiree: [48, 10, 22] }[p];
+    document.getElementById("pi-food").value = m[0];
+    document.getElementById("pi-trans").value = m[1];
+    document.getElementById("pi-util").value = m[2];
+    this.runInflation(p);
+  },
+  async runInflation(persona = "custom") {
+    const r = await ATLAS_CORE.api("/personal/personal-inflation", {
+      method: "POST",
+      body: JSON.stringify({ country_iso3: "EGY", monthly_salary: parseFloat(document.getElementById("pi-sal").value || "12000"), currency: "EGP", persona, food_pct: parseFloat(document.getElementById("pi-food").value), transport_pct: parseFloat(document.getElementById("pi-trans").value), utilities_pct: parseFloat(document.getElementById("pi-util").value), housing_pct: 12, other_pct: 8 }),
+    });
+    document.getElementById("pi-out").innerHTML = `<div style="padding:14px;background:var(--studio-surface-soft);border-radius:12px;">
+      <div>Official CPI: <strong>${r.official_cpi_pct}%</strong> · Personal Inflation: <strong style="color:var(--coral);">${r.personal_inflation_range_pct[0]}% – ${r.personal_inflation_range_pct[1]}%</strong></div>
+      <div style="margin-top:6px;">12m Buying Power Loss: <strong>${r.annual_purchasing_power_loss_range[0]} – ${r.annual_purchasing_power_loss_range[1]} ${r.currency}</strong></div>
+      <div style="margin-top:4px;">Required Salary Raise: <strong style="color:var(--atlas-blue);">+${r.required_monthly_raise_range[0]} to +${r.required_monthly_raise_range[1]} ${r.currency}/mo</strong></div>
+    </div>`;
+  },
+  async runRunway() {
+    if (ATLAS_CORE.ms < 100) return;
+    const r = await ATLAS_CORE.api("/personal/savings-runway", {
+      method: "POST",
+      body: JSON.stringify({ country_iso3: "EGY", savings_amount: parseFloat(document.getElementById("sr-sav").value), monthly_expenses: parseFloat(document.getElementById("sr-exp").value), monthly_income: parseFloat(document.getElementById("sr-inc").value), currency: "EGP" }),
+    });
+    document.getElementById("sr-out").innerHTML = `<div style="padding:14px;background:var(--studio-surface-soft);border-radius:12px;">
+      <div>100% Cash 12m Loss: <strong style="color:var(--crimson);">-${r.cash_12m_buying_power_loss_range[0]} to -${r.cash_12m_buying_power_loss_range[1]} EGP</strong></div>
+      <div>Wealth Guard Mix Loss: <strong style="color:var(--emerald);">-${r.wealth_guard_12m_loss_range[0]} to -${r.wealth_guard_12m_loss_range[1]} EGP</strong></div>
+      <div style="margin-top:8px;">Survival Runway: <strong>${r.survival_runway_months_range[0]}–${r.survival_runway_months_range[1]} mo</strong> → <strong style="color:var(--atlas-blue);">${r.crisis_mode_runway_months_range[0]}–${r.crisis_mode_runway_months_range[1]} mo</strong> with Crisis-Mode Basket</div>
+    </div>`;
+  },
+  quickTg(m) { document.getElementById("tg-in").value = m; this.sendTg(false); },
+  async sendTg(voice) {
+    const inp = document.getElementById("tg-in");
+    let msg = inp.value.trim();
+    if (voice && !msg) msg = "رسالة صوتية: اشتريت خضار ب 180 جنيه";
+    if (!msg) return;
+    const box = document.getElementById("tg-box");
+    box.innerHTML += `<div class="bubble user">${msg}</div>`;
+    inp.value = "";
+    try {
+      const r = await ATLAS_CORE.api("/bot/telegram/simulate", { method: "POST", body: JSON.stringify({ message: msg, is_voice_note: voice }) });
+      box.innerHTML += `<div class="bubble bot">${ATLAS_CORE.lang === "ar" ? r.reply_ar : r.reply_en}</div>`;
+      box.scrollTop = box.scrollHeight;
+      this.loadExpenses();
+    } catch (e) {
+      box.innerHTML += `<div class="bubble bot">Sign in (Switch Role -> Citizen) to persist wallet expenses.</div>`;
+    }
+  },
+  async loadExpenses() {
+    const d = await ATLAS_CORE.api("/personal/expenses");
+    document.getElementById("exp-totals").innerHTML = Object.entries(d.totals || {}).map(([k, v]) => `<div style="padding:10px;background:var(--studio-surface-soft);border-radius:10px;"><div class="muted" style="font-size:0.74rem;">${k}</div><strong>${Math.round(v)} ${d.currency || "EGP"}</strong></div>`).join("");
+    document.getElementById("exp-tbody").innerHTML = (d.expenses || []).map((e) => `<tr><td>${e.member_name}</td><td><span class="pill pill-blue">${e.category}</span></td><td><strong>${e.amount} ${e.currency}</strong></td><td class="muted">${e.source_channel}</td></tr>`).join("");
+  },
+  quickAsk(q) { document.getElementById("ask-in").value = q; this.sendAsk(); },
+  async sendAsk() {
+    const inp = document.getElementById("ask-in");
+    const q = inp.value.trim();
+    if (!q) return;
+    const box = document.getElementById("ask-box");
+    box.innerHTML += `<div class="bubble user">${q}</div>`;
+    inp.value = "";
+    const r = await ATLAS_CORE.api("/ask-atlas/chat", { method: "POST", body: JSON.stringify({ question: q, country_iso3: "EGY" }) });
+    box.innerHTML += `<div class="bubble bot"><strong>${r.topic}</strong>\n${ATLAS_CORE.lang === "ar" ? r.answer_ar : r.answer_en}</div>`;
+    box.scrollTop = box.scrollHeight;
+  },
+  async loadDict() {
+    const d = await ATLAS_CORE.api(`/ask-atlas/dictionary?q=${encodeURIComponent(document.getElementById("dict-q").value || "")}`);
+    document.getElementById("dict-out").innerHTML = (d.terms || []).map((t) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;"><strong>${ATLAS_CORE.lang === "ar" ? t.term_ar : t.term_en}</strong><div class="muted" style="margin-top:4px;">${ATLAS_CORE.lang === "ar" ? t.simple_ar : t.simple_en}</div></div>`).join("");
+  },
+  async loadSeason() {
+    if (ATLAS_CORE.ms < 100) return;
+    const d = await ATLAS_CORE.api("/personal/seasonal-planner");
+    document.getElementById("season-grid").innerHTML = d.seasons.map((s) => `<div style="padding:16px;border:1px solid var(--hairline);border-radius:14px;">
+      <span class="pill pill-amber">In ${s.weeks_away} weeks</span>
+      <h4 style="margin:8px 0 4px;">${ATLAS_CORE.lang === "ar" ? s.name_ar : s.name_en}</h4>
+      <div style="font-size:0.86rem;">Extra Cost: <strong>+${s.expected_extra_cost_range[0]}–${s.expected_extra_cost_range[1]} ${s.currency}</strong></div>
+      <div style="font-size:0.84rem;color:var(--atlas-blue);margin-top:3px;">Save ${s.weekly_saving_buffer_range[0]}–${s.weekly_saving_buffer_range[1]} ${s.currency}/wk</div>
+      <p class="muted" style="font-size:0.78rem;margin:8px 0 0;">${ATLAS_CORE.lang === "ar" ? s.tip_ar : s.tip_en}</p>
+    </div>`).join("");
+  },
+};
+document.addEventListener("DOMContentLoaded", () => {
+  WLT.runInflation();
+  if (ATLAS_CORE.ms >= 100) WLT.runRunway();
+  const askParam = new URLSearchParams(location.search).get("ask");
+  if (askParam) {
+    document.querySelectorAll(".segment-btn")[2]?.click();
+    WLT.quickAsk(askParam);
+  }
+});
+window.addEventListener("atlas:lang", () => {
+  WLT.runInflation().catch(() => {});
+  if (ATLAS_CORE.ms >= 100) WLT.runRunway().catch(() => {});
+  WLT.loadExpenses().catch(() => {});
+  WLT.loadDict().catch(() => {});
+  if (ATLAS_CORE.ms >= 100) WLT.loadSeason().catch(() => {});
+});
+</script>
+{% endblock %}

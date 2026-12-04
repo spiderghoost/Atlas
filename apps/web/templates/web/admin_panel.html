@@ -1,0 +1,93 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Admin Control Panel{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Admin Control Panel</h1>
+      <p class="page-sub">RBAC-protected governance for news trust tiers, outlier price moderation, data quality audits, and user roles (FR-26).</p>
+    </div>
+    <button class="btn-glass-dark" onclick="ADM.syncLive()">Sync Live News &amp; Prices</button>
+  </div>
+
+  <div id="adm-guard" class="studio-card" style="display:none;margin-bottom:18px;">
+    <h3 class="studio-card-title">Administrator Role Required</h3>
+    <p class="muted">This panel is protected by strict RBAC authorization. Switch to the seeded Admin account to inspect controls.</p>
+    <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.demoLogin('admin', '/admin-panel/')">Switch to Admin Demo</button>
+  </div>
+
+  <div id="adm-body" style="display:none;">
+    <div class="grid-4" id="adm-kpis" style="margin-bottom:22px;"></div>
+    <div class="grid-2" style="margin-bottom:22px;">
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Flagged Community Price Outliers</h3></div>
+        <div id="adm-flagged"></div>
+      </div>
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">News Sources &amp; Trust Tiers</h3></div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <input id="src-nm" placeholder="Source name" />
+          <input id="src-url" placeholder="https://..." />
+          <select id="src-tier" style="width:130px;"><option value="confirmed">Confirmed</option><option value="standard">Standard</option><option value="unverified">Unverified</option></select>
+          <button class="btn-glass-dark btn-sm" onclick="ADM.addSrc()">Add</button>
+        </div>
+        <div id="adm-sources"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">User Accounts &amp; RBAC Roles</h3></div>
+        <table class="studio-table"><thead><tr><th>User</th><th>Role</th><th>Update Role</th></tr></thead><tbody id="adm-users"></tbody></table>
+      </div>
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Data Quality Audits</h3></div>
+        <div class="table-wrap" style="max-height:280px;overflow-y:auto;"><table class="studio-table"><thead><tr><th>Country</th><th>Indicator</th><th>Missing</th><th>Last Year</th></tr></thead><tbody id="adm-dq"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const ADM = {
+  async load() {
+    try {
+      const d = await ATLAS_CORE.api("/admin/overview");
+      document.getElementById("adm-guard").style.display = "none";
+      document.getElementById("adm-body").style.display = "block";
+      const k = d.kpis;
+      document.getElementById("adm-kpis").innerHTML = `
+        <div class="metric-tile"><div class="metric-tile-label">Registered Users</div><div class="metric-tile-val">${k.total_users}</div><span class="muted">Across 5 RBAC roles</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Active RSS Feeds</div><div class="metric-tile-val">${k.active_sources}</div><span class="pill pill-green" style="width:fit-content;">Verified</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Outliers</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">Pending review</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Completed AI Cascades</div><div class="metric-tile-val">${k.completed_ai_analyses}</div><span class="muted">100% unique bilingual</span></div>`;
+
+      document.getElementById("adm-flagged").innerHTML = (d.flagged_prices || []).map((p) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${p.item_name_en} — ${p.reported_price} ${p.currency} (${p.area})</strong>
+        <div style="display:flex;gap:6px;"><button class="btn-glass btn-sm" onclick="ADM.mod(${p.id},'approved')">Approve</button><button class="btn-glass-dark btn-sm" onclick="ADM.mod(${p.id},'removed')">Remove</button></div></div>
+        <div class="muted" style="font-size:0.78rem;margin-top:4px;">${p.outlier_reason}</div>
+      </div>`).join("") || `<p class="muted">No flagged price outliers remaining.</p>`;
+
+      document.getElementById("adm-sources").innerHTML = (d.sources || []).map((s) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hairline);font-size:0.84rem;">
+        <div><strong>${s.name}</strong> <span class="pill pill-neutral">${s.trust_tier}</span></div>
+        <button class="btn-glass btn-sm" onclick="ADM.delSrc(${s.id})">Remove</button>
+      </div>`).join("");
+
+      document.getElementById("adm-users").innerHTML = (d.users || []).map((u) => `<tr><td><strong>${u.username}</strong></td><td><span class="pill pill-blue">${u.role}</span></td><td><select style="width:120px;padding:5px;" onchange="ADM.setRole(${u.id},this.value)">${["citizen","analyst","teacher","student","admin"].map((r) => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("");
+      document.getElementById("adm-dq").innerHTML = (d.data_quality_alerts || []).map((q) => `<tr><td>${q.country_iso3}</td><td>${q.indicator_code}</td><td>${q.missing_fraction_pct}%</td><td>${q.last_observed_year || "--"}</td></tr>`).join("");
+    } catch (e) {
+      document.getElementById("adm-guard").style.display = "block";
+      document.getElementById("adm-body").style.display = "none";
+    }
+  },
+  async mod(id, st) { await ATLAS_CORE.api(`/admin/price-reports/${id}`, { method: "PATCH", body: JSON.stringify({ moderation_status: st }) }); ATLAS_CORE.toast(`Report #${id} ${st}.`); this.load(); },
+  async addSrc() { await ATLAS_CORE.api("/admin/sources", { method: "POST", body: JSON.stringify({ name: document.getElementById("src-nm").value, rss_url: document.getElementById("src-url").value, trust_tier: document.getElementById("src-tier").value }) }); ATLAS_CORE.toast("Source added."); this.load(); },
+  async delSrc(id) { await ATLAS_CORE.api(`/admin/sources/${id}`, { method: "DELETE" }); ATLAS_CORE.toast("Source removed."); this.load(); },
+  async setRole(uid, role) { await ATLAS_CORE.api(`/admin/users/${uid}/role`, { method: "PATCH", body: JSON.stringify({ role }) }); ATLAS_CORE.toast(`Updated role to ${role}.`); this.load(); },
+  async syncLive() { const r = await ATLAS_CORE.api("/admin/sync-live", { method: "POST" }); ATLAS_CORE.toast(r.message); },
+};
+document.addEventListener("DOMContentLoaded", () => ADM.load());
+</script>
+{% endblock %}

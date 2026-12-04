@@ -28,6 +28,15 @@ configs/credentials.json
 # OS
 .DS_Store
 
-# Local Databases
+# Local Databases & Heavy Binaries (not pushed to GitHub)
 *.sqlite3
+*.pem
+.azure_vm_host
+mlflow.db
+bin/
+models/gguf/
+deliverables/
+staticfiles/
+logs/
+
 

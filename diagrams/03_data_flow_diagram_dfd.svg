@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="100%" height="100%">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+      </marker>
+      <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+      </marker>
+      <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+        <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0f172a" flood-opacity="0.10"/>
+      </filter>
+    </defs>
+    <rect width="1120" height="650" fill="#ffffff"/><text x="560" y="26" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13.5" font-weight="700" fill="#0f2b5b">ATLAS — Level-1 Data Flow Diagram (External Entities, 5 Core Processes &amp; 5 Data Stores)</text>
+        <g filter="url(#shadow)">
+          <rect x="18" y="55" width="168" height="58" fill="#f1f5f9" stroke="#0f2b5b" stroke-width="2"/>
+          <rect x="22" y="59" width="160" height="50" fill="#ffffff" stroke="#0f2b5b" stroke-width="1"/>
+          <text x="102.0" y="81" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700" fill="#0f2b5b">Public Data APIs</text>
+          <text x="102.0" y="97" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#475569">WDI, IMF, RSS, yfinance, Meteo</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <rect x="18" y="285" width="168" height="58" fill="#f1f5f9" stroke="#0f2b5b" stroke-width="2"/>
+          <rect x="22" y="289" width="160" height="50" fill="#ffffff" stroke="#0f2b5b" stroke-width="1"/>
+          <text x="102.0" y="311" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700" fill="#0f2b5b">Citizen / Family User</text>
+          <text x="102.0" y="327" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#475569">Web UI &amp; Telegram Bot</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <rect x="18" y="505" width="168" height="58" fill="#f1f5f9" stroke="#0f2b5b" stroke-width="2"/>
+          <rect x="22" y="509" width="160" height="50" fill="#ffffff" stroke="#0f2b5b" stroke-width="1"/>
+          <text x="102.0" y="531" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700" fill="#0f2b5b">Admin Moderator</text>
+          <text x="102.0" y="547" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#475569">Sources, Prices &amp; Audits</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <rect x="932" y="115" width="170" height="58" fill="#f1f5f9" stroke="#0f2b5b" stroke-width="2"/>
+          <rect x="936" y="119" width="162" height="50" fill="#ffffff" stroke="#0f2b5b" stroke-width="1"/>
+          <text x="1017.0" y="141" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700" fill="#0f2b5b">Analyst / Policymaker</text>
+          <text x="1017.0" y="157" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#475569">Risk Map, What-If, Briefs</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <rect x="932" y="435" width="170" height="58" fill="#f1f5f9" stroke="#0f2b5b" stroke-width="2"/>
+          <rect x="936" y="439" width="162" height="50" fill="#ffffff" stroke="#0f2b5b" stroke-width="1"/>
+          <text x="1017.0" y="461" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700" fill="#0f2b5b">Teacher &amp; Student</text>
+          <text x="1017.0" y="477" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#475569">Simulation Lab &amp; Sandbox</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <circle cx="335" cy="115" r="60" fill="#eff6ff" stroke="#0284c7" stroke-width="2.2"/>
+          <line x1="283" y1="89" x2="387" y2="89" stroke="#0284c7" stroke-width="1.2"/>
+          <text x="335" y="82" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0284c7">Process 1.0</text>
+          <text x="335" y="107" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.2" font-weight="700" fill="#0f172a">Multi-Source ETL</text>
+          <text x="335" y="124" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Polars WDI + Stage 0</text>
+          <text x="335" y="138" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Quality &amp; Market Sync</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <circle cx="775" cy="145" r="62" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+          <line x1="721" y1="119" x2="829" y2="119" stroke="#1d4ed8" stroke-width="1.2"/>
+          <text x="775" y="112" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#1d4ed8">Process 2.0</text>
+          <text x="775" y="137" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.2" font-weight="700" fill="#0f172a">Macro ML &amp; Geo Risk</text>
+          <text x="775" y="154" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">XGB/LGBM + MAPIE 90%</text>
+          <text x="775" y="168" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Local SHAP + Overlay</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <circle cx="335" cy="315" r="62" fill="#eff6ff" stroke="#047857" stroke-width="2.2"/>
+          <line x1="281" y1="289" x2="389" y2="289" stroke="#047857" stroke-width="1.2"/>
+          <text x="335" y="282" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">Process 3.0</text>
+          <text x="335" y="307" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.2" font-weight="700" fill="#0f172a">6-Stage PocketRipple</text>
+          <text x="335" y="324" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">384-d RAG + Qwen AI</text>
+          <text x="335" y="338" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Anti-Panic &amp; Wallet Ranges</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <circle cx="335" cy="525" r="62" fill="#eff6ff" stroke="#b45309" stroke-width="2.2"/>
+          <line x1="281" y1="499" x2="389" y2="499" stroke="#b45309" stroke-width="1.2"/>
+          <text x="335" y="492" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#b45309">Process 4.0</text>
+          <text x="335" y="517" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.2" font-weight="700" fill="#0f172a">Household &amp; Bot Engine</text>
+          <text x="335" y="534" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Smart Basket, Fair Price</text>
+          <text x="335" y="548" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Telegram Expense &amp; Brief</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <circle cx="775" cy="465" r="62" fill="#eff6ff" stroke="#6d28d9" stroke-width="2.2"/>
+          <line x1="721" y1="439" x2="829" y2="439" stroke="#6d28d9" stroke-width="1.2"/>
+          <text x="775" y="432" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#6d28d9">Process 5.0</text>
+          <text x="775" y="457" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.2" font-weight="700" fill="#0f172a">Scenario &amp; Teaching</text>
+          <text x="775" y="474" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">What-If, Shock Studio</text>
+          <text x="775" y="488" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.6" fill="#334155">Student Sandbox Scorer</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <path d="M 675 58 L 450 58 L 450 96 L 675 96" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <line x1="488" y1="58" x2="488" y2="96" stroke="#047857" stroke-width="1.6"/>
+          <text x="469" y="81.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">D1</text>
+          <text x="498" y="81.0" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0f172a">Macro Warehouse (24,703 WDI)</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <path d="M 675 195 L 450 195 L 450 233 L 675 233" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <line x1="488" y1="195" x2="488" y2="233" stroke="#047857" stroke-width="1.6"/>
+          <text x="469" y="218.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">D2</text>
+          <text x="498" y="218.0" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0f172a">Live News, FX, Gold &amp; Weather</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <path d="M 675 300 L 450 300 L 450 338 L 675 338" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <line x1="488" y1="300" x2="488" y2="338" stroke="#047857" stroke-width="1.6"/>
+          <text x="469" y="323.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">D3</text>
+          <text x="498" y="323.0" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0f172a">62 Crises &amp; 64 AnalysisCache</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <path d="M 675 415 L 450 415 L 450 453 L 675 453" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <line x1="488" y1="415" x2="488" y2="453" stroke="#047857" stroke-width="1.6"/>
+          <text x="469" y="438.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">D4</text>
+          <text x="498" y="438.0" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0f172a">ML Models &amp; 214 Local SHAP</text>
+        </g>
+        
+        <g filter="url(#shadow)">
+          <path d="M 675 540 L 450 540 L 450 578 L 675 578" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <line x1="488" y1="540" x2="488" y2="578" stroke="#047857" stroke-width="1.6"/>
+          <text x="469" y="563.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#047857">D5</text>
+          <text x="498" y="563.0" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#0f172a">Households, Prices &amp; Alerts</text>
+        </g>
+        <line x1="186" y1="84" x2="275" y2="102" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="395" y1="95" x2="450" y2="77" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="392" y1="138" x2="450" y2="210" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="675" y1="77" x2="718" y2="118" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="675" y1="214" x2="720" y2="175" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="755" y1="207" x2="675" y2="425" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="837" y1="145" x2="932" y2="145" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="450" y1="220" x2="385" y2="272" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="397" y1="315" x2="450" y2="319" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="273" y1="315" x2="186" y2="315" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="186" y1="332" x2="282" y2="488" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="273" y1="515" x2="186" y2="338" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="397" y1="535" x2="450" y2="558" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="186" y1="534" x2="273" y2="534" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="675" y1="319" x2="725" y2="422" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="675" y1="434" x2="713" y2="455" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="837" y1="465" x2="932" y2="465" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><line x1="932" y1="165" x2="805" y2="406" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/><rect x="179.0" y="65" width="102.0" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="230" y="74" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Indicators &amp; Tickers</text><rect x="385.1" y="59" width="73.8" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="422" y="68" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Cleaned Series</text><rect x="387.45" y="173" width="69.1" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="422" y="182" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Filtered News</text><rect x="677.5" y="75" width="55.0" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="705" y="84" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Panel Data</text><rect x="663.4" y="196" width="83.2" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="705" y="205" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Conflict Signals</text><rect x="691.05" y="323" width="87.9" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="735" y="332" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Risk &amp; Local SHAP</text><rect x="833.0" y="122" width="102.0" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="884" y="131" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Risk Map &amp; 90% Range</text><rect x="383.45" y="245" width="69.1" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="418" y="254" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Relevant News</text><rect x="391.8" y="295" width="64.4" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="424" y="304" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">6-Stage JSON</text><rect x="176.65" y="293" width="106.7" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="230" y="302" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">3-Slide Wallet Impact</text><rect x="176.05" y="406" width="87.9" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="220" y="415" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Salary &amp; Expenses</text><rect x="159.7" y="439" width="92.60000000000001" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="206" y="448" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Bot Reply &amp; Basket</text><rect x="384.75" y="519" width="78.5" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="424" y="528" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Wallet &amp; Prices</text><rect x="190.75" y="541" width="78.5" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="230" y="550" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Moderate Prices</text><rect x="669.1" y="366" width="73.8" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="706" y="375" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Crisis Analogs</text><rect x="658.1" y="455" width="73.8" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="695" y="464" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Trained Models</text><rect x="842.4" y="443" width="83.2" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="884" y="452" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Score &amp; Feedback</text><rect x="835.1" y="286" width="73.8" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/><text x="872" y="295" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.0" font-weight="700" fill="#1e293b">Policy Sliders</text></svg>

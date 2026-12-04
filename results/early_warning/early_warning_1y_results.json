@@ -56,18 +56,18 @@
     }
   },
   "xgboost": {
-    "roc_auc": 0.7911,
-    "pr_auc": 0.3925,
-    "recall": 0.4878,
-    "precision": 0.3226,
-    "f1": 0.3883,
-    "brier_score": 0.0847,
+    "roc_auc": 0.8011,
+    "pr_auc": 0.4042,
+    "recall": 0.4634,
+    "precision": 0.3167,
+    "f1": 0.3762,
+    "brier_score": 0.0825,
     "threshold": 0.3,
     "confusion_matrix": {
-      "tp": 40,
-      "fp": 84,
-      "tn": 663,
-      "fn": 42
+      "tp": 38,
+      "fp": 82,
+      "tn": 665,
+      "fn": 44
     }
   },
   "lightgbm": {
@@ -117,18 +117,18 @@
       }
     },
     "XGBClassifier": {
-      "roc_auc": 0.7911,
-      "pr_auc": 0.3925,
-      "recall": 0.4878,
-      "precision": 0.3226,
-      "f1": 0.3883,
-      "brier_score": 0.0847,
+      "roc_auc": 0.8011,
+      "pr_auc": 0.4042,
+      "recall": 0.4634,
+      "precision": 0.3167,
+      "f1": 0.3762,
+      "brier_score": 0.0825,
       "threshold": 0.3,
       "confusion_matrix": {
-        "tp": 40,
-        "fp": 84,
-        "tn": 663,
-        "fn": 42
+        "tp": 38,
+        "fp": 82,
+        "tn": 665,
+        "fn": 44
       }
     },
     "LGBMClassifier": {
@@ -148,23 +148,23 @@
     }
   },
   "shap_importance": {
-    "reserves_months": 0.7768,
-    "inflation": 0.7691,
-    "ext_debt_pct": 0.433,
-    "gdp_growth": 0.4307,
-    "gni_pc_growth": 0.3258,
-    "current_account_pct": 0.2923,
-    "gdp_lag1": 0.2778,
-    "inflation_lag1": 0.272,
-    "debt_to_reserves_ratio": 0.2692,
-    "delta_reserves_1y": 0.2631,
-    "delta_gdp_1y": 0.2209,
-    "delta_inflation_1y": 0.2078,
-    "delta_debt_1y": 0.1637,
-    "chronic_reserve_pressure": 0.152,
-    "inflation_surge_flag": 0.0215,
-    "high_inflation_regime": 0.0086,
-    "reserve_depletion_shock": 0.007,
-    "twin_deficit_stress": 0.0048
+    "reserves_months": 0.802,
+    "inflation": 0.7371,
+    "gdp_growth": 0.4239,
+    "ext_debt_pct": 0.4113,
+    "gni_pc_growth": 0.3241,
+    "inflation_lag1": 0.3033,
+    "current_account_pct": 0.2823,
+    "delta_reserves_1y": 0.2823,
+    "gdp_lag1": 0.282,
+    "debt_to_reserves_ratio": 0.2803,
+    "delta_inflation_1y": 0.2345,
+    "delta_gdp_1y": 0.184,
+    "delta_debt_1y": 0.1521,
+    "chronic_reserve_pressure": 0.1473,
+    "inflation_surge_flag": 0.0159,
+    "high_inflation_regime": 0.0126,
+    "twin_deficit_stress": 0.0074,
+    "reserve_depletion_shock": 0.0054
   }
 }

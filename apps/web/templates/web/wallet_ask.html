@@ -1,0 +1,155 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Ask ATLAS AI Concierge{% endblock %}
+{% block extra_head %}
+<style>
+  .ask-hero {
+    background: linear-gradient(135deg, #0D1117 0%, #171D26 65%, #232B38 100%);
+    color: #F8FAFC; border-radius: 22px; padding: 24px 28px; margin-bottom: 22px;
+    border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 22px 46px rgba(13,17,23,0.18);
+  }
+  .grounded-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+  }
+  .g-chip {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.76rem; color: #E2E8F0;
+  }
+  .chat-stream {
+    height: 390px; overflow-y: auto; background: #F7F7F4; border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .bubble { max-width: 84%; padding: 11px 15px; border-radius: 16px; font-size: 0.88rem; white-space: pre-line; line-height: 1.55; }
+  .bubble.user { align-self: flex-end; background: #0D1117; color: #F8FAFC; }
+  .bubble.bot { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--hairline); color: var(--ink); }
+  .bubble-src { font-size: 0.7rem; color: var(--ink-muted); margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--hairline); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <!-- Distinct Obsidian Research Concierge Hero -->
+  <section class="ask-hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#93C5FD;font-weight:700;">AI RESEARCH CONCIERGE · FR-06</div>
+        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.95rem;letter-spacing:-0.03em;">Ask ATLAS AI &amp; Wallet Dictionary</h1>
+        <p style="margin:6px 0 0;color:#CBD5E1;max-width:680px;font-size:0.9rem;">
+          Have a real conversation in Arabic or English about your budget, gold prices, exchange rates, or global news. Our local neural LLM reads your exact live ATLAS numbers so it never invents statistics (NFR-02).
+        </p>
+      </div>
+      <span class="pill pill-green" id="ask-llm-pill">Local Neural LLM Ready</span>
+    </div>
+    <div class="grounded-bar" id="ask-grounded-bar">
+      <span class="g-chip">Grounded in World Bank WDI (2000–2024)</span>
+      <span class="g-chip">Live FX, 21K Gold &amp; Brent Oil</span>
+      <span class="g-chip">Your Family Size, Rent &amp; Monthly Obligations</span>
+    </div>
+  </section>
+
+  <div class="grid-2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,0.9fr);">
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3 class="studio-card-title">Conversational Economic Assistant</h3>
+        <button class="btn-glass btn-sm" onclick="ASK.clearChat()">New Chat</button>
+      </div>
+      <div class="chat-stream" id="ask-box">
+        <div class="bubble bot">Hello! I am ATLAS AI. Say hi, ask why a headline affects your bills, ask whether to buy an item now or wait, or ask how to protect your monthly disposable budget.</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;align-items:center;">
+        <input id="ask-in" placeholder="Ask anything in Arabic or English..." onkeydown="if(event.key==='Enter')ASK.send()" />
+        <span class="ai-btn-wrapper" data-no-i18n="1">
+          <button type="button" class="ai-btn" id="ask-send-btn" onclick="ASK.send()"
+            data-en-idle="Ask AI" data-en-busy="Thinking" data-ar-idle="اسأل الذكاء" data-ar-busy="جاري التفكير" data-no-i18n="1">
+            <svg class="ai-btn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+            </svg>
+            <span class="txt-wrapper">
+              <span class="txt-sizer">Thinking</span>
+              <span class="txt-1"><span class="ai-btn-letter">A</span><span class="ai-btn-letter">s</span><span class="ai-btn-letter">k</span><span class="ai-btn-letter is-space">&nbsp;</span><span class="ai-btn-letter">A</span><span class="ai-btn-letter">I</span></span>
+              <span class="txt-2"><span class="ai-btn-letter">T</span><span class="ai-btn-letter">h</span><span class="ai-btn-letter">i</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">k</span><span class="ai-btn-letter">i</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">g</span></span>
+            </span>
+          </button>
+        </span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn-glass btn-sm" onclick="ASK.quick('Why is 21K gold rising right now and how much should I allocate?')">Why is Gold rising?</button>
+        <button class="btn-glass btn-sm" onclick="ASK.quick('أشتري لابتوب دلوقتي ولا أستنى؟')">Buy Laptop Now?</button>
+        <button class="btn-glass btn-sm" onclick="ASK.quick('How can my family save 2000 EGP this month safely?')">Save 2000 EGP Tips</button>
+        <button class="btn-glass btn-sm" onclick="ASK.quick('Explain Foreign Reserves simply')">Foreign Reserves</button>
+      </div>
+    </div>
+
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <div>
+          <h3 class="studio-card-title">Plain-Language Wallet Dictionary</h3>
+          <p class="muted" style="margin:2px 0 0;font-size:0.78rem;">Economic jargon translated into everyday household impact.</p>
+        </div>
+      </div>
+      <input id="dict-q" placeholder="Filter economic terms..." oninput="ASK.loadDict()" style="margin-bottom:12px;" />
+      <div id="dict-out" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const ASK = {
+  history: [],
+  async init() {
+    await ATLAS_CORE.bootShared();
+    this.loadDict();
+    try {
+      const st = await ATLAS_CORE.api("/ai/status");
+      document.getElementById("ask-llm-pill").textContent = st.label || "Local Neural LLM";
+    } catch (e) {}
+    const askParam = new URLSearchParams(location.search).get("ask");
+    if (askParam) this.quick(askParam);
+  },
+  clearChat() {
+    this.history = [];
+    document.getElementById("ask-box").innerHTML = `<div class="bubble bot">${ATLAS_CORE.lang === "ar" ? "أهلاً بك! أنا مساعد أطلس الذكي. اسألني أي سؤال عن ميزانيتك أو الذهب أو الدولار أو الأخبار." : "Hello! I am ATLAS AI. Ask me anything about your budget, gold, FX, or global news."}</div>`;
+  },
+  quick(q) { document.getElementById("ask-in").value = q; this.send(); },
+  async send() {
+    const inp = document.getElementById("ask-in");
+    const btn = document.getElementById("ask-send-btn");
+    const q = inp.value.trim();
+    if (!q) return;
+    const box = document.getElementById("ask-box");
+    box.innerHTML += `<div class="bubble user">${q}</div>`;
+    inp.value = "";
+    const wid = "ask-w-" + Date.now();
+    box.innerHTML += `<div class="bubble bot muted" id="${wid}">${ATLAS_CORE.lang === "ar" ? "جاري التفكير بالذكاء الاصطناعي..." : "ATLAS AI is thinking..."}</div>`;
+    box.scrollTop = box.scrollHeight;
+    ATLAS_CORE.setAiBtnLoading(btn, true);
+    try {
+      const r = await ATLAS_CORE.api("/ask-atlas/chat", {
+        method: "POST",
+        body: JSON.stringify({
+          question: q,
+          country_iso3: ATLAS_CORE.session?.profile?.country_iso3 || "EGY",
+          lang: ATLAS_CORE.lang,
+          history: this.history.slice(-6),
+        }),
+      });
+      const ans = r.answer || (ATLAS_CORE.lang === "ar" ? r.answer_ar : r.answer_en);
+      document.getElementById(wid).outerHTML = `<div class="bubble bot">${ans}<div class="bubble-src">${r.provider || "ATLAS AI"} · Grounded in live WDI &amp; Market Data</div></div>`;
+      this.history.push({ role: "user", content: q }, { role: "assistant", content: ans });
+      box.scrollTop = box.scrollHeight;
+    } catch (e) {
+      document.getElementById(wid).outerHTML = `<div class="bubble bot">Could not reach ATLAS AI right now. Please retry.</div>`;
+    } finally {
+      ATLAS_CORE.setAiBtnLoading(btn, false);
+    }
+  },
+  async loadDict() {
+    const d = await ATLAS_CORE.api(`/ask-atlas/dictionary?q=${encodeURIComponent(document.getElementById("dict-q").value || "")}`);
+    document.getElementById("dict-out").innerHTML = (d.terms || []).map((t) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;"><strong>${ATLAS_CORE.lang === "ar" ? t.term_ar : t.term_en}</strong><div class="muted" style="margin-top:4px;font-size:0.83rem;">${ATLAS_CORE.lang === "ar" ? t.simple_ar : t.simple_en}</div></div>`).join("");
+  },
+};
+document.addEventListener("DOMContentLoaded", () => ASK.init());
+window.addEventListener("atlas:lang", () => ASK.loadDict().catch(() => {}));
+</script>
+{% endblock %}

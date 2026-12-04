@@ -430,6 +430,103 @@ def train_early_warning_system(horizon: str = "1y") -> dict:
             "local_shap_drivers": local_drivers,
         })
 
+    # ── 5B. BACKFILL ALL SPARSE / PRE-2020 WDI & GEOJSON TERRITORIES (ZERO BLACK COUNTRIES!) ──
+    from apps.warehouse.models import Country as WdiCountry
+    scored_isos = {r["country"] for r in country_risk_scores}
+    extra_geojson_territories = ["TWN", "SOL", "CYN", "ESH", "FLK", "YEM", "ERI", "PRK", "XKX"]
+    all_target_isos = sorted(
+        set(c.iso3.upper() for c in WdiCountry.objects.all()) | set(extra_geojson_territories)
+    )
+    missing_isos = [iso for iso in all_target_isos if iso not in scored_isos]
+    median_vec = np.asarray(imputer.statistics_, dtype=np.float64).reshape(1, -1)
+
+    for iso in missing_isos:
+        hist_rows = full_panel[full_panel["country_id"].astype(str).str.upper() == iso].sort_values("year")
+        if not hist_rows.empty:
+            last_row = hist_rows.iloc[-1]
+            row_dict = last_row.to_dict()
+            feat_vec = imputer.transform(hist_rows.iloc[[-1]][feature_names])
+        else:
+            row_dict = {}
+            feat_vec = median_vec
+
+        raw_p = float(
+            0.60 * xgb_model.predict_proba(feat_vec)[0, 1]
+            + 0.25 * lgbm_model.predict_proba(feat_vec)[0, 1]
+            + 0.15 * rf_model.predict_proba(feat_vec)[0, 1]
+        )
+        overlay = compute_geopolitical_conflict_overlay(
+            country_iso3=iso,
+            base_year=2024,
+            raw_model_prob=raw_p,
+            macro_row=row_dict,
+            cached_headlines=live_headlines,
+            is_wdi_sparse=True,
+        )
+        eff_p = overlay["effective_realtime_risk"]
+        tier = "High" if eff_p >= 0.35 else ("Moderate" if eff_p >= 0.15 else "Low")
+
+        # Generate local SHAP for sparse/missing countries too so the inspector never shows empty SHAP
+        sv_arr = explainer.shap_values(feat_vec)
+        if isinstance(sv_arr, list):
+            sv_arr = sv_arr[1]
+        sv_row = sv_arr[0]
+        drivers_list = []
+        for f_idx, feat in enumerate(feature_names):
+            sv = float(sv_row[f_idx])
+            raw_val = row_dict.get(feat)
+            f_val = None if (raw_val is None or pd.isna(raw_val)) else round(float(raw_val), 3)
+            drivers_list.append({
+                "indicator": feat,
+                "label": FEATURE_HUMAN_LABELS.get(feat, feat),
+                "shap_value": round(sv, 4),
+                "shap_importance": round(abs(sv), 4),
+                "feature_value": f_val,
+                "direction": "risk_increasing" if sv >= 0 else "risk_reducing",
+            })
+        drivers_list.sort(key=lambda d: d["shap_importance"], reverse=True)
+        if iso not in country_local_shap:
+            country_local_shap[iso] = {
+                "country": iso,
+                "base_value": round(base_val, 4),
+                "latest_year": 2024,
+                "latest_top_drivers": drivers_list[:6],
+                "years": {"2024": {"year": 2024, "top_drivers": drivers_list[:6], "all_features": {d["indicator"]: d["shap_value"] for d in drivers_list}}},
+            }
+
+        country_risk_scores.append({
+            "country": iso,
+            "year": 2024,
+            "base_data_year": 2024,
+            "forecast_year": 2025,
+            "forecast_window": "2025 - 2026",
+            "raw_ml_probability": round(raw_p, 4),
+            "raw_ml_probability_pct": round(raw_p * 100.0, 1),
+            "structural_macro_probability": overlay["structural_macro_probability"],
+            "structural_macro_probability_pct": overlay["structural_macro_probability_pct"],
+            "live_geopolitical_boost": overlay["live_geopolitical_boost"],
+            "live_geopolitical_boost_pct": overlay["live_geopolitical_boost_pct"],
+            "effective_realtime_risk": overlay["effective_realtime_risk"],
+            "effective_realtime_risk_pct": overlay["effective_realtime_risk_pct"],
+            "crisis_probability": overlay["effective_realtime_risk"],
+            "crisis_probability_pct": overlay["effective_realtime_risk_pct"],
+            "risk_tier": tier,
+            "geopolitical_conflict_overlay": {
+                "active_corridors": overlay["active_corridors"],
+                "matching_live_headlines_count": overlay["matching_live_headlines_count"],
+                "boost_score": overlay["live_geopolitical_boost"],
+                "boost_pct": overlay["live_geopolitical_boost_pct"],
+                "learned_feature_inputs": overlay.get("learned_feature_inputs", {}),
+                "wdi_sparse_backfill": True,
+            },
+            "local_shap_drivers": drivers_list[:4],
+        })
+
+    # Re-persist country_local_shap.json including backfilled territories (YEM, ERI, PRK, TWN, etc.)
+    with open(local_shap_path, "w", encoding="utf-8") as f:
+        json.dump(country_local_shap, f, indent=2)
+    print(f"  Backfilled {len(missing_isos)} sparse/territory economies -> zero missing countries ({len(country_local_shap)} total SHAP entries)")
+
     # Append 2024 top-20 country geopolitical risk audit sample to geopolitical_model_audit.json
     latest_2024 = sorted(
         [r for r in country_risk_scores if r["base_data_year"] == 2024],

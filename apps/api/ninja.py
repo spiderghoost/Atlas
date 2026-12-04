@@ -13,20 +13,38 @@ from apps.api.schemas import (
     WealthAllocationSchema
 )
 
+from apps.api.milestones import get_milestone_summary
+from apps.api.routers_auth import auth_router
+from apps.api.routers_household import household_router
+from apps.api.routers_macro import macro_router
+from apps.api.routers_admin_lab import lab_admin_router
+
 api = NinjaAPI(
     title="ATLAS Global Economic Intelligence API",
-    version="1.0.0",
-    description="Institution-grade macroeconomic data warehouse, real-time geopolitical ripple tracker, and personal resilience endpoints."
+    version="2.0.0",
+    description="Dual-layer Macro & Household Economic Intelligence Platform (26 FRs, RBAC, 3D World Globe, PocketRipple, Teaching Lab)."
 )
+
+api.add_router("/auth", auth_router)
+api.add_router("", household_router)
+api.add_router("", macro_router)
+api.add_router("", lab_admin_router)
 
 
 @api.get("/health", tags=["System"])
 def health_check(request):
     return {
         "status": "healthy",
-        "service": "ATLAS Backend API",
+        "service": "ATLAS Backend API v2",
+        "milestone": get_milestone_summary()["active_milestone"],
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
+
+
+@api.get("/config/milestone", tags=["System"])
+def milestone_config_endpoint(request):
+    """Returns active milestone (60/80/100) and enabled FR flags so frontend dynamically adapts."""
+    return get_milestone_summary()
 
 
 # ============================================================================
@@ -196,19 +214,26 @@ def list_historical_crises(request, region: Optional[str] = None):
 @api.post("/personal/basket/optimize", response=HouseholdBasketResponseSchema, tags=["Personal Resilience"])
 def optimize_household_basket(request, payload: HouseholdInputSchema):
     """
-    Deterministic household basket optimizer: takes household constraints and produces
-    itemized monthly allocations across Kitchen, Transport, and Utilities with action badges.
+    Deterministic household basket optimizer (FR-07): incorporates family_size, dietary_constraints,
+    and Anti-Panic Guard (NFR-05: <= 1 extra month bulk buffer, never hoarding).
     """
     disposable = max(0.0, payload.monthly_salary - payload.monthly_rent)
-    
-    # Baseline breakdown percentages of disposable income
-    kitchen_share = 0.50
-    transport_share = 0.25
-    utilities_share = 0.25
+    fam_boost = min(0.12, max(0, payload.family_size - 2) * 0.03)
+    kitchen_share = round(0.50 + fam_boost, 2)
+    transport_share = round((1.0 - kitchen_share) * 0.52, 2)
+    utilities_share = round(1.0 - kitchen_share - transport_share, 2)
 
     kitchen_budget = disposable * kitchen_share
     transport_budget = disposable * transport_share
     utilities_budget = disposable * utilities_share
+
+    diets = [d.lower() for d in (payload.dietary_constraints or [])]
+    protein_label = "Plant Proteins, Legumes & Dairy (Vegetarian)" if "vegetarian" in diets else "Proteins, Poultry, Legumes & Dairy"
+    protein_tip = (
+        "Prioritize local lentils, chickpeas, and eggs; saves 12–18% versus imported meat."
+        if "vegetarian" in diets
+        else "Substitute imported beef with local chicken, eggs, or legumes (saves ~10–16% monthly)."
+    )
 
     items = [
         BasketItemSchema(
@@ -217,15 +242,15 @@ def optimize_household_basket(request, payload: HouseholdInputSchema):
             allocated_amount=round(kitchen_budget * 0.35, 2),
             share_of_budget_pct=round(kitchen_share * 0.35 * 100, 1),
             action_badge="PRE-EMPT",
-            rationale="Global grain supply risks suggest purchasing 2-month bulk buffers before price shocks."
+            rationale="Anti-Panic Guard (NFR-05): hold at most 1 extra month of dry grains before seasonal spikes."
         ),
         BasketItemSchema(
             category="Kitchen",
-            item="Proteins & Dairy",
+            item=protein_label,
             allocated_amount=round(kitchen_budget * 0.40, 2),
             share_of_budget_pct=round(kitchen_share * 0.40 * 100, 1),
             action_badge="SUBSTITUTE",
-            rationale="Rotate towards locally produced legumes and plant proteins if imported beef/dairy rises."
+            rationale=protein_tip
         ),
         BasketItemSchema(
             category="Kitchen",
@@ -233,7 +258,7 @@ def optimize_household_basket(request, payload: HouseholdInputSchema):
             allocated_amount=round(kitchen_budget * 0.25, 2),
             share_of_budget_pct=round(kitchen_share * 0.25 * 100, 1),
             action_badge="PROTECT",
-            rationale="Edible oil indices are volatile; lock in 60-day household inventory."
+            rationale="Edible oil prices track Black Sea freight; lock in 30-day household inventory (max 1-month cap)."
         ),
         BasketItemSchema(
             category="Transport",
@@ -241,7 +266,7 @@ def optimize_household_basket(request, payload: HouseholdInputSchema):
             allocated_amount=round(transport_budget * 0.75, 2),
             share_of_budget_pct=round(transport_share * 0.75 * 100, 1),
             action_badge="ADAPT",
-            rationale="Brent crude movements impact transit; combine trip legs and leverage public transit passes."
+            rationale="Brent crude movements pass through to fuel; bundle errands and use transit passes."
         ),
         BasketItemSchema(
             category="Transport",
@@ -249,23 +274,23 @@ def optimize_household_basket(request, payload: HouseholdInputSchema):
             allocated_amount=round(transport_budget * 0.25, 2),
             share_of_budget_pct=round(transport_share * 0.25 * 100, 1),
             action_badge="PRE-EMPT",
-            rationale="Imported spare parts carry currency depreciation risk; inspect essential parts early."
+            rationale="Imported spare parts carry FX depreciation risk; complete routine preventive checks early."
         ),
         BasketItemSchema(
             category="Utilities",
-            item="Electricity & Heating Gas",
+            item="Electricity & Gas Bills",
             allocated_amount=round(utilities_budget * 0.70, 2),
             share_of_budget_pct=round(utilities_share * 0.70 * 100, 1),
             action_badge="ADAPT",
-            rationale="Peak tariff hours and winter heating adjustments reduce bill strain."
+            rationale="Shift heavy appliances off peak hours and keep AC at 25°C to stay in lower tariff tiers."
         ),
         BasketItemSchema(
             category="Utilities",
-            item="Water & Municipal Services",
+            item="Water, Internet & Municipal Services",
             allocated_amount=round(utilities_budget * 0.30, 2),
             share_of_budget_pct=round(utilities_share * 0.30 * 100, 1),
             action_badge="PROTECT",
-            rationale="Essential fixed utility allocation."
+            rationale="Fixed essential monthly services allocation."
         )
     ]
 
@@ -281,27 +306,29 @@ def optimize_household_basket(request, payload: HouseholdInputSchema):
 @api.post("/personal/wealth/allocate", response=WealthAllocationSchema, tags=["Personal Resilience"])
 def allocate_personal_wealth(request, payload: HouseholdInputSchema):
     """
-    Deterministic salary allocation card: recommends split between local-currency liquid buffer,
-    gold allocation, and bulk essential buying.
+    Deterministic Wealth Guard allocation card (FR-07): local-currency emergency cash buffer,
+    fractional gold hedge, and 1-month capped staple buffer (NFR-04 / NFR-05).
     """
     disposable = max(0.0, payload.monthly_salary - payload.monthly_rent)
-    
-    # Allocation policy based on inflation regime
     liquid_pct = 0.50
     gold_pct = 0.25
     bulk_pct = 0.25
+    liq = round(disposable * liquid_pct, 2)
+    gld = round(disposable * gold_pct, 2)
+    blk = round(disposable * bulk_pct, 2)
 
     return WealthAllocationSchema(
         liquid_currency_buffer_pct=liquid_pct,
         gold_pct=gold_pct,
         bulk_buying_buffer_pct=bulk_pct,
-        liquid_currency_buffer_amount=round(disposable * liquid_pct, 2),
-        gold_amount=round(disposable * gold_pct, 2),
-        bulk_buying_buffer_amount=round(disposable * bulk_pct, 2),
+        liquid_currency_buffer_amount=liq,
+        gold_amount=gld,
+        bulk_buying_buffer_amount=blk,
         recommendations=[
-            "Keep 50% in local currency cash buffer to cover 3–6 months of fixed household commitments.",
-            "Allocate 25% to fractional physical gold / gold bullion as a hedge against currency depreciation.",
-            "Deploy 25% into bulk purchases of non-perishable pantry and household essentials before tariff increases."
+            f"Cash Emergency Buffer (50% ≈ {int(liq*0.9)}–{int(liq*1.1)} {payload.currency}): maintain liquid cover for 3–6 months of fixed obligations.",
+            f"Physical Gold Hedge (25% ≈ {int(gld*0.9)}–{int(gld*1.1)} {payload.currency}): stagger fractional 21K/24K gram purchases against inflation.",
+            f"Essential Pantry Buffer (25% ≈ {int(blk*0.9)}–{int(blk*1.1)} {payload.currency}): Anti-Panic cap <= 1 extra month of non-perishable staples.",
+            "Guidance only — not personalized financial advice (NFR-04)."
         ]
     )
 

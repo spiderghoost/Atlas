@@ -1,0 +1,288 @@
+"""
+ATLAS v2 Comprehensive Integration & Unit Test Suite
+Tests Authentication, RBAC Authorization, 60%/80%/100% Milestone Gating,
+all 26 Functional Requirements (FR-01..FR-26), NFR guardrails, and Web UI routes.
+"""
+import json
+from datetime import datetime, timezone
+from django.test import TestCase, Client, override_settings
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+
+from apps.warehouse.models import Country, IndicatorMetadata, MacroObservation
+from apps.realtime.models import NewsHeadline, CommodityLivePrice, WeatherObservation, HistoricalCrisis
+from apps.platform_core.models import CommunityPriceReport, TeachingChallenge
+
+User = get_user_model()
+
+
+class AtlasV2FullPlatformTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        # Minimal reference macro & real-time fixtures for isolated test DB
+        egy = Country.objects.create(iso3="EGY", iso2="EG", name="Egypt", region="MENA", income_group="Lower middle income", capital="Cairo", latitude=30.04, longitude=31.23)
+        tur = Country.objects.create(iso3="TUR", iso2="TR", name="Turkiye", region="Europe & Central Asia", income_group="Upper middle income", capital="Ankara", latitude=39.93, longitude=32.85)
+        mar = Country.objects.create(iso3="MAR", iso2="MA", name="Morocco", region="MENA", income_group="Lower middle income", capital="Rabat", latitude=34.02, longitude=-6.84)
+
+        inds = [
+            ("NY.GDP.MKTP.KD.ZG", "GDP growth (annual %)", "economy"),
+            ("FP.CPI.TOTL.ZG", "Inflation, consumer prices (annual %)", "inflation"),
+            ("DT.DOD.DECT.GN.ZS", "External debt stocks (% of GNI)", "debt"),
+            ("BN.CAB.XOKA.GD.ZS", "Current account balance (% of GDP)", "trade"),
+            ("FI.RES.TOTL.MO", "Total reserves in months of imports", "trade"),
+            ("AG.PRD.FOOD.XD", "Food production index", "food_energy"),
+            ("NY.GNP.PCAP.KD.ZG", "GNI per capita growth (annual %)", "economy"),
+        ]
+        ind_objs = {}
+        for code, name, cat in inds:
+            ind_objs[code] = IndicatorMetadata.objects.create(indicator_code=code, name=name, category=cat, source="WDI")
+
+        sample_vals = {
+            egy: {"NY.GDP.MKTP.KD.ZG": 2.4, "FP.CPI.TOTL.ZG": 28.3, "DT.DOD.DECT.GN.ZS": 42.0, "BN.CAB.XOKA.GD.ZS": -5.7, "FI.RES.TOTL.MO": 3.2, "AG.PRD.FOOD.XD": 110.5, "NY.GNP.PCAP.KD.ZG": 0.9},
+            tur: {"NY.GDP.MKTP.KD.ZG": 3.1, "FP.CPI.TOTL.ZG": 48.0, "DT.DOD.DECT.GN.ZS": 44.0, "BN.CAB.XOKA.GD.ZS": -4.0, "FI.RES.TOTL.MO": 3.8, "AG.PRD.FOOD.XD": 114.0, "NY.GNP.PCAP.KD.ZG": 2.1},
+            mar: {"NY.GDP.MKTP.KD.ZG": 3.4, "FP.CPI.TOTL.ZG": 5.2, "DT.DOD.DECT.GN.ZS": 48.0, "BN.CAB.XOKA.GD.ZS": -2.5, "FI.RES.TOTL.MO": 5.4, "AG.PRD.FOOD.XD": 106.0, "NY.GNP.PCAP.KD.ZG": 2.3},
+        }
+        for c, metrics in sample_vals.items():
+            for code, val in metrics.items():
+                MacroObservation.objects.create(country=c, indicator=ind_objs[code], year=2024, value=val, source="WDI")
+
+        now = datetime.now(timezone.utc)
+        NewsHeadline.objects.create(
+            title="Red Sea shipping costs surge 40% amid Suez rerouting",
+            source="Reuters", url="https://reuters.com/red-sea-test", location="Egypt / Red Sea",
+            published_at=now, topic_cluster="Trade & Supply Chains", is_relevant=True,
+        )
+        NewsHeadline.objects.create(
+            title="Unverified market rumor claims sudden import tariff hike",
+            source="Unknown Blog", url="https://rumor.example.com/1", location="Cairo",
+            published_at=now, topic_cluster="Trade", is_relevant=True,
+        )
+        CommodityLivePrice.objects.create(symbol="GC=F", name="Gold Spot", price=3045.0, currency="USD", change_24h_pct=1.2, timestamp=now)
+        CommodityLivePrice.objects.create(symbol="BZ=F", name="Brent Crude", price=82.5, currency="USD", change_24h_pct=0.9, timestamp=now)
+        CommodityLivePrice.objects.create(symbol="EGP=X", name="USD/EGP", price=50.85, currency="EGP", change_24h_pct=0.2, timestamp=now)
+        WeatherObservation.objects.create(city="Cairo", country_code="EGY", latitude=30.04, longitude=31.23, temperature_c=38.5, precipitation_mm=0.0, wind_speed_kmh=16.0, weather_code=0, timestamp=now)
+        HistoricalCrisis.objects.create(
+            crisis_id="suez-2021", name="Suez Canal Blockage 2021", year=2021, region="MENA",
+            crisis_types=["shipping", "trade"], summary="Ever Given blocked Suez Canal causing container freight spikes.",
+            what_happened="Six-day canal stoppage.", transmission_channels=["shipping"], real_world_outcomes={"freight": "+45%"},
+        )
+        call_command("seed_atlas_v2_demo")
+
+    def _auth_headers(self, role: str) -> dict:
+        c = Client()
+        r = c.post("/api/auth/demo-login", data=json.dumps({"role": role}), content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        tok = r.json()["token"]
+        return {"HTTP_AUTHORIZATION": f"Bearer {tok}"}
+
+    def test_web_pages_and_pwa_endpoints(self):
+        c = Client()
+        for url in ["/", "/app/", "/globe/", "/news/", "/market/", "/analytics/", "/wallet/", "/lab/", "/trust/", "/admin-panel/", "/brief/EGY/", "/manifest.json", "/sw.js"]:
+            resp = c.get(url)
+            self.assertEqual(resp.status_code, 200, f"Failed on {url}")
+        self.assertContains(c.get("/"), "atlas_oil_sculpture.js")
+        self.assertContains(c.get("/"), "atlas_logo.png")
+        self.assertContains(c.get("/globe/"), "globe_vasturiano.js")
+        self.assertContains(c.get("/market/"), "products/")
+
+    def test_auth_guest_register_login_and_delete_my_data(self):
+        c = Client()
+        # FR-01 Guest Mode
+        g = c.post("/api/auth/guest", data=json.dumps({
+            "country_iso3": "EGY", "city": "Alexandria", "family_size": 3, "income_bracket": "5000-10000", "preferred_lang": "ar"
+        }), content_type="application/json")
+        self.assertEqual(g.status_code, 200)
+        g_data = g.json()
+        self.assertTrue(g_data["user"]["is_guest"])
+        g_hdr = {"HTTP_AUTHORIZATION": f"Bearer {g_data['token']}"}
+
+        # Update profile (FR-02)
+        p = c.patch("/api/auth/profile", data=json.dumps({"preferred_lang": "en", "large_text_mode": True}), content_type="application/json", **g_hdr)
+        self.assertEqual(p.status_code, 200)
+        self.assertEqual(p.json()["profile"]["preferred_lang"], "en")
+
+        # NFR-03 Delete My Data
+        d = c.delete("/api/auth/delete-my-data", **g_hdr)
+        self.assertEqual(d.status_code, 200)
+        self.assertEqual(d.json()["status"], "deleted")
+
+        # Register + Login normal user
+        reg = c.post("/api/auth/register", data=json.dumps({
+            "username": "mona_test_2026", "password": "SecurePassword123!", "role": "analyst"
+        }), content_type="application/json")
+        self.assertEqual(reg.status_code, 200)
+        self.assertEqual(reg.json()["user"]["role"], "analyst")
+
+        # Registering as admin must downgrade to citizen
+        reg_adm = c.post("/api/auth/register", data=json.dumps({
+            "username": "sneaky_user", "password": "SecurePassword123!", "role": "admin"
+        }), content_type="application/json")
+        self.assertEqual(reg_adm.status_code, 200)
+        self.assertEqual(reg_adm.json()["user"]["role"], "citizen")
+
+    def test_rbac_authorization_guards(self):
+        c = Client()
+        cit_hdr = self._auth_headers("citizen")
+        tch_hdr = self._auth_headers("teacher")
+        adm_hdr = self._auth_headers("admin")
+
+        # Unauthenticated blocked from Admin (401)
+        self.assertEqual(c.get("/api/admin/overview").status_code, 401)
+        # Citizen blocked from Admin Panel (403) and Teacher Challenge Creation (403)
+        self.assertEqual(c.get("/api/admin/overview", **cit_hdr).status_code, 403)
+        self.assertEqual(c.post("/api/teaching/challenges", data=json.dumps({"title": "X", "description": "Y"}), content_type="application/json", **cit_hdr).status_code, 403)
+
+        # Teacher CAN create challenge, CANNOT access Admin Panel
+        self.assertEqual(c.get("/api/admin/overview", **tch_hdr).status_code, 403)
+        r_ch = c.post("/api/teaching/challenges", data=json.dumps({"title": "Macro Lab 1", "description": "Solve reserves crunch"}), content_type="application/json", **tch_hdr)
+        self.assertEqual(r_ch.status_code, 200)
+
+        # Admin CAN access Admin Panel & moderate flagged price report
+        r_adm = c.get("/api/admin/overview", **adm_hdr)
+        self.assertEqual(r_adm.status_code, 200)
+        self.assertGreaterEqual(r_adm.json()["kpis"]["flagged_price_reports"], 1)
+
+    @override_settings(ATLAS_MILESTONE=60)
+    def test_milestone_60_gating(self):
+        c = Client()
+        cfg = c.get("/api/config/milestone").json()
+        self.assertEqual(cfg["active_milestone"], 60)
+        self.assertEqual(cfg["enabled_count"], 8)
+        # 60% endpoints work
+        self.assertEqual(c.get("/api/globe/risk-data").status_code, 200)
+        self.assertEqual(c.get("/api/realtime/live-bar?country_iso3=EGY").status_code, 200)
+        feed = c.get("/api/realtime/feed").json()
+        self.assertIn("60%", feed["milestone_mode"])
+        # 80% & 100% endpoints blocked cleanly with 403
+        self.assertEqual(c.get("/api/personal/daily-brief").status_code, 403)
+        self.assertEqual(c.get("/api/personal/seasonal-planner").status_code, 403)
+
+    @override_settings(ATLAS_MILESTONE=80)
+    def test_milestone_80_gating(self):
+        c = Client()
+        cfg = c.get("/api/config/milestone").json()
+        self.assertEqual(cfg["active_milestone"], 80)
+        self.assertEqual(cfg["enabled_count"], 18)
+        self.assertEqual(c.get("/api/personal/daily-brief").status_code, 200)
+        self.assertEqual(c.get("/api/personal/seasonal-planner").status_code, 403)
+        # Voice note in FR-11 requires 100%
+        cit_hdr = self._auth_headers("citizen")
+        r_voice = c.post("/api/bot/telegram/simulate", data=json.dumps({"message": "100 EGP food", "is_voice_note": True}), content_type="application/json", **cit_hdr)
+        self.assertEqual(r_voice.status_code, 403)
+
+    def test_all_household_shopper_bot_and_macro_endpoints(self):
+        c = Client()
+        cit_hdr = self._auth_headers("citizen")
+        anl_hdr = self._auth_headers("analyst")
+        stu_hdr = self._auth_headers("student")
+
+        # FR-03 Feed + Anti-Panic Guard
+        feed = c.get("/api/realtime/feed", **cit_hdr).json()
+        self.assertGreaterEqual(feed["count"], 2)
+        for card in feed["cards"]:
+            self.assertEqual(card["anti_panic_guard"]["max_bulk_buffer_months"], 1)
+            if not card["trust_badge"]["is_confirmed"]:
+                self.assertNotEqual(card["action_badge"], "PRE-EMPT")
+
+        # FR-04 Live Bar (21K & 24K gold per gram + heatwave warning)
+        lb = c.get("/api/realtime/live-bar?country_iso3=EGY&city=Cairo").json()
+        self.assertGreater(lb["gold_21k_gram"], 1000)
+        self.assertEqual(lb["weather"]["alert_level"], "warning")
+
+        # FR-06 Ask ATLAS (zero invented numbers) + Dictionary
+        ask = c.post("/api/ask-atlas/chat", data=json.dumps({"question": "ليه الدهب بيغلى؟"}), content_type="application/json", **cit_hdr).json()
+        self.assertFalse(ask["llm_invented_numbers"])
+        self.assertEqual(c.get("/api/ask-atlas/dictionary?q=reserves").status_code, 200)
+
+        # FR-08, FR-09, FR-10
+        pi = c.post("/api/personal/personal-inflation", data=json.dumps({"country_iso3": "EGY", "monthly_salary": 12000, "food_pct": 60, "transport_pct": 15, "utilities_pct": 10, "housing_pct": 10, "other_pct": 5}), content_type="application/json").json()
+        self.assertEqual(len(pi["personal_inflation_range_pct"]), 2)
+        sr = c.post("/api/personal/savings-runway", data=json.dumps({"savings_amount": 50000, "monthly_expenses": 11000, "monthly_income": 13000}), content_type="application/json").json()
+        self.assertGreater(sr["crisis_mode_runway_months_range"][0], sr["survival_runway_months_range"][0])
+        self.assertEqual(len(c.get("/api/personal/seasonal-planner").json()["seasons"]), 5)
+
+        # FR-11 Telegram Arabic Expense Parsing + /balance
+        tg = c.post("/api/bot/telegram/simulate", data=json.dumps({"message": "دفعت ٥٥٠ سوبر ماركت رز وزيت"}), content_type="application/json", **cit_hdr).json()
+        self.assertEqual(tg["amount"], 550.0)
+        self.assertEqual(tg["category"], "Kitchen")
+        bal = c.post("/api/bot/telegram/simulate", data=json.dumps({"message": "/balance"}), content_type="application/json", **cit_hdr).json()
+        self.assertEqual(bal["command"], "/balance")
+
+        # FR-12 Community Price Outlier Flagging + FR-13 Fair Price + FR-14 Buy-or-Wait
+        out_r = c.post("/api/shopper/community-prices", data=json.dumps({"item_code": "cooking_oil", "reported_price": 280.0, "area": "Nasr City"}), content_type="application/json", **cit_hdr).json()
+        self.assertTrue(out_r["is_flagged_outlier"])
+        fp = c.post("/api/shopper/fair-price-check", data=json.dumps({"item_code": "cooking_oil", "area": "Nasr City", "seen_price": 85.0}), content_type="application/json").json()
+        self.assertEqual(fp["status"], "above_usual_range")
+        bw = c.post("/api/shopper/buy-or-wait", data=json.dumps({"country_iso3": "EGY", "item_category": "electronics", "budget_amount": 20000}), content_type="application/json").json()
+        self.assertIn(bw["signal"], ("RED", "YELLOW", "GREEN"))
+
+        # FR-15 Globe + FR-18 What-If Simulator (more reserves => lower risk!)
+        globe = c.get("/api/globe/risk-data").json()
+        self.assertGreater(globe["total_countries"], 150)
+        wi_low_res = c.post("/api/what-if/simulate", data=json.dumps({"country_iso3": "EGY", "reserves_months": 2.0, "inflation": 30.0, "ext_debt_pct": 55.0, "gdp_growth": 2.0, "current_account_pct": -6.0}), content_type="application/json").json()
+        wi_hi_res = c.post("/api/what-if/simulate", data=json.dumps({"country_iso3": "EGY", "reserves_months": 7.5, "inflation": 12.0, "ext_debt_pct": 30.0, "gdp_growth": 5.0, "current_account_pct": -1.0}), content_type="application/json").json()
+        self.assertLess(wi_hi_res["simulated_effective_risk_pct"], wi_low_res["simulated_effective_risk_pct"])
+
+        # FR-19, FR-20, FR-21, FR-22, FR-23
+        self.assertGreaterEqual(len(c.get("/api/macro/peers/EGY").json()["peers"]), 1)
+        self.assertEqual(c.get("/api/macro/compare?countries=EGY,TUR,MAR").status_code, 200)
+        self.assertEqual(c.post("/api/alerts/evaluate", **anl_hdr).status_code, 200)
+        self.assertEqual(c.get("/api/macro/food-energy/EGY").status_code, 200)
+        debt = c.get("/api/macro/debt-health/EGY").json()
+        self.assertGreater(debt["fx_depreciation_20pct_stress_test"]["stressed_debt_pct_gni"], debt["fx_depreciation_20pct_stress_test"]["baseline_debt_pct_gni"])
+        shock = c.post("/api/macro/shock-studio", data=json.dumps({"country_iso3": "EGY", "shock_type": "port_blockade", "severity_pct": 35}), content_type="application/json").json()
+        self.assertEqual(len(shock["projected_cpi_impact_pp_range"]), 2)
+        self.assertEqual(c.get("/api/macro/country-brief/EGY/csv").status_code, 200)
+
+        # FR-24 Teaching Lab (price cap below market lowers score & spikes shortage risk!)
+        ch = TeachingChallenge.objects.first()
+        r_good = c.post(f"/api/teaching/challenges/{ch.id}/step", data=json.dumps({"subsidy_pct": 25, "price_cap_below_market": False, "reserve_support_months": 1.5, "import_buffer_months": 1.0}), content_type="application/json", **stu_hdr).json()
+        r_cap = c.post(f"/api/teaching/challenges/{ch.id}/step", data=json.dumps({"subsidy_pct": 25, "price_cap_below_market": True, "reserve_support_months": 1.5, "import_buffer_months": 1.0}), content_type="application/json", **stu_hdr).json()
+        self.assertGreater(r_cap["shortage_risk_pct"], r_good["shortage_risk_pct"])
+        self.assertLess(r_cap["score"], r_good["score"])
+
+        # FR-25 Track Record & Feedback
+        self.assertGreaterEqual(c.get("/api/trust/track-record").json()["summary"]["total_logged"], 4)
+        fb = c.post("/api/trust/feedback", data=json.dumps({"target_type": "headline", "target_id": "1", "is_useful": True}), content_type="application/json").json()
+        self.assertEqual(fb["status"], "recorded")
+
+    def test_v3_llm_intent_obligations_telegram_link_and_split_pages(self):
+        c = Client()
+        cit_hdr = self._auth_headers("citizen")
+
+        # 1. Additional monthly spending obligations saved & deducted from disposable budget
+        patch = c.patch(
+            "/api/auth/profile",
+            data=json.dumps({
+                "monthly_rent": 3500,
+                "additional_expenses": [{"name": "School Tuition", "amount": 2000}, {"name": "Car Loan", "amount": 1500}],
+            }),
+            content_type="application/json",
+            **cit_hdr,
+        ).json()
+        self.assertEqual(patch["profile"]["total_additional_expenses"], 3500.0)
+        self.assertEqual(patch["profile"]["total_fixed_obligations"], 7000.0)
+
+        # 2. Telegram bot greeting ("hi") must NOT log any fake expense
+        hi_res = c.post("/api/bot/telegram/simulate", data=json.dumps({"message": "hi"}), content_type="application/json", **cit_hdr).json()
+        self.assertEqual(hi_res["command"], "chat_reply")
+        self.assertIsNone(hi_res["logged_expense"])
+
+        # 3. Real Telegram account linking returns t.me deep link & start code
+        tg_conn = c.post("/api/auth/telegram/connect", data=json.dumps({"telegram_username": "@mona_atlas"}), content_type="application/json", **cit_hdr).json()
+        self.assertIn("https://t.me/", tg_conn["deep_link"])
+        self.assertTrue(tg_conn["telegram_link_code"].startswith("ATLAS-"))
+
+        # 4. LLM-recommended grocery basket respects budget & returns rationale
+        ai_b = c.post(
+            "/api/personal/basket/ai-recommend",
+            data=json.dumps({"monthly_salary": 15000, "monthly_rent": 3500, "additional_expenses": [{"name": "Tuition", "amount": 2000}], "family_size": 4}),
+            content_type="application/json",
+            **cit_hdr,
+        ).json()
+        self.assertGreaterEqual(len(ai_b["quantities"]), 5)
+        self.assertTrue(bool(ai_b["rationale"]))
+
+        # 5. All 4 dedicated Wallet routes return HTTP 200
+        for route in ("/wallet/inflation/", "/wallet/telegram/", "/wallet/ask/", "/wallet/seasonal/", "/news/", "/market/", "/"):
+            self.assertEqual(c.get(route).status_code, 200, f"Failed route {route}")

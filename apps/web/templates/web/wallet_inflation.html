@@ -1,0 +1,217 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Personal Inflation &amp; Survival Runway{% endblock %}
+{% block extra_head %}
+<style>
+  .shield-hero {
+    background: linear-gradient(135deg, #0F2A26 0%, #163C36 60%, #1F5149 100%);
+    color: #F4FBF9; border-radius: 22px; padding: 26px 28px; margin-bottom: 22px;
+    border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 44px rgba(15,42,38,0.16);
+  }
+  .explainer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+  @media (max-width: 820px) { .explainer-grid { grid-template-columns: 1fr; } }
+  .explainer-pill-card {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(12px);
+  }
+  .shield-badge {
+    display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: #6EE7B7; margin-bottom: 6px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <!-- Distinct Studio Hero with Plain-Language Explanation -->
+  <section class="shield-hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div class="shield-badge">PERSONAL SHIELD STUDIO · FR-08 &amp; FR-09</div>
+        <h1 style="margin:0;font-family:var(--font-display);font-size:1.95rem;letter-spacing:-0.03em;">Personal Inflation &amp; Survival Runway</h1>
+        <p style="margin:6px 0 0;color:#CBE7E1;max-width:680px;font-size:0.92rem;">
+          Official inflation is a national average — your real cost of living depends on how much of your income goes to food, transport, utilities, rent, and monthly obligations.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/wallet/telegram/" class="btn-glass-on-dark btn-sm">Telegram Bot</a>
+        <a href="/wallet/ask/" class="btn-glass-on-dark btn-sm">Ask ATLAS AI</a>
+        <a href="/wallet/seasonal/" class="btn-glass-on-dark btn-sm" data-min-ms="100">Seasonal Planner</a>
+      </div>
+    </div>
+
+    <div class="explainer-grid">
+      <div class="explainer-pill-card">
+        <div style="font-weight:700;font-size:0.86rem;color:#FFFFFF;">What is Personal Inflation?</div>
+        <p style="margin:5px 0 0;font-size:0.8rem;color:#D1FAE5;line-height:1.5;">
+          If groceries rise 28% while luxury electronics stay flat, a family spending half their salary on food feels much higher inflation than the headline number. This calculator estimates the salary raise range needed to keep your lifestyle steady.
+        </p>
+      </div>
+      <div class="explainer-pill-card">
+        <div style="font-weight:700;font-size:0.86rem;color:#FFFFFF;">What is Survival Runway?</div>
+        <p style="margin:5px 0 0;font-size:0.8rem;color:#D1FAE5;line-height:1.5;">
+          Runway measures how many months your savings can cover your household if prices jump +25% or income drops — comparing 100% Cash against the balanced 50/25/25 Wealth Guard mix.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3 class="studio-card-title">My Personal Inflation &amp; Salary Raise (FR-08)</h3>
+        <span class="pill pill-green" id="pi-profile-sync">Profile Synced</span>
+      </div>
+      <p class="muted" style="margin-top:0;font-size:0.82rem;">Pick a quick household preset or adjust your real monthly spending percentages below.</p>
+      <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="btn-glass btn-sm" onclick="INF.preset('student')">Student</button>
+        <button class="btn-glass btn-sm" onclick="INF.preset('family_4')">Family of 4</button>
+        <button class="btn-glass btn-sm" onclick="INF.preset('retiree')">Retiree</button>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label class="field-label">Monthly Salary (EGP)</label><input id="pi-sal" type="number" value="12500" /></div>
+        <div class="form-group"><label class="field-label">Food Spending %</label><input id="pi-food" type="number" value="50" /></div>
+        <div class="form-group"><label class="field-label">Transport %</label><input id="pi-trans" type="number" value="18" /></div>
+        <div class="form-group"><label class="field-label">Utilities %</label><input id="pi-util" type="number" value="12" /></div>
+      </div>
+      <button class="btn-glass-dark" onclick="INF.runInflation()">Calculate Personal Inflation Range</button>
+      <div id="pi-out" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="studio-card" data-min-ms="100">
+      <div class="studio-card-head">
+        <h3 class="studio-card-title">Savings Protection &amp; Survival Runway (FR-09)</h3>
+        <span class="pill pill-blue">Stress Test</span>
+      </div>
+      <p class="muted" style="margin-top:0;font-size:0.82rem;">Pre-filled with your monthly rent, additional obligations, and savings from your profile.</p>
+      <div class="grid-3" style="gap:10px;">
+        <div class="form-group"><label class="field-label">Savings (EGP)</label><input id="sr-sav" type="number" value="50000" /></div>
+        <div class="form-group"><label class="field-label">Expenses/mo</label><input id="sr-exp" type="number" value="11000" /></div>
+        <div class="form-group"><label class="field-label">Income/mo</label><input id="sr-inc" type="number" value="13000" /></div>
+      </div>
+      <button class="btn-glass-dark" onclick="INF.runRunway()">Simulate Cash vs. Wealth Guard (+25% Shock)</button>
+      <div id="sr-out" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- Real LLM Plain-Language Interpretation Strip -->
+  <div class="studio-card" style="margin-top:20px;">
+    <div class="studio-card-head">
+      <div>
+        <h3 class="studio-card-title">AI Plain-Language Summary of Your Numbers</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:0.8rem;">Our local neural LLM translates your inflation &amp; survival runway ranges into calm, everyday guidance.</p>
+      </div>
+      <span class="ai-btn-wrapper" data-no-i18n="1">
+        <button type="button" class="ai-btn ai-btn-sm" id="btn-ai-explain-inf" onclick="INF.explainWithAI()"
+          data-en-idle="Generate" data-en-busy="Generating" data-ar-idle="توليد الشرح" data-ar-busy="جاري التوليد" data-no-i18n="1">
+          <svg class="ai-btn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+          </svg>
+          <span class="txt-wrapper">
+            <span class="txt-sizer">Generating</span>
+            <span class="txt-1"><span class="ai-btn-letter">G</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">r</span><span class="ai-btn-letter">a</span><span class="ai-btn-letter">t</span><span class="ai-btn-letter">e</span></span>
+            <span class="txt-2"><span class="ai-btn-letter">G</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">e</span><span class="ai-btn-letter">r</span><span class="ai-btn-letter">a</span><span class="ai-btn-letter">t</span><span class="ai-btn-letter">i</span><span class="ai-btn-letter">n</span><span class="ai-btn-letter">g</span></span>
+          </span>
+        </button>
+      </span>
+    </div>
+    <div id="inf-ai-box" class="muted" style="font-size:0.88rem;line-height:1.65;">
+      Click "Explain My Numbers (AI)" after running the calculators to get a clear, personalized plain-language summary.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const INF = {
+  lastInf: null,
+  lastRun: null,
+  async init() {
+    await ATLAS_CORE.bootShared();
+    const p = ATLAS_CORE.session?.profile;
+    if (p) {
+      const sal = Math.round(p.income_midpoint || 12500);
+      const fixed = Math.round(p.total_fixed_obligations || p.monthly_rent || 3500);
+      const estExp = Math.min(sal, Math.max(fixed + 3500, Math.round(sal * 0.82)));
+      document.getElementById("pi-sal").value = sal;
+      document.getElementById("sr-inc").value = sal;
+      document.getElementById("sr-exp").value = estExp;
+      if (p.savings_amount) document.getElementById("sr-sav").value = Math.round(p.savings_amount);
+    }
+    await this.runInflation();
+    if (ATLAS_CORE.ms >= 100) await this.runRunway();
+  },
+  preset(p) {
+    const m = { student: [40, 28, 12], family_4: [55, 16, 14], retiree: [48, 10, 22] }[p];
+    document.getElementById("pi-food").value = m[0];
+    document.getElementById("pi-trans").value = m[1];
+    document.getElementById("pi-util").value = m[2];
+    this.runInflation(p);
+  },
+  async runInflation(persona = "custom") {
+    const r = await ATLAS_CORE.api("/personal/personal-inflation", {
+      method: "POST",
+      body: JSON.stringify({
+        country_iso3: ATLAS_CORE.session?.profile?.country_iso3 || "EGY",
+        monthly_salary: parseFloat(document.getElementById("pi-sal").value || "12500"),
+        currency: ATLAS_CORE.session?.profile?.currency || "EGP",
+        persona,
+        food_pct: parseFloat(document.getElementById("pi-food").value),
+        transport_pct: parseFloat(document.getElementById("pi-trans").value),
+        utilities_pct: parseFloat(document.getElementById("pi-util").value),
+        housing_pct: 12, other_pct: 8,
+      }),
+    });
+    this.lastInf = r;
+    document.getElementById("pi-out").innerHTML = `<div style="padding:14px;background:var(--studio-surface-soft);border-radius:12px;">
+      <div>Official CPI: <strong>${r.official_cpi_pct}%</strong> · Personal Inflation: <strong style="color:var(--coral);">${r.personal_inflation_range_pct[0]}% – ${r.personal_inflation_range_pct[1]}%</strong></div>
+      <div style="margin-top:6px;">12m Buying Power Loss: <strong>${r.annual_purchasing_power_loss_range[0]} – ${r.annual_purchasing_power_loss_range[1]} ${r.currency}</strong></div>
+      <div style="margin-top:4px;">Required Salary Raise: <strong style="color:var(--atlas-blue);">+${r.required_monthly_raise_range[0]} to +${r.required_monthly_raise_range[1]} ${r.currency}/mo</strong></div>
+    </div>`;
+    if (ATLAS_CORE.lang === "ar" && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+  async runRunway() {
+    if (ATLAS_CORE.ms < 100) return;
+    const r = await ATLAS_CORE.api("/personal/savings-runway", {
+      method: "POST",
+      body: JSON.stringify({
+        country_iso3: ATLAS_CORE.session?.profile?.country_iso3 || "EGY",
+        savings_amount: parseFloat(document.getElementById("sr-sav").value),
+        monthly_expenses: parseFloat(document.getElementById("sr-exp").value),
+        monthly_income: parseFloat(document.getElementById("sr-inc").value),
+        currency: ATLAS_CORE.session?.profile?.currency || "EGP",
+      }),
+    });
+    this.lastRun = r;
+    document.getElementById("sr-out").innerHTML = `<div style="padding:14px;background:var(--studio-surface-soft);border-radius:12px;">
+      <div>100% Cash 12m Loss: <strong style="color:var(--crimson);">-${r.cash_12m_buying_power_loss_range[0]} to -${r.cash_12m_buying_power_loss_range[1]} ${r.currency}</strong></div>
+      <div>Wealth Guard Mix Loss: <strong style="color:var(--emerald);">-${r.wealth_guard_12m_loss_range[0]} to -${r.wealth_guard_12m_loss_range[1]} ${r.currency}</strong></div>
+      <div style="margin-top:8px;">Survival Runway: <strong>${r.survival_runway_months_range[0]}–${r.survival_runway_months_range[1]} mo</strong> → <strong style="color:var(--atlas-blue);">${r.crisis_mode_runway_months_range[0]}–${r.crisis_mode_runway_months_range[1]} mo</strong> with Crisis-Mode Basket</div>
+    </div>`;
+    if (ATLAS_CORE.lang === "ar" && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+  async explainWithAI() {
+    const box = document.getElementById("inf-ai-box");
+    const btn = document.getElementById("btn-ai-explain-inf");
+    ATLAS_CORE.setAiBtnLoading(btn, true);
+    box.textContent = ATLAS_CORE.lang === "ar" ? "جاري توليد الشرح المخصص بالذكاء الاصطناعي..." : "Generating plain-language AI summary...";
+    try {
+      const res = await ATLAS_CORE.api("/personal/ai-explain-tool", {
+        method: "POST",
+        body: JSON.stringify({
+          metrics: { personal_inflation: this.lastInf, survival_runway: this.lastRun },
+          lang: ATLAS_CORE.lang,
+        }),
+      });
+      box.innerHTML = `<div style="color:var(--ink);">${res.explanation}</div><div class="muted" style="font-size:0.74rem;margin-top:6px;">Powered by ${res.provider}</div>`;
+    } catch (e) {
+      box.textContent = "Could not generate explanation right now.";
+    } finally {
+      ATLAS_CORE.setAiBtnLoading(btn, false);
+    }
+  },
+};
+document.addEventListener("DOMContentLoaded", () => INF.init());
+window.addEventListener("atlas:lang", () => { INF.runInflation().catch(() => {}); if (ATLAS_CORE.ms >= 100) INF.runRunway().catch(() => {}); });
+</script>
+{% endblock %}
