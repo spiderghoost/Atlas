@@ -13,6 +13,7 @@ from apps.realtime.models import UserHousehold
 from apps.platform_core.models import (
     UserProfile, FamilyWalletMember, WalletExpenseLog, CommunityPriceReport,
     TeachingChallenge, StudentSimulationSubmission, TrackRecordEntry, NewsSourceConfig,
+    CitizenGroundReport,
 )
 
 User = get_user_model()
@@ -358,6 +359,91 @@ class Command(BaseCommand):
                 name=name,
                 defaults={"rss_url": url, "trust_tier": tier, "region_focus": reg, "is_active": True},
             )
+
+        # Seed grounded "Voices From Inside" household survey benchmarks (Arab/Afro/Latinobarometer + World Bank/WFP)
+        if not CitizenGroundReport.objects.exists():
+            voices_seed = [
+                ("EGY", "Cairo", "Arab Barometer / Cairo Household Pulse", "food_prices", 4,
+                 "Staple groceries (cooking oil, poultry, dairy) take over half of typical family monthly pay after 2022–2024 currency adjustments; families are shifting to smaller, more frequent market trips.",
+                 "تستهلك السلع الغذائية الأساسية (الزيت والدواجن والألبان) أكثر من نصف دخل الأسرة الشهري بعد تحركات سعر الصرف في ٢٠٢٢–٢٠٢٤، مما دفع الأسر للشراء بكميات أصغر وتكرار أكثر.",
+                 "Arab Barometer & Cairo Market Survey"),
+                ("EGY", "Alexandria", "Resident Household Panel", "rent_housing", 4,
+                 "Renewed apartment leases and electricity tier adjustments have pushed fixed monthly household obligations noticeably higher alongside school tuition costs.",
+                 "أدت تجديدات الإيجار وشرائح الكهرباء الجديدة إلى زيادة واضحة في الالتزامات الشهرية الثابتة إلى جانب مصاريف التعليم.",
+                 "ATLAS Regional Survey Benchmark"),
+                ("TUN", "Tunis", "Arab Barometer Tunisia Digest", "food_prices", 4,
+                 "Residents report recurring shortages of subsidized sugar, flour, coffee, and vegetable oil alongside ~16% unemployment and stagnant youth wages since 2011.",
+                 "يشكو المواطنون من نقص متكرر في السكر والدقيق والقهوة والزيت المدعم، بالتوازي مع بطالة تقارب ١٦٪ وركود أجور الشباب منذ ٢٠١١.",
+                 "Arab Barometer Wave VIII Benchmark"),
+                ("ZAF", "Johannesburg", "Afrobarometer South Africa Digest", "jobs_salaries", 4,
+                 "Over 32% unemployment and recurring electricity grid stress remain the top daily anxieties for households, pushing transport and food costs higher.",
+                 "تمثل البطالة التي تتجاوز ٣٢٪ وتحديات شبكة الكهرباء أكبر مصدر قلق يومي للأسر مع ارتفاع تكاليف النقل والغذاء.",
+                 "Afrobarometer Round 9 Benchmark"),
+                ("KEN", "Nairobi", "Afrobarometer Kenya Digest", "food_prices", 4,
+                 "Households cite higher fuel levies, maize flour and cooking gas prices, and tighter payroll deductions following sovereign debt-service pressures since 2022.",
+                 "تشير الأسر إلى ارتفاع رسوم الوقود وأسعار الدقيق وغاز الطهي وتزايد الاقتطاعات الضريبية نتيجة ضغوط خدمة الديون منذ ٢٠٢٢.",
+                 "Afrobarometer Round 9 Benchmark"),
+                ("LBN", "Beirut", "Arab Barometer Lebanon Digest", "electricity_fuel", 5,
+                 "Following the 2019 banking freeze and currency collapse, families pay dual electricity bills (state + private generators) and buy basic goods largely in dollarized prices.",
+                 "بعد تجميد الودائع وانهيار العملة منذ ٢٠١٩، تدفع الأسر فواتير كهرباء مزدوجة (الدولة والمولدات الخاصة) وتشتري الاحتياجات بأسعار مدولرة.",
+                 "Arab Barometer & WFP Lebanon"),
+                ("VEN", "Caracas", "Latinobarometer / ENCOVI Digest", "currency_fx", 5,
+                 "Years of protracted contraction since 2013 left public-sector salaries far below the basic food basket; most households rely on remittances or informal USD earnings.",
+                 "أدت سنوات الانكماش الممتدة منذ ٢٠١٣ إلى تراجع الرواتب الحكومية كثيراً عن سلة الغذاء الأساسية واعتماد الأسر على التحويلات.",
+                 "ENCOVI / Latinobarometer Benchmark"),
+                ("ZWE", "Harare", "Afrobarometer Zimbabwe Digest", "currency_fx", 5,
+                 "Chronic currency instability since 2000 forces families to price groceries in USD while informal wages lag behind food and water costs.",
+                 "عدم استقرار العملة المزمن منذ عام ٢٠٠٠ يضطر الأسر للتعامل بالدولار بينما تتأخر الأجور عن أسعار الغذاء والمياه.",
+                 "Afrobarometer & FEWS NET"),
+                ("ARG", "Buenos Aires", "Latinobarometer Argentina Digest", "food_prices", 4,
+                 "After multi-year triple-digit inflation since 2018, rent indexation and utility subsidy cuts keep monthly household purchasing power under heavy pressure.",
+                 "بعد سنوات من التضخم المرتفع منذ ٢٠١٨، يفرض تعديل الإيجارات وخفض دعم الطاقة ضغطاً كبيراً على القدرة الشرائية للأسر.",
+                 "Latinobarometer & INDEC Digest"),
+                ("TUR", "Istanbul", "Regional Household Cost Pulse", "rent_housing", 4,
+                 "Urban renters and middle-income families report sharp cumulative increases in apartment rents and supermarket staples after years of lira depreciation since 2018.",
+                 "يرصد المستأجرون والأسر متوسطة الدخل ارتفاعاً تراكمياً حاداً في الإيجارات وأسعار السوبرماركت بعد سنوات من تراجع الليرة منذ ٢٠١٨.",
+                 "Regional Household Cost Survey"),
+                ("NGA", "Lagos", "Afrobarometer Nigeria Digest", "electricity_fuel", 5,
+                 "Petrol subsidy removal and naira devaluation since 2023 sharply raised commuter transport, generator fuel, and staple grain prices across urban households.",
+                 "أدى رفع دعم الوقود وتراجع النايرا منذ ٢٠٢٣ إلى قفزة حادة في تكلفة المواصلات والوقود والحبوب الأساسية للأسر الحضرية.",
+                 "Afrobarometer & NBS Digest"),
+                ("PAK", "Karachi", "South Asia Household Pulse", "electricity_fuel", 4,
+                 "Households highlight steep electricity and gas tariff hikes alongside high flour and cooking-oil costs following recurrent BOP crises since 2018.",
+                 "تشكو الأسر من زيادات حادة في فواتير الكهرباء والغاز إلى جانب ارتفاع أسعار الدقيق وزيت الطهي بعد أزمات ميزان المدفوعات منذ ٢٠١٨.",
+                 "South Asia Household Survey"),
+                ("MAR", "Casablanca", "Arab Barometer Morocco Digest", "food_prices", 3,
+                 "Multi-year drought since 2022 reduced rural agricultural incomes and lifted vegetable, olive oil, and meat prices in city markets.",
+                 "أدى الجفاف الممتد منذ ٢٠٢٢ إلى تراجع دخول الريف وارتفاع أسعار الخضار وزيت الزيتون واللحوم في الأسواق.",
+                 "Arab Barometer Wave VIII Benchmark"),
+                ("JOR", "Amman", "Arab Barometer Jordan Digest", "jobs_salaries", 3,
+                 "High youth unemployment (~22%) and elevated utility/fuel bills are the main everyday stresses reported by Jordanian families despite currency stability.",
+                 "تُعد بطالة الشباب المرتفعة (~٢٢٪) وفواتير الطاقة والوقود أبرز الضغوط اليومية للأسر الأردنية رغم استقرار العملة.",
+                 "Arab Barometer Wave VIII Benchmark"),
+                ("UKR", "Kyiv", "WFP / Household Resilience Digest", "electricity_fuel", 5,
+                 "Energy grid strikes since 2022 cause recurring winter heating and power disruptions alongside elevated logistics costs for essential goods.",
+                 "تتسبب ضربات شبكة الطاقة منذ ٢٠٢٢ في انقطاعات متكررة للكهرباء والتدفئة مع ارتفاع تكاليف نقل السلع الأساسية.",
+                 "WFP / UN OCHA Ukraine Digest"),
+                ("USA", "Chicago", "US Consumer Affordability Pulse", "rent_housing", 3,
+                 "Middle-income households report cumulative housing, rent, childcare, and grocery affordability pressure plus tariff uncertainty despite solid GDP growth.",
+                 "تشير الأسر متوسطة الدخل إلى ضغط تراكمي في الإيجار والسكن وأسعار البقالة إلى جانب قلق الرسوم الجمركية رغم نمو الناتج.",
+                 "Gallup / Consumer Pulse Benchmark"),
+                ("OMN", "Muscat", "GCC Household Cost Pulse", "jobs_salaries", 2,
+                 "Low domestic inflation keeps basic groceries stable, while young graduates watch private-sector job creation and regional Strait of Hormuz shipping rates.",
+                 "يحافظ انخفاض التضخم على استقرار السلع الأساسية بينما يتابع الخريجون فرص العمل وتكاليف الشحن عبر مضيق هرمز.",
+                 "GCC Regional Household Pulse"),
+                ("ARE", "Dubai", "GCC Urban Living Pulse", "rent_housing", 3,
+                 "Strong employment and stable dirham peg keep inflation moderate, though rising residential rents in major cities are the top household budget concern.",
+                 "يحافظ استقرار الدرهم وقوة سوق العمل على اعتدال التضخم، بينما يمثل ارتفاع الإيجارات السكنية في المدن الكبرى أبرز هموم الأسر.",
+                 "GCC Regional Household Pulse"),
+            ]
+            CitizenGroundReport.objects.bulk_create([
+                CitizenGroundReport(
+                    country_iso3=iso, city=city, reporter_name=rep, pain_category=cat,
+                    stress_level=lvl, story=en, story_ar=ar,
+                    source_type="survey_benchmark", source_label=src, status="approved",
+                )
+                for iso, city, rep, cat, lvl, en, ar, src in voices_seed
+            ])
 
         self.stdout.write(self.style.SUCCESS(
             "ATLAS v2 demo data seeded! Demo accounts: citizen_demo, analyst_demo, teacher_demo, student_demo, admin_demo."

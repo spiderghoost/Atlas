@@ -1,10 +1,10 @@
 {% extends "web/base_app.html" %}
 {% load static %}
-{% block title %}ATLAS — 3D World Crisis Globe{% endblock %}
+{% block title %}ATLAS — 3D World Crisis Globe (2000–2026){% endblock %}
 {% block extra_head %}
 <style>
   .globe-viewport {
-    position: relative; width: 100%; height: calc(100vh - 64px); min-height: 620px;
+    position: relative; width: 100%; height: calc(100vh - 64px); min-height: 640px;
     background: #020611; overflow: hidden;
   }
   #vasturiano-globe { width: 100%; height: 100%; }
@@ -14,15 +14,17 @@
     pointer-events: none;
   }
   .globe-floating-top > * { pointer-events: auto; }
+
   .globe-glass-drawer {
-    position: absolute; top: 76px; right: 22px; bottom: 22px; width: 375px; max-width: calc(100% - 44px);
+    position: absolute; top: 76px; right: 22px; bottom: 22px; width: 395px; max-width: calc(100% - 44px);
     z-index: 22; overflow-y: auto;
-    background: rgba(12, 17, 26, 0.80);
+    background: rgba(10, 15, 24, 0.84);
     backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 22px; padding: 22px; color: #F8FAFC;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 24px 60px rgba(0,0,0,0.55);
+    border-radius: 22px; padding: 20px; color: #F8FAFC;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 24px 60px rgba(0,0,0,0.58);
     transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    scrollbar-width: thin; scrollbar-color: rgba(125,211,252,0.4) transparent;
   }
   .globe-glass-drawer.collapsed {
     transform: translateX(calc(100% + 48px));
@@ -36,22 +38,93 @@
     width: 34px; height: 34px; padding: 0; flex-shrink: 0;
     font-size: 1.15rem; line-height: 1;
   }
-  .globe-legend-float {
-    position: absolute; bottom: 22px; left: 22px; z-index: 20;
-    background: rgba(12, 17, 26, 0.78); backdrop-filter: blur(18px);
-    border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
-    padding: 8px 16px; color: #E2E8F0; font-size: 0.76rem;
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+
+  /* 3-Tab Country Drawer Bar */
+  .drawer-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    padding: 4px; margin: 14px 0;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+  }
+  .drawer-tab-btn {
+    border: none; background: transparent; color: #CBD5E1;
+    padding: 7px 6px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+  }
+  .drawer-tab-btn.active {
+    background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,255,255,0.72));
+    color: #0B0E14; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  .drawer-pane { display: none; }
+  .drawer-pane.active { display: block; }
+
+  /* 2000-2026 Time Slider & Legend Bottom Dock */
+  .globe-bottom-dock {
+    position: absolute; bottom: 18px; left: 22px; z-index: 20;
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: calc(100% - 445px);
+    transition: max-width 0.3s ease;
+  }
+  .globe-bottom-dock.expanded { max-width: calc(100% - 44px); }
+  [dir="rtl"] .globe-bottom-dock { left: auto; right: 22px; }
+  @media (max-width: 980px) { .globe-bottom-dock { max-width: calc(100% - 44px); } }
+
+  .globe-timeline-bar {
+    background: rgba(10, 15, 24, 0.84); backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 18px;
+    padding: 10px 16px; color: #F8FAFC;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 16px 40px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; gap: 8px; min-width: 440px; max-width: 640px;
+  }
+  @media (max-width: 720px) { .globe-timeline-bar { min-width: 0; width: 100%; } }
+  .timeline-slider {
+    width: 100%; accent-color: #38BDF8; cursor: pointer; height: 6px;
+  }
+  .year-chip {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    color: #CBD5E1; border-radius: 999px; padding: 3px 9px; font-size: 0.7rem; font-weight: 600;
+    cursor: pointer; transition: 0.18s ease;
+  }
+  .year-chip:hover, .year-chip.active {
+    background: rgba(56,189,248,0.24); border-color: #38BDF8; color: #FFFFFF;
+  }
+
+  .globe-legend-bar {
+    background: rgba(10, 15, 24, 0.78); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+    padding: 7px 14px; color: #E2E8F0; font-size: 0.73rem;
+    display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; align-self: flex-start;
   }
   .dot-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-inline-end: 5px; }
   .dark-kpi {
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 14px; padding: 12px;
+    border-radius: 14px; padding: 11px;
   }
   .dark-select {
-    background: rgba(12, 17, 26, 0.85); color: #F8FAFC;
-    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
-    padding: 8px 16px; width: 240px; font-size: 0.84rem;
+    background: rgba(12, 17, 26, 0.88); color: #F8FAFC;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+    padding: 8px 16px; width: 250px; font-size: 0.84rem;
+  }
+  .dark-input, .dark-textarea {
+    width: 100%; background: rgba(255,255,255,0.08); color: #F8FAFC;
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+    padding: 8px 10px; font-size: 0.8rem; font-family: inherit;
+  }
+  .dark-input option { background: #0D1117; color: #F8FAFC; }
+  .timeline-item {
+    position: relative; padding-inline-start: 16px; padding-bottom: 12px;
+    border-inline-start: 2px solid rgba(125,211,252,0.28);
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute; inset-inline-start: -6px; top: 3px;
+    width: 10px; height: 10px; border-radius: 50%; background: #38BDF8;
+    box-shadow: 0 0 8px rgba(56,189,248,0.75);
+  }
+  .voice-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 14px; padding: 11px 12px;
   }
 </style>
 {% endblock %}
@@ -78,13 +151,13 @@
 
   <div id="vasturiano-globe"></div>
 
-  <!-- Floating Glass Country Intelligence Drawer (Collapsible / Reopenable) -->
+  <!-- Collapsible 3-Tab Country Intelligence Drawer (Risk + 2000-2026 Story + Voices From Inside) -->
   <aside class="globe-glass-drawer" id="globe-stats-drawer">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div style="min-width:0;">
-        <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">Selected Economy</div>
-        <h2 id="gd-name" style="font-family:var(--font-display);margin:4px 0 2px;font-size:1.35rem;">Egypt (EGY)</h2>
-        <div id="gd-region" style="font-size:0.78rem;color:#94A3B8;">Middle East &amp; North Africa</div>
+        <div style="font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">Selected Economy</div>
+        <h2 id="gd-name" style="font-family:var(--font-display);margin:3px 0 2px;font-size:1.3rem;">Egypt (EGY)</h2>
+        <div id="gd-region" style="font-size:0.76rem;color:#94A3B8;">Middle East &amp; North Africa</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
         <span id="gd-badge" class="pill pill-red">--%</span>
@@ -92,48 +165,153 @@
       </div>
     </div>
 
-    <div class="grid-3" style="gap:8px;margin:16px 0;">
-      <div class="dark-kpi"><div style="font-size:0.68rem;color:#94A3B8;">STRUCTURAL</div><div id="gd-struct" style="font-size:1.15rem;font-weight:700;margin-top:2px;">--%</div></div>
-      <div class="dark-kpi"><div style="font-size:0.68rem;color:#94A3B8;">GEO BOOST</div><div id="gd-geo" style="font-size:1.15rem;font-weight:700;color:#FB923C;margin-top:2px;">+--%</div></div>
-      <div class="dark-kpi"><div style="font-size:0.68rem;color:#94A3B8;">EFFECTIVE</div><div id="gd-eff" style="font-size:1.15rem;font-weight:700;margin-top:2px;">--%</div></div>
+    <!-- Chronic Status Badge ("Ongoing Strain Since 2022", "Chronic Crisis Since 2000", etc.) -->
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <span id="gd-chronic-badge" class="pill" style="background:rgba(251,191,36,0.18);color:#FDE68A;font-size:0.72rem;">Loading 2000–2026 status...</span>
+      <span id="gd-hidden-flag" class="pill" style="display:none;background:rgba(249,115,22,0.24);color:#FDBA74;font-size:0.7rem;">Hidden Chronic Stress</span>
     </div>
 
-    <div id="gd-corridors" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+    <!-- 3 Clean Drawer Tabs -->
+    <div class="drawer-tabs">
+      <button type="button" class="drawer-tab-btn active" id="dtab-risk" onclick="G_PAGE.switchTab('risk')">Risk &amp; Drivers</button>
+      <button type="button" class="drawer-tab-btn" id="dtab-story" onclick="G_PAGE.switchTab('story')">2000–26 Story</button>
+      <button type="button" class="drawer-tab-btn" id="dtab-voices" onclick="G_PAGE.switchTab('voices')">People Inside</button>
+    </div>
 
-    <div class="grid-2" style="gap:8px;margin-bottom:16px;">
-      <div class="dark-kpi">
-        <div style="font-size:0.68rem;color:#94A3B8;">GDP 90% RANGE</div>
-        <div id="gd-gdp" style="font-size:0.95rem;font-weight:700;margin-top:4px;">--</div>
+    <!-- TAB 1: 3-Layer Risk Breakdown + IMF/WDI + Local SHAP -->
+    <div class="drawer-pane active" id="dpane-risk">
+      <div class="grid-3" style="gap:7px;margin-bottom:12px;">
+        <div class="dark-kpi">
+          <div style="font-size:0.63rem;color:#94A3B8;letter-spacing:0.04em;">CHRONIC (00–26)</div>
+          <div id="gd-chronic" style="font-size:1.1rem;font-weight:700;color:#FDE68A;margin-top:2px;">--%</div>
+        </div>
+        <div class="dark-kpi">
+          <div style="font-size:0.63rem;color:#94A3B8;letter-spacing:0.04em;">12M ONSET</div>
+          <div id="gd-struct" style="font-size:1.1rem;font-weight:700;margin-top:2px;">--%</div>
+        </div>
+        <div class="dark-kpi">
+          <div style="font-size:0.63rem;color:#94A3B8;letter-spacing:0.04em;">TRUE RISK</div>
+          <div id="gd-eff" style="font-size:1.1rem;font-weight:700;margin-top:2px;">--%</div>
+        </div>
       </div>
-      <div class="dark-kpi">
-        <div style="font-size:0.68rem;color:#94A3B8;">CPI 90% RANGE</div>
-        <div id="gd-cpi" style="font-size:0.95rem;font-weight:700;margin-top:4px;">--</div>
+
+      <div id="gd-imf-strip" class="grid-3" style="gap:7px;margin-bottom:12px;"></div>
+      <div id="gd-corridors" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+
+      <div class="grid-2" style="gap:8px;margin-bottom:14px;">
+        <div class="dark-kpi">
+          <div style="font-size:0.66rem;color:#94A3B8;">GDP 90% RANGE</div>
+          <div id="gd-gdp" style="font-size:0.9rem;font-weight:700;margin-top:3px;">--</div>
+        </div>
+        <div class="dark-kpi">
+          <div style="font-size:0.66rem;color:#94A3B8;">CPI 90% RANGE</div>
+          <div id="gd-cpi" style="font-size:0.9rem;font-weight:700;margin-top:3px;">--</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px;">Top Local SHAP Drivers</div>
+      <div id="gd-shap" style="margin-bottom:16px;"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <a id="gd-analytics-link" href="/analytics/?country=EGY" class="btn-90 btn-block"><span class="liquid"></span><span class="button_text">Open Full Analytics &amp; What-If</span></a>
+        <a id="gd-brief-link" href="/brief/EGY/" target="_blank" class="btn-glass-on-dark" style="width:100%;">Printable Country Brief (PDF)</a>
+      </div>
+
+      <div style="margin-top:16px;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:8px;">Highest Risk Economies (Click to Zoom)</div>
+        <div id="gd-top-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
     </div>
 
-    <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:8px;">Top Local SHAP Drivers</div>
-    <div id="gd-shap" style="margin-bottom:16px;"></div>
+    <!-- TAB 2: 2000–2026 Country Story, Pain Points, Timeline & Live Country News -->
+    <div class="drawer-pane" id="dpane-story">
+      <div id="gd-hpc-story" class="dark-kpi" style="display:none;margin-bottom:12px;border-color:rgba(125,211,252,0.32);"></div>
 
-    <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;margin-bottom:8px;">Live Country News Signals</div>
-    <div id="gd-news" style="margin-bottom:18px;display:flex;flex-direction:column;gap:7px;"></div>
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#FDE68A;margin-bottom:7px;">What People Inside Face Today</div>
+      <div id="gd-pain-points" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
 
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <a id="gd-analytics-link" href="/analytics/?country=EGY" class="btn-90 btn-block"><span class="liquid"></span><span class="button_text">Open Full Analytics &amp; What-If</span></a>
-      <a id="gd-brief-link" href="/brief/EGY/" target="_blank" class="btn-glass-on-dark" style="width:100%;">Printable Country Brief (PDF)</a>
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;margin-bottom:10px;">Country Timeline (2000–2026 · IMF &amp; WDI)</div>
+      <div id="gd-timeline" style="margin-bottom:16px;"></div>
+
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;margin-bottom:8px;">Live Country News Signals</div>
+      <div id="gd-news" style="display:flex;flex-direction:column;gap:7px;"></div>
     </div>
 
-    <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,0.1);padding-top:14px;">
-      <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:8px;">Highest Risk Economies (Click to Zoom)</div>
-      <div id="gd-top-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <!-- TAB 3: Interactive "Voices From Inside" Citizen Ground-Truth Pulse -->
+    <div class="drawer-pane" id="dpane-voices">
+      <div class="dark-kpi" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:0.66rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">Citizen Ground-Truth Pulse</div>
+          <div id="gd-voices-summary" style="font-size:0.84rem;font-weight:600;margin-top:3px;">Loading resident voices...</div>
+        </div>
+        <span id="gd-voices-stress" class="pill pill-amber" style="white-space:nowrap;flex-shrink:0;">-- / 5</span>
+      </div>
+
+      <!-- Interactive Resident Submission Form -->
+      <div class="dark-kpi" style="margin-bottom:14px;background:rgba(56,189,248,0.08);border-color:rgba(125,211,252,0.28);">
+        <div style="font-size:0.74rem;font-weight:700;color:#F8FAFC;margin-bottom:8px;">Share Your Reality Inside This Country</div>
+        <div class="grid-2" style="gap:6px;margin-bottom:7px;">
+          <input id="v-city" class="dark-input" placeholder="City (e.g. Cairo, Tunis)" />
+          <select id="v-cat" class="dark-input">
+            <option value="food_prices">Food &amp; Grocery Prices</option>
+            <option value="rent_housing">Rent &amp; Housing</option>
+            <option value="electricity_fuel">Electricity, Water &amp; Fuel</option>
+            <option value="currency_fx">Currency &amp; Savings</option>
+            <option value="jobs_salaries">Jobs &amp; Salaries</option>
+            <option value="healthcare_services">Healthcare &amp; Education</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">
+          <label style="font-size:0.73rem;color:#CBD5E1;">Daily Economic Pressure (1–5):</label>
+          <select id="v-stress" class="dark-input" style="width:130px;padding:5px 8px;">
+            <option value="1">1 — Calm</option>
+            <option value="2">2 — Mild</option>
+            <option value="3">3 — Noticeable</option>
+            <option value="4" selected>4 — Heavy</option>
+            <option value="5">5 — Severe</option>
+          </select>
+        </div>
+        <textarea id="v-story" class="dark-textarea" rows="2" placeholder="Describe what prices, bills, or jobs feel like on the ground (Arabic or English)..."></textarea>
+        <button type="button" class="btn-90 btn-sm btn-block" id="btn-submit-voice" style="margin-top:8px;" onclick="G_PAGE.submitVoice()">
+          <span class="liquid"></span><span class="button_text">Submit Ground Report</span>
+        </button>
+      </div>
+
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:8px;">Verified Surveys &amp; Resident Stories</div>
+      <div id="gd-voices-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </aside>
 
-  <div class="globe-legend-float">
-    <span><i class="dot-swatch" style="background:#10B981;"></i>Low (&lt;25%)</span>
-    <span><i class="dot-swatch" style="background:#F59E0B;"></i>Moderate</span>
-    <span><i class="dot-swatch" style="background:#F97316;"></i>Elevated</span>
-    <span><i class="dot-swatch" style="background:#EF4444;"></i>High</span>
-    <span><i class="dot-swatch" style="background:#B91C1C;"></i>Critical (80%+)</span>
+  <!-- Bottom Floating 2000–2026 Time Slider + Color Legend -->
+  <div class="globe-bottom-dock" id="globe-bottom-dock">
+    <div class="globe-timeline-bar">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn-glass-on-dark btn-sm" id="btn-play-years" onclick="G_PAGE.togglePlayYears()" style="padding:5px 12px;font-size:0.74rem;">Play 2000–26</button>
+          <div>
+            <span style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:#FFFFFF;" id="tl-year-display">2026</span>
+            <span class="pill pill-blue" id="tl-mode-badge" style="margin-inline-start:6px;font-size:0.68rem;">LIVE 3-LAYER</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="year-chip" onclick="G_PAGE.setYear(2001)">2001</button>
+          <button type="button" class="year-chip" onclick="G_PAGE.setYear(2008)">2008</button>
+          <button type="button" class="year-chip" onclick="G_PAGE.setYear(2013)">2013</button>
+          <button type="button" class="year-chip" onclick="G_PAGE.setYear(2019)">2019</button>
+          <button type="button" class="year-chip" onclick="G_PAGE.setYear(2022)">2022</button>
+          <button type="button" class="year-chip active" onclick="G_PAGE.setYear(2026)">2026 Live</button>
+        </div>
+      </div>
+      <input type="range" id="globe-year-slider" class="timeline-slider" min="2000" max="2026" value="2026" oninput="G_PAGE.setYear(this.value)" />
+    </div>
+
+    <div class="globe-legend-bar">
+      <span><i class="dot-swatch" style="background:#10B981;"></i>Low (&lt;25%)</span>
+      <span><i class="dot-swatch" style="background:#F59E0B;"></i>Moderate</span>
+      <span><i class="dot-swatch" style="background:#F97316;"></i>Elevated</span>
+      <span><i class="dot-swatch" style="background:#EF4444;"></i>High</span>
+      <span><i class="dot-swatch" style="background:#B91C1C;"></i>Critical (80%+)</span>
+    </div>
   </div>
 </div>
 {% endblock %}
@@ -146,36 +324,106 @@
 const G_PAGE = {
   globe: null,
   data: null,
-  async init() {
-    this.data = await ATLAS_CORE.api("/globe/risk-data");
-    const sel = document.getElementById("globe-jump");
-    sel.innerHTML = this.data.countries.slice().sort((a, b) => a.name.localeCompare(b.name))
-      .map((c) => `<option value="${c.iso3}" ${c.iso3 === "EGY" ? "selected" : ""}>${c.name} (${c.iso3}) — ${c.effective_realtime_risk_pct}%</option>`).join("");
+  history: null,
+  activeIso: "EGY",
+  activeTab: "risk",
+  displayYear: 2026,
+  playTimer: null,
+  drawerOpen: true,
 
-    document.getElementById("gd-top-list").innerHTML = this.data.countries.slice(0, 8)
-      .map((c) => `<button class="btn-glass-on-dark btn-sm" style="justify-content:space-between;width:100%;" onclick="G_PAGE.selectCountry('${c.iso3}', true)">
-        <span>${c.global_rank}. ${c.name}</span>
-        <strong style="color:${c.threat_color}">${c.effective_realtime_risk_pct}%</strong>
-      </button>`).join("");
+  async init() {
+    const [riskData, histData] = await Promise.all([
+      ATLAS_CORE.api("/globe/risk-data"),
+      ATLAS_CORE.api("/globe/history-2000-2026").catch(() => ({ years: [], by_year: {} })),
+    ]);
+    this.data = riskData;
+    this.history = histData;
+    this.populateDropdownAndTopList();
 
     this.globe = new window.VasturianoAtlasGlobe("vasturiano-globe", (iso) => {
       this.toggleDrawer(true);
       this.selectCountry(iso, false);
     });
     await this.globe.init(this.data);
+
     const params = new URLSearchParams(location.search);
     const focusParam = (params.get("focus") || "EGY").toUpperCase();
     this.selectCountry(focusParam, focusParam !== "EGY");
     if (params.get("drawer") === "closed") this.toggleDrawer(false);
+    if (params.get("tab")) this.switchTab(params.get("tab"));
+    if (params.get("year")) this.setYear(parseInt(params.get("year"), 10));
   },
-  drawerOpen: true,
+
+  populateDropdownAndTopList() {
+    const sel = document.getElementById("globe-jump");
+    sel.innerHTML = this.data.countries.slice().sort((a, b) => a.name.localeCompare(b.name))
+      .map((c) => `<option value="${c.iso3}" ${c.iso3 === this.activeIso ? "selected" : ""}>${c.name} (${c.iso3}) — ${c.effective_realtime_risk_pct}%</option>`).join("");
+
+    document.getElementById("gd-top-list").innerHTML = this.data.countries.slice(0, 8)
+      .map((c) => `<button class="btn-glass-on-dark btn-sm" style="justify-content:space-between;width:100%;" onclick="G_PAGE.selectCountry('${c.iso3}', true)">
+        <span>${c.global_rank}. ${c.name}</span>
+        <strong style="color:${c.threat_color}">${c.effective_realtime_risk_pct}%</strong>
+      </button>`).join("");
+  },
+
+  switchTab(tab) {
+    if (!["risk", "story", "voices"].includes(tab)) return;
+    this.activeTab = tab;
+    ["risk", "story", "voices"].forEach((t) => {
+      document.getElementById("dtab-" + t)?.classList.toggle("active", t === tab);
+      document.getElementById("dpane-" + t)?.classList.toggle("active", t === tab);
+    });
+    if (tab === "voices") this.loadVoices(this.activeIso);
+  },
+
+  setYear(yr) {
+    const y = Math.max(2000, Math.min(2026, Number(yr) || 2026));
+    this.displayYear = y;
+    const slider = document.getElementById("globe-year-slider");
+    if (slider) slider.value = y;
+    document.getElementById("tl-year-display").textContent = String(y);
+    const badge = document.getElementById("tl-mode-badge");
+    const ar = ATLAS_CORE.lang === "ar";
+    if (badge) {
+      badge.textContent = y === 2026 ? (ar ? "مباشر ٣ طبقات" : "LIVE 3-LAYER") : (ar ? `أرشيف ${y}` : `${y} HISTORICAL`);
+      badge.className = y === 2026 ? "pill pill-blue" : "pill pill-amber";
+    }
+    document.querySelectorAll(".year-chip").forEach((el) => {
+      el.classList.toggle("active", el.textContent.startsWith(String(y)));
+    });
+    const yrMap = this.history?.by_year?.[String(y)] || null;
+    if (this.globe) this.globe.setDisplayYear(y, yrMap);
+  },
+
+  togglePlayYears() {
+    const btn = document.getElementById("btn-play-years");
+    const ar = ATLAS_CORE.lang === "ar";
+    if (this.playTimer) {
+      clearInterval(this.playTimer);
+      this.playTimer = null;
+      if (btn) btn.textContent = ar ? "تشغيل ٢٠٠٠–٢٦" : "Play 2000–26";
+      return;
+    }
+    if (this.displayYear >= 2026) this.setYear(2000);
+    if (btn) btn.textContent = ar ? "إيقاف" : "Pause";
+    this.playTimer = setInterval(() => {
+      if (this.displayYear >= 2026) {
+        this.togglePlayYears();
+        return;
+      }
+      this.setYear(this.displayYear + 1);
+    }, 650);
+  },
+
   toggleDrawer(forceState) {
     const drawer = document.getElementById("globe-stats-drawer");
+    const dock = document.getElementById("globe-bottom-dock");
     const btn = document.getElementById("btn-toggle-drawer");
     const wrap = document.getElementById("wrap-toggle-drawer");
     if (!drawer) return;
     this.drawerOpen = typeof forceState === "boolean" ? forceState : !this.drawerOpen;
     drawer.classList.toggle("collapsed", !this.drawerOpen);
+    if (dock) dock.classList.toggle("expanded", !this.drawerOpen);
     const ar = ATLAS_CORE.lang === "ar";
     if (btn) {
       btn.textContent = this.drawerOpen
@@ -187,6 +435,7 @@ const G_PAGE = {
       wrap.classList.toggle("neon-green", !this.drawerOpen);
     }
   },
+
   toggleRotate() {
     if (!this.globe) return;
     const on = this.globe.toggleRotate();
@@ -195,23 +444,43 @@ const G_PAGE = {
       ? (ar ? "إيقاف الدوران" : "Pause Rotation")
       : (ar ? "دوران تلقائي" : "Auto-Rotate");
   },
+
   selectCountry(iso, fly) {
     if (fly && this.globe) this.globe.focusCountry(iso, false);
     const sel = document.getElementById("globe-jump");
     if (sel) sel.value = iso;
     const rec = this.data?.countries?.find((c) => c.iso3 === iso);
     if (!rec) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    this.activeIso = iso;
+
     document.getElementById("gd-name").textContent = `${rec.name} (${rec.iso3})`;
     document.getElementById("gd-region").textContent = `${rec.region} · Rank #${rec.global_rank}`;
+    document.getElementById("gd-chronic").textContent = `${rec.chronic_hardship_pct ?? 0}%`;
     document.getElementById("gd-struct").textContent = `${rec.structural_macro_probability_pct}%`;
-    document.getElementById("gd-geo").textContent = `+${rec.live_geopolitical_boost_pct}%`;
     const eff = document.getElementById("gd-eff");
     eff.textContent = `${rec.effective_realtime_risk_pct}%`;
     eff.style.color = rec.threat_color;
+
     const b = document.getElementById("gd-badge");
     b.textContent = `${rec.effective_realtime_risk_pct}% · ${rec.threat_band}`;
     b.style.background = rec.threat_color + "30";
     b.style.color = rec.threat_color;
+
+    const cb = document.getElementById("gd-chronic-badge");
+    cb.textContent = ar ? (rec.status_badge_ar || rec.status_badge_en) : rec.status_badge_en;
+    const hf = document.getElementById("gd-hidden-flag");
+    hf.style.display = rec.hidden_stress_flag ? "inline-flex" : "none";
+
+    // IMF 2026 Quick Telemetry Strip
+    const imf = rec.imf_latest || {};
+    const cpiV = imf.cpi_2026 ?? imf.cpi_2025;
+    const gdpV = imf.gdp_growth_2026 ?? imf.gdp_growth_2025;
+    const unV = imf.unemp_latest;
+    document.getElementById("gd-imf-strip").innerHTML = `
+      <div class="dark-kpi"><div style="font-size:0.62rem;color:#94A3B8;">IMF CPI 2026</div><div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${cpiV != null ? cpiV.toFixed(1) + "%" : "N/A"}</div></div>
+      <div class="dark-kpi"><div style="font-size:0.62rem;color:#94A3B8;">IMF GDP 2026</div><div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${gdpV != null ? (gdpV >= 0 ? "+" : "") + gdpV.toFixed(1) + "%" : "N/A"}</div></div>
+      <div class="dark-kpi"><div style="font-size:0.62rem;color:#94A3B8;">UNEMPLOYMENT</div><div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${unV != null ? unV.toFixed(1) + "%" : "N/A"}</div></div>`;
 
     document.getElementById("gd-corridors").innerHTML = (rec.active_corridors || [])
       .map((cor) => `<span class="pill" style="background:rgba(249,115,22,0.18);color:#FDBA74;">${cor}</span>`).join("");
@@ -223,26 +492,115 @@ const G_PAGE = {
     const drivers = rec.top_drivers || [];
     document.getElementById("gd-shap").innerHTML = drivers.slice(0, 4).map((d) => {
       const v = d.shap_value ?? d.shap_importance ?? 0;
-      return `<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+      return `<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
         <span style="color:#CBD5E1;">${d.label || d.indicator}</span>
         <strong style="color:${v >= 0 ? "#FCA5A5" : "#6EE7B7"};">${v >= 0 ? "+" : ""}${Number(v).toFixed(3)}</strong>
       </div>`;
-    }).join("") || `<div style="color:#94A3B8;font-size:0.8rem;">No local SHAP stored.</div>`;
+    }).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No local SHAP stored.</div>`;
+
+    // TAB 2: Inside Story, Pain Points, 2000-2026 Timeline & Live News
+    const hpcBox = document.getElementById("gd-hpc-story");
+    const hpcTxt = ar ? rec.inside_story_ar : rec.inside_story_en;
+    if (hpcTxt) {
+      hpcBox.style.display = "block";
+      hpcBox.innerHTML = `<div style="font-size:0.66rem;color:#7DD3FC;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Supercomputer Bilingual Synthesis (2000–2026)</div><div style="font-size:0.8rem;line-height:1.5;color:#E2E8F0;">${hpcTxt}</div>`;
+    } else {
+      hpcBox.style.display = "none";
+    }
+
+    const pains = ar ? (rec.pain_points_ar || rec.pain_points_en || []) : (rec.pain_points_en || []);
+    document.getElementById("gd-pain-points").innerHTML = pains.map((p) =>
+      `<div style="padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.22);font-size:0.78rem;color:#FEF3C7;line-height:1.45;">• ${p}</div>`
+    ).join("");
+
+    const tl = rec.timeline_2000_2026 || [];
+    document.getElementById("gd-timeline").innerHTML = tl.map((e) => `
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+          <strong style="color:#FFFFFF;font-size:0.82rem;">${e.year}</strong>
+          <span class="pill" style="background:rgba(56,189,248,0.18);color:#BAE6FD;font-size:0.65rem;padding:2px 7px;">${e.tag}</span>
+          <span style="font-size:0.68rem;color:#94A3B8;margin-inline-start:auto;">${e.score}%</span>
+        </div>
+        <div style="font-size:0.78rem;color:#E2E8F0;line-height:1.45;">${ar ? e.title_ar : e.title_en}</div>
+        <div style="font-size:0.66rem;color:#64748B;margin-top:2px;">${e.source}</div>
+      </div>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No major shock milestones recorded since 2000.</div>`;
 
     const newsItems = rec.recent_news || [];
-    document.getElementById("gd-news").innerHTML = newsItems.slice(0, 4).map((n) => `
-      <a href="${n.url || '#'}" target="_blank" style="display:block;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);text-decoration:none;color:#E2E8F0;font-size:0.78rem;line-height:1.4;">
+    document.getElementById("gd-news").innerHTML = newsItems.slice(0, 5).map((n) => `
+      <a href="${n.url || '#'}" target="_blank" style="display:block;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);text-decoration:none;color:#E2E8F0;font-size:0.77rem;line-height:1.4;">
         <div style="font-weight:600;color:#F8FAFC;">${n.title}</div>
-        <div style="font-size:0.69rem;color:#94A3B8;margin-top:3px;">${n.source}${n.topic_cluster ? " · " + n.topic_cluster : ""}</div>
-      </a>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No recent country headlines cached.</div>`;
+        <div style="font-size:0.68rem;color:#94A3B8;margin-top:3px;">${n.source}${n.topic_cluster ? " · " + n.topic_cluster : ""}</div>
+      </a>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No recent headlines cached yet for this territory.</div>`;
 
-    this.activeIso = iso;
-    if (ATLAS_CORE.lang === "ar" && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+    // Refresh Voices tab if active (or pre-render summary)
+    this.loadVoices(iso);
+
+    if (ar && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+
+  async loadVoices(iso) {
+    try {
+      const d = await ATLAS_CORE.api(`/macro/country/${iso}/stories`);
+      const ar = ATLAS_CORE.lang === "ar";
+      const sumEl = document.getElementById("gd-voices-summary");
+      const strEl = document.getElementById("gd-voices-stress");
+      if (d.total_reports > 0) {
+        sumEl.textContent = ar
+          ? `${d.total_reports} تقارير ميدانية · أبرز ضغط: ${d.top_pain_label_ar}`
+          : `${d.total_reports} ground reports · Top concern: ${d.top_pain_label_en}`;
+        strEl.textContent = `${d.average_stress_1_to_5} / 5`;
+        strEl.className = d.average_stress_1_to_5 >= 3.8 ? "pill pill-red" : (d.average_stress_1_to_5 >= 2.8 ? "pill pill-amber" : "pill pill-green");
+      } else {
+        sumEl.textContent = ar
+          ? "لا توجد تقارير سكان بعد — كن أول من يشارك الواقع هنا"
+          : "No resident reports yet — be the first to share life on the ground";
+        strEl.textContent = "-- / 5";
+        strEl.className = "pill pill-neutral";
+      }
+
+      document.getElementById("gd-voices-list").innerHTML = (d.stories || []).map((s) => `
+        <div class="voice-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">
+            <strong style="font-size:0.78rem;color:#F8FAFC;">${s.reporter_name}${s.city ? " · " + s.city : ""}</strong>
+            <span class="pill ${s.stress_level >= 4 ? "pill-red" : "pill-amber"}" style="font-size:0.65rem;padding:2px 7px;">${s.stress_level}/5 · ${ar ? s.pain_label_ar : s.pain_label_en}</span>
+          </div>
+          <div style="font-size:0.78rem;color:#E2E8F0;line-height:1.5;">${ar ? s.story_ar : s.story}</div>
+          <div style="font-size:0.66rem;color:#94A3B8;margin-top:5px;">${s.source_label}</div>
+        </div>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">${ar ? "استخدم النموذج أعلاه لإضافة صوتك من داخل هذه الدولة." : "Use the form above to add a real lived-experience story from this country."}</div>`;
+    } catch (e) {}
+  },
+
+  async submitVoice() {
+    const story = (document.getElementById("v-story").value || "").trim();
+    const city = (document.getElementById("v-city").value || "").trim();
+    const cat = document.getElementById("v-cat").value;
+    const stress = parseInt(document.getElementById("v-stress").value || "4", 10);
+    if (story.length < 8) {
+      ATLAS_CORE.toast(ATLAS_CORE.lang === "ar" ? "اكتب جملة قصيرة على الأقل (٨ أحرف فأكثر)." : "Please write at least a short sentence (8+ characters).");
+      return;
+    }
+    const btn = document.getElementById("btn-submit-voice");
+    btn.disabled = true;
+    try {
+      await ATLAS_CORE.api(`/macro/country/${this.activeIso}/stories`, {
+        method: "POST",
+        body: JSON.stringify({ city, pain_category: cat, stress_level: stress, story }),
+      });
+      document.getElementById("v-story").value = "";
+      ATLAS_CORE.toast(ATLAS_CORE.lang === "ar" ? "تم تسجيل تقريرك الميداني وتحديث نبض الدولة!" : "Your ground report has been published to Voices From Inside!");
+      await this.loadVoices(this.activeIso);
+    } catch (e) {
+    } finally {
+      btn.disabled = false;
+    }
   },
 };
+
 document.addEventListener("DOMContentLoaded", () => G_PAGE.init());
 window.addEventListener("atlas:lang", () => {
   G_PAGE.toggleDrawer(G_PAGE.drawerOpen);
+  G_PAGE.setYear(G_PAGE.displayYear);
   if (G_PAGE.activeIso) G_PAGE.selectCountry(G_PAGE.activeIso, false);
 });
 </script>

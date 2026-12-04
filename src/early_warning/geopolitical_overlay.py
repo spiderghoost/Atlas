@@ -311,7 +311,7 @@ def _fetch_live_relevant_headlines() -> List[Dict[str, Any]]:
         return list(
             NewsHeadline.objects.filter(is_relevant=True)
             .order_by("-published_at")
-            .values("id", "title", "location", "topic_cluster", "source", "url", "published_at")[:600]
+            .values("id", "title", "location", "topic_cluster", "source", "url", "published_at")[:1800]
         )
     except Exception:
         return []

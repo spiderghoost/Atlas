@@ -18,24 +18,74 @@ from apps.api.milestones import require_feature
 from apps.api.services.v2_engines import (
     get_globe_risk_dataset,
     get_country_latest_macro,
+    get_country_citizen_stories,
+    submit_citizen_story,
     run_what_if_simulation,
     find_similar_economies,
     compute_food_energy_monitor,
     compute_debt_health_check,
     run_shock_studio,
 )
+from src.early_warning.chronic_hardship import load_globe_history_2000_2026, load_chronic_dossiers
 from src.early_warning.inference import get_country_crisis_risk, get_crisis_shap_explanation, get_early_warning_model_card
 from src.nowcasting.inference import get_country_forecast, get_shap_explanation, get_model_card
 
 macro_router = Router(tags=["Country Intelligence & 3D Globe (FR-15..FR-23)"])
 
 
-# ── FR-15: 3D World Globe Risk Dataset ────────────────────────────────────────
+# ── FR-15: 3D World Globe Risk Dataset + 2000–2026 Time Slider & Voices From Inside ──
 @macro_router.get("/globe/risk-data")
 def get_globe_data(request):
-    """Returns all 214 countries with coordinates, threat colors, two-layer crisis probabilities, local SHAP, and GDP/CPI nowcasts."""
+    """Returns all 222 economies with 3-layer risk (Onset, Chronic 2000-2026, Voices From Inside), local SHAP, timelines & live news."""
     require_feature("FR-15")
     return get_globe_risk_dataset()
+
+
+@macro_router.get("/globe/history-2000-2026")
+def get_globe_history(request):
+    """Returns compact 2000–2026 annual Chronic Hardship scores across all 222 economies for the 3D Globe Time Slider."""
+    require_feature("FR-15")
+    hist = load_globe_history_2000_2026()
+    meta = load_chronic_dossiers().get("metadata", {})
+    return {
+        "years": hist.get("years", list(range(2000, 2027))),
+        "by_year": hist.get("by_year", {}),
+        "validation": meta,
+    }
+
+
+class CitizenStoryIn(Schema):
+    city: str = ""
+    reporter_name: str = ""
+    pain_category: str = "food_prices"
+    stress_level: int = 3
+    story: str
+
+
+@macro_router.get("/macro/country/{country_iso3}/stories")
+def get_country_stories_endpoint(request, country_iso3: str):
+    """Returns real resident Voices From Inside stories + 2000–2026 country timeline dossier."""
+    require_feature("FR-15")
+    return get_country_citizen_stories(country_iso3)
+
+
+@macro_router.post("/macro/country/{country_iso3}/stories")
+def submit_country_story_endpoint(request, country_iso3: str, payload: CitizenStoryIn):
+    """Allows residents inside any country to submit a lived-experience economic stress report."""
+    require_feature("FR-15")
+    user = get_authenticated_user(request)
+    try:
+        return submit_citizen_story(
+            country_iso3=country_iso3,
+            pain_category=payload.pain_category,
+            stress_level=payload.stress_level,
+            story=payload.story,
+            city=payload.city,
+            reporter_name=payload.reporter_name,
+            user=user,
+        )
+    except ValueError as exc:
+        raise HttpError(400, str(exc))
 
 
 # ── FR-16: Historical Series + 90% Conformal Forecast Fan Chart ───────────────

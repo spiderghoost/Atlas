@@ -286,3 +286,41 @@ class AtlasV2FullPlatformTests(TestCase):
         # 5. All 4 dedicated Wallet routes return HTTP 200
         for route in ("/wallet/inflation/", "/wallet/telegram/", "/wallet/ask/", "/wallet/seasonal/", "/news/", "/market/", "/"):
             self.assertEqual(c.get(route).status_code, 200, f"Failed route {route}")
+
+    def test_v4_chronic_hardship_2000_2026_timeline_and_citizen_voices(self):
+        """Verifies 2000-2026 Chronic Hardship history API, 7/7 canonical validation & interactive Voices From Inside."""
+        c = Client()
+        # 1. History 2000-2026 endpoint powers 3D Globe Time Slider
+        hist = c.get("/api/globe/history-2000-2026").json()
+        self.assertIn(2000, hist["years"])
+        self.assertIn(2026, hist["years"])
+        self.assertEqual(hist["validation"].get("canonical_crises_detected"), "7/7")
+        self.assertGreater(len(hist["by_year"].get("2008", {})), 150)
+
+        # 2. Globe risk-data fuses chronic hardship so long-term stressed countries are not falsely green
+        globe = c.get("/api/globe/risk-data").json()
+        by_iso = {x["iso3"]: x for x in globe["countries"]}
+        self.assertGreaterEqual(by_iso["TUN"]["chronic_hardship_pct"], 30.0)
+        self.assertGreaterEqual(by_iso["ZAF"]["chronic_hardship_pct"], 40.0)
+        self.assertGreaterEqual(by_iso["VEN"]["chronic_hardship_pct"], 80.0)
+        self.assertTrue(len(by_iso["EGY"]["timeline_2000_2026"]) >= 3)
+
+        # 3. Voices From Inside: fetch seeded survey + submit a new live resident report
+        st0 = c.get("/api/macro/country/TUN/stories").json()
+        self.assertGreaterEqual(st0["total_reports"], 1)
+
+        post_res = c.post(
+            "/api/macro/country/TUN/stories",
+            data=json.dumps({
+                "city": "Sfax",
+                "reporter_name": "Youssef",
+                "pain_category": "food_prices",
+                "stress_level": 4,
+                "story": "Sugar and cooking oil prices keep stretching our monthly family grocery budget.",
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(post_res.status_code, 200)
+        st1 = post_res.json()
+        self.assertEqual(st1["total_reports"], st0["total_reports"] + 1)
+        self.assertGreaterEqual(st1["live_resident_reports"], 1)

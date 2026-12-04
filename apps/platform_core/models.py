@@ -314,3 +314,45 @@ class NewsSourceConfig(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.trust_tier})"
+
+
+class CitizenGroundReport(models.Model):
+    """
+    Voices From Inside — Direct resident ground-truth stories & lived economic stress ratings (1-5).
+    Captures everyday household reality inside each country alongside official WDI/IMF statistics.
+    """
+    PAIN_CATEGORIES = [
+        ("food_prices", "Food & Grocery Prices"),
+        ("rent_housing", "Rent & Housing"),
+        ("electricity_fuel", "Electricity, Water & Fuel"),
+        ("currency_fx", "Currency & Savings Erosion"),
+        ("jobs_salaries", "Jobs & Salary Stagnation"),
+        ("healthcare_services", "Healthcare & Education"),
+    ]
+    SOURCE_TYPES = [
+        ("resident_live", "Live Resident Report"),
+        ("survey_benchmark", "Regional Household Survey / Ground Dispatch"),
+    ]
+    STATUS_CHOICES = [
+        ("approved", "Approved"),
+        ("flagged", "Flagged for Review"),
+    ]
+
+    country_iso3 = models.CharField(max_length=3, db_index=True)
+    city = models.CharField(max_length=100, blank=True, default="")
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="ground_reports")
+    reporter_name = models.CharField(max_length=80, default="Local Resident")
+    pain_category = models.CharField(max_length=32, choices=PAIN_CATEGORIES, default="food_prices", db_index=True)
+    stress_level = models.PositiveSmallIntegerField(default=3, help_text="1 (Calm) to 5 (Severe daily strain)")
+    story = models.TextField(help_text="Short lived-experience report in Arabic or English")
+    story_ar = models.TextField(blank=True, default="", help_text="Optional Arabic translation for survey benchmarks")
+    source_type = models.CharField(max_length=24, choices=SOURCE_TYPES, default="resident_live", db_index=True)
+    source_label = models.CharField(max_length=120, blank=True, default="ATLAS Resident Pulse")
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="approved", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.country_iso3} [{self.pain_category}] {self.stress_level}/5 — {self.reporter_name}"

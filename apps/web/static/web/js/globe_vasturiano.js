@@ -62,6 +62,31 @@
       this.autoRotate = !window.location.search.includes("static_preview=1");
       this.globe = null;
       this.currentSkin = "night";
+      this.displayYear = 2026;
+      this.yearOverrideMap = null;
+    }
+
+    _scoreForIso(iso) {
+      if (this.yearOverrideMap && this.displayYear < 2026 && this.yearOverrideMap[iso] !== undefined) {
+        return Number(this.yearOverrideMap[iso]);
+      }
+      const rec = this.riskMap[iso];
+      return rec ? Number(rec.effective_realtime_risk_pct) : null;
+    }
+
+    setDisplayYear(year, yearScoreMap) {
+      this.displayYear = Number(year || 2026);
+      this.yearOverrideMap = this.displayYear < 2026 ? (yearScoreMap || null) : null;
+      if (this.globe) {
+        this.globe
+          .polygonAltitude(this.globe.polygonAltitude())
+          .polygonCapColor(this.globe.polygonCapColor())
+          .polygonSideColor(this.globe.polygonSideColor());
+      } else if (this.d3Fallback) {
+        const self = this;
+        d3.select(this.el).selectAll("svg g path")
+          .attr("fill", (d) => threatColor(self._scoreForIso(d._iso3)));
+      }
     }
 
     async init(dataset) {
@@ -115,21 +140,18 @@
         .polygonsData(this.features)
         .polygonGeoJsonGeometry((d) => d.geometry)
         .polygonAltitude((d) => {
-          const rec = self.riskMap[d._iso3];
-          const pct = rec ? rec.effective_realtime_risk_pct : 0;
+          const pct = self._scoreForIso(d._iso3) || 0;
           if (d._iso3 === self.selectedIso) return 0.13;
           if (d === self.hoverFeature) return 0.11;
           return 0.015 + (pct / 100) * 0.055;
         })
         .polygonCapColor((d) => {
-          const rec = self.riskMap[d._iso3];
           if (d === self.hoverFeature) return "#38BDF8";
-          return threatColor(rec ? rec.effective_realtime_risk_pct : null);
+          return threatColor(self._scoreForIso(d._iso3));
         })
         .polygonSideColor((d) => {
           if (d._iso3 === self.selectedIso) return "rgba(255, 255, 255, 0.85)";
-          const rec = self.riskMap[d._iso3];
-          const col = threatColor(rec ? rec.effective_realtime_risk_pct : null);
+          const col = threatColor(self._scoreForIso(d._iso3));
           return col + "88";
         })
         .polygonStrokeColor((d) =>
@@ -141,12 +163,18 @@
           if (!rec) {
             return `<div style="background:rgba(13,17,23,0.9);backdrop-filter:blur(12px);padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);font-family:Inter,sans-serif;font-size:12px;"><b>${name}</b></div>`;
           }
+          const score = self._scoreForIso(d._iso3);
+          const col = threatColor(score);
+          const yrTag = self.displayYear < 2026 ? `${self.displayYear} Historical` : "2026 Live";
+          const ar = window.ATLAS_CORE && window.ATLAS_CORE.lang === "ar";
+          const badge = ar ? (rec.status_badge_ar || rec.status_badge_en || "") : (rec.status_badge_en || "");
           const nCnt = rec.matching_live_headlines_count || (rec.recent_news ? rec.recent_news.length : 0);
-          return `<div style="background:rgba(13,17,23,0.92);backdrop-filter:blur(14px);padding:10px 13px;border-radius:12px;border:1px solid ${rec.threat_color};font-family:Inter,sans-serif;font-size:12px;color:#F8FAFC;">
-            <div style="font-weight:700;font-size:13px;">${name} (${rec.iso3})</div>
-            <div style="margin-top:4px;">Threat: <strong style="color:${rec.threat_color}">${rec.effective_realtime_risk_pct}% · ${rec.threat_band}</strong></div>
-            <div style="color:#94A3B8;font-size:11px;margin-top:2px;">Structural ${rec.structural_macro_probability_pct}% + Geo +${rec.live_geopolitical_boost_pct}% · ${nCnt} live signals</div>
-            <div style="color:#7DD3FC;font-size:11px;margin-top:4px;">Click to zoom &amp; inspect</div>
+          return `<div style="background:rgba(13,17,23,0.93);backdrop-filter:blur(14px);padding:10px 13px;border-radius:12px;border:1px solid ${col};font-family:Inter,sans-serif;font-size:12px;color:#F8FAFC;">
+            <div style="font-weight:700;font-size:13px;">${name} (${rec.iso3}) · <span style="color:#7DD3FC;font-size:11px;">${yrTag}</span></div>
+            <div style="margin-top:4px;">Risk Score: <strong style="color:${col}">${score}%</strong></div>
+            ${badge ? `<div style="color:#FDE68A;font-size:11px;margin-top:2px;">${badge}</div>` : ""}
+            <div style="color:#94A3B8;font-size:11px;margin-top:2px;">Chronic ${rec.chronic_hardship_pct ?? 0}% · Onset ${rec.structural_macro_probability_pct}% · ${nCnt} news</div>
+            <div style="color:#7DD3FC;font-size:11px;margin-top:4px;">Click to zoom, timeline &amp; resident voices</div>
           </div>`;
         })
         .onPolygonHover((hoverD) => {

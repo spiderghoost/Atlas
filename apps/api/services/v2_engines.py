@@ -13,14 +13,15 @@ import math
 import statistics
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from django.conf import settings
 from django.db.models import Avg, Count
 
 from apps.warehouse.models import Country, MacroObservation
 from apps.realtime.models import CommodityLivePrice, WeatherObservation, HistoricalCrisis
-from apps.platform_core.models import CommunityPriceReport
+from apps.platform_core.models import CommunityPriceReport, CitizenGroundReport
+from src.early_warning.chronic_hardship import load_chronic_dossiers, load_globe_history_2000_2026
 from src.early_warning.inference import get_country_crisis_risk, get_global_risk_rankings, get_crisis_shap_explanation
 from src.early_warning.geopolitical_overlay import (
     compute_geopolitical_conflict_overlay,
@@ -243,10 +244,149 @@ def get_country_live_bar(country_iso3: str = "EGY", city: Optional[str] = None) 
     }
 
 
+def invalidate_globe_cache() -> None:
+    global _GLOBE_CACHE
+    _GLOBE_CACHE = None
+
+
+PAIN_CATEGORY_LABELS = {
+    "food_prices": ("Food & Grocery Prices", "أسعار الغذاء والبقالة"),
+    "rent_housing": ("Rent & Housing", "الإيجار والسكن"),
+    "electricity_fuel": ("Electricity, Water & Fuel", "الكهرباء والمياه والوقود"),
+    "currency_fx": ("Currency & Savings Erosion", "تآكل العملة والمدخرات"),
+    "jobs_salaries": ("Jobs & Salary Stagnation", "الوظائف والرواتب"),
+    "healthcare_services": ("Healthcare & Education", "الصحة والتعليم"),
+}
+
+
+def _load_hpc_dossiers() -> Dict[str, Any]:
+    p = BASE_DIR / "results" / "early_warning" / "country_hpc_dossiers_2000_2026.json"
+    if p.exists():
+        try:
+            return json.loads(p.read_text(encoding="utf-8")).get("countries", {})
+        except Exception:
+            return {}
+    return {}
+
+
+def get_country_citizen_stories(country_iso3: str, limit: int = 25) -> Dict[str, Any]:
+    """Returns Voices From Inside reports, stress averages, category breakdown & 2000-2026 dossier."""
+    iso = country_iso3.upper()
+    qs = CitizenGroundReport.objects.filter(country_iso3=iso, status="approved").order_by("-created_at")
+    reports = list(qs[:limit])
+    total_cnt = qs.count()
+    live_cnt = qs.filter(source_type="resident_live").count()
+
+    avg_stress = round(sum(r.stress_level for r in reports) / len(reports), 2) if reports else 0.0
+    citizen_stress_pct = round(((avg_stress - 1.0) / 4.0) * 100.0, 1) if reports else 0.0
+
+    cat_counts: Dict[str, int] = {}
+    for r in reports:
+        cat_counts[r.pain_category] = cat_counts.get(r.pain_category, 0) + 1
+    top_cat = max(cat_counts.items(), key=lambda kv: kv[1])[0] if cat_counts else None
+
+    chronic_all = load_chronic_dossiers().get("countries", {})
+    c_dos = chronic_all.get(iso, {})
+    hpc_dos = _load_hpc_dossiers().get(iso, {})
+
+    return {
+        "country_iso3": iso,
+        "total_reports": total_cnt,
+        "live_resident_reports": live_cnt,
+        "average_stress_1_to_5": avg_stress,
+        "citizen_stress_pct": citizen_stress_pct,
+        "top_pain_category": top_cat,
+        "top_pain_label_en": PAIN_CATEGORY_LABELS.get(top_cat, ("", ""))[0] if top_cat else "",
+        "top_pain_label_ar": PAIN_CATEGORY_LABELS.get(top_cat, ("", ""))[1] if top_cat else "",
+        "category_breakdown": [
+            {
+                "code": k,
+                "label_en": PAIN_CATEGORY_LABELS.get(k, (k, k))[0],
+                "label_ar": PAIN_CATEGORY_LABELS.get(k, (k, k))[1],
+                "count": v,
+            }
+            for k, v in sorted(cat_counts.items(), key=lambda kv: -kv[1])
+        ],
+        "stories": [
+            {
+                "id": r.id,
+                "city": r.city,
+                "reporter_name": r.reporter_name,
+                "pain_category": r.pain_category,
+                "pain_label_en": PAIN_CATEGORY_LABELS.get(r.pain_category, (r.pain_category, r.pain_category))[0],
+                "pain_label_ar": PAIN_CATEGORY_LABELS.get(r.pain_category, (r.pain_category, r.pain_category))[1],
+                "stress_level": r.stress_level,
+                "story": r.story,
+                "story_ar": r.story_ar or r.story,
+                "source_type": r.source_type,
+                "source_label": r.source_label,
+                "created_at": r.created_at.isoformat(),
+            }
+            for r in reports
+        ],
+        "chronic_dossier": c_dos,
+        "hpc_dossier": hpc_dos or None,
+    }
+
+
+def submit_citizen_story(
+    country_iso3: str,
+    pain_category: str,
+    stress_level: int,
+    story: str,
+    city: str = "",
+    reporter_name: str = "",
+    user=None,
+) -> Dict[str, Any]:
+    """Saves a live resident ground-truth report with basic anti-spam & length validation."""
+    iso = country_iso3.upper().strip()[:3]
+    clean_story = " ".join((story or "").strip().split())
+    if len(clean_story) < 8:
+        raise ValueError("Please write at least a short sentence (8+ characters) describing what you experience.")
+    if len(clean_story) > 700:
+        clean_story = clean_story[:700]
+
+    cat = pain_category if pain_category in PAIN_CATEGORY_LABELS else "food_prices"
+    stress = max(1, min(5, int(stress_level or 3)))
+    clean_name = (reporter_name or "").strip()[:60]
+    if not clean_name:
+        if user and user.is_authenticated:
+            clean_name = f"{user.first_name} {user.last_name}".strip() or user.username
+        else:
+            clean_name = "Local Resident"
+
+    # Anti-spam check: prevent exact duplicate spam within last 10 minutes
+    dup_exists = CitizenGroundReport.objects.filter(
+        country_iso3=iso,
+        story__iexact=clean_story,
+        created_at__gte=datetime.now(timezone.utc) - timedelta(minutes=10),
+    ).exists()
+    if dup_exists:
+        return get_country_citizen_stories(iso)
+
+    CitizenGroundReport.objects.create(
+        country_iso3=iso,
+        city=(city or "").strip()[:80],
+        user=user if (user and user.is_authenticated) else None,
+        reporter_name=clean_name,
+        pain_category=cat,
+        stress_level=stress,
+        story=clean_story,
+        source_type="resident_live",
+        source_label="ATLAS Live Resident Voice",
+        status="approved",
+    )
+    invalidate_globe_cache()
+    return get_country_citizen_stories(iso)
+
+
 def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
     """
-    FR-15: Builds the full 214-country threat dataset for the interactive 3D World Globe.
-    Includes exact threat colors, coordinates, two-layer risk breakdown, local SHAP, and GDP/CPI 90% ranges.
+    FR-15: Builds the full 222-country threat dataset for the interactive 3D World Globe.
+    Fuses 3 transparent layers:
+      • Layer A: 12m New Crisis Onset (LightGBM/XGBoost) + Geopolitical Overlay
+      • Layer B: 2000–2026 Chronic Structural Hardship (IMF WEO + WDI + Laeven–Valencia + Conflict Spells)
+      • Layer C: Voices From Inside (Citizen Ground-Truth Reports & Regional Household Surveys)
     """
     global _GLOBE_CACHE
     if _GLOBE_CACHE is not None and not force_refresh:
@@ -264,6 +404,25 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
     shap_all = json.loads(shap_file.read_text(encoding="utf-8")) if shap_file.exists() else {}
     gdp_raw = json.loads(gdp_file.read_text(encoding="utf-8")) if gdp_file.exists() else []
     cpi_raw = json.loads(cpi_file.read_text(encoding="utf-8")) if cpi_file.exists() else []
+
+    chronic_bundle = load_chronic_dossiers()
+    chronic_map = chronic_bundle.get("countries", {})
+    chronic_meta = chronic_bundle.get("metadata", {})
+    hpc_map = _load_hpc_dossiers()
+
+    # Aggregate Voices From Inside citizen ground reports per country in one lightweight query
+    citizen_stats: Dict[str, Dict[str, Any]] = {}
+    try:
+        for row in CitizenGroundReport.objects.filter(status="approved").values("country_iso3", "stress_level", "pain_category", "source_type"):
+            c_iso = row["country_iso3"]
+            st = citizen_stats.setdefault(c_iso, {"sum": 0, "cnt": 0, "live_cnt": 0, "cats": {}})
+            st["sum"] += int(row["stress_level"])
+            st["cnt"] += 1
+            if row["source_type"] == "resident_live":
+                st["live_cnt"] += 1
+            st["cats"][row["pain_category"]] = st["cats"].get(row["pain_category"], 0) + 1
+    except Exception:
+        citizen_stats = {}
 
     latest_ew: Dict[str, Dict[str, Any]] = {}
     for r in preds_raw:
@@ -304,7 +463,26 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         fb = TERRITORY_FALLBACK_META.get(iso)
         struct_pct = round(float(r.get("structural_macro_probability", r["crisis_probability"])) * 100.0, 1)
         geo_pct = round(float(r.get("live_geopolitical_boost", 0.0)) * 100.0, 1)
-        eff_pct = round(float(r.get("effective_realtime_risk_pct", r["crisis_probability_pct"])), 1)
+        onset_eff_pct = round(float(r.get("effective_realtime_risk_pct", r["crisis_probability_pct"])), 1)
+
+        # Layer B: 2000–2026 Chronic Structural Hardship
+        c_dos = chronic_map.get(iso, {})
+        chronic_pct = round(float(c_dos.get("chronic_hardship_pct", 0.0)), 1)
+
+        # Layer C: Voices From Inside Citizen Stress
+        cst = citizen_stats.get(iso)
+        citizen_cnt = cst["cnt"] if cst else 0
+        citizen_avg = round(cst["sum"] / cst["cnt"], 2) if (cst and cst["cnt"] > 0) else 0.0
+        citizen_stress_pct = round(((citizen_avg - 1.0) / 4.0) * 100.0, 1) if citizen_cnt > 0 else 0.0
+        citizen_top_cat = max(cst["cats"].items(), key=lambda kv: kv[1])[0] if (cst and cst["cats"]) else None
+
+        # Consensus citizen boost capped cleanly at +6% (only when >= 3 approved resident reports agree on high stress)
+        citizen_boost = 0.0
+        if cst and cst["live_cnt"] >= 3 and citizen_avg >= 3.8:
+            citizen_boost = min(6.0, round((citizen_avg - 3.5) * 4.0, 1))
+
+        # True composite risk: never hide a multi-year chronic crisis behind a low 12m new-onset score!
+        eff_pct = round(min(98.0, max(onset_eff_pct, chronic_pct) + citizen_boost), 1)
         color, threat_band = risk_pct_to_color(eff_pct)
         tier_counts[threat_band] = tier_counts.get(threat_band, 0) + 1
 
@@ -313,7 +491,7 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         g_fc = latest_gdp.get(iso)
         c_fc = latest_cpi.get(iso)
 
-        matched_news = match_country_headlines(iso, live_headlines, limit=4)
+        matched_news = match_country_headlines(iso, live_headlines, limit=5)
         recent_news = [
             {
                 "id": h.get("id"),
@@ -326,6 +504,8 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             for h in matched_news
         ]
 
+        hpc_dos = hpc_map.get(iso, {})
+
         records.append({
             "iso3": iso,
             "iso2": c.iso2 if c else "",
@@ -336,11 +516,29 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "lat": float(c.latitude) if (c and c.latitude is not None) else (fb[4] if fb else 0.0),
             "lng": float(c.longitude) if (c and c.longitude is not None) else (fb[5] if fb else 0.0),
             "base_data_year": r.get("base_data_year", r.get("year", 2024)),
-            "forecast_window": r.get("forecast_window", "2025 - 2026"),
+            "forecast_window": "2000 - 2026",
             "structural_macro_probability_pct": struct_pct,
             "live_geopolitical_boost_pct": geo_pct,
+            "onset_effective_risk_pct": onset_eff_pct,
+            "chronic_hardship_pct": chronic_pct,
+            "episode_start_year": c_dos.get("episode_start_year"),
+            "episode_duration_years": c_dos.get("episode_duration_years", 0),
+            "status_badge_en": c_dos.get("status_badge_en", "Structurally Stable"),
+            "status_badge_ar": c_dos.get("status_badge_ar", "مستقر هيكلياً"),
+            "hidden_stress_flag": bool(c_dos.get("hidden_stress_flag", False)),
+            "pain_points_en": c_dos.get("pain_points_en", []),
+            "pain_points_ar": c_dos.get("pain_points_ar", []),
+            "timeline_2000_2026": c_dos.get("timeline_2000_2026", []),
+            "imf_latest": c_dos.get("imf_latest", {}),
+            "inside_story_en": hpc_dos.get("inside_story_en", ""),
+            "inside_story_ar": hpc_dos.get("inside_story_ar", ""),
+            "citizen_reports_count": citizen_cnt,
+            "citizen_avg_stress": citizen_avg,
+            "citizen_stress_pct": citizen_stress_pct,
+            "citizen_top_pain_en": PAIN_CATEGORY_LABELS.get(citizen_top_cat, ("", ""))[0] if citizen_top_cat else "",
+            "citizen_top_pain_ar": PAIN_CATEGORY_LABELS.get(citizen_top_cat, ("", ""))[1] if citizen_top_cat else "",
             "effective_realtime_risk_pct": eff_pct,
-            "risk_tier": r.get("risk_tier", threat_band),
+            "risk_tier": threat_band,
             "threat_band": threat_band,
             "threat_color": color,
             "active_corridors": (r.get("geopolitical_conflict_overlay") or {}).get("active_corridors", []),
@@ -366,6 +564,7 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
     _GLOBE_CACHE = {
         "total_countries": len(records),
         "tier_counts": tier_counts,
+        "chronic_validation": chronic_meta,
         "hotspots": [r for r in records if r["effective_realtime_risk_pct"] >= 60.0 and (r["lat"] != 0.0 or r["lng"] != 0.0)][:25],
         "countries": records,
     }
