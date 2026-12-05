@@ -23,6 +23,10 @@
   pointer-events: none;
 }
 
+#atlas-page-loader.is-instant {
+  transition: none !important;
+}
+
 /* Pause all 395 SVG animations while hidden so idle pages use 0% GPU/CPU */
 #atlas-page-loader.is-hidden .path,
 #atlas-page-loader.is-hidden .loading02 span {

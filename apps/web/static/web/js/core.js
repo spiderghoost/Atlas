@@ -254,7 +254,7 @@
     },
 
     async deleteMyData() {
-      if (!confirm("Permanently delete all your household, expense, and session data (NFR-03)?")) return;
+      if (!confirm("Permanently delete all your household, expense, and session data?")) return;
       await this.api("/auth/delete-my-data", { method: "DELETE" });
       this.token = "";
       localStorage.removeItem("atlas_token");

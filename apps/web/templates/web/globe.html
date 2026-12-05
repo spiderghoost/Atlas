@@ -358,26 +358,33 @@ const G_PAGE = {
   drawerOpen: true,
 
   async init() {
-    const [riskData, histData] = await Promise.all([
-      ATLAS_CORE.api("/globe/risk-data"),
-      ATLAS_CORE.api("/globe/history-2000-2026").catch(() => ({ years: [], by_year: {} })),
-    ]);
-    this.data = riskData;
-    this.history = histData;
-    this.populateDropdownAndTopList();
+    const loaderToken = window.ATLAS_LOADER ? window.ATLAS_LOADER.beginLongLoad(550) : null;
+    try {
+      const [riskData, histData] = await Promise.all([
+        ATLAS_CORE.api("/globe/risk-data"),
+        ATLAS_CORE.api("/globe/history-2000-2026").catch(() => ({ years: [], by_year: {} })),
+      ]);
+      this.data = riskData;
+      this.history = histData;
+      this.populateDropdownAndTopList();
 
-    this.globe = new window.VasturianoAtlasGlobe("vasturiano-globe", (iso) => {
-      this.toggleDrawer(true);
-      this.selectCountry(iso, false);
-    });
-    await this.globe.init(this.data);
+      this.globe = new window.VasturianoAtlasGlobe("vasturiano-globe", (iso) => {
+        this.toggleDrawer(true);
+        this.selectCountry(iso, false);
+      });
+      await this.globe.init(this.data);
 
-    const params = new URLSearchParams(location.search);
-    const focusParam = (params.get("focus") || "EGY").toUpperCase();
-    this.selectCountry(focusParam, focusParam !== "EGY");
-    if (params.get("drawer") === "closed") this.toggleDrawer(false);
-    if (params.get("tab")) this.switchTab(params.get("tab"));
-    if (params.get("year")) this.setYear(parseInt(params.get("year"), 10));
+      const params = new URLSearchParams(location.search);
+      const focusParam = (params.get("focus") || "EGY").toUpperCase();
+      this.selectCountry(focusParam, focusParam !== "EGY");
+      if (params.get("drawer") === "closed") this.toggleDrawer(false);
+      if (params.get("tab")) this.switchTab(params.get("tab"));
+      if (params.get("year")) this.setYear(parseInt(params.get("year"), 10));
+    } finally {
+      if (loaderToken !== null && window.ATLAS_LOADER) {
+        window.ATLAS_LOADER.endLongLoad(loaderToken);
+      }
+    }
   },
 
   populateDropdownAndTopList() {
