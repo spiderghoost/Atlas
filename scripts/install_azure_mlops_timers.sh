@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Installs and enables ATLAS Two-Speed MLOps systemd timers on Azure Ubuntu VM:
+#   1. atlas-realtime-3h.timer  -> Every 3 hours (live RSS + all-222 country news rotation + live markets + NLP decay)
+#   2. atlas-daily-ml.timer     -> Daily at 03:00 UTC (Stage-B geopolitical/news Ridge recalibration + 2000-2026 index refresh)
+
+APP_DIR="/home/azureuser/Atlas"
+VENV_PY="${APP_DIR}/.venv/bin/python"
+
+sudo tee /etc/systemd/system/atlas-realtime-3h.service >/dev/null <<EOF
+[Unit]
+Description=ATLAS 3-Hour Live News, Market & NLP Shock Sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=${APP_DIR}
+EnvironmentFile=-${APP_DIR}/.env
+ExecStart=${VENV_PY} manage.py run_atlas_mlops --mode realtime
+Nice=10
+TimeoutStartSec=300
+EOF
+
+sudo tee /etc/systemd/system/atlas-realtime-3h.timer >/dev/null <<EOF
+[Unit]
+Description=Run ATLAS Live News & Market Sync every 3 hours
+
+[Timer]
+OnCalendar=00/3:15:00
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo tee /etc/systemd/system/atlas-daily-ml.service >/dev/null <<EOF
+[Unit]
+Description=ATLAS Daily Stage-B ML Recalibration & 2000-2026 Index Refresh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=${APP_DIR}
+EnvironmentFile=-${APP_DIR}/.env
+ExecStart=${VENV_PY} manage.py run_atlas_mlops --mode daily
+Nice=15
+TimeoutStartSec=480
+EOF
+
+sudo tee /etc/systemd/system/atlas-daily-ml.timer >/dev/null <<EOF
+[Unit]
+Description=Run ATLAS Daily ML Recalibration at 03:00 UTC
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=180
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now atlas-realtime-3h.timer atlas-daily-ml.timer
+
+echo "[OK] ATLAS MLOps timers installed and enabled:"
+systemctl list-timers --all 'atlas-*' --no-pager

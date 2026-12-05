@@ -1,0 +1,13 @@
+{
+  "realtime_schedule": "Every 3 hours (live news rotation across all 222 countries + live markets + NLP recency decay)",
+  "daily_ml_schedule": "Daily 03:00 UTC (Stage-B geopolitical/news ML recalibration + 2000-2026 hardship/stability refresh)",
+  "last_daily_ml_utc": "2026-12-05T11:28:54.170682+00:00",
+  "last_daily_ml_stats": {
+    "stage_a_panel_roc_auc": 0.8317,
+    "stage_b_geopolitical_r2": 0.9354,
+    "economies_scored": 222,
+    "canonical_crises_detected": "7/7",
+    "imf_weo_refreshed": false,
+    "total_relevant_headlines_db": 528
+  }
+}

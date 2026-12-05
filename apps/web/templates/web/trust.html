@@ -11,6 +11,16 @@
 
   <div class="grid-4" id="tr-kpis" style="margin-bottom:22px;"></div>
 
+  <div class="studio-card" id="tr-mlops-card" style="margin-bottom:22px;display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);">Automated Live Data &amp; Model Schedule</div>
+        <div id="tr-mlops-summary" style="font-size:0.95rem;font-weight:600;margin-top:4px;"></div>
+      </div>
+      <div id="tr-mlops-badges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
   <div class="studio-card">
     <div class="table-wrap">
       <table class="studio-table">
@@ -27,13 +37,30 @@
 const TRUST = {
   data: null,
   async init() {
-    this.data = await ATLAS_CORE.api("/trust/track-record");
+    const [tr, gl] = await Promise.all([
+      ATLAS_CORE.api("/trust/track-record"),
+      ATLAS_CORE.api("/globe/risk-data").catch(() => null),
+    ]);
+    this.data = tr;
+    this.mlops = gl && gl.mlops_status ? gl.mlops_status : null;
     this.render();
   },
   render() {
     if (!this.data) return;
     const ar = ATLAS_CORE.lang === "ar";
     const s = this.data.summary;
+    const mCard = document.getElementById("tr-mlops-card");
+    if (mCard && this.mlops) {
+      mCard.style.display = "block";
+      const lastNews = this.mlops.last_realtime_sync_utc ? new Date(this.mlops.last_realtime_sync_utc).toLocaleString() : (ar ? "قيد التشغيل الآلي" : "Scheduled automatically");
+      const lastMl = this.mlops.last_daily_ml_utc ? new Date(this.mlops.last_daily_ml_utc).toLocaleString() : (ar ? "يومياً 03:00 UTC" : "Daily 03:00 UTC");
+      document.getElementById("tr-mlops-summary").textContent = ar
+        ? "تحديث الأخبار والأسواق كل ٣ ساعات عبر ٢٢٢ دولة · إعادة معايرة النماذج اليومية تلقائياً"
+        : "Live news & markets refresh every 3 hours across all 222 economies · Daily model recalibration on Azure";
+      document.getElementById("tr-mlops-badges").innerHTML = `
+        <span class="pill pill-green">${ar ? "آخر تحديث للأخبار:" : "Last News Sync:"} ${lastNews}</span>
+        <span class="pill pill-blue">${ar ? "آخر معايرة للنموذج:" : "Last ML Update:"} ${lastMl}</span>`;
+    }
     document.getElementById("tr-kpis").innerHTML = `
       <div class="metric-tile"><div class="metric-tile-label">Verified Entries</div><div class="metric-tile-val">${s.verified_count}</div><span class="muted">Logged publicly</span></div>
       <div class="metric-tile"><div class="metric-tile-label">Within Predicted Range</div><div class="metric-tile-val" style="color:var(--emerald);">${s.accurate_count}</div><span class="pill pill-green" style="width:fit-content;">Accurate</span></div>

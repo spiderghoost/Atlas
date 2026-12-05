@@ -108,7 +108,11 @@
       <div class="kpi">
         <label data-en="Current vs. Predicted Inflation" data-ar="التضخم الحالي مقابل المتوقع">Current vs. Predicted Inflation</label>
         <strong>{{ grec.current_cpi_pct|default:macro.inflation|floatformat:1 }}% → {{ grec.predicted_cpi_pct|default:cpi_fc.forecast|floatformat:1 }}%</strong>
+        {% if grec.cum_5y_inflation_pct >= 30 %}
+        <small style="color:#b45309;font-weight:600;" data-en="5-yr prices: {{ grec.price_5y_multiplier }}x higher (+{{ grec.cum_5y_inflation_pct|floatformat:0 }}%)" data-ar="الأسعار أعلى {{ grec.price_5y_multiplier }} ضعف عن ٥ سنوات (+{{ grec.cum_5y_inflation_pct|floatformat:0 }}%)">5-yr prices: {{ grec.price_5y_multiplier }}x higher (+{{ grec.cum_5y_inflation_pct|floatformat:0 }}%)</small>
+        {% else %}
         <small data-en="Annual price rise" data-ar="ارتفاع الأسعار السنوي">Annual price rise</small>
+        {% endif %}
       </div>
       <div class="kpi">
         <label data-en="Food &amp; Energy Outlook" data-ar="أوضاع الغذاء والطاقة">Food &amp; Energy Outlook</label>

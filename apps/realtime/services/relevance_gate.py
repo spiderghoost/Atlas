@@ -1,5 +1,6 @@
+from datetime import datetime, timezone
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 ECONOMIC_KEYWORDS = [
     r"\bgdp\b", r"\binflation\b", r"\binterest rate", r"\brate hike", r"\brate cut",
@@ -49,9 +50,9 @@ COMPILED_PATTERNS = [
 # Weighted shock patterns for real-time news severity scoring (channel, weight, regex)
 SHOCK_RULES: List[Tuple[str, float, re.Pattern]] = [
     # Direct military, missile, drone & security strikes (directly disrupts safety, flights, tourism & jobs)
-    ("security_strike", 9.5, re.compile(r"\b(missile|airstrike|air strike|drone attack|drone strike|ballistic|rocket attack|bombing|shelling|intercepted|warship|retaliatory strike)\b", re.I)),
+    ("security_strike", 9.5, re.compile(r"\b(missile|airstrike|air strike|drone attack|drone strike|ballistic|rocket attack|bombing|shelling|downed|warship|retaliatory strike)\b", re.I)),
     ("security_strike", 8.5, re.compile(r"\b(airspace closed|flights suspended|evacuation|invasion|full-scale war|cross-border clash|border clash|military clash|armed conflict|civil war|houthi attack|iran strike)\b", re.I)),
-    ("security_strike", 7.0, re.compile(r"\b(war|conflict|houthi|hezbollah|kashmir|border tension|military escalation|insurgent|terror attack|coup|martial law|security crisis|tanker attack)\b", re.I)),
+    ("security_strike", 7.0, re.compile(r"\b(war|conflict|houthi|hezbollah|kashmir|border tension|military escalation|insurgent|terror attack|coup|martial law|security crisis|tanker attack|ship attack)\b", re.I)),
     # Shipping, energy & trade choke-points
     ("trade_chokepoint", 8.0, re.compile(r"\b(hormuz blockade|strait of hormuz|red sea crisis|bab el-mandeb|suez canal.*(drop|plunge|halt|rerout)|port blockade|shipping halt|tanker war-risk)\b", re.I)),
     ("trade_chokepoint", 6.0, re.compile(r"\b(blockade|sanctions|tariff war|trade war|export ban|oil surge|oil spike|energy crisis|supply disruption|freight.*(jump|surge|spike))\b", re.I)),
@@ -62,6 +63,34 @@ SHOCK_RULES: List[Tuple[str, float, re.Pattern]] = [
     ("macro_shock", 7.5, re.compile(r"\b(sovereign default|debt default|currency crash|currency collapse|devaluation|hyperinflation|imf bailout|banking crisis|capital flight|fx shortage|reserve.*(plunge|exhaust))\b", re.I)),
     ("macro_shock", 5.5, re.compile(r"\b(surprise.*hike|rate hike|inflation.*(surge|spike|risks? grow|risks? rise|above target|jumps)|recession|downgrade|stagflation|debt distress|fiscal crisis)\b", re.I)),
 ]
+
+# Resolution / de-escalation / passed-event signals:
+# Prevents naive keyword alarms when a crisis has cooled, ended, been intercepted safely, or flights reopened.
+RESOLUTION_PATTERN = re.compile(
+    r"\b(ceasefire|truce|peace deal|peace talks|peace agreement|de-escalat\w*|calm returns|"
+    r"tensions? ease\w*|flights? resume\w*|airspace reopens?|reopened|blockade lifted|"
+    r"sanctions lifted|stopped\b.*\b(conflict|war|fighting|clashes)|averted|ended|"
+    r"no casualties|no damage|intercepted safely|no injuries|recovers? after|rebounds? after|"
+    r"stabiliz\w*|inflation (cools?|eases?|falls?|slows?|moderates?)|mediation efforts?|"
+    r"strengthen business|promote trade|diplomatic talks)\b",
+    re.IGNORECASE,
+)
+
+# Retrospective / anniversary references (past history, not an active shock today)
+HISTORICAL_RETRO_PATTERN = re.compile(
+    r"\b(anniversary|years ago|decades ago|years after|years later|seventy years|fifty years|"
+    r"twenty years|ten years on|history of|remembering|commemorat\w*|looking back)\b",
+    re.IGNORECASE,
+)
+
+# Active escalation override (e.g., "ceasefire collapses" or "fresh missile strikes" is NOT resolved)
+ACTIVE_ESCALATION_PATTERN = re.compile(
+    r"\b(ceasefire (collapses?|breaks?|broken|fails?|violated)|violates? truce|"
+    r"new strikes?|fresh strikes?|renewed attacks?|under fire|clashes erupt|"
+    r"war widens?|airspace closed|flights? suspended|escalat\w+ (conflict|war|attacks?|exchanges?)|"
+    r"downed it with missile|ship attacks?|defy.*blockade)\b",
+    re.IGNORECASE,
+)
 
 CHANNEL_LABELS: Dict[str, Tuple[str, str]] = {
     "security_strike": (
@@ -82,6 +111,38 @@ CHANNEL_LABELS: Dict[str, Tuple[str, str]] = {
     ),
 }
 
+HALF_LIFE_DAYS = 4.5
+MAX_NEWS_AGE_DAYS = 30.0
+
+
+def _parse_dt(val: Any) -> Optional[datetime]:
+    if val is None:
+        return None
+    if isinstance(val, datetime):
+        return val if val.tzinfo else val.replace(tzinfo=timezone.utc)
+    if isinstance(val, str) and val.strip():
+        try:
+            dt = datetime.fromisoformat(val.strip().replace("Z", "+00:00"))
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            return None
+    return None
+
+
+def compute_recency_weight(published_at: Any, now_utc: Optional[datetime] = None) -> float:
+    """
+    Exponential half-life decay (4.5 days) so breaking shocks carry full weight today
+    while passed events from 2–4 weeks ago fade automatically toward zero.
+    """
+    dt = _parse_dt(published_at)
+    if dt is None:
+        return 0.50
+    now = now_utc or datetime.now(timezone.utc)
+    age_days = max(0.0, (now - dt).total_seconds() / 86400.0)
+    if age_days > MAX_NEWS_AGE_DAYS:
+        return 0.0
+    return round(0.5 ** (age_days / HALF_LIFE_DAYS), 4)
+
 
 def evaluate_relevance(title: str, summary: str = "") -> Tuple[bool, str]:
     """
@@ -91,7 +152,6 @@ def evaluate_relevance(title: str, summary: str = "") -> Tuple[bool, str]:
     text = f"{title} {summary}".strip()
     title_l = (title or "").lower()
 
-    # Reject pure cultural/sports fluff unless an explicit high-signal crisis keyword is present in the title
     has_shock = any(rx.search(title or "") for _, _, rx in SHOCK_RULES)
     if not has_shock and any(rx.search(title_l) for rx in NOISE_FLUFF_PATTERNS):
         return False, "Unrelated"
@@ -115,13 +175,22 @@ def evaluate_relevance(title: str, summary: str = "") -> Tuple[bool, str]:
     return True, cluster
 
 
-def score_headline_shock(title: str, topic_cluster: str = "") -> Tuple[float, str]:
-    """Scores an individual headline's crisis/shock intensity on a 0–10 scale and returns its primary channel."""
+def score_headline_shock(
+    title: str,
+    topic_cluster: str = "",
+    published_at: Any = None,
+    now_utc: Optional[datetime] = None,
+) -> Tuple[float, str, str]:
+    """
+    Scores an individual headline's ACTIVE crisis/shock intensity on a 0–10 scale.
+    Returns (effective_score, primary_channel, state) where state is one of:
+      'active', 'resolved_or_cooling', 'historical', 'neutral'
+    """
     t = (title or "").strip()
     if not t:
-        return 0.0, ""
+        return 0.0, "", "neutral"
     if any(rx.search(t) for rx in NOISE_FLUFF_PATTERNS) and not any(rx.search(t) for _, _, rx in SHOCK_RULES):
-        return 0.0, ""
+        return 0.0, "", "neutral"
 
     best_score = 0.0
     best_channel = ""
@@ -133,53 +202,86 @@ def score_headline_shock(title: str, topic_cluster: str = "") -> Tuple[float, st
                 best_score = weight
                 best_channel = chan
 
-    # Multi-channel headline (e.g., missile strike + oil/Hormuz + flights) carries slightly stronger shock signal
     if len(hit_channels) >= 2:
-        best_score = min(10.0, best_score + 1.0)
+        best_score = min(10.0, best_score + 0.8)
     elif best_score == 0.0 and topic_cluster in ("Geopolitical & Conflict", "Food Security & Agriculture"):
-        best_score = 2.0
+        best_score = 1.8
         best_channel = "security_strike" if "Conflict" in topic_cluster else "jobs_household"
-    return round(best_score, 2), best_channel
+
+    # Distinguish ACTIVE shocks vs. PASSED/RESOLVED/HISTORICAL mentions
+    is_active_override = bool(ACTIVE_ESCALATION_PATTERN.search(t))
+    is_historical = bool(HISTORICAL_RETRO_PATTERN.search(t))
+    is_resolved = bool(RESOLUTION_PATTERN.search(t))
+
+    state = "active" if best_score > 0 else "neutral"
+    if is_historical and not is_active_override:
+        best_score *= 0.12
+        state = "historical"
+    elif is_resolved and not is_active_override:
+        best_score *= 0.22
+        state = "resolved_or_cooling"
+
+    recency_w = compute_recency_weight(published_at, now_utc=now_utc)
+    eff_score = round(best_score * recency_w, 2)
+    return eff_score, best_channel, state
 
 
-def analyze_country_live_news(headlines: List[Dict[str, Any]]) -> Dict[str, Any]:
+def analyze_country_live_news(
+    headlines: List[Dict[str, Any]],
+    now_utc: Optional[datetime] = None,
+) -> Dict[str, Any]:
     """
-    Evaluates matched live headlines for a country to compute:
-      - live_news_shock_pct: dynamic 0..24% pressure signal from breaking security, jobs, trade & macro shocks
-      - channels_en / channels_ar: plain-language reasons driven directly by matched headlines
-      - prioritized_headlines: top 5 highest-signal headlines (filtering out cultural fluff)
-      - high_severity_count: number of high-impact breaking headlines (score >= 6.0)
+    Evaluates matched live headlines for a country with temporal half-life decay (4.5d)
+    and active-vs-resolved polarity checking so past/ended battles or safe interceptions
+    cool off instead of keeping a country falsely alarmed.
     """
-    scored: List[Tuple[float, str, Dict[str, Any]]] = []
+    now = now_utc or datetime.now(timezone.utc)
+    scored: List[Tuple[float, str, str, Dict[str, Any]]] = []
     channel_hits: Dict[str, float] = {}
+    resolved_cnt = 0
+    fresh_active_high = 0
 
     for h in headlines:
-        sc, ch = score_headline_shock(h.get("title", ""), h.get("topic_cluster", ""))
-        if sc <= 0.0:
-            # Skip non-impact fluff from shock calculation
+        sc, ch, state = score_headline_shock(
+            h.get("title", ""),
+            h.get("topic_cluster", ""),
+            published_at=h.get("published_at"),
+            now_utc=now,
+        )
+        if state == "resolved_or_cooling":
+            resolved_cnt += 1
+        if sc <= 0.05:
             continue
-        scored.append((sc, ch, h))
-        if ch:
+        scored.append((sc, ch, state, h))
+        if state == "active" and sc >= 5.0:
+            fresh_active_high += 1
+        if ch and state == "active":
             channel_hits[ch] = channel_hits.get(ch, 0.0) + sc
 
     scored.sort(key=lambda x: x[0], reverse=True)
     top_scores = [x[0] for x in scored[:6]]
-    high_sev_cnt = sum(1 for x in scored if x[0] >= 6.0)
 
-    # Smooth diminishing-returns aggregation:
-    # 1 mild macro headline (~5) -> ~4%; 3+ strong security/strike/rate-hike headlines -> ~14-18%
     if not top_scores:
         shock_pct = 0.0
     else:
-        weighted_sum = sum(s * (0.76 ** idx) for idx, s in enumerate(top_scores))
-        shock_pct = round(min(18.0, weighted_sum * 0.72), 1)
+        weighted_sum = sum(s * (0.74 ** idx) for idx, s in enumerate(top_scores))
+        shock_pct = min(16.0, weighted_sum * 0.65)
+        # If recent headlines show cooling/de-escalation AND there are no fresh active escalations, dampen further
+        if resolved_cnt >= 1 and fresh_active_high == 0:
+            shock_pct *= 0.62
+        shock_pct = round(shock_pct, 1)
 
     ordered_chans = [c for c, _ in sorted(channel_hits.items(), key=lambda kv: -kv[1])[:3]]
     channels_en = [CHANNEL_LABELS[c][0] for c in ordered_chans if c in CHANNEL_LABELS]
     channels_ar = [CHANNEL_LABELS[c][1] for c in ordered_chans if c in CHANNEL_LABELS]
 
-    # Prefer scored shock headlines first; fall back to remaining non-fluff headlines if needed
-    prioritized = [x[2] for x in scored[:5]]
+    cooling_note_en = ""
+    cooling_note_ar = ""
+    if resolved_cnt >= 1 and fresh_active_high == 0:
+        cooling_note_en = "Recent news signals suggest tensions or disruptions may be easing or stabilizing."
+        cooling_note_ar = "تشير الأخبار الحديثة إلى بوادر تهدئة أو استقرار تدريجي بعد الاضطرابات الأخيرة."
+
+    prioritized = [x[3] for x in scored[:5]]
     if len(prioritized) < 5:
         seen_ids = {h.get("id") or h.get("title") for h in prioritized}
         for h in headlines:
@@ -195,7 +297,10 @@ def analyze_country_live_news(headlines: List[Dict[str, Any]]) -> Dict[str, Any]
 
     return {
         "live_news_shock_pct": shock_pct,
-        "high_severity_count": high_sev_cnt,
+        "high_severity_count": fresh_active_high,
+        "resolved_or_cooling_count": resolved_cnt,
+        "cooling_note_en": cooling_note_en,
+        "cooling_note_ar": cooling_note_ar,
         "channels_en": channels_en,
         "channels_ar": channels_ar,
         "prioritized_headlines": prioritized,

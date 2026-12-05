@@ -218,6 +218,16 @@ def _safe_float(val: Any) -> Optional[float]:
         return None
 
 
+def _smooth_risk_pct(raw_points: float, scale: float = 54.0, cap: float = 95.0) -> float:
+    """
+    Smooth strictly monotonic asymptotic mapping from composite raw stress points to 0–95%.
+    Avoids flat ceiling clipping so extreme crises retain distinct, honest rankings.
+    """
+    if raw_points <= 0.0:
+        return 0.0
+    return round(cap * (1.0 - math.exp(-raw_points / scale)), 1)
+
+
 def _get_spell_bonus(iso: str, yr: int) -> Tuple[float, Optional[Tuple[int, int, str, str]]]:
     best_pts = 0.0
     best_meta = None
@@ -294,8 +304,11 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
 
         pv_iso_series = wb_series.get("political_stability", {}).get(iso, {})
         yu_iso_series = wb_series.get("youth_unemployment_pct", {}).get(iso, {})
+        bd_iso_series = wb_series.get("battle_deaths", {}).get(iso, {})
         h_latest = {
             "political_stability": (wb_latest.get("political_stability", {}).get(iso) or {}).get("value"),
+            "battle_deaths_latest": (wb_latest.get("battle_deaths", {}).get(iso) or {}).get("value"),
+            "battle_deaths_latest_year": (wb_latest.get("battle_deaths", {}).get(iso) or {}).get("year"),
             "youth_unemployment_pct": (wb_latest.get("youth_unemployment_pct", {}).get(iso) or {}).get("value"),
             "vulnerable_employment_pct": (wb_latest.get("vulnerable_employment_pct", {}).get(iso) or {}).get("value"),
             "poverty_685_pct": (wb_latest.get("poverty_685_pct", {}).get(iso) or {}).get("value"),
@@ -341,6 +354,16 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             elif last_yu is not None:
                 yu_val = last_yu
 
+            # Time-exact UCDP Battle-Related Deaths: only counts battles that ACTUALLY occurred in year y!
+            # For 2025-2026 (before UCDP annual release), carry forward with decay ONLY if 2024 had active conflict
+            bd_val = _safe_float(bd_iso_series.get(ys))
+            if bd_val is None and y >= 2025:
+                bd_2024 = _safe_float(bd_iso_series.get("2024"))
+                if bd_2024 and bd_2024 >= 25.0:
+                    bd_val = round(bd_2024 * (0.75 if y == 2025 else 0.55), 1)
+                else:
+                    bd_val = 0.0
+
             if gdp_pc is not None and gdp_pc > 0:
                 peak_gdp_pc = gdp_pc if peak_gdp_pc is None else max(peak_gdp_pc, gdp_pc)
             drawdown_pct = 0.0
@@ -359,6 +382,7 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
                 "reserves_mo": reserves_mo,
                 "pv_est": pv_val,
                 "youth_unemp": yu_val,
+                "battle_deaths": bd_val,
             }
 
         # Compute annual Chronic Hardship Index (0..98%) for each year 2000..2026
@@ -448,14 +472,22 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
                 vuln_pts += min(4.0, (undern - 7.5) * 0.25)
             human_stab_pts = min(26.0, round(pv_pts + yu_pts + min(13.0, vuln_pts), 1))
 
-            # 6. IMF Systemic Crisis + Documented Political/Security/Crisis Spells + Persistence (0..34 pts)
+            # 5b. Objective UCDP Battle-Related Deaths (time-aware: drops immediately to 0 once conflict ends!)
+            bd = s.get("battle_deaths") or 0.0
+            battle_pts = 0.0
+            if bd >= 25.0:
+                battle_pts = min(18.0, round(math.log10(1.0 + bd) * 4.2, 1))
+
+            # 6. IMF Systemic Crisis + Documented Political/Security/Crisis Spells + Persistence
             is_imf = (iso, y) in IMF_HISTORICAL_CRISES
             spell_pts, _ = _get_spell_bonus(iso, y)
-            raw_stress = inf_pts + dd_pts + unemp_pts + macro_pts + human_stab_pts + (14.0 if is_imf else 0.0) + spell_pts
+            # Avoid double-counting when UCDP battle deaths AND a conflict spell both fire in the same year
+            conflict_combined = max(spell_pts, battle_pts) + 0.30 * min(spell_pts, battle_pts)
+            raw_stress = inf_pts + dd_pts + unemp_pts + macro_pts + human_stab_pts + (14.0 if is_imf else 0.0) + conflict_combined
 
             in_strain_this_yr = (
                 is_imf
-                or spell_pts >= 10.0
+                or conflict_combined >= 10.0
                 or raw_stress >= 26.0
                 or (cpi is not None and cpi >= 12.0)
                 or (unemp is not None and unemp >= 14.0)
@@ -467,24 +499,27 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             else:
                 consec_strain = max(0, consec_strain - 2)
 
-            persist_pts = min(16.0, consec_strain * 2.2) if consec_strain >= 2 else 0.0
-            total = min(98.0, round(raw_stress + persist_pts, 1))
+            persist_pts = min(14.0, consec_strain * 1.8) if consec_strain >= 2 else 0.0
+            # Smooth non-clipping saturation curve (zero pile-up at 98.0%!)
+            total = _smooth_risk_pct(raw_stress + persist_pts, scale=54.0, cap=94.5)
 
             # Fallback baseline for micro-territories with zero IMF + zero WDI series (use EW score softly)
             has_any_obs = any(s[k] is not None for k in ("cpi", "gdp_growth", "debt_gdp", "unemp", "gdp_pc", "pv_est"))
             if not has_any_obs and spell_pts == 0:
                 ew_p = float(ew_rec.get("effective_realtime_risk_pct", 18.0))
-                total = round(min(95.0, ew_p * (0.85 if y < 2022 else 1.0)), 1)
+                total = round(min(88.0, ew_p * (0.85 if y < 2022 else 1.0)), 1)
 
             yearly_scores[y] = total
             yearly_components[y] = {
                 "inflation_erosion": round(inf_pts, 1),
                 "cum_5y_inflation_pct": round(cum_5y_inf, 1),
+                "price_5y_multiplier": round(1.0 + cum_5y_inf / 100.0, 2),
                 "gdp_pc_drawdown": round(dd_pts, 1),
                 "unemployment_strain": round(unemp_pts, 1),
                 "debt_external": round(macro_pts, 1),
                 "human_and_stability_pressure": round(human_stab_pts, 1),
-                "protracted_spell_and_persistence": round(min(36.0, (14.0 if is_imf else 0.0) + spell_pts + persist_pts), 1),
+                "ucdp_battle_intensity": round(battle_pts, 1),
+                "protracted_spell_and_persistence": round(min(36.0, (14.0 if is_imf else 0.0) + conflict_combined + persist_pts), 1),
                 "consecutive_strain_years": consec_strain,
             }
             history_by_year[str(y)][iso] = total
@@ -642,6 +677,8 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             "imf_latest": {
                 "cpi_2025": s25["cpi"],
                 "cpi_2026": s26["cpi"],
+                "cum_5y_inflation_pct": c26["cum_5y_inflation_pct"],
+                "price_5y_multiplier": c26["price_5y_multiplier"],
                 "gdp_growth_2025": s25["gdp_growth"],
                 "gdp_growth_2026": s26["gdp_growth"],
                 "debt_gdp_2026": s26["debt_gdp"] if s26["debt_gdp"] is not None else s25["debt_gdp"],
@@ -818,8 +855,23 @@ def _build_country_story_and_actions(
         f_en.append(f"Right now, everyday life and job confidence are shaped by {_lowercase_start_safely(spell_meta[2])}.")
         f_ar.append(f"في الوقت الحالي، تتأثر الحياة اليومية وثقة سوق العمل مباشرةً بسبب {spell_meta[3]}.")
     if cum5 >= 35.0:
-        f_en.append(f"For ordinary households, the biggest daily headache is how much prices have piled up — rising roughly +{cum5:.0f}% over the last five years, meaning salaries cover far fewer groceries and bills than before.")
-        f_ar.append(f"التحدي اليومي الأكبر للأسر هو تراكم الغلاء؛ فقد ارتفعت الأسعار بنحو +{cum5:.0f}% خلال آخر ٥ سنوات، مما جعل الراتب يغطي كمية أقل بكثير من الغذاء والفواتير.")
+        mult = round(1.0 + cum5 / 100.0, 1)
+        if cpi_next is not None and max_cpi is not None and cpi_next < max_cpi * 0.72:
+            f_en.append(
+                f"Even though annual inflation has slowed from its peak ({max_cpi:.1f}%) toward {cpi_next:.1f}%, "
+                f"everyday prices did NOT fall — groceries and bills are still roughly {mult:.1f}x higher than five years ago (+{cum5:.0f}%), and keep rising from that elevated base."
+            )
+            f_ar.append(
+                f"ورغم تباطؤ وتيرة التضخم السنوي من ذروته ({max_cpi:.1f}%) نحو {cpi_next:.1f}%، فإن الأسعار لم تنخفض — "
+                f"فأسعار الغذاء والفواتير لا تزال أعلى بنحو {mult:.1f} ضعف مقارنة بخمس سنوات مضت (+{cum5:.0f}%)، وتواصل الارتفاع فوق هذا المستوى المرتفع."
+            )
+        else:
+            f_en.append(
+                f"For ordinary households, the biggest daily headache is how much prices have piled up — roughly {mult:.1f}x higher (+{cum5:.0f}%) than five years ago, meaning salaries cover far fewer groceries and bills than before."
+            )
+            f_ar.append(
+                f"التحدي اليومي الأكبر للأسر هو تراكم الغلاء؛ فقد أصبحت الأسعار أعلى بنحو {mult:.1f} ضعف (+{cum5:.0f}%) مقارنة بخمس سنوات مضت، مما جعل الراتب يغطي كمية أقل بكثير من الغذاء والفواتير."
+            )
     elif cpi_now is not None and cpi_now >= 8.0:
         f_en.append(f"Families are feeling noticeable cost-of-living pressure, with everyday prices rising around {cpi_now:.1f}% per year across food, transport, and utilities.")
         f_ar.append(f"تشعر الأسر بضغط واضح في تكاليف المعيشة مع ارتفاع الأسعار بنحو {cpi_now:.1f}% سنوياً في الغذاء والمواصلات والفواتير.")
@@ -936,6 +988,20 @@ def _build_country_timeline(
                 "title_en": f"Around {py}, political and security stability dropped sharply in {pretty}, disrupting business confidence, tourism, and household incomes.",
                 "title_ar": f"قرابة عام {py}، تراجع الاستقرار السياسي والأمني بشكل حاد في {pretty_ar}، مما أثّر على ثقة الأعمال والسياحة ودخل الأسر.",
                 "source": "World Bank Stability Index",
+            }
+
+    # 1c. Objective UCDP Peak Armed-Conflict Year detection (only adds years with >= 250 documented battle deaths)
+    bd_peaks = [(series[y].get("battle_deaths") or 0.0, y) for y in range(2000, 2025)]
+    if bd_peaks:
+        max_bd, max_bd_y = max(bd_peaks)
+        if max_bd >= 250.0 and not any(abs(max_bd_y - ey) <= 1 for ey in events):
+            events[max_bd_y] = {
+                "year": max_bd_y,
+                "score": yearly_scores.get(max_bd_y, 0.0),
+                "tag": "Security Escalation",
+                "title_en": f"In {max_bd_y}, armed conflict intensified sharply in {pretty}, disrupting local livelihoods, trade routes, and everyday security.",
+                "title_ar": f"في عام {max_bd_y}، تصاعدت المواجهات المسلحة بشدة في {pretty_ar}، مما أثّر على سبل العيش وحركة التجارة والأمن اليومي.",
+                "source": "UCDP Conflict Record",
             }
 
     # 2. IMF Systemic Crisis onset years (first year of each distinct cluster)

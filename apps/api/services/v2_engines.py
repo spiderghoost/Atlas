@@ -128,6 +128,8 @@ WALLET_DICTIONARY: List[Dict[str, str]] = [
 ]
 
 _GLOBE_CACHE: Optional[Dict[str, Any]] = None
+_GLOBE_CACHE_TS: float = 0.0
+_GLOBE_CACHE_TTL_SEC: float = 900.0  # Auto-refresh every 15m so 3-hour Azure timer updates all Gunicorn workers smoothly
 
 
 def risk_pct_to_color(pct: float) -> Tuple[str, str]:
@@ -246,8 +248,9 @@ def get_country_live_bar(country_iso3: str = "EGY", city: Optional[str] = None) 
 
 
 def invalidate_globe_cache() -> None:
-    global _GLOBE_CACHE
+    global _GLOBE_CACHE, _GLOBE_CACHE_TS
     _GLOBE_CACHE = None
+    _GLOBE_CACHE_TS = 0.0
 
 
 PAIN_CATEGORY_LABELS = {
@@ -340,6 +343,21 @@ def _load_hpc_dossiers() -> Dict[str, Any]:
         except Exception:
             return {}
     return {}
+
+
+def _load_mlops_status() -> Dict[str, Any]:
+    p = BASE_DIR / "results" / "early_warning" / "mlops_status.json"
+    if p.exists():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {
+        "realtime_schedule": "Every 3 hours (live news rotation across all 222 countries + market prices + NLP shock decay)",
+        "daily_ml_schedule": "Daily 03:00 UTC (Stage-B geopolitical/news ML recalibration + chronic/human index refresh)",
+        "last_realtime_sync_utc": None,
+        "last_daily_ml_utc": None,
+    }
 
 
 def get_country_citizen_stories(country_iso3: str, limit: int = 25) -> Dict[str, Any]:
@@ -461,8 +479,9 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
       • Layer B: 2000–2026 Chronic Structural Hardship (IMF WEO + WDI + Laeven–Valencia + Conflict Spells)
       • Layer C: Voices From Inside (Citizen Ground-Truth Reports & Regional Household Surveys)
     """
-    global _GLOBE_CACHE
-    if _GLOBE_CACHE is not None and not force_refresh:
+    global _GLOBE_CACHE, _GLOBE_CACHE_TS
+    now_ts = datetime.now(timezone.utc).timestamp()
+    if _GLOBE_CACHE is not None and not force_refresh and (now_ts - _GLOBE_CACHE_TS) < _GLOBE_CACHE_TTL_SEC:
         return _GLOBE_CACHE
 
     ew_dir = BASE_DIR / "results" / "early_warning"
@@ -478,7 +497,7 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
     gdp_raw = json.loads(gdp_file.read_text(encoding="utf-8")) if gdp_file.exists() else []
     cpi_raw = json.loads(cpi_file.read_text(encoding="utf-8")) if cpi_file.exists() else []
 
-    chronic_bundle = load_chronic_dossiers()
+    chronic_bundle = load_chronic_dossiers(force_reload=True)
     chronic_map = chronic_bundle.get("countries", {})
     chronic_meta = chronic_bundle.get("metadata", {})
     hpc_map = _load_hpc_dossiers()
@@ -561,14 +580,20 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         live_news_shock_pct = float(news_eval["live_news_shock_pct"])
         matched_news = news_eval["prioritized_headlines"]
 
-        # Composite Pressure Formula:
-        #   1) Base structural & human floor = max(macro+geo onset, chronic+human+stability hardship)
-        #   2) Dynamic live breaking-news shock (missiles, strikes, Hormuz/Red Sea, rate hikes, protests, layoffs)
-        #   3) Dual-pressure interaction when a country faces BOTH domestic/human strain AND active external/geo risk
-        base_pressure = max(onset_eff_pct, chronic_pct)
-        news_add = round(live_news_shock_pct * (1.0 - 0.55 * (base_pressure / 100.0)), 1)
-        dual_pressure = round(min(10.0, 0.20 * min(onset_eff_pct, chronic_pct)), 1)
-        eff_pct = round(min(98.0, base_pressure + news_add + dual_pressure + citizen_boost), 1)
+        # Probabilistic Noisy-OR Hazard Fusion (eliminates flat 98% ceiling ties!):
+        # Combines independent structural/onset risk, chronic/human/stability hardship,
+        # time-decayed active breaking-news shock, and verified citizen ground reports cleanly.
+        p_onset = min(0.88, max(0.0, onset_eff_pct / 100.0))
+        p_chronic = min(0.92, max(0.0, chronic_pct / 100.0))
+        p_primary = max(p_onset, p_chronic)
+        p_secondary = min(p_onset, p_chronic)
+        # Active breaking-news shock (already decayed by 4.5-day half-life & de-escalation polarity!)
+        p_news = min(0.24, max(0.0, (live_news_shock_pct * 1.15) / 100.0))
+        p_cit = min(0.08, max(0.0, citizen_boost / 100.0))
+
+        # Noisy-OR probability fusion -> naturally differentiates extreme crises (80–95%) without ceiling collapse
+        survival = (1.0 - p_primary) * (1.0 - 0.35 * p_secondary) * (1.0 - p_news) * (1.0 - p_cit)
+        eff_pct = round(min(96.5, (1.0 - survival) * 100.0), 1)
         color, threat_band = risk_pct_to_color(eff_pct)
         tier_counts[threat_band] = tier_counts.get(threat_band, 0) + 1
 
@@ -645,6 +670,8 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "current_cpi_pct": unified["current_cpi_pct"],
             "predicted_cpi_pct": unified["predicted_cpi_pct"],
             "predicted_cpi_range": unified["predicted_cpi_range"],
+            "cum_5y_inflation_pct": (c_dos.get("imf_latest") or {}).get("cum_5y_inflation_pct", 0.0),
+            "price_5y_multiplier": (c_dos.get("imf_latest") or {}).get("price_5y_multiplier", 1.0),
             "unemployment_pct": unified["unemployment_pct"],
             "public_debt_pct": unified["public_debt_pct"],
             "youth_unemployment_pct": human_ind.get("youth_unemployment_pct"),
@@ -655,6 +682,8 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "live_news_shock_pct": live_news_shock_pct,
             "live_news_channels_en": news_eval["channels_en"],
             "live_news_channels_ar": news_eval["channels_ar"],
+            "live_news_cooling_note_en": news_eval.get("cooling_note_en", ""),
+            "live_news_cooling_note_ar": news_eval.get("cooling_note_ar", ""),
             "inside_story_en": hpc_dos.get("inside_story_en", ""),
             "inside_story_ar": hpc_dos.get("inside_story_ar", ""),
             "citizen_reports_count": citizen_cnt,
@@ -690,9 +719,11 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         "total_countries": len(records),
         "tier_counts": tier_counts,
         "chronic_validation": chronic_meta,
+        "mlops_status": _load_mlops_status(),
         "hotspots": [r for r in records if r["effective_realtime_risk_pct"] >= 60.0 and (r["lat"] != 0.0 or r["lng"] != 0.0)][:25],
         "countries": records,
     }
+    _GLOBE_CACHE_TS = now_ts
     return _GLOBE_CACHE
 
 

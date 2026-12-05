@@ -18,6 +18,7 @@ OUT_PATH = Path(r"D:\graduation\Atlas\data\wb_human_stability_indicators.json")
 
 INDICATORS = {
     "political_stability": ("GOV_WGI_PV.EST", "2000:2024", "&source=3"),
+    "battle_deaths": ("VC.BTL.DETH", "2000:2024", ""),
     "youth_unemployment_pct": ("SL.UEM.1524.ZS", "2000:2025", ""),
     "vulnerable_employment_pct": ("SL.EMP.VULN.ZS", "2010:2025", ""),
     "poverty_685_pct": ("SI.POV.UMIC", "2010:2025", ""),
@@ -34,11 +35,19 @@ def fetch_indicator(code: str, date_range: str, extra_q: str = ""):
     while True:
         url = (
             f"https://api.worldbank.org/v2/country/all/indicator/{code}"
-            f"?format=json&per_page=20000&date={date_range}&page={page}{extra_q}"
+            f"?format=json&per_page=10000&date={date_range}&page={page}{extra_q}"
         )
-        r = requests.get(url, timeout=30)
-        r.raise_for_status()
-        payload = r.json()
+        payload = None
+        for attempt in range(3):
+            try:
+                r = requests.get(url, timeout=45)
+                r.raise_for_status()
+                payload = r.json()
+                break
+            except Exception as exc:
+                if attempt == 2:
+                    print(f"  [warn] {code} page {page} failed after 3 attempts: {exc}")
+                    return latest, series
         if not isinstance(payload, list) or len(payload) < 2 or not payload[1]:
             break
         meta, rows = payload[0], payload[1]
@@ -70,8 +79,8 @@ def main():
         print(f"Fetching {code} ({key})...")
         lat, ser = fetch_indicator(code, dr, extra_q)
         out_latest[key] = lat
-        # Keep full annual series for political_stability and youth_unemployment_pct (used in 2000-2026 slider!)
-        if key in ("political_stability", "youth_unemployment_pct"):
+        # Keep full annual series for political_stability, battle_deaths, and youth_unemployment_pct (used in 2000-2026 slider!)
+        if key in ("political_stability", "battle_deaths", "youth_unemployment_pct"):
             out_series[key] = ser
         print(f"  -> {len(lat)} economies loaded")
 
