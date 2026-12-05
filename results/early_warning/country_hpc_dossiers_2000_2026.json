@@ -10,8 +10,8 @@
       "generated_at": "2026-12-05T08:00:00.049601+00:00",
       "inside_story_en": "Ordinary residents in Iran face severe economic hardship, with chronic inflation and currency depreciation eroding their purchasing power by over 600% cumulatively over the past two decades. The situation has worsened significantly since 2000, marked by renewed sanctions and a sharp economic contraction in 2012 and 2018.",
       "inside_story_ar": "يواجه المواطن العادي في إيران صعوبات اقتصادية حادة، حيث انخفض قدرته الشرائية بنسبة أكثر من 600٪ بشكل متراكم على مدى عقود منذ عام ٢٠٠٠ بسبب التضخم المستمر والانهيار النقدي. وتفاقم الوضع بشكل كبير منذ عام ٢٠٠٠، مع بدء العقوبات الجديدة والانكماش الاقتصادي الحاد في عامي ٢٠١٢ و٢٠١٨.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the projected 78.6% consumer price index (CPI), indicating continued high inflation and its impact on living standards.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو مؤشر أسعار المستهلك (CPI) المتوقع بـ ٧٨.٦٪، مما يشير إلى استمرار التضخم المرتفع وتأثيره على مستويات المعيشة.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the projected 78.6% inflation rate, indicating continued high inflation and its impact on living standards.",
+      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم المتوقع بـ ٧٨.٦٪، مما يشير إلى استمرار التضخم المرتفع وتأثيره على مستويات المعيشة.",
       "gdelt_local_signals": []
     },
     "SDN": {
@@ -22,7 +22,7 @@
       "inside_story_en": "Ordinary residents in Sudan face chronic hardship, with severe purchasing-power erosion and high unemployment, conditions that have worsened since the currency collapse in 2018 and the civil war in 2023. The economy has shown signs of recovery, with projected GDP growth of 7.0% in 2026, but challenges remain due to high inflation and heavy public debt.",
       "inside_story_ar": "يواجه المواطن العادي في السودان صعوبات مستمرة، مع انكماش قوة شرائه الشديد وارتفاع معدلات البطالة، والتي تفاقمت منذ انهيار العملة في عام ٢٠١٨ والحرب الأهلية في عام ٢٠٢٣. بدأت الاقتصاد في العودة إلى النمو، حيث من المتوقع أن يحقق نموًا اقتصاديًا بنسبة ٧٪ في عام ٢٠٢٦، لكن التحديات لا تزال قائمة بسبب التضخم المرتفع والديون العامة الكبيرة.",
       "key_watch_en": "In 2026, the key will be whether the projected GDP growth can translate into meaningful improvements in living standards and reduce the high levels of unemployment and inflation.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيكون المهم هو能否预计的GDP增长能够转化为提高生活水平的实际改善，并降低高失业率和通货膨胀水平。",
+      "key_watch_ar": "في عام 2026، سيبقى السؤال الأهم هو ما إذا كان النمو الاقتصادي المتوقع سيترجم إلى تحسن حقيقي في مستوى معيشة الأسر وتراجع في معدلات البطالة والتضخم المرتفعة.",
       "gdelt_local_signals": []
     },
     "SSD": {
@@ -32,8 +32,8 @@
       "generated_at": "2026-12-05T08:00:46.865126+00:00",
       "inside_story_en": "Ordinary residents of South Sudan face chronic hardship with a score of 98.0% and a 12-month new crisis onset risk of 85.9%. Since 2000, the country has experienced severe purchasing-power erosion, with a 5-year cumulative price increase of +581%, and a significant decline in USD income per person, which is now 73% below its post-2000 peak, largely due to ongoing conflict, oil shutdowns, and food insecurity.",
       "inside_story_ar": "يواجه المواطنون العاديون في جنوب السودان صعوبة مستمرة مع نسبة 98.0% وخطر بدء أزمة جديدة لمدة 12 شهرًا بنسبة 85.9%. منذ عام 2000، شهدت البلاد انخفاضًا حادًا في قوة الشراء، مع زيادة مركبة ثمن السلع بنسبة +581% على مدى خمس سنوات، وانخفاض قيمة الدخل الأمريكي للفرد بنسبة 73% عن ذروتها بعد عام 2000، وذلك بسبب النزاع المستمر، إغلاق النفط، وانعدام الأمن الغذائي.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the consumer price index (CPI), which is projected to be 27.6%, indicating continued high inflation despite some economic recovery.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة مؤشر أسعار المستهلك (CPI)، والذي من المقرر أن يكون 27.6%，这似乎是一个数值错误，应该是27.6%，表示尽管经济有所复苏，但通货膨胀仍然很高。",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to be 27.6%, indicating continued high inflation despite some economic recovery.",
+      "key_watch_ar": "في عام 2026، يبقى معدل التضخم المتوقع عند 27.6% هو المؤشر الأبرز للمتابعة، إذ يعكس استمرار ارتفاع تكاليف المعيشة رغم بوادر التعافي الاقتصادي.",
       "gdelt_local_signals": []
     },
     "VEN": {
@@ -42,9 +42,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:01:09.389511+00:00",
       "inside_story_en": "Ordinary residents in Venezuela currently face extreme hardship, with chronic shortages of basic goods and severe purchasing power erosion. Since 2000, the country has experienced a protracted oil collapse, hyperinflation, and significant emigration, leading to a 69.1% drawdown in per capita GDP by 2026.",
-      "inside_story_ar": "يواجه المواطن العادي في فينزويلا حالات شديدة من الفقر اليومي، مع نقص حاد في السلع الأساسية وانهيار شديد في قوة الشراء. منذ عام ٢٠٠٠، شهدت البلاد انهياراً طويلاً للنفط، وتضخماً اقتصادياً واسع النطاق، وإغلاقاً كبيراً للمهاجرين، مما أدى إلى انخفاض بنسبة ٦٩.١٪ في الناتج المحلي الإجمالي على رأس كل فرد بحلول عام ٢٠٢٦.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to reach 467.9% according to the IMF WEO baseline.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يصل إلى ٤٦٧.٩٪ وفقاً لتقديرات IMF WEO.",
+      "inside_story_ar": "يواجه المواطن العادي في فينزويلا حالات شديدة من الفقر اليومي، مع نقص حاد في السلع الأساسية وانهيار شديد في قوة الشراء. منذ عام ٢٠٠٠، شهدت البلاد انهياراً طويلاً للنفط، وتضخماً اقتصادياً واسع النطاق، وموجة هجرة واسعة، مما أدى إلى انخفاض بنسبة ٦٩.١٪ في نصيب الفرد من الناتج المحلي بحلول عام ٢٠٢٦.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to reach 467.9%.",
+      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يصل إلى ٤٦٧.٩٪ وفقاً للتوقعات الحالية.",
       "gdelt_local_signals": []
     },
     "LBN": {
@@ -86,9 +86,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:02:40.674719+00:00",
       "inside_story_en": "Ordinary residents of Yemen face severe hardships, with chronic food shortages and hyperinflation, eroding their purchasing power by 156% over five years. Since 2000, the country has experienced a sharp decline in living standards, exacerbated by armed conflict, port blockades, and a humanitarian crisis.",
-      "inside_story_ar": "يواجه المواطنون العاديون في اليمن تحديات حادة، مع نقص حاد في الغذاء وارتفاع مضخم للنفقات، مما أدى إلى انخفاض شديد في قوة الشراء بنسبة 156٪ على مدى خمس سنوات. منذ عام 2000، شهدت البلاد انحداراً حاداً في مستوى المعيشة، مما تسبب فيه النزاع المسلح والقفلة على الموانئ والكوارث الإنسانية.",
-      "key_watch_en": "In 2026, the economy is projected to continue its downward trend with a 1.5% GDP contraction and a 5.0% consumer price index, indicating ongoing challenges in stabilizing the economy.",
-      "key_watch_ar": "في عام 2026، من المتوقع أن يستمر الاقتصاد في التدهور مع انكماش بنسبة 1.5٪ في الناتج المحلي الإجمالي ومؤشر أسعار المستهلك بنسبة 5.0٪، مما يشير إلى تحديات مستمرة في استقرار الاقتصاد.",
+      "inside_story_ar": "يواجه المواطنون العاديون في اليمن تحديات حادة، مع نقص حاد في الغذاء وارتفاع مضخم للنفقات، مما أدى إلى انخفاض شديد في قوة الشراء بنسبة 156٪ على مدى خمس سنوات. منذ عام 2000، شهدت البلاد انحداراً حاداً في مستوى المعيشة، مما تسبب فيه النزاع المسلح والحصار على الموانئ والكوارث الإنسانية.",
+      "key_watch_en": "In 2026, the economy is projected to continue its downward trend with a 1.5% GDP contraction and a 5.0% inflation rate, indicating ongoing challenges in stabilizing the economy.",
+      "key_watch_ar": "في عام 2026، من المتوقع أن يستمر الاقتصاد في التدهور مع انكماش بنسبة 1.5٪ في الناتج المحلي الإجمالي ومعدل التضخم بنسبة 5.0٪، مما يشير إلى تحديات مستمرة في استقرار الاقتصاد.",
       "gdelt_local_signals": []
     },
     "TUR": {
@@ -96,10 +96,10 @@
       "name": "Turkiye",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:03:00.766930+00:00",
-      "inside_story_en": "Turkish households currently face severe purchasing-power erosion due to chronic high inflation, which has been exacerbated by the depreciation of the Turkish lira since 2000. This situation has worsened over time, leading to a Chronic Hardship Score of 62.4% by 2026.",
+      "inside_story_en": "Turkish households currently face severe purchasing-power erosion due to chronic high inflation, which has been exacerbated by the depreciation of the Turkish lira since 2000. This situation has worsened over time, leading to a chronic living-cost pressure score of 62.4% by 2026.",
       "inside_story_ar": "تواجه الأسر التركية حالياً انكماشاً شديداً في قوة الشراء بسبب التضخم العالي المستمر، والذي تفاقم بسبب تدهور الليرة التركية منذ عام ٢٠٠٠. وصل هذا الوضع إلى حدود صعوبة مستمرة بلغت نسبة 62.4% بحلول عام ٢٠٢٦.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the consumer price index, which is projected to remain high at 31.2%.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو مؤشر أسعار المستهلك، والذي من المتوقع أن يظل مرتفعاً بنسبة 31.2%. ",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to remain high at 31.2%.",
+      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يظل مرتفعاً بنسبة 31.2%.",
       "gdelt_local_signals": []
     },
     "HTI": {
@@ -140,10 +140,10 @@
       "name": "Myanmar",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:04:35.066973+00:00",
-      "inside_story_en": "5-year cumulative prices up +206% (severe purchasing-power erosion) Post-2021 military conflict, kyat collapse & trade disruption",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +206% خلال ٥ سنوات (تآكل القوة الشرائية) صراع داخلي بعد ٢٠٢١ وانهيار للعملة وتعطل التجارة",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Over the past 6 years (since 2021), Myanmar has been living through deep, ongoing economic strain rather than a brief downturn. A major turning point began around 2021, driven by Post-2021 military conflict, kyat collapse and trade disruption. Heading into 2026, economic growth is expected around +2.0% while prices are projected to rise near 20.0%.",
+      "inside_story_ar": "على مدار السنوات الـ6 الماضية (منذ 2021)، تمر ميانمار بضغط اقتصادي عميق ومستمر وليس مجرد تراجع عابر. وكانت أبرز نقطة تحول قرابة عام 2021، حيث شهدت البلاد صراع داخلي بعد ٢٠٢١ وانهيار للعملة وتعطل التجارة. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +2.0%، مع توقع ارتفاع الأسعار بنحو 20.0%.",
+      "key_watch_en": "In 2026, the main signal to watch is whether inflation (projected around 20.0%) begins to cool enough to give families breathing room.",
+      "key_watch_ar": "في عام 2026، يبقى المؤشر الأبرز للمتابعة هو ما إذا كان التضخم المتوقع حول 20.0% سيبدأ في التراجع ليمنح الأسر متنفساً معيشياً.",
       "gdelt_local_signals": []
     },
     "SYR": {
@@ -152,9 +152,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:04:57.527869+00:00",
       "inside_story_en": "Ordinary residents of the Syrian Arab Republic continue to endure chronic hardship, with a score of 50.0%, reflecting ongoing civil war, infrastructure destruction, and currency collapse that began in 2011. The economy has faced significant contractions and high inflation, with a peak of 47.7% in 2016, making daily life extremely challenging.",
-      "inside_story_ar": "يواجه المواطن العادي في الجمهورية العربية السورية صعوبات مستمرة، مع درجة تصل إلى 50.0%，这数字应为50.0%，反映了自2011年以来持续的内战、基础设施破坏和货币崩溃。经济经历了显著收缩和高通胀，2016年的峰值达到47.7%，使日常生活变得极其艰难。",
+      "inside_story_ar": "يواجه المواطن العادي في سوريا ضغوطاً معيشية مستمرة وحادة تعكس آثار الحرب الممتدة منذ عام 2011 وتدمير البنية التحتية وانهيار العملة. فقد شهد الاقتصاد انكماشاً كبيراً وموجات تضخم مرتفعة بلغت ذروتها 47.7% في عام 2016، مما جعل الحياة اليومية بالغة الصعوبة.",
       "key_watch_en": "In 2026, the focus will be on the 12-month new crisis onset risk, which stands at 66.3%, indicating potential for further instability and humanitarian challenges.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيتم التركيز على خطر بداية أزمة جديدة لمدة ١٢ شهر، الذي يبلغ ٦٦.٣%，这数字应为66.3%，表明可能存在进一步的不稳定性和人道主义挑战。",
+      "key_watch_ar": "في عام 2026، ينصب التركيز على مخاطر تجدد الأزمات خلال الاثني عشر شهراً المقبلة، والتي لا تزال مرتفعة عند 66.3% وتنذر باستمرار التحديات الإنسانية والاقتصادية.",
       "gdelt_local_signals": []
     },
     "RUS": {
@@ -165,7 +165,7 @@
       "inside_story_en": "Ordinary residents in the Russian Federation today face a persistent cost pressure, with chronic hardship affecting nearly 40% of the population by 2026. This situation has evolved from a peak inflation rate of 21.5% in 2001 to ongoing challenges including severe purchasing-power erosion and heightened risks of new crises.",
       "inside_story_ar": "يواجه المواطن العادي في روسيا الاتحادية اليوم ضغطاً مستمراً على التكاليف، حيث يؤثر الفقر المزمن على حوالي 39% من السكان بحلول عام 2026. هذا الوضع تطور من معدل التضخم القصري البالغ 21.5% في عام 2001 إلى تحديات مستمرة تشمل انكماش قوة الشراء ومخاطر حدوث أزمات جديدة.",
       "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 6.1%, indicating ongoing cost pressures on households.",
-      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون 6.1%，表明了家庭面临的持续成本压力。",
+      "key_watch_ar": "في عام 2026، يظل معدل التضخم المتوقع عند 6.1% هو المؤشر الرئيسي للمتابعة، لأنه يعكس استمرار ضغوط تكاليف المعيشة على الأسر.",
       "gdelt_local_signals": []
     },
     "ISR": {
@@ -187,7 +187,7 @@
       "inside_story_en": "Ordinary residents in Afghanistan continue to face significant economic hardship, with incomes remaining 32% below their pre-2000 levels. This situation has worsened due to decades of conflict, the 2021 banking freeze, and the collapse of international aid.",
       "inside_story_ar": "يواجه المواطنون العادون في أفغانستان تحديات اقتصادية كبيرة، حيث بقيت الدخل الشخصي أقل بنسبة 32% من مستواها قبل عام ٢٠٠٠. وتفاقم هذا الوضع بسبب العقود الطويلة من النزاعات والجمود المصرفي في عام ٢٠٢١ وانهيار المساعدات الدولية.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to be 3.6% according to the IMF's WEO baseline forecast.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون 3.6% وفقًا للتنبؤ الأساسي لتقديرات IMF للنمو الاقتصادي العالمي.",
+      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم المتوقع عند 3.6% وتأثيره على تكاليف الغذاء والمعيشة للأسر.",
       "gdelt_local_signals": []
     },
     "LAO": {
@@ -197,8 +197,8 @@
       "generated_at": "2026-12-05T08:06:21.355732+00:00",
       "inside_story_en": "Ordinary residents in Lao PDR today face significant economic hardship, with chronic conditions such as severe purchasing-power erosion and high inflation persisting since 2000. The situation has worsened with a 25%+ inflation rate and a heavy public debt burden, leading to ongoing strain and a 17% drop in USD income per person from its post-2000 peak.",
       "inside_story_ar": "يواجه المواطن العادي في لaos حالياً ظروفاً اقتصادية صعبة للغاية، حيث استمرت ظروف مثل التضخم الشديد وتآكل قوة الشراء منذ عام ٢٠٠٠. وتفاقم الوضع مع معدلات تضخم بلغت 25%+ ومديونية عامة ثقيلة، مما أدى إلى حالة من الضغط المستمر وانخفاض بنسبة 17% في الدخل الشخصي بالدولار الأمريكي عن ذروته بعد عام ٢٠٠٠.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to remain at 9.2% according to the IMF WEO baseline forecast.",
-      "key_watch_ar": "في ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يبقى عند 9.2% وفقاً للتقديرات الأساسية لتقديرات IMF WEO.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to remain at 9.2% forecast.",
+      "key_watch_ar": "في ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يبقى عند 9.2% وفقاً للتقديرات الأساسية لتقديرات التوقعات الحالية.",
       "gdelt_local_signals": []
     },
     "PRK": {
@@ -206,10 +206,10 @@
       "name": "PRK",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:06:42.299306+00:00",
-      "inside_story_en": "International sanctions, closed economy & chronic food vulnerability",
-      "inside_story_ar": "عقوبات دولية وعزلة اقتصادية وهشاشة غذائية مزمنة",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Since 2000, everyday life in PRK has carried noticeable economic pressure that built up over several years. A major turning point began around 2000, driven by international sanctions, closed economy and chronic food vulnerability.",
+      "inside_story_ar": "منذ عام 2000، تواجه الحياة اليومية في كوريا الشمالية ضغوطاً اقتصادية ومعيشية تراكمت عبر عدة سنوات. وكانت أبرز نقطة تحول قرابة عام 2000، حيث شهدت البلاد عقوبات دولية وعزلة اقتصادية وهشاشة غذائية مزمنة.",
+      "key_watch_en": "In 2026, watch living costs, import prices, and regional trade conditions that directly shape household budgets.",
+      "key_watch_ar": "في عام 2026، ينبغي متابعة تكاليف المعيشة وأسعار الواردات وحركة التجارة الإقليمية التي تؤثر مباشرة على ميزانيات الأسر.",
       "gdelt_local_signals": []
     },
     "SOM": {
@@ -219,7 +219,7 @@
       "generated_at": "2026-12-05T08:07:06.253406+00:00",
       "inside_story_en": "Ordinary residents of Somalia continue to face chronic hardship, with a significant portion experiencing ongoing strain due to protracted insecurity, drought, and climate-driven food shocks. The situation has not improved significantly since 2000, with the latest data indicating a 51.3% chronic hardship score as of 2026.",
       "inside_story_ar": "يواجه المواطنون العادون في الصومال صعوبات مستمرة، حيث يعاني معظمهم من الضغوط المستمرة بسبب عدم الاستقرار المprolonged، الجفاف، وانعدام الأمن الغذائي الناجم عن التغير المناخي. لم يتحسن الوضع بشكل كبير منذ عام ٢٠٠٠، مع وجود بيانات تشير إلى أن نسبة الصعوبات المزمنة بلغت ٥١.٣٪ في عام ٢٠٢٦.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to reach 6.3% according to the IMF WEO baseline forecast.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to reach 6.3% forecast.",
       "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يصل إلى ٦.٣٪ وفقًا للتقديرات الأساسية لبرنامج التوقعات الاقتصادية العالمية لصندوق النقد الدولي.",
       "gdelt_local_signals": []
     },
@@ -239,10 +239,10 @@
       "name": "Congo, Dem. Rep.",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:07:53.912380+00:00",
-      "inside_story_en": "5-year cumulative prices up +73% (severe purchasing-power erosion) Eastern conflict, displacement & acute livelihood fragility",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +73% خلال ٥ سنوات (تآكل القوة الشرائية) صراع في الشرق ونزوح وهشاشة معيشية حادة",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Since 2000, everyday life in Congo has carried noticeable economic pressure that built up over several years. A major turning point began around 2000, driven by eastern conflict, displacement and acute livelihood fragility. Heading into 2026, economic growth is expected around +5.2% while prices are projected to rise near 4.3%.",
+      "inside_story_ar": "منذ عام 2000، تواجه الحياة اليومية في الكونغو الديمقراطية ضغوطاً اقتصادية ومعيشية تراكمت عبر عدة سنوات. وكانت أبرز نقطة تحول قرابة عام 2000، حيث شهدت البلاد صراع في الشرق ونزوح وهشاشة معيشية حادة. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +5.2%، مع توقع ارتفاع الأسعار بنحو 4.3%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 5.2% and inflation around 4.3%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 5.2% ومعدل التضخم قرب 4.3% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": []
     },
     "DJI": {
@@ -253,7 +253,7 @@
       "inside_story_en": "Ordinary residents of Djibouti continue to face economic challenges, with a chronic hardship rate of 6.4% by 2026, reflecting ongoing struggles despite some positive economic indicators like GDP growth. Since 2000, the country has seen significant economic development but also persistent issues such as high unemployment and reliance on foreign aid.",
       "inside_story_ar": "يواجه السكان العاديين في جيبوتي تحديات اقتصادية مستمرة، مع نسبة صعبة المعيشة بلغت 6.4% بحلول عام 2026، مما يعكس التحديات المستمرة على الرغم من بعض المؤشرات الاقتصادية الإيجابية مثل نمو الناتج المحلي الإجمالي. منذ عام 2000، شهد البلد تطويرًا اقتصاديًا كبيرًا لكنه أيضًا يعاني من مشاكل مستمرة مثل البطالة المرتفعة واعتماده الكبير على المساعدات الخارجية.",
       "key_watch_en": "In 2026, key indicators to watch include inflation at 2.3%, GDP growth of 5.6%, and public debt at 28.7% of GDP, which will be crucial for assessing the sustainability of the economic recovery.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة المؤشرات الرئيسية مثل التضخم الذي يصل إلى 2.3%，GDP النمو بنسبة 5.6%，ومديونية القطاع العام التي تبلغ 28.7% من الناتج المحلي الإجمالي، والتي ستكون حاسمة لassesessing استدامة التعافي الاقتصادي.",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الرئيسية للمتابعة تضخماً عند 2.3% ونمواً اقتصادياً بنسبة 5.6% وديناً عاماً عند 28.7% من الناتج المحلي، وهي عوامل حاسمة لقياس استدامة التعافي الاقتصادي.",
       "gdelt_local_signals": []
     },
     "ZMB": {
@@ -304,7 +304,7 @@
       "inside_story_en": "Ordinary residents of Eritrea continue to face chronic hardship, with 44.4% experiencing ongoing strain. This situation has evolved from the closed command economy and regional tensions that have characterized the country since 2000, with notable peaks in inflation and economic contraction in 2009 and 2015 respectively.",
       "inside_story_ar": "يواجه المواطنون في إريتريا استمرارًا للشدة الاقتصادية المستمرة، حيث يبلغ نسبة الذين يعانون من ذلك 44.4%. وقد تطور الوضع منذ العام 2000 مع وجود اقتصاد قائم على الأوامر المغلقة وتوترات إقليمية، مع ذروة في التضخم والانكماش الاقتصادي في عامي 2009 و2015 على التوالي.",
       "key_watch_en": "In 2026, the key indicator to watch will be the onset risk of a new crisis, which stands at 49.5%, indicating potential economic instability.",
-      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته هو خطر بدء أزمة جديدة، والذي يبلغ 49.5%，表明存在新的危机爆发的风险，这可能预示着经济不稳定。",
+      "key_watch_ar": "في عام 2026، يبقى خطر اندلاع أزمة اقتصادية جديدة بنسبة 49.5% هو المؤشر الرئيسي للمتابعة، مما يعكس هشاشة الاستقرار الاقتصادي.",
       "gdelt_local_signals": []
     },
     "MWI": {
@@ -314,8 +314,8 @@
       "generated_at": "2026-12-05T08:09:29.891397+00:00",
       "inside_story_en": "Ordinary residents in Malawi today face severe purchasing-power erosion due to a 222% increase in prices over five years, coupled with heavy public debt overhang that limits subsidies and public services. This situation has worsened since 2000, marked by a sharp economic contraction in 2001 and a turning point in 2022 due to Kwacha devaluations, high inflation, and cyclone-induced crop losses.",
       "inside_story_ar": "يواجه المواطن العادي في مالاوي اليوم ضغوطاً شديدة على قوة الشراء بسبب زيادة بنسبة 222% في الأسعار خلال خمس سنوات، بالإضافة إلى أعباء الدين العام الثقيلة التي تحد من التحويلات والخدمات العامة. وتعكس هذه الحالة تدهوراً منذ عام 2000، مصحوباً بانكماش اقتصادي حاد في عام 2001 وتغير نقطة تحول في عام 2022 بسبب تقييدات العملة المحلية، والضخامة التضخمية، وخسائر المحاصيل الناجمة عن الفيضانات.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the consumer price index (CPI), which is projected to be 21.9%, indicating continued high inflation despite economic growth of 2.6%.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة مؤشر أسعار المستهلك (CPI)، والذي من المتوقع أن يكون 21.9%，表明尽管经济增长率为2.6%，但通货膨胀仍然很高。",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to be 21.9%, indicating continued high inflation despite economic growth of 2.6%.",
+      "key_watch_ar": "في عام 2026، يعد معدل التضخم المتوقع عند 21.9% أبرز ما يجب مراقبته، إذ يشير إلى استمرار الغلاء المرتفع رغم نمو اقتصادي يبلغ 2.6%.",
       "gdelt_local_signals": []
     },
     "AGO": {
@@ -326,7 +326,7 @@
       "inside_story_en": "Ordinary Angolan residents continue to face significant economic hardship, with chronic levels of 50.2% and a 12-month new crisis onset risk of 61.6%. This situation has worsened since 2000, marked by severe purchasing power erosion and a decline in USD income per person to 41% below its post-2000 peak.",
       "inside_story_ar": "يواجه المواطن العادي في أنغولا مستويات كبيرة من الصعوبات الاقتصادية المستمرة، مع نسبة 50.2% من الفقر المزمن وخطر بداية أزمة جديدة لمدة 12 شهرًا بنسبة 61.6%. وقد تدهور الوضع منذ عام 2000، مصحوبًا بانهيار قوة الشراء وانخفاض الدخل الأمريكي بالدولار بنسبة 41% عن الذروة بعد عام 2000.",
       "key_watch_en": "In 2026, the key to watch will be the inflation rate, which is projected to be 10.6%, and the GDP growth, forecasted at 4.4%, indicating a mixed economic outlook.",
-      "key_watch_ar": "في عام 2026، سيكون ما يجب مراقبته هو معدل التضخم، الذي من المتوقع أن يكون 10.6%，以及 GDP 增长，预计为 4.4%，这表明经济前景具有混合性质。",
+      "key_watch_ar": "في عام 2026، يتصدر معدل التضخم المتوقع عند 10.6% إلى جانب نمو اقتصادي بنسبة 4.4% قائمة المؤشرات الأهم، مما يعكس صورة اقتصادية متباينة للأسر.",
       "gdelt_local_signals": [
         {
           "title": "Angola Makes Third Rate Cut as Inflation Continues Decline",
@@ -364,7 +364,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:10:17.045215+00:00",
       "inside_story_en": "Ordinary residents in Egypt face chronic hardship with a score of 57.9%, reflecting severe purchasing-power erosion and ongoing economic strain since 2022. This situation has worsened over the past two decades, with key pain points including high inflation, reduced foreign exchange availability, and heavy public debt.",
-      "inside_story_ar": "يواجه المواطن العادي في مصر صعوبات مستمرة مع درجة تصل إلى 57.9%%، مما يعكس انكماش قوة الشراء الشديد وضغط اقتصادي مستمر منذ عام ٢٠٢٢. هذا الوضع تفاقم على مدى العقود الماضية، مع نقاط الألم الرئيسية مثل التضخم المرتفع والتوفير الأجنبي المتاح بكميات أقل وأعباء الدين العام الثقيلة.",
+      "inside_story_ar": "يواجه المواطن العادي في مصر صعوبات مستمرة مع درجة تصل إلى 57.9%، مما يعكس انكماش قوة الشراء الشديد وضغط اقتصادي مستمر منذ عام ٢٠٢٢. هذا الوضع تفاقم على مدى العقود الماضية، مع نقاط الألم الرئيسية مثل التضخم المرتفع وشحّ العملة الأجنبية وأعباء الدين العام الثقيلة.",
       "key_watch_en": "In 2026, the focus will be on the effectiveness of economic reforms and their impact on reducing inflation and stabilizing the economy.",
       "key_watch_ar": "في عام ٢٠٢٦، سيتركز الاهتمام على فعالية الإصلاحات الاقتصادية وتأثيرها على خفض معدلات التضخم والاستقرار الاقتصادي.",
       "gdelt_local_signals": []
@@ -376,8 +376,8 @@
       "generated_at": "2026-12-05T08:10:39.221612+00:00",
       "inside_story_en": "Ordinary Zimbabweans continue to face severe hardships, with chronic hyperinflation and currency collapse persisting since 2000, leading to a 69.0% chronic hardship score as of 2026. The situation has worsened over the years, with a 12-month new crisis onset risk of 29.6%.",
       "inside_story_ar": "يواجه المواطنون العاديون في زيمبابوي تحديات حادة، مع استمرار التضخم المفرط والانهيار النقدي منذ عام ٢٠٠٠، مما أدى إلى نسبة صعوبة مستمرة بلغت ٦٩.٠٪ في عام ٢٠٢٦. وتفاقم الوضع على مر السنين، مع خطر بدء أزمة جديدة لمدة ١٢ شهرًا يبلغ ٢٩.٦٪.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to stabilize at 4.0% according to the IMF WEO baseline forecast.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يتباطأ إلى ٤٪ وفقًا للتقديرات الأولية لـ WEO لمكتب النقد الدولي.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to stabilize at 4.0% forecast.",
+      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يتباطأ إلى نحو 4.0% مع استقرار تدريجي للأسعار.",
       "gdelt_local_signals": []
     },
     "LBY": {
@@ -407,8 +407,8 @@
       "name": "TWN",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:11:45.949996+00:00",
-      "inside_story_en": "Since 2000, TWN has seen steady economic growth and low inflation, with no severe structural crises. By 2026, the country is expected to have a Chronic Hardship Score of 0.0%, indicating a period of relative stability and prosperity.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت TWN نمواً اقتصادياً مستمراً وضئيلاً للتضخم، دون حدوث أزمات هيكلية حادة. بحلول عام ٢٠٢٦، من المتوقع أن يكون لدى البلاد درجة صعبة استمرارية صفرية، مما يشير إلى فترة من الاستقرار والرخاء الاقتصادي.",
+      "inside_story_en": "Since 2000, TWN has seen steady economic growth and low inflation, with no severe structural crises. By 2026, the country is expected to have a chronic living-cost pressure score of 0.0%, indicating a period of relative stability and prosperity.",
+      "inside_story_ar": "منذ عام 2000، شهدت تايوان نمواً اقتصادياً مستقراً وتضخماً منخفضاً دون أزمات هيكلية حادة. ومع دخول عام 2026، يحافظ الاقتصاد على استقرار قوي ومستوى منخفض جداً من الضغوط المعيشية.",
       "key_watch_en": "In 2026, key indicators to watch include a continued low inflation rate and strong GDP growth, but also the impact of global energy and trade spillovers.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم المنخفض المستمر ونمو الناتج المحلي الإجمالي القوي، وكذلك تأثير التقلبات العالمية في الطاقة والتجارة.",
       "gdelt_local_signals": []
@@ -429,10 +429,10 @@
       "name": "Cayman Islands",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:12:37.442762+00:00",
-      "inside_story_en": "No severe structural crisis detected; monitor global energy & trade spillovers.",
-      "inside_story_ar": "لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Over the past 2 years (since 2025), Cayman Islands has been living through deep, ongoing economic strain rather than a brief downturn. Its toughest slowdown since 2000 happened in 2009, when the economy shrank by 7.2%.",
+      "inside_story_ar": "على مدار السنوات الـ2 الماضية (منذ 2025)، تمر جزر كايمان بضغط اقتصادي عميق ومستمر وليس مجرد تراجع عابر. وكان أصعب تراجع منذ عام ٢٠٠٠ في سنة 2009 حين انكمش الاقتصاد بنسبة 7.2%.",
+      "key_watch_en": "In 2026, watch living costs, import prices, and regional trade conditions that directly shape household budgets.",
+      "key_watch_ar": "في عام 2026، ينبغي متابعة تكاليف المعيشة وأسعار الواردات وحركة التجارة الإقليمية التي تؤثر مباشرة على ميزانيات الأسر.",
       "gdelt_local_signals": []
     },
     "CUB": {
@@ -462,10 +462,10 @@
       "name": "Mozambique",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:13:47.828326+00:00",
-      "inside_story_en": "Heavy public debt overhang (91% of GDP) limiting subsidies & public services",
-      "inside_story_ar": "عبء دين عام مرتفع (91% من الناتج المحلي) يقلّص الدعم والخدمات",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Mozambique has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2016, when annual inflation reached 18.4%. Heading into 2026, economic growth is expected around +1.0% while prices are projected to rise near 5.6%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت موزمبيق على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2016، حين وصل التضخم السنوي إلى 18.4%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +1.0%، مع توقع ارتفاع الأسعار بنحو 5.6%.",
+      "key_watch_en": "In 2026, watch borrowing costs and public debt (91% of GDP) alongside projected inflation of 5.6% and growth near 1.0%.",
+      "key_watch_ar": "في عام 2026، يجدر متابعة تكاليف الاقتراض ومستوى الدين العام (91% من الناتج المحلي) إلى جانب تضخم متوقع عند 5.6% ونمو يقارب 1.0%.",
       "gdelt_local_signals": []
     },
     "CAF": {
@@ -508,8 +508,8 @@
       "generated_at": "2026-12-05T08:15:20.358529+00:00",
       "inside_story_en": "Ordinary South Africans face ongoing economic strain, with high unemployment and chronic electricity shortages. Since 2000, the country has struggled with structural unemployment rates above 30%, leading to persistent hardship for many households.",
       "inside_story_ar": "يواجه المواطنون العاديون في جنوب أفريقيا اضطرابًا اقتصاديًا مستمرًا، مع معدلات بطالة عالية وانقطاع الكهرباء المستمر. منذ عام ٢٠٠٠، تعاني البلاد من بطالة ذات طبيعة هيكلية تتجاوز ٣٠٪، مما أدى إلى صعوبة مستمرة للعديد من الأسر.",
-      "key_watch_en": "In 2026, the focus should be on whether inflation remains under control given the projected 4.4% increase in the Consumer Price Index (CPI).",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب التركيز على ما إذا كان التضخم تحت السيطرة مع زيادة متوقعة في مؤشر أسعار المستهلك (CPI) بنسبة ٤.٤٪.",
+      "key_watch_en": "In 2026, the focus should be on whether inflation remains under control given the projected 4.4% increase in the inflation rate.",
+      "key_watch_ar": "في عام ٢٠٢٦، يجب التركيز على ما إذا كان التضخم تحت السيطرة مع زيادة متوقعة في معدل التضخم بنسبة ٤.٤٪.",
       "gdelt_local_signals": []
     },
     "UZB": {
@@ -553,7 +553,7 @@
       "inside_story_en": "Ordinary residents of Burkina Faso continue to face significant economic challenges, including chronic hardship affecting nearly 36.3% of the population by 2026. This situation has worsened since 2000 due to ongoing Sahel security crises and rural displacement, which have put persistent cost pressures on households.",
       "inside_story_ar": "يواجه السكان العاديين في بوركينا فاسو تحديات اقتصادية كبيرة، حيث بلغت نسبة الفقر المزمنة حوالي 36.3% من السكان بحلول عام 2026. هذا الوضع تفاقم منذ عام 2000 بسبب الأزمات الأمنية المستمرة في الصحراء الغربية وتشريد القرويين، مما أدى إلى ضغوط مستمرة على كلف الحياة بالنسبة للأسر.",
       "key_watch_en": "In 2026, inflation is expected to moderate to 2.1%, but the economy will still grow by 4.4%, and debt will rise to 51% of GDP, indicating the need to monitor fiscal sustainability and inflation trends closely.",
-      "key_watch_ar": "في عام 2026، من المتوقع أن تنخفض التضخم إلى 2.1%，但经济仍将增长4.4%，债务将上升至GDP的51%，这表明需要密切监控财政可持续性和通胀趋势。",
+      "key_watch_ar": "في عام 2026، من المتوقع أن يهدأ التضخم إلى 2.1% مع نمو اقتصادي بنسبة 4.4% وارتفاع الدين العام إلى 51% من الناتج المحلي، مما يستدعي متابعة الاستدامة المالية والأسعار عن قرب.",
       "gdelt_local_signals": []
     },
     "PAK": {
@@ -583,10 +583,10 @@
       "name": "Suriname",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:18:15.319934+00:00",
-      "inside_story_en": "5-year cumulative prices up +224% (severe purchasing-power erosion) USD income per person is 28% below its post-2000 peak Heavy public debt overhang (85% of GDP) limiting subsidies & public services",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +224% خلال ٥ سنوات (تآكل القوة الشرائية) متوسط دخل الفرد بالدولار أقل بنسبة 28% من ذروته بعد عام ٢٠٠٠ عبء دين عام مرتفع (85% من الناتج المحلي) يقلّص الدعم والخدمات",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Since 2016, everyday life in Suriname has carried noticeable economic pressure that built up over several years. The sharpest price shock since 2000 hit in 2021, when annual inflation reached 59.1%. Heading into 2026, economic growth is expected around +4.0% while prices are projected to rise near 10.5%.",
+      "inside_story_ar": "منذ عام 2016، تواجه الحياة اليومية في سورينام ضغوطاً اقتصادية ومعيشية تراكمت عبر عدة سنوات. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2021، حين وصل التضخم السنوي إلى 59.1%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +4.0%، مع توقع ارتفاع الأسعار بنحو 10.5%.",
+      "key_watch_en": "In 2026, the main signal to watch is whether inflation (projected around 10.5%) begins to cool enough to give families breathing room.",
+      "key_watch_ar": "في عام 2026، يبقى المؤشر الأبرز للمتابعة هو ما إذا كان التضخم المتوقع حول 10.5% سيبدأ في التراجع ليمنح الأسر متنفساً معيشياً.",
       "gdelt_local_signals": []
     },
     "NER": {
@@ -597,7 +597,7 @@
       "inside_story_en": "Nigerians currently face significant economic challenges, including chronic hardship affecting 26.8% of the population, and a persistent cost pressure since 2023. Since 2000, Niger has struggled with political instability and economic disruptions, particularly highlighted by the 2023 coup and border closures which exacerbated price and aid disruptions.",
       "inside_story_ar": "يواجه السكان النيجيريون تحديات اقتصادية كبيرة، بما في ذلك صعوبات مستمرة تؤثر على 26.8% من السكان، وضغط مستمر على التكاليف منذ عام 2023. منذ عام 2000، واجه نيجيريا تحديات اقتصادية وإضطرابات سياسية، خاصة مع انقلاب عام 2023 وغلق الحدود التي أثّرت سلباً على الأسعار والمساعدات.",
       "key_watch_en": "In 2026, the key indicator to watch is the projected GDP growth of 7.0%, which could signal a turning point in the country's economic trajectory.",
-      "key_watch_ar": "في عام 2026، المؤشر المهم الذي يجب مراقبته هو النمو الاقتصادي المتوقع بنسبة 7.0%，这数字似乎不适用于阿拉伯语，正确的应该是“في عام 2026، المؤشر المهم الذي يجب مراقبته هو النمو الاقتصادي المتوقع بنسبة 7.0%، والذي قد يشير إلى نقطة تحول في مسار الاقتصاد الوطني.",
+      "key_watch_ar": "في عام 2026، يعد النمو الاقتصادي المتوقع بنسبة 7.0% المؤشر الأبرز للمتابعة، إذ قد يمثل نقطة تحول إيجابية في المسار الاقتصادي للبلاد.",
       "gdelt_local_signals": []
     },
     "GEO": {
@@ -608,7 +608,7 @@
       "inside_story_en": "Ordinary residents in Georgia continue to face persistent cost pressures, with a chronic hardship score of 26.5% as of 2026. This situation has been exacerbated by high structural unemployment at 13.9% of the labor force, which has remained a significant challenge since 2007.",
       "inside_story_ar": "يواجه المواطن العادي في جورجيا ضغوطاً اقتصادية مستمرة، حيث بلغت نسبة الفقر المزمنة 26.5% في عام 2026. وتعزز هذه الظروف من البطالة الهيكلية التي تبلغ نسبتها 13.9% من القوى العاملة، وهي تحدي كبير منذ عام 2007.",
       "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, expected to reach 5.4%, which could impact living costs and purchasing power.",
-      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، المتوقع أن يصل إلى 5.4%，这数字应为5.4%，这可能会影响生活成本和购买力。",
+      "key_watch_ar": "في عام 2026، يبرز معدل التضخم المتوقع عند 5.4% كأهم مؤشر للمتابعة نظراً لتأثيره المباشر على تكاليف المعيشة والقدرة الشرائية للأسر.",
       "gdelt_local_signals": []
     },
     "EST": {
@@ -640,7 +640,7 @@
       "generated_at": "2026-12-05T08:20:07.159473+00:00",
       "inside_story_en": "Armenian residents continue to face persistent cost pressures, with a chronic hardship score of 28.5% as of 2026. This situation has worsened since 2000, marked by a sharp economic contraction in 2009 and ongoing high structural unemployment at 12.8% of the labor force.",
       "inside_story_ar": "يواجه المواطنين الأرمن ضغوطاً اقتصادية مستمرة، مع نسبة صعبة الظروف الاقتصادية بلغت 28.5% في عام 2026. هذا الوضع تدهور منذ عام 2000، حيث شهد انكماش اقتصادي حاد في عام 2009 وارتفاع مستمر في البطالة الهيكلية بنسبة 12.8% من القوى العاملة.",
-      "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 4.6% according to the IMF WEO baseline forecast.",
+      "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 4.6% forecast.",
       "key_watch_ar": "في عام 2026، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون 4.6% وفقًا للتنبؤ الأساسي لبرنامج التوقعات الاقتصادية العالمية للبنك الدولي.",
       "gdelt_local_signals": []
     },
@@ -684,8 +684,8 @@
       "generated_at": "2026-12-05T08:21:37.592854+00:00",
       "inside_story_en": "Ordinary residents in Burundi face significant cost pressures, with a 169% increase in prices over five years, leading to severe purchasing power erosion. Since 2000, the country has experienced chronic hardship affecting nearly 42% of the population, with a persistent cost pressure starting from 2023.",
       "inside_story_ar": "يواجه المواطن العادي في بوروندي ضغوطاً كبيرة على التكاليف، مع زيادة بنسبة 169% في الأسعار خلال خمس سنوات، مما أدى إلى انخفاض شديد في قوة الشراء. منذ عام 2000، شهد البلد صعوبات مستمرة تؤثر على حوالي 42% من السكان، مع وجود ضغط مستمر على التكاليف بدأ من عام 2023.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the reduction in inflation as the country aims to bring down the consumer price index to 10.5% from the peak of 34.0% in 2025.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة انخفاض التضخم حيث تستهدف البلاد خفض مؤشر أسعار المستهلك من ذروته عند 34.0% في عام 2025 إلى 10.5%",
+      "key_watch_en": "In 2026, the key indicator to watch will be the reduction in inflation as the country aims to bring down the inflation rate to 10.5% from the peak of 34.0% in 2025.",
+      "key_watch_ar": "في عام 2026، يجب مراقبة انخفاض التضخم حيث تستهدف البلاد خفض معدل التضخم من ذروته عند 34.0% في عام 2025 إلى 10.5%",
       "gdelt_local_signals": []
     },
     "MDV": {
@@ -707,7 +707,7 @@
       "inside_story_en": "Ordinary residents in Moldova today face a persistent cost pressure, with chronic hardship affecting nearly 41% of the population. This situation has worsened since 2000, marked by severe purchasing-power erosion over the past five years, reaching a cumulative price increase of 77%. The economy contracted sharply in 2020 and was further strained by the Ukraine war spillover in 2022, leading to ongoing challenges.",
       "inside_story_ar": "يواجه المواطن العادي في مولدافيا اليوم ضغطاً مستمراً على التكاليف، حيث يؤثر الفقر المزمن على حوالي 41% من السكان. هذا الوضع تفاقم منذ عام 2000، مع انخفاض شديد في قوة الشراء خلال الخمس سنوات الماضية، حيث بلغ ارتفاع الأسعار الكumلي 77%. اقتصاد البلاد تقلص بشكل حاد في عام 2020 وعانى من تأثيرات الحرب في أوكرانيا في عام 2022، مما أدى إلى تحديات مستمرة.",
       "key_watch_en": "In 2026, the key indicator to watch will be the GDP growth rate, which is projected to be 1.5%, indicating potential economic recovery but also highlighting the need for continued vigilance against inflationary pressures.",
-      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته هو معدل نمو الناتج المحلي الإجمالي، والذي يتوقع أن يكون 1.5%，这数字似乎不正确，应该是1.5%，这表明经济可能正在复苏，但也强调了对通货膨胀压力的持续警惕。",
+      "key_watch_ar": "في عام 2026، يظل نمو الناتج المحلي المتوقع بنسبة 1.5% مؤشراً رئيسياً على بداية التعافي، مع استمرار الحاجة لليقظة أمام الضغوط التضخمية.",
       "gdelt_local_signals": []
     },
     "BLR": {
@@ -726,10 +726,10 @@
       "name": "United States",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:23:16.665740+00:00",
-      "inside_story_en": "Heavy public debt overhang (127% of GDP) limiting subsidies & public services",
-      "inside_story_ar": "عبء دين عام مرتفع (127% من الناتج المحلي) يقلّص الدعم والخدمات",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, United States has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. Heading into 2026, economic growth is expected around +2.3% while prices are projected to rise near 3.6%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت الولايات المتحدة على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +2.3%، مع توقع ارتفاع الأسعار بنحو 3.6%.",
+      "key_watch_en": "In 2026, watch borrowing costs and public debt (127% of GDP) alongside projected inflation of 3.6% and growth near 2.3%.",
+      "key_watch_ar": "في عام 2026، يجدر متابعة تكاليف الاقتراض ومستوى الدين العام (127% من الناتج المحلي) إلى جانب تضخم متوقع عند 3.6% ونمو يقارب 2.3%.",
       "gdelt_local_signals": []
     },
     "BHR": {
@@ -773,7 +773,7 @@
       "inside_story_en": "Ordinary residents of Equatorial Guinea currently face significant cost pressures, with a chronic hardship rate of 39.0% as of 2026. This situation has worsened since 2000, when the country experienced a sharp economic contraction in 2015, leading to persistent cost pressures that have not been fully alleviated.",
       "inside_story_ar": "يواجه المواطنون العاديون في غينيا الإقليمية حالياً ضغوطاً اقتصادية كبيرة، حيث بلغ معدل المعاناة المزمنة 39.0% في عام 2026. هذا الوضع تفاقم منذ عام 2000، عندما شهدت البلاد انكماشاً اقتصادياً حاداً في عام 2015، مما أدى إلى ضغوط مالية مستمرة لم يتم تخفيفها تماماً.",
       "key_watch_en": "In 2026, the key indicator to watch will be the GDP growth rate, which is projected to be -1.7%, indicating continued economic challenges.",
-      "key_watch_ar": "في عام 2026، سيكون المؤشر الرئيسي الذي يجب مراقبته هو نمو الناتج المحلي الإجمالي، والذي يتوقع أن يكون سالباً بنسبة 1.7%，这数据有误，应该是-1.7%，请纠正。",
+      "key_watch_ar": "في عام 2026، يعد الانكماش الاقتصادي المتوقع بنسبة -1.7% أبرز ما يجب مراقبته، مما يشير إلى استمرار التحديات الاقتصادية.",
       "gdelt_local_signals": [
         {
           "title": "Equatorial Guinea Power Ministry Gets 1 Week",
@@ -861,10 +861,10 @@
       "name": "Netherlands",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:26:04.035437+00:00",
-      "inside_story_en": "No severe structural crisis detected; monitor global energy & trade spillovers.",
-      "inside_story_ar": "لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Netherlands has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. Its toughest slowdown since 2000 happened in 2020, when the economy shrank by 3.9%. Heading into 2026, economic growth is expected around +1.5% while prices are projected to rise near 2.9%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت هولندا على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وكان أصعب تراجع منذ عام ٢٠٠٠ في سنة 2020 حين انكمش الاقتصاد بنسبة 3.9%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +1.5%، مع توقع ارتفاع الأسعار بنحو 2.9%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 1.5% and inflation around 2.9%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 1.5% ومعدل التضخم قرب 2.9% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": []
     },
     "GBR": {
@@ -916,10 +916,10 @@
       "name": "Brazil",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:27:52.256996+00:00",
-      "inside_story_en": "USD income per person is 20% below its post-2000 peak Heavy public debt overhang (97% of GDP) limiting subsidies & public services",
-      "inside_story_ar": "متوسط دخل الفرد بالدولار أقل بنسبة 20% من ذروته بعد عام ٢٠٠٠ عبء دين عام مرتفع (97% من الناتج المحلي) يقلّص الدعم والخدمات",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Brazil has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2003, when annual inflation reached 14.7%. Heading into 2026, economic growth is expected around +2.2% while prices are projected to rise near 4.4%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت البرازيل على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2003، حين وصل التضخم السنوي إلى 14.7%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +2.2%، مع توقع ارتفاع الأسعار بنحو 4.4%.",
+      "key_watch_en": "In 2026, watch borrowing costs and public debt (97% of GDP) alongside projected inflation of 4.4% and growth near 2.2%.",
+      "key_watch_ar": "في عام 2026، يجدر متابعة تكاليف الاقتراض ومستوى الدين العام (97% من الناتج المحلي) إلى جانب تضخم متوقع عند 4.4% ونمو يقارب 2.2%.",
       "gdelt_local_signals": []
     },
     "LKA": {
@@ -938,7 +938,7 @@
       "name": "Australia",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:28:38.805137+00:00",
-      "inside_story_en": "Since 2000, Australia has maintained a relatively stable economic environment, but by 2026, the Chronic Hardship Score has risen to 5.9%, indicating an increase in long-term financial struggles for some households. The 12-month risk of new crises stands at 21.6%, suggesting ongoing vulnerability to economic shocks.",
+      "inside_story_en": "Since 2000, Australia has maintained a relatively stable economic environment, but by 2026, the chronic living-cost pressure score has risen to 5.9%, indicating an increase in long-term financial struggles for some households. The 12-month risk of new crises stands at 21.6%, suggesting ongoing vulnerability to economic shocks.",
       "inside_story_ar": "منذ عام ٢٠٠٠، استمر الاقتصاد الأسترالي في الحفاظ على بيئة اقتصادية مستقرة، لكن بحلول عام ٢٠٢٦، ارتفع مؤشر المعاناة المزمنة إلى ٥.٩٪، مما يشير إلى زيادة في التحديات المالية طويلة الأمد لبعض الأسر. وبلغت خطر حدوث أزمات جديدة خلال العامين الماضيين ٢١.٦٪، مما يشير إلى الاستمرار في ال exposé إلى الصدمات الاقتصادية.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is expected to reach 3.9%, up from 2.8% in 2025, potentially affecting household budgets and consumer spending.",
       "key_watch_ar": "في عام ٢٠٢٦، سيكون المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يصل إلى ٣.٩٪، مقارنة بـ ٢.٨٪ في عام ٢٠٢٥، مما قد يؤثر على ميزانيات الأسر ونفقات المستهلكين.",
@@ -950,9 +950,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:28:58.195236+00:00",
       "inside_story_en": "Austria has seen a chronic hardship rate of 6.9% in 2026, reflecting ongoing economic challenges. Since 2000, the country has experienced a sharp contraction in 2020 and is now facing moderate inflation and low GDP growth, with a debt-to-GDP ratio of 82.4%.",
-      "inside_story_ar": "شهدت النمسا معدلًا مستدامًا للشدة الاقتصادية بلغ 6.9% في عام 2026، مما يعكس تحديات اقتصادية مستمرة. منذ عام 2000، شهدت البلاد انكماشًا حادًا في عام 2020 وحالياً تواجه التضخم المعتدل والنمو الاقتصادي البطيء مع نسبة الدين إلى الناتج المحلي الإجمالي البالغة 82.4%. ",
+      "inside_story_ar": "شهدت النمسا معدلًا مستدامًا للشدة الاقتصادية بلغ 6.9% في عام 2026، مما يعكس تحديات اقتصادية مستمرة. منذ عام 2000، شهدت البلاد انكماشًا حادًا في عام 2020 وحالياً تواجه التضخم المعتدل والنمو الاقتصادي البطيء مع نسبة الدين إلى الناتج المحلي الإجمالي البالغة 82.4%.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is forecasted to be 3.1%, as it could impact living costs and purchasing power.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة معدل التضخم، الذي يتوقع أن يكون 3.1%，因为它被预测为3.1%，这可能会影响生活成本和购买力。",
+      "key_watch_ar": "في عام 2026، يجب متابعة معدل التضخم المتوقع عند 3.1% نظراً لتأثيره المحتمل على تكاليف المعيشة والقدرة الشرائية.",
       "gdelt_local_signals": []
     },
     "LTU": {
@@ -963,7 +963,7 @@
       "inside_story_en": "Since 2000, Lithuania has faced significant economic challenges, including a sharp contraction in 2009 and a peak inflation rate of 18.9% in 2022. Today, residents continue to experience severe purchasing-power erosion, with cumulative price increases of 42% over the past five years.",
       "inside_story_ar": "منذ عام ٢٠٠٠، واجهت ليتوانيا تحديات اقتصادية كبيرة، بما في ذلك انكماش حاد في عام ٢٠٠٩ وارتفاع معدل التضخم القصري إلى ١٨.٩٪ في عام ٢٠٢٢. وفي الوقت الحالي، لا يزال السكان يواجهون انخفاض قوة الشراء الشديد، مع زيادة تراكمية في الأسعار بلغت ٤٢٪ على مدى الخمس سنوات الماضية.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is expected to remain high at 5.4% according to the IMF's WEO forecast.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيكون المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يبقى مرتفعاً عند ٥.٤٪ وفقًا لتقديرات WEO لصندوق النقد الدولي.",
+      "key_watch_ar": "في عام 2026، سيكون المؤشر المهم الذي يجب مراقبته هو معدل التضخم المتوقع عند 5.4% وتأثيره على تكلفة المعيشة للأسر.",
       "gdelt_local_signals": []
     },
     "IRL": {
@@ -972,7 +972,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:29:40.726388+00:00",
       "inside_story_en": "Since 2000, Ireland has seen significant economic fluctuations, including the 2008 IMF Crisis and a sharp contraction in 2009. Today, chronic hardship affects 7.3% of the population, and there is a 32.0% risk of new crises in the next 12 months, despite a structurally stable economy.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت أيرلندا تقلبات اقتصادية كبيرة، بما في ذلك الأزمة المالية الدولية في عام ٢٠٠٨ وانكماش حاد في عام ٢٠٠٩. اليوم، تؤثر الفقرة الدائمة على ٧.٣٪ من السكان، و existe رиск بنسبة ٣٢٪ في حدوث أزمات جديدة خلال العامين القادمين، رغم أن الاقتصاد مستقر بنظامي.",
+      "inside_story_ar": "منذ عام 2000، مرت أيرلندا بتقلبات اقتصادية كبيرة، شملت الأزمة المالية عام 2008 والانكماش الحاد في عام 2009. واليوم يبقى الاقتصاد مستقراً هيكلياً مع ضغوط معيشية محدودة نسبياً (7.3%)، رغم استمرار الحذر تجاه التقلبات العالمية.",
       "key_watch_en": "In 2026, the economy faces a projected GDP decline of -1.0%, highlighting the need to monitor global energy and trade spillovers closely.",
       "key_watch_ar": "في عام ٢٠٢٦، يواجه الاقتصاد انكماشاً في الناتج المحلي الإجمالي بنسبة -١٪، مما يدعو إلى مراقبة التأثيرات العالمية للطاقة والتجارة بعناية.",
       "gdelt_local_signals": []
@@ -983,7 +983,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:29:58.458508+00:00",
       "inside_story_en": "Ordinary residents in the Slovak Republic today face a chronic hardship rate of 8.6%, a significant increase from the 2000s when the economy experienced a sharp contraction in 2009. Since then, while the economy has stabilized, high inflation and severe purchasing power erosion continue to challenge households.",
-      "inside_story_ar": "يواجه المواطن العادي في جمهورية س洛伐克今天面临持续的贫困率为8.6%，这比2000年代有所增加，当时经济在2009年经历了急剧收缩。自那以后，尽管经济已经稳定下来，但高通胀和严重的购买力侵蚀继续给家庭带来挑战。",
+      "inside_story_ar": "تواجه الأسر في سلوفاكيا اليوم ضغوطاً معيشية معتدلة بنسبة 8.6%، وهي أعلى مما كانت عليه مطلع الألفية قبل الانكماش الحاد في عام 2009. ورغم استقرار الاقتصاد منذ ذلك الحين، لا تزال موجات التضخم وتآكل القدرة الشرائية تضغط على ميزانيات الأسر.",
       "key_watch_en": "In 2026, the key indicator to watch will be the continued impact of inflation on household purchasing power, as the economy is expected to grow by 0.8%.",
       "key_watch_ar": "في عام ٢٠٢٦، ما يجب مراقبته هو تأثير التضخم المستمر على قوة الشراء لدى الأسر، حيث من المتوقع أن ينمو الاقتصاد بنسبة ٠.٨٪.",
       "gdelt_local_signals": []
@@ -1027,9 +1027,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:31:24.202719+00:00",
       "inside_story_en": "Jordanians currently face a chronic hardship rate of 32.7%, up from pre-2000 levels, marked by persistent cost pressures and high unemployment, particularly in sectors like tourism and construction due to the refugee fiscal burden and Red Sea tourism dip.",
-      "inside_story_ar": "يواجه الأردنيون حالياً نسبة صعبة مستمرة تبلغ 32.7%，自适应模型无法直接处理和翻译中文中的百分号，请使用标准的百分比形式：32.7%%，或者直接使用数字形式：32.7。同时，阿拉伯语句子应调整为符合语法和表达习惯：“يواجه الأردنيون حالياً نسبة صعبة مستمرة تبلغ 32.7%，自适应模型无法直接处理和翻译中文中的百分号，请使用标准的百分比形式：32.7%%，或者直接使用数字形式：32.7。面临持续的成本压力和高失业率，特别是在旅游业和建筑业，由于难民财政负担和红海旅游业下降。",
+      "inside_story_ar": "يواجه الأردنيون اليوم ضغوطاً معيشية متواصلة بنسبة 32.7%، وهي أعلى من مستويات ما قبل عام 2000، وتتجلى في ارتفاع تكاليف المعيشة والبطالة المرتفعة خاصة في السياحة والبناء مع الضغوط المالية الإقليمية وتراجع حركة السياحة في البحر الأحمر.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to be 2.5%, as it balances between managing cost pressures and supporting economic growth.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يكون 2.5%，自适应模型无法直接处理和翻译中文中的百分号，请使用标准的百分比形式：2.5%%，或者直接使用数字形式：2.5。这将平衡管理成本压力与支持经济增长之间的关系。",
+      "key_watch_ar": "في عام 2026، يعد معدل التضخم المتوقع عند 2.5% مؤشراً مهماً للمتابعة لتحقيق التوازن بين احتواء تكاليف المعيشة ودعم النمو الاقتصادي.",
       "gdelt_local_signals": []
     },
     "CAN": {
@@ -1040,7 +1040,7 @@
       "inside_story_en": "Since 2000, Canada has faced a heavy public debt burden, which has constrained government spending on subsidies and public services. The economy experienced a sharp contraction in 2020, but is projected to grow by 1.1% in 2026, with inflation at 2.8%. Chronic hardship remains a concern, affecting 4.8% of the population.",
       "inside_story_ar": "منذ عام ٢٠٠٠، واجهت كندا أعباء دين حكومي ثقيلة، مما قيد الإنفاق الحكومي على الدعمات والخدمات العامة. شهد الاقتصاد انكماشاً حاداً في عام ٢٠٢٠، لكنه من المقدر أن ينمو بنسبة ١.١٪ في عام ٢٠٢٦ مع معدل التضخم عند ٢.٨٪. تظل الفقرة المستمرة مصدر قلق، حيث يؤثر ٤.٨٪ من السكان فيها.",
       "key_watch_en": "In 2026, the key will be whether the economy can sustain growth without increasing inflation beyond the projected 2.8%.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيكون المهم هو能否经济能够在不将通胀率推高至预期的2.8%以上的情况下维持增长。",
+      "key_watch_ar": "في عام 2026، سيكون التحدي الأهم هو قدرة الاقتصاد الكندي على مواصلة النمو دون دفع التضخم فوق المستوى المتوقع البالغ 2.8%.",
       "gdelt_local_signals": []
     },
     "ESP": {
@@ -1060,9 +1060,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:32:35.100112+00:00",
       "inside_story_en": "Ordinary residents in Slovenia today face a chronic hardship rate of 8.4% as of 2026, reflecting an ongoing struggle that has persisted since the sharp economic contraction in 2009, where real GDP growth contracted by -7.6%. The country remains structurally stable but must continue to monitor global energy and trade spillovers.",
-      "inside_story_ar": "يواجه المواطن العادي في سلوفينيا اليوم نسبة صعبة مستمرة تبلغ 8.4% بحلول عام 2026، مما يعكس صراعاً مستمراً بدأ منذ الانكماش الاقتصادي الحاد في عام 2009 حيث انكمش النمو الحقيقي للناتج المحلي الإجمالي بنسبة -7.6%. الدولة تظل структурно стабильной, لكن عليها الاستمرار في مراقبة التأثيرات العالمية للطاقة والتجارة.",
+      "inside_story_ar": "تواجه الأسر في سلوفينيا اليوم ضغوطاً معيشية محدودة تبلغ 8.4%، مع استمرار آثار التقلبات التي بدأت منذ الانكماش الحاد في عام 2009 (-7.6%). ويظل الاقتصاد مستقراً هيكلياً، لكنه يحتاج لمتابعة تطورات الطاقة والتجارة العالمية.",
       "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 3.5%, as rising prices could impact the cost of living and economic stability.",
-      "key_watch_ar": "في عام 2026، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون 3.5%， حيث يمكن أن يؤثر ارتفاع الأسعار على تكلفة المعيشة والاستقرار الاقتصادي.",
+      "key_watch_ar": "في عام 2026، يبقى معدل التضخم المتوقع عند 3.5% أبرز مؤشر للمتابعة لأن ارتفاع الأسعار قد يضغط على تكاليف المعيشة والاستقرار الاقتصادي.",
       "gdelt_local_signals": [
         {
           "title": "Biztosan nem lesz euró Magyarországon 2033 előtt , előbb a hiányt kell letörni",
@@ -1121,10 +1121,10 @@
       "name": "Congo, Rep.",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:33:40.788351+00:00",
-      "inside_story_en": "Ordinary residents in Congo, Republic continue to face significant cost pressures, with the Chronic Hardship Score reaching 30.5% by 2026. This situation has worsened since 2000, as USD income per person remains 37% below its peak, and heavy public debt overhang limits government spending on subsidies and public services.",
+      "inside_story_en": "Ordinary residents in Congo, Republic continue to face significant cost pressures, with the chronic living-cost pressure score reaching 30.5% by 2026. This situation has worsened since 2000, as USD income per person remains 37% below its peak, and heavy public debt overhang limits government spending on subsidies and public services.",
       "inside_story_ar": "يواجه المواطنون العاديون في جمهورية الكونغو صعوبات اقتصادية كبيرة، حيث بلغ مؤشر الفقر المزمن 30.5% بحلول عام 2026. وتعتبر الظروف قد تدهورت منذ عام 2000، حيث أن الدخل الأمريكي للفرد يظل بنسبة 37% أقل من ذروته، ويزيد الدين العام الضخم الضغط على الحكومة لتقليل الإنفاق على التحفيزات والخدمات العامة.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to reach 4.0% according to the IMF WEO baseline forecast.",
-      "key_watch_ar": "في عام 2026، سيكون المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يصل إلى 4.0% وفقاً لتقديرات IMF WEO.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to reach 4.0% forecast.",
+      "key_watch_ar": "في عام 2026، سيكون المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يصل إلى 4.0% وفقاً للتوقعات الحالية.",
       "gdelt_local_signals": []
     },
     "FRA": {
@@ -1132,10 +1132,10 @@
       "name": "France",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:34:05.444949+00:00",
-      "inside_story_en": "Heavy public debt overhang (118% of GDP) limiting subsidies & public services",
-      "inside_story_ar": "عبء دين عام مرتفع (118% من الناتج المحلي) يقلّص الدعم والخدمات",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, France has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. Its toughest slowdown since 2000 happened in 2020, when the economy shrank by 7.6%. Heading into 2026, economic growth is expected around +0.4% while prices are projected to rise near 2.4%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت فرنسا على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وكان أصعب تراجع منذ عام ٢٠٠٠ في سنة 2020 حين انكمش الاقتصاد بنسبة 7.6%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +0.4%، مع توقع ارتفاع الأسعار بنحو 2.4%.",
+      "key_watch_en": "In 2026, the key question is balancing slow growth (around 0.4%) with high public debt (118% of GDP) without squeezing everyday services.",
+      "key_watch_ar": "في عام 2026، يتمثل التحدي الأهم في الموازنة بين تباطؤ النمو (نحو 0.4%) وارتفاع الدين العام (118% من الناتج المحلي) دون الضغط على الخدمات اليومية.",
       "gdelt_local_signals": []
     },
     "HRV": {
@@ -1168,7 +1168,7 @@
       "inside_story_en": "Ordinary Kenyans face persistent cost pressures and chronic hardship, with 29.7% experiencing ongoing financial strain. Since 2000, the country has grappled with high public debt, inflation peaks, and recent cost-of-living protests, which have limited access to essential services and subsidies.",
       "inside_story_ar": "يواجه المواطنون الكenyانيون ضغوطاً اقتصادية مستمرة وصعوبات مالية مستمرة، حيث يعاني 29.7% من السكان من الضغط المالي المستمر. منذ عام 2000، تعاملت البلاد مع الدين العام المرتفع والارتفاعات القصوى في التضخم واحتجاجات التكاليف الحياتية الأخيرة، مما أدى إلى تقييد الوصول إلى الخدمات الأساسية والدعم.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, expected to reach 6.0%, as it significantly impacts living costs and economic stability.",
-      "key_watch_ar": "في عام 2026، سيكون المؤشر الرئيسي للناظر هو معدل التضخم، المتوقع أن يصل إلى 6.0%，因为它超过了规定的字符限制，我将调整为更简洁的版本：在2026年，应关注通胀率，预计将达到6.0%，这对生活成本和经济稳定有重大影响。",
+      "key_watch_ar": "في عام 2026، يبرز معدل التضخم المتوقع عند 6.0% كأهم مؤشر للمتابعة نظراً لتأثيره المباشر على تكاليف المعيشة واستقرار ميزانيات الأسر.",
       "gdelt_local_signals": []
     },
     "DZA": {
@@ -1189,8 +1189,8 @@
       "generated_at": "2026-12-05T08:35:54.404490+00:00",
       "inside_story_en": "Guinea's economy has seen significant growth since 2000, but chronic hardship remains a challenge, affecting 12.9% of the population as of 2026. The country has managed to avoid severe structural crises, though it continues to face risks from global energy and trade fluctuations.",
       "inside_story_ar": "شهد الاقتصاد الغيني نمواً كبيراً منذ عام ٢٠٠٠، لكن الفقر المستمر يمثل تحدياً، حيث يؤثر على ١٢.٩٪ من السكان بحلول عام ٢٠٢٦. استطاع البلد تجنب الأزمات الهيكلية الشديدة، رغم أنه لا يزال يواجه مخاطر من التقلبات العالمية في الطاقة والتجارة.",
-      "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 6.3% according to the IMF WEO baseline.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون ٦.٣٪ وفقاً للأسس الواردة في تقرير IMF WEO.",
+      "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 6.3%.",
+      "key_watch_ar": "في عام ٢٠٢٦، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون ٦.٣٪ وفقاً للأسس الواردة في تقرير التوقعات الحالية.",
       "gdelt_local_signals": []
     },
     "OMN": {
@@ -1210,7 +1210,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:36:42.288593+00:00",
       "inside_story_en": "Since 2000, Saudi Arabia has experienced significant economic growth, but the country faces challenges such as a sharp contraction in 2020 and a projected negative GDP growth of -3.3% in 2026. The chronic hardship score is currently at 3.3%, indicating ongoing economic struggles for some segments of the population.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت المملكة العربية السعودية نموًا اقتصاديًا كبيرًا، لكنها تواجه تحديات مثل انكماش اقتصادي حاد في عام ٢٠٢٠ ونمو سالب في الناتج المحلي الإجمالي بنسبة -٣.٣٪ في عام ٢٠٢٦. يبلغ متوسط الشقاء المزمن حالياً ٣.٣٪، مما يشير إلى تحديات اقتصادية مستمرة لبعض أجزاء السكان.",
+      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت المملكة العربية السعودية نموًا اقتصاديًا كبيرًا، لكنها تواجه تحديات مثل انكماش اقتصادي حاد في عام ٢٠٢٠ ونمو سالب في الناتج المحلي الإجمالي بنسبة -٣.٣٪ في عام ٢٠٢٦. يبلغ مستوى الضغوط المعيشية حالياً ٣.٣٪، مما يشير إلى تحديات اقتصادية مستمرة لبعض أجزاء السكان.",
       "key_watch_en": "In 2026, the focus should be on monitoring the impact of global energy and trade spillovers on the economy, given the projected negative GDP growth.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة تأثير التقلبات العالمية في الطاقة والتجارة على الاقتصاد، مع مراعاة النمو السالب المتوقع في الناتج المحلي الإجمالي.",
       "gdelt_local_signals": []
@@ -1275,10 +1275,10 @@
       "name": "Liberia",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:39:01.056715+00:00",
-      "inside_story_en": "5-year cumulative prices up +47% (severe purchasing-power erosion)",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +47% خلال ٥ سنوات (تآكل القوة الشرائية)",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Liberia has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2019, when annual inflation reached 27.0%. Heading into 2026, economic growth is expected around +5.5% while prices are projected to rise near 5.9%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت ليبيريا على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2019، حين وصل التضخم السنوي إلى 27.0%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +5.5%، مع توقع ارتفاع الأسعار بنحو 5.9%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 5.5% and inflation around 5.9%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 5.5% ومعدل التضخم قرب 5.9% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": []
     },
     "JPN": {
@@ -1289,7 +1289,7 @@
       "inside_story_en": "Japanese residents continue to face chronic hardship, with 25.7% experiencing persistent financial strain by 2026. Since 2000, the economy has struggled with periodic crises, most notably the sharp contraction in 2009, leading to a 27.3% drawdown in per capita GDP from its peak and heavy public debt overhang that limits government support.",
       "inside_story_ar": "يواجه السكان اليابانيون مستويات مستمرة من الفقر الشديد، حيث بلغت نسبة الذين يعانون من الضغط المالي المستمر 25.7% بحلول عام 2026. منذ عام 2000، تعاني الاقتصاد الياباني من أزمات متكررة، بما في ذلك الانكماش الحاد في عام 2009، مما أدى إلى انخفاض بنسبة 27.3% في الدخل الشخصي الإجمالي من ذروته وديون حكومية كبيرة تحد من الدعم الحكومي.",
       "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to rise to 2.0%, potentially impacting living costs and purchasing power.",
-      "key_watch_ar": "في عام 2026، سيكون المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يرتفع إلى 2.0%，这数字可能会影响生活成本和购买力。",
+      "key_watch_ar": "في عام 2026، سيكون معدل التضخم المتوقع عند 2.0% هو المؤشر الرئيسي للمتابعة وتأثيره المحتمل على تكاليف المعيشة والقدرة الشرائية.",
       "gdelt_local_signals": []
     },
     "VNM": {
@@ -1339,8 +1339,8 @@
       "generated_at": "2026-12-05T08:40:15.661839+00:00",
       "inside_story_en": "Ordinary residents in North Macedonia face a chronic hardship rate of 25.6% as of 2026, reflecting severe purchasing-power erosion over the past years. Since 2000, the country has experienced a sharp economic contraction in 2020 and an inflation peak in 2022, significantly impacting living standards.",
       "inside_story_ar": "يواجه المواطنون العاديون في شمال مقدونيا نسبة صعبة مستمرة تبلغ 25.6% في عام 2026، مما يعكس تآكل قوة الشراء بشكل حاد على مدى السنوات الماضية. منذ عام 2000، شهدت البلاد انكماشاً اقتصادياً حاداً في عام 2020 وارتفاعاً قياسياً للتضخم في عام 2022، مما أثر بشكل كبير على مستوى المعيشة.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to remain at 4.0% according to the IMF WEO baseline forecast.",
-      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته سيكون معدل التضخم، والذي من المتوقع أن يبقى عند 4.0% وفقاً للتقديرات الأساسية لتقديرات IMF WEO.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to remain at 4.0% forecast.",
+      "key_watch_ar": "في عام 2026، المؤشر الرئيسي الذي يجب مراقبته سيكون معدل التضخم، والذي من المتوقع أن يبقى عند 4.0% وفقاً للتقديرات الأساسية لتقديرات التوقعات الحالية.",
       "gdelt_local_signals": []
     },
     "SOL": {
@@ -1392,10 +1392,10 @@
       "name": "Sao Tome and Principe",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:42:18.633942+00:00",
-      "inside_story_en": "5-year cumulative prices up +83% (severe purchasing-power erosion)",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +83% خلال ٥ سنوات (تآكل القوة الشرائية)",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Sao Tome and Principe has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2008, when annual inflation reached 32.0%. Heading into 2026, economic growth is expected around +0.4% while prices are projected to rise near 11.0%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت ساو تومي وبرينسيبي على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2008، حين وصل التضخم السنوي إلى 32.0%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +0.4%، مع توقع ارتفاع الأسعار بنحو 11.0%.",
+      "key_watch_en": "In 2026, the main signal to watch is whether inflation (projected around 11.0%) begins to cool enough to give families breathing room.",
+      "key_watch_ar": "في عام 2026، يبقى المؤشر الأبرز للمتابعة هو ما إذا كان التضخم المتوقع حول 11.0% سيبدأ في التراجع ليمنح الأسر متنفساً معيشياً.",
       "gdelt_local_signals": []
     },
     "UGA": {
@@ -1404,7 +1404,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:42:52.883455+00:00",
       "inside_story_en": "Since 2000, Uganda has seen steady economic growth, but challenges persist. Today, the country faces a moderate risk of new crises and a chronic hardship rate of 6.7%. Inflation peaked at 18.7% in 2011, and while the economy is expected to grow by 6.2% in 2026, it remains vigilant against global energy and trade shocks.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت أوغندا نموًا اقتصاديًا مستقرًا، لكن التحديات لا تزال قائمة. اليوم، تواجه البلاد خطر جديد للкриزات بنسبة ١٤٪ على مدى ١٢ شهرًا، ونسبة الفقر المزمن بلغت ٦.٧٪. ارتفعت التضخم إلى ذروتها عند ١٨.٧٪ في عام ٢٠١١، ورغم أن الاقتصاد متوقع أن ينمو بنسبة ٦.٢٪ في عام ٢٠٢٦، إلا أنها تظل حذرة من الصدمات العالمية في الطاقة والتجارة.",
+      "inside_story_ar": "منذ عام 2000، حققت أوغندا نمواً اقتصادياً مستقراً، لكن بعض التحديات لا تزال قائمة؛ فقد بلغ التضخم ذروته عند 18.7% في عام 2011. ومع توقع نمو الاقتصاد بنسبة 6.2% في عام 2026، تبقى البلاد حذرة أمام تقلبات الطاقة والتجارة العالمية.",
       "key_watch_en": "In 2026, the key will be monitoring global energy and trade spillovers that could impact Uganda's economic stability.",
       "key_watch_ar": "في عام ٢٠٢٦، سيكون المهم مراقبة التأثيرات العالمية للطاقة والتجارة التي قد تؤثر على استقرار الاقتصاد الأوغندي.",
       "gdelt_local_signals": []
@@ -1437,7 +1437,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:44:24.810716+00:00",
       "inside_story_en": "Since 2000, Cameroon has maintained economic stability, but residents still face chronic hardship affecting 2.4% of the population. The country is structurally stable, though it must continue to monitor global energy and trade fluctuations that could impact its economy.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، حافظت الكاميرون على الاستقرار الاقتصادي، لكن السكان يواجهون صعوبات اقتصادية مستمرة تؤثر على ٢.٤٪ من السكان. تعتبر البلاد структурно стабильной، لكن عليها متابعة التقلبات العالمية في الطاقة والتجارة التي قد تؤثر على اقتصادها.",
+      "inside_story_ar": "منذ عام 2000، حافظت الكاميرون على استقرار اقتصادي عام، رغم استمرار ضغوط معيشية محدودة لدى شريحة من السكان. ويظل الاقتصاد مستقراً هيكلياً، مع ضرورة متابعة تقلبات الطاقة والتجارة العالمية.",
       "key_watch_en": "In 2026, key indicators to watch include a projected inflation rate of 3.4%, GDP growth of 3.2%, and a debt-to-GDP ratio of 40.1%.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم المتوقع البالغ ٣.٤٪، نمو الناتج المحلي الإجمالي بنسبة ٣.٢٪، ونسبة الدين إلى الناتج المحلي الإجمالي البالغة ٤٠.١٪.",
       "gdelt_local_signals": []
@@ -1450,7 +1450,7 @@
       "inside_story_en": "Dominicans face a heavy public debt burden that limits government's ability to provide subsidies and essential services. Since 2000, the economy has experienced significant challenges, including a sharp contraction in 2020, but is expected to grow modestly by 2026.",
       "inside_story_ar": "يواجه السكان الدومينيكانيون عبئاً اقتصادياً كبيراً من الدين العام يحد من قدرة الحكومة على تقديم التحفيزات والخدمات الأساسية. منذ عام ٢٠٠٠، شهد الاقتصاد تحديات كبيرة، بما في ذلك انكماش حاد في عام ٢٠٢٠، لكنه من المتوقع أن ينمو ببطء في عام ٢٠٢٦.",
       "key_watch_en": "In 2026, the key will be whether the economy can sustain its modest growth without exacerbating inflation, given the high public debt levels.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيكون المهم هو能否经济能够在不加剧通货膨胀的情况下维持其温和的增长，鉴于高公共债务水平。",
+      "key_watch_ar": "في عام 2026، سيكون العامل الحاسم هو قدرة الاقتصاد على الحفاظ على نموه المعتدل دون زيادة التضخم، في ظل ارتفاع مستويات الدين العام.",
       "gdelt_local_signals": []
     },
     "SMR": {
@@ -1471,7 +1471,7 @@
       "generated_at": "2026-12-05T08:45:46.532499+00:00",
       "inside_story_en": "Ordinary residents of Brunei Darussalam currently face a chronic hardship rate of 19.8% as of 2026, down from the peak period post-2000 when their USD income was 32% below its highest point. The economy experienced a sharp contraction in 2008 but has been showing signs of recovery since then.",
       "inside_story_ar": "يواجه المواطنون العاديون في برUNEZ 19.8% من الفقر المزمن بحلول عام 2026، وهو أقل بكثير من ذروة الفترة بعد عام 2000 حيث كان دخلهم الأمريكي بنسبة 32٪ أقل من أعلى مستوياته. شهد الاقتصاد انكماشاً حاداً في عام 2008 لكنه بدأ في العودة إلى النمو منذ ذلك الحين.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the GDP growth rate, which is projected to reach 1.9% according to the IMF WEO baseline forecast.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the GDP growth rate, which is projected to reach 1.9% forecast.",
       "key_watch_ar": "في عام 2026، سيكون المؤشر الرئيسي الذي يجب مراقبته هو معدل نمو الناتج المحلي الإجمالي، والذي يتوقع صندوق النقد الدولي أن يصل إلى 1.9٪ وفقًا للتوقعات الأساسية لتقديرات الوحدة الاقتصادية العالمية.",
       "gdelt_local_signals": []
     },
@@ -1480,10 +1480,10 @@
       "name": "Serbia",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:46:15.472208+00:00",
-      "inside_story_en": "5-year cumulative prices up +41% (severe purchasing-power erosion)",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +41% خلال ٥ سنوات (تآكل القوة الشرائية)",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Serbia has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2001, when annual inflation reached 80.7%. Heading into 2026, economic growth is expected around +3.3% while prices are projected to rise near 3.1%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت صربيا على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2001، حين وصل التضخم السنوي إلى 80.7%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +3.3%، مع توقع ارتفاع الأسعار بنحو 3.1%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 3.3% and inflation around 3.1%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 3.3% ومعدل التضخم قرب 3.1% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": []
     },
     "POL": {
@@ -1505,7 +1505,7 @@
       "inside_story_en": "Since 2000, India has seen significant economic growth, but heavy public debt has limited the government's ability to provide subsidies and public services. The economy faced a sharp contraction in 2020, and while growth is expected to rebound to 7.0% in 2026, chronic hardship remains at 3.9%.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهد الاقتصاد الهندي نمواً اقتصادياً كبيراً، لكن الديون العامة الثقيلة حالت دون قدرة الحكومة على تقديم الدعم النقدي والخدمات العامة. واجه الاقتصاد انكماشاً حاداً في عام ٢٠٢٠، ومع ذلك، من المتوقع أن يرتفع النمو إلى ٧٪ في ٢٠٢٦، لكن الفقر المستمر يبقى عند ٣.٩٪.",
       "key_watch_en": "In 2026, the key will be whether inflation can be kept under control without stifling economic growth.",
-      "key_watch_ar": "في ٢٠٢٦، سيكون المهم هو能否在2026年，关键在于能否在不抑制经济增长的情况下控制住通胀。",
+      "key_watch_ar": "في عام 2026، يظل التحدي الرئيسي هو إبقاء التضخم تحت السيطرة دون إبطاء وتيرة النمو الاقتصادي القوي.",
       "gdelt_local_signals": []
     },
     "PHL": {
@@ -1535,10 +1535,10 @@
       "name": "Kazakhstan",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:48:17.002826+00:00",
-      "inside_story_en": "5-year cumulative prices up +76% (severe purchasing-power erosion)",
-      "inside_story_ar": "ارتفاع تراكمي للأسعار بنسبة +76% خلال ٥ سنوات (تآكل القوة الشرائية)",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Kazakhstan has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2008, when annual inflation reached 17.2%. Heading into 2026, economic growth is expected around +4.4% while prices are projected to rise near 10.3%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت كازاخستان على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2008، حين وصل التضخم السنوي إلى 17.2%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +4.4%، مع توقع ارتفاع الأسعار بنحو 10.3%.",
+      "key_watch_en": "In 2026, the main signal to watch is whether inflation (projected around 10.3%) begins to cool enough to give families breathing room.",
+      "key_watch_ar": "في عام 2026، يبقى المؤشر الأبرز للمتابعة هو ما إذا كان التضخم المتوقع حول 10.3% سيبدأ في التراجع ليمنح الأسر متنفساً معيشياً.",
       "gdelt_local_signals": []
     },
     "ATG": {
@@ -1620,9 +1620,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:50:28.726548+00:00",
       "inside_story_en": "Romanian residents today face a chronic hardship rate of 9.7%, reflecting severe purchasing-power erosion over the past two decades, with cumulative price increases reaching 54% over five years. Since 2000, the country has seen significant economic fluctuations, including a peak inflation rate of 45.7% in 2000 and a sharp contraction in 2009, which have shaped the current economic landscape.",
-      "inside_story_ar": "يواجه المواطن الروماني اليوم نسبة صعبة مستمرة تبلغ 9.7%，反映过去二十年严重的购买力侵蚀，五年内的累计价格上涨了54%。自2000年以来，该国经历了显著的经济波动，包括2000年的峰值通胀率45.7%和2009年的急剧收缩，这些都塑造了当前的经济格局。",
+      "inside_story_ar": "يواجه المواطنون في رومانيا اليوم ضغوطاً معيشية ملموسة تعكس تآكل القدرة الشرائية وارتفاع الأسعار التراكمي بنسبة 54% خلال خمس سنوات. ومنذ عام 2000، مر الاقتصاد بتقلبات كبيرة شملت ذروة تضخم بلغت 45.7% في عام 2000 وانكماشاً حاداً في عام 2009.",
       "key_watch_en": "In 2026, the key indicator to watch is the negative GDP growth of -0.5%, signaling potential economic challenges despite the expected inflation rate of 8.2%.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو النمو الاقتصادي السلبي بنسبة -0.5%，表明尽管预期的通货膨胀率为8.2%，但仍可能存在经济挑战。",
+      "key_watch_ar": "في عام 2026، يعد الانكماش الاقتصادي المتوقع بنسبة -0.5% المؤشر الأبرز للمتابعة، مما يشير إلى تحديات اقتصادية متواصلة إلى جانب تضخم متوقع عند 8.2%.",
       "gdelt_local_signals": []
     },
     "ITA": {
@@ -1652,10 +1652,10 @@
       "name": "Botswana",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:51:41.799829+00:00",
-      "inside_story_en": "No severe structural crisis detected; monitor global energy & trade spillovers.",
-      "inside_story_ar": "لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Botswana has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2008, when annual inflation reached 12.6%. Heading into 2026, economic growth is expected around +4.4% while prices are projected to rise near 7.2%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت بوتسوانا على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2008، حين وصل التضخم السنوي إلى 12.6%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +4.4%، مع توقع ارتفاع الأسعار بنحو 7.2%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 4.4% and inflation around 7.2%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 4.4% ومعدل التضخم قرب 7.2% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": []
     },
     "COL": {
@@ -1664,9 +1664,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:52:03.029124+00:00",
       "inside_story_en": "Colombians today face a severe purchasing-power erosion of 46% over the past five years, coupled with persistent post-COVID inflation and high borrowing costs. Since 2000, the country has seen significant economic growth but has also experienced periods of contraction, such as in 2020, which highlighted vulnerabilities in the economy.",
-      "inside_story_ar": "يواجه المواطن colombian اليوم انخفاضاً شديداً في قوة الشراء بنسبة 46٪ على مدى الخمس سنوات الماضية، مع التضخم المستمر بعد الأزمة العالمية لفيروس كورونا وتكاليف القروض المرتفعة. منذ عام 2000، شهد الاقتصاد الوطني نمواً كبيراً لكنه أيضاً مر بفترات من الانكماش مثل عام 2020، مما أظهر نقاط ضعف في الاقتصاد.",
+      "inside_story_ar": "يواجه المواطنون في كولومبيا اليوم آثار تآكل القدرة الشرائية بعد ارتفاع الأسعار بنحو 46% خلال خمس سنوات، إلى جانب التضخم وتكاليف الاقتراض المرتفعة. ومنذ عام 2000، حقق الاقتصاد نمواً مهماً لكنه مر بفترات انكماش مثل عام 2020 كشفت نقاط ضعف لدى الأسر.",
       "key_watch_en": "In 2026, the key indicator to watch will be the chronic hardship score, which is expected to remain at 15.9%, indicating ongoing challenges for many Colombians.",
-      "key_watch_ar": "في عام 2026، سيكون المؤشر المهم للرصد هو درجة الفقر المزمنة، والتي من المتوقع أن تبقى عند 15.9٪، مما يشير إلى تحديات مستمرة للكثير من colombians.",
+      "key_watch_ar": "في عام 2026، يبقى متابعة الضغوط المعيشية وتكاليف الفائدة والتضخم أولوية رئيسية للأسر الكولومبية.",
       "gdelt_local_signals": []
     },
     "NIC": {
@@ -1677,7 +1677,7 @@
       "inside_story_en": "Since 2000, Nicaragua has seen significant economic fluctuations, including a sharp contraction in 2018 and a peak inflation rate of 19.8% in 2008. Today, the country faces a moderate risk of new crises, with an expected GDP growth of 3.8% in 2026 and a chronic hardship score of 2.3%.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهدت نيكاراغوا تقلبات اقتصادية كبيرة، بما في ذلك انكماش حاد في عام ٢٠١٨ وارتفاع معدل التضخم القصري إلى ١٩.٨٪ في عام ٢٠٠٨. اليوم، تواجه البلاد خطر جديد للنكسات الاقتصادية مع توقعات بنمو الناتج المحلي الإجمالي بنسبة ٣.٨٪ في عام ٢٠٢٦ ومؤشر صعب مستدام قدره ٢.٣٪.",
       "key_watch_en": "Monitor global energy and trade spillovers as they could impact Nicaragua's economic stability in 2026.",
-      "key_watch_ar": "مراقبة التأثيرات العالمية للطاقة والتجارة لأنها قد تؤثر على استقرار الاقتصاد nicaragui في عام ٢٠٢٦.",
+      "key_watch_ar": "في عام 2026، من المهم متابعة تقلبات الطاقة والتجارة العالمية لما لها من تأثير مباشر على استقرار الاقتصاد النيكاراغوي.",
       "gdelt_local_signals": [
         {
           "title": "Economía RD registra cuarta menor inflación acumulada en América Latina entre enero y septiembre",
@@ -1870,7 +1870,7 @@
       "inside_story_en": "Ordinary residents of The Gambia face a significant challenge with chronic hardship affecting 11.6% of the population, up from structural stability since 2000. Over the past decade, there has been severe purchasing-power erosion, with cumulative price increases reaching 68% over five years.",
       "inside_story_ar": "يواجه السكان العاديين في غامبيا تحديًا كبيرًا مع أن نسبة الفقر المزمنة ارتفعت إلى 11.6% من السكان، مقارنة بالاستقرار الهيكلي منذ عام 2000. خلال العقد الماضي، شهدت البلاد انكماشًا شديدًا في قوة الشراء، حيث ارتفعت الأسعار بنسبة 68% على مدى خمس سنوات.",
       "key_watch_en": "In 2026, the key indicator to watch will be the continued reduction in inflation, aiming for a CPI of 7.0% as forecasted by the IMF.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة الاستمرار في خفض التضخم، حيث يهدف إلى تحقيق معدل مؤشر أسعار استهلاكي (CPI) قدره 7.0% وفقًا لتقديرات صندوق النقد الدولي.",
+      "key_watch_ar": "في عام 2026، يجب متابعة وتيرة تراجع التضخم نحو مستوى 7.0% المتوقع، لما لذلك من أثر مباشر على ميزانيات الأسر.",
       "gdelt_local_signals": []
     },
     "BTN": {
@@ -1901,9 +1901,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:56:24.490251+00:00",
       "inside_story_en": "Since 2000, FLK has maintained a structurally stable economy, but residents continue to face chronic hardships, with 12.5% experiencing persistent difficulties as of 2026. The recent stability is underpinned by low risk of new crises, yet ongoing global energy and trade dynamics remain critical.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، ظلت الاقتصاد الكلي لـ FLK مستقرًا بصفة هيكلية، لكن السكان يواجهون تحديات مستمرة، حيث بلغت نسبة الأشخاص الذين يعانون من صعوبات مزمنة ١٢.٥٪ في عام ٢٠٢٦. الاستقرار الأخير يعتمد على خطر منخفض لحدوث أزمات جديدة، ولكن الديناميكية العالمية للطاقة والتجارة لا تزال ذات أهمية حاسمة.",
+      "inside_story_ar": "منذ عام 2000، حافظ اقتصاد جزر فوكلاند على استقراره الهيكلي مع مخاطر منخفضة للأزمات، رغم بعض الضغوط المعيشية المحدودة المرتبطة بتكاليف الشحن والتجارة العالمية.",
       "key_watch_en": "In 2026, the key will be monitoring global energy and trade dynamics, as they can significantly impact FLK's economic stability.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيكون المطلوب مراقبة الديناميكية العالمية للطاقة والتجارة، حيث يمكن أن تؤثر بشكل كبير على استقرار الاقتصاد الكلي لـ FLK.",
+      "key_watch_ar": "في عام 2026، يظل التركيز على حركة التجارة والطاقة العالمية وتأثيرها على الاستقرار الاقتصادي في جزر فوكلاند.",
       "gdelt_local_signals": []
     },
     "BRB": {
@@ -1958,7 +1958,7 @@
       "inside_story_en": "Ordinary residents in St. Vincent and the Grenadines face a heavy burden of public debt, which has limited government's ability to provide subsidies and essential services. Since 2000, the country has experienced significant challenges, including a sharp economic contraction in 2020, but is expected to show modest recovery by 2026.",
       "inside_story_ar": "يواجه المواطنون العاديون في سانت فينسنت وغرينادينز عبئاً ثقيلاً من الدين العام، مما أدى إلى تقليص قدرة الحكومة على تقديم الدعم والخدمات الأساسية. منذ عام ٢٠٠٠، مرَّ البلد بتحديات كبيرة، بما في ذلك انكماش اقتصادي حاد في عام ٢٠٢٠، لكنه من المتوقع أن يظهر تعافياً محدوداً بحلول عام ٢٠٢٦.",
       "key_watch_en": "In 2026, the key will be whether the economy can sustain its modest growth without further public debt accumulation.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيكون المهم هو能否经济能够在不进一步增加公共债务的情况下维持其温和的增长。",
+      "key_watch_ar": "في عام 2026، سيكون السؤال الأهم هو قدرة الاقتصاد على مواصلة نموه المعتدل دون مزيد من تراكم الدين العام.",
       "gdelt_local_signals": []
     },
     "PRT": {
@@ -1990,8 +1990,8 @@
       "generated_at": "2026-12-05T08:59:15.014793+00:00",
       "inside_story_en": "Guinea-Bissau faces a heavy public debt burden, which has limited the government's ability to provide subsidies and essential public services. Since 2000, the country has struggled with chronic hardship, with a projected 4.9% of the population experiencing severe economic distress by 2026.",
       "inside_story_ar": "تواجه غينيا بيساو حملاً ثقيلاً من الدين العام، مما أدى إلى تقليص قدرة الحكومة على تقديم الدعم والخدمات العامة الأساسية. منذ عام ٢٠٠٠، واجه البلد تحديات مستمرة من الفقر، مع توقع نسبة ٤.٩٪ من السكان سيواجهون فقرًا اقتصاديًا شديدًا بحلول عام ٢٠٢٦.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is expected to rise to 2.5% according to the IMF WEO baseline forecast.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة معدل التضخم، والذي يتوقع صندوق النقد الدولي أن يصل إلى ٢.٥٪ وفقاً للتوقعات الأولية لـ WEO.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is expected to rise to 2.5% forecast.",
+      "key_watch_ar": "في عام 2026، يجب متابعة معدل التضخم المتوقع عند 2.5% إلى جانب تكاليف الواردات والغذاء.",
       "gdelt_local_signals": []
     },
     "MDG": {
@@ -2001,8 +2001,8 @@
       "generated_at": "2026-12-05T08:59:36.596633+00:00",
       "inside_story_en": "Ordinary residents of Madagascar face a chronic hardship rate of 10.2% as of 2026, reflecting severe purchasing power erosion over the past decades. Since 2000, the country has experienced significant economic contractions and inflation peaks, including a sharp -12.4% real GDP growth in 2002 and a peak consumer inflation of 18.4% in 2005.",
       "inside_story_ar": "يواجه المواطنون العاديون في مadagascar نسبة صعبة مستمرة بلغت 10.2% في عام 2026، مما يعكس تآكل قوة الشراء بشكل حاد على مدى العقود الماضية. منذ عام 2000، شهد البلد انكماشاً اقتصادياً حاداً وآزماً اقتصادياً مرتفعاً، بما في ذلك نمو الناتج المحلي الإجمالي الحقيقي سلبي بنسبة -12.4% في عام 2002 وارتفاع التضخم المستهلك إلى 18.4% في عام 2005.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to be 8.4% according to the IMF WEO baseline.",
-      "key_watch_ar": "في عام 2026، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون 8.4% وفقاً للأساس المعتدل لـ WEO لصندوق النقد الدولي.",
+      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to be 8.4%.",
+      "key_watch_ar": "في عام 2026، المؤشر الأهم للمتابعة هو معدل التضخم المتوقع عند 8.4% وتأثيره المباشر على أسعار الغذاء وتكلفة المعيشة.",
       "gdelt_local_signals": []
     },
     "MUS": {
@@ -2046,7 +2046,7 @@
       "inside_story_en": "Ordinary residents in Trinidad and Tobago face a chronic hardship rate of 6.5% as of 2026, reflecting ongoing economic challenges. Since 2000, the country has seen a decline in USD income per person by 17% from its peak, alongside a heavy public debt burden that limits government spending on subsidies and public services.",
       "inside_story_ar": "يواجه المواطن العادي في ترينيداد وتوباغو نسبة صعبة مستمرة بلغت 6.5% في عام 2026، مما يعكس تحديات اقتصادية مستمرة. منذ عام 2000، شهدت البلاد انخفاضاً بنسبة 17% في الدخل الأمريكي الدولار للفرد من ذروته، إلى جانب أعباء ديون حكومية كبيرة تحد من الإنفاق الحكومي على المنح والخدمات العامة.",
       "key_watch_en": "In 2026, the key indicator to watch will be the slight improvement in GDP growth to 0.2%, signaling a potential economic recovery but still facing significant challenges.",
-      "key_watch_ar": "في عام 2026، سيكون المؤشر المهم الذي يجب مراقبته هو زيادة النمو الاقتصادي إلى 0.2%，这数字似乎不适用于阿拉伯语，正确的应该是“في عام 2026، سيكون المؤشر المهم الذي يجب مراقبته هو زيادة النمو الاقتصادي إلى 0.2%，预示着经济可能复苏，但仍面临重大挑战。”",
+      "key_watch_ar": "في عام 2026، يعد التحسن الطفيف في نمو الناتج المحلي إلى 0.2% مؤشراً مهماً لمتابعة بوادر التعافي الاقتصادي رغم استمرار التحديات.",
       "gdelt_local_signals": []
     },
     "CPV": {
@@ -2123,7 +2123,7 @@
       "inside_story_en": "Ordinary residents of Palau face a moderate level of chronic hardship, with a score of 7.6%. Since 2000, the country has experienced significant economic contractions and inflation peaks, but has shown resilience with steady GDP growth and manageable debt levels.",
       "inside_story_ar": "يواجه المواطنون العاديون في باولو مستوى متوسط من الفقر المزمن، بلغت نسبته 7.6%. منذ عام 2000، شهدت البلاد انكماشاً اقتصادياً حاداً وارتفاعاً قياسياً في التضخم، لكنها أظهرت مقاومة مع نمو الناتج المحلي الإجمالي المستقر وديون تحت السيطرة.",
       "key_watch_en": "In 2026, key indicators to watch include a projected 1.7% inflation rate and 4.3% GDP growth, indicating a stable economic outlook despite ongoing challenges.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم المتوقع البالغ 1.7% ونمو الناتج المحلي الإجمالي بنسبة 4.3%，这句是中文，不符合要求，请重新生成。",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الرئيسية للمتابعة تضخماً متوقعاً عند 1.7% ونمواً اقتصادياً بنسبة 4.3%، مما يعكس توقعات اقتصادية مستقرة رغم التحديات المستمرة.",
       "gdelt_local_signals": []
     },
     "CHE": {
@@ -2131,10 +2131,10 @@
       "name": "Switzerland",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:04:17.681548+00:00",
-      "inside_story_en": "No severe structural crisis detected; monitor global energy & trade spillovers.",
-      "inside_story_ar": "لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Switzerland has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. Heading into 2026, economic growth is expected around +1.9% while prices are projected to rise near 0.7%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت سويسرا على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +1.9%، مع توقع ارتفاع الأسعار بنحو 0.7%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 1.9% and inflation around 0.7%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 1.9% ومعدل التضخم قرب 0.7% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": []
     },
     "FJI": {
@@ -2153,10 +2153,10 @@
       "name": "Paraguay",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:04:59.750693+00:00",
-      "inside_story_en": "Since 2000, Paraguay has seen a steady decline in economic hardship, with the Chronic Hardship Score dropping to 1.4% by 2026. The country has maintained low inflation and stable growth, though it continues to monitor global energy and trade trends that could impact its economy.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت باراغواي انخفاضاً مستمراً في الفقر الاقتصادي، حيث انخفض متوسط التعرض للشدة الاقتصادية إلى ١.٤٪ بحلول عام ٢٠٢٦.KEEP THE TEXT CONSISTENT WITH ENGLISH VERSION",
+      "inside_story_en": "Since 2000, Paraguay has seen a steady decline in economic hardship, with the chronic living-cost pressure score dropping to 1.4% by 2026. The country has maintained low inflation and stable growth, though it continues to monitor global energy and trade trends that could impact its economy.",
+      "inside_story_ar": "منذ عام 2000، شهدت باراغواي تحسناً مستقراً وتراجعاً في الضغوط الاقتصادية الحادة، مما حافظ على استقرار واضح في مستوى المعيشة بحلول عام 2026.",
       "key_watch_en": "In 2026, the key indicator to watch is the continued stability of the economy, particularly in relation to global energy and trade dynamics.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة استمرارية الاستقرار الاقتصادي، خاصة فيما يتعلق بال Trends الطاقوي والتجاري العالمي.",
+      "key_watch_ar": "في عام 2026، يجب متابعة استمرارية الاستقرار الاقتصادي، خاصة فيما يتعلق باتجاهات الطاقة والتجارة العالمية.",
       "gdelt_local_signals": []
     },
     "SLB": {
@@ -2175,7 +2175,7 @@
       "name": "Guyana",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:05:54.294210+00:00",
-      "inside_story_en": "Today, Guyana faces a Chronic Hardship Score of 6.7% as of 2026, reflecting ongoing economic challenges. Since 2000, the country has seen significant fluctuations, including an inflation peak of 12.2% in 2007, but has also experienced periods of robust growth, such as the projected 22.3% GDP increase in 2026.",
+      "inside_story_en": "Today, Guyana faces a chronic living-cost pressure score of 6.7% as of 2026, reflecting ongoing economic challenges. Since 2000, the country has seen significant fluctuations, including an inflation peak of 12.2% in 2007, but has also experienced periods of robust growth, such as the projected 22.3% GDP increase in 2026.",
       "inside_story_ar": "اليوم، تواجه غيانا درجة صعبة مستمرة بلغت 6.7٪ في عام 2026، مما يعكس تحديات اقتصادية مستمرة. منذ عام 2000، شهدت البلاد تقلبات كبيرة، بما في ذلك ذروة التضخم بلغت 12.2٪ في عام 2007، ولكنها أيضاً شهدت فترات من النمو القوي، مثل زيادة الناتج المحلي الإجمالي بنسبة 22.3٪ في عام 2026.",
       "key_watch_en": "In 2026, key indicators to watch include a projected 4.1% inflation rate and a 22.3% GDP growth, which will be crucial in assessing the sustainability of Guyana's economic recovery.",
       "key_watch_ar": "في عام 2026، يجب مراقبة المؤشرات الرئيسية، بما في ذلك معدل التضخم المتوقع بنسبة 4.1٪ ونمو الناتج المحلي الإجمالي بنسبة 22.3٪، والتي ستكون حاسمة في تقييم استدامة التعافي الاقتصادي لغيانا.",
@@ -2237,10 +2237,10 @@
       "name": "Turkmenistan",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:07:07.423782+00:00",
-      "inside_story_en": "No severe structural crisis detected; monitor global energy & trade spillovers.",
-      "inside_story_ar": "لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Turkmenistan has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. The sharpest price shock since 2000 hit in 2021, when annual inflation reached 19.5%. Heading into 2026, economic growth is expected around +2.4% while prices are projected to rise near 5.6%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت تركمانستان على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة 2021، حين وصل التضخم السنوي إلى 19.5%. ومع دخول عام ٢٠٢٦، يُتوقع نمو الاقتصاد بنحو +2.4%، مع توقع ارتفاع الأسعار بنحو 5.6%.",
+      "key_watch_en": "In 2026, key signals to watch are projected growth near 2.4% and inflation around 5.6%, alongside global food and energy costs.",
+      "key_watch_ar": "في عام 2026، تتركز المتابعة على النمو المتوقع بنحو 2.4% ومعدل التضخم قرب 5.6% إلى جانب أسعار الغذاء والطاقة عالمياً.",
       "gdelt_local_signals": [
         {
           "title": "Chewing gum replaces missing coins as Turkmenistan faces chronic money shortage",
@@ -2302,7 +2302,7 @@
       "inside_story_en": "Since 2000, Liechtenstein has experienced a period of relative stability, with the economy recovering from a sharp contraction in 2009. The country is expected to maintain low inflation and steady growth in 2026, with no significant hardship faced by residents.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهد لiechtenstein فترة من الاستقرار الاقتصادي، حيث تعافت الاقتصاد من الانكماش الشديد في عام ٢٠٠٩. من المتوقع أن يحافظ الاقتصاد على التضخم المنخفض والاستقرار في النمو في عام ٢٠٢٦، مع عدم وجود صعوبات كبيرة تواجه المواطنين.",
       "key_watch_en": "In 2026, key indicators to watch include stable inflation at 0.7%, GDP growth of 1.0%, and a debt-to-GDP ratio of 0.5%.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية مثل التضخم المستقر عند ٠.٧%， النمو الاقتصادي بنسبة ١.٠%， ونسبة الدين إلى الناتج المحلي الإجمالي عند ٠.٥%.",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الرئيسية للمتابعة تضخماً مستقراً عند 0.7% ونمواً اقتصادياً بنسبة 1.0% ومستوى دين عام منخفض جداً عند 0.5% من الناتج المحلي.",
       "gdelt_local_signals": []
     },
     "TGO": {
@@ -2311,7 +2311,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:08:34.549456+00:00",
       "inside_story_en": "Since 2000, Togo has experienced steady economic growth, though it faced a sharp contraction in 2005. Today, the country is structurally stable with low chronic hardship and moderate inflation expected in 2026.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت توغو نمواً اقتصادياً مستمراً، رغم أن الاقتصاد شهد انكماشاً حاداً في عام ٢٠٠٥. اليوم، تعتبر البلاد структурно стабильной مع معدلات التضخم المنخفضة المتوقعة لعام ٢٠٢٦.",
+      "inside_story_ar": "منذ عام 2000، شهدت توغو نمواً اقتصادياً مستقراً رغم تعرضها لانكماش حاد في عام 2005. واليوم يتمتع الاقتصاد باستقرار هيكلي مع ضغوط معيشية منخفضة وتضخم معتدل متوقع في عام 2026.",
       "key_watch_en": "In 2026, key indicators to watch include moderate GDP growth and controlled inflation rates.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة معدلات النمو الاقتصادي وتحكم الأسعار المرتفعة.",
       "gdelt_local_signals": []
@@ -2333,7 +2333,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:09:16.637885+00:00",
       "inside_story_en": "Monaco's economy has faced a sharp contraction in 2020, but it remains structurally stable. Today, chronic hardship affects about 5.6% of the population, with ongoing risks of new crises at 3.6%. The country continues to monitor global energy and trade spillovers.",
-      "inside_story_ar": "واجه الاقتصاد المونينيزي انكماشاً حاداً في عام ٢٠٢٠، لكنه يظل مستقراً بنظامه. اليوم، تؤثر الفقرة المزمنة على حوالي ٥.٦٪ من السكان، مع وجود مخاطر جديدة للкриزات بنسبة ٣.٦٪. يستمر البلد في مراقبة التأثيرات العالمية للطاقة والتجارة.",
+      "inside_story_ar": "واجه اقتصاد موناكو انكماشاً حاداً في عام 2020، لكنه حافظ على استقراره الهيكلي القوي مع ضغوط معيشية محدودة ومخاطر أزمات منخفضة جداً، مع استمرار متابعة تقلبات الطاقة والتجارة العالمية.",
       "key_watch_en": "Monitor the impact of global energy and trade spillovers on Monaco’s economy in 2026.",
       "key_watch_ar": "راقب تأثير التأثيرات العالمية للطاقة والتجارة على اقتصاد موناكو في عام ٢٠٢٦.",
       "gdelt_local_signals": []
@@ -2344,7 +2344,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:09:38.563697+00:00",
       "inside_story_en": "Ordinary residents of Mauritania today face a chronic hardship rate of 5.6%, a significant improvement from the sharp economic contraction of -3.9% in 2000, but still grappling with high inflation and energy price challenges.",
-      "inside_story_ar": "يواجه المواطن العادي في موريتانيا اليوم نسبة صعبة مستمرة تبلغ 5.6%，这数字似乎不准确，应保持为5.6%，这是一个显著改善了的情况，从2000年的经济收缩-3.9%开始，但仍面临高通胀和能源价格挑战。",
+      "inside_story_ar": "يواجه المواطن العادي في موريتانيا اليوم ضغوطاً معيشية محدودة (5.6%)، وهو تحسن كبير مقارنة بالانكماش الحاد بنسبة -3.9% في عام 2000، رغم استمرار بعض التحديات المرتبطة بالتضخم وأسعار الطاقة.",
       "key_watch_en": "In 2026, key indicators to watch include a projected 8.0% inflation rate and a GDP growth of 4.4%, as forecasted by the IMF.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم المتوقع البالغ ٨.٠٪ ونمو الناتج المحلي الإجمالي بنسبة ٤.٤٪، كما يتوقعها صندوق النقد الدولي.",
       "gdelt_local_signals": [
@@ -2397,7 +2397,7 @@
       "inside_story_en": "Today, ordinary residents of St. Martin (French part) face a chronic hardship rate of 5.4%, up from pre-pandemic levels. Since 2000, the island has experienced a sharp economic contraction in 2020, leading to ongoing challenges despite structural stability.",
       "inside_story_ar": "يواجه المواطن العادي في سانت مارتن (الجزء الفرنسي) حاليًا نسبة صعوبة مستمرة تبلغ 5.4٪، وقد ارتفعت من مستويات ما قبل الأزمة. منذ عام 2000، شهدت الجزيرة انكماشًا اقتصاديًا حادًا في عام 2020، مما أدى إلى تحديات مستمرة على الرغم من الاستقرار الهيكلي.",
       "key_watch_en": "In 2026, monitor global energy and trade spillovers as they could impact MAF's economic stability.",
-      "key_watch_ar": "في عام 2026، راقب التأثيرات العالمية للطاقة والتجارة لأنها قد تؤثر على استقرار الاقتصاد المالي لـ MAF.",
+      "key_watch_ar": "في عام 2026، ينبغي متابعة تقلبات الطاقة والتجارة العالمية لأنها تؤثر بشكل مباشر على الاستقرار الاقتصادي في سانت مارتن.",
       "gdelt_local_signals": []
     },
     "PYF": {
@@ -2408,7 +2408,7 @@
       "inside_story_en": "Ordinary residents of French Polynesia face a chronic hardship rate of 5.4% as of 2026, reflecting a persistent struggle despite some stability since the sharp contraction in 2020 when the economy contracted by -10.6% in real GDP growth.",
       "inside_story_ar": "يواجه المواطنون العاديون في فرنسا البولينيزية نسبة صعبة مستمرة تبلغ 5.4% في عام ٢٠٢٦، مما يعكس صراعاً مستمراً على الرغم من بعض الاستقرار منذ الانكماش الحاد في عام ٢٠٢٠ عندما انكمش الناتج المحلي الإجمالي الحقيقي بنسبة -١٠.٦٪.",
       "key_watch_en": "In 2026, key indicators to watch include the chronic hardship score and the risk of new crisis onset, both at 5.4% and 3.5% respectively.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية المتعلقة بمستوى الفقر المستمر، الذي بلغ 5.4%，以及新危机发生风险，为3.5%。",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الأهم للمتابعة مستوى الضغوط المعيشية (5.4%) ومخاطر الأزمات المنخفضة (3.5%) وتطورات التجارة والسياحة العالمية.",
       "gdelt_local_signals": []
     },
     "CZE": {
@@ -2472,7 +2472,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:13:00.762924+00:00",
       "inside_story_en": "Since 2000, the Channel Islands have experienced a period of relative stability, with a chronic hardship score of 5.0% in 2026. However, the economy faced a sharp contraction in 2020, with real GDP growth declining by -8.9%. The islands remain structurally stable but must continue to monitor global energy and trade spillovers.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت جزر القناة فترة من الاستقرار النسبي، حيث بلغ متوسط الشقاء المزمن ٥٪ في عام ٢٠٢٦. ومع ذلك، واجه الاقتصاد انكماشاً حاداً في عام ٢٠٢٠، حيث انخفض نمو الناتج المحلي الإجمالي الحقيقي بنسبة -٨.٩٪. تظل الجزر مستقرة بنظامها الاقتصادي لكن عليها متابعة التأثيرات العالمية للطاقة والتجارة.",
+      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت جزر القناة فترة من الاستقرار النسبي، حيث بلغ مستوى الضغوط المعيشية ٥٪ في عام ٢٠٢٦. ومع ذلك، واجه الاقتصاد انكماشاً حاداً في عام ٢٠٢٠، حيث انخفض نمو الناتج المحلي الإجمالي الحقيقي بنسبة -٨.٩٪. تظل الجزر مستقرة بنظامها الاقتصادي لكن عليها متابعة التأثيرات العالمية للطاقة والتجارة.",
       "key_watch_en": "In 2026, the key indicator to watch will be the chronic hardship score, which stands at 5.0%, indicating ongoing challenges for residents.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة مؤشر الشقاء المزمن، الذي يبلغ حالياً ٥٪، مما يشير إلى تحديات مستمرة للمواطنين.",
       "gdelt_local_signals": []
@@ -2482,10 +2482,10 @@
       "name": "Sint Maarten (Dutch part)",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:13:26.130350+00:00",
-      "inside_story_en": "No severe structural crisis detected; monitor global energy & trade spillovers.",
-      "inside_story_ar": "لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.",
-      "key_watch_en": "",
-      "key_watch_ar": "",
+      "inside_story_en": "Across 2000 to 2026, Sint Maarten (Dutch part) has largely avoided prolonged economic crises, keeping everyday conditions relatively steady. Its toughest slowdown since 2000 happened in 2020, when the economy shrank by 13.3%.",
+      "inside_story_ar": "بين عامي ٢٠٠٠ و٢٠٢٦، حافظت سانت مارتن على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد. وكان أصعب تراجع منذ عام ٢٠٠٠ في سنة 2020 حين انكمش الاقتصاد بنسبة 13.3%.",
+      "key_watch_en": "In 2026, watch living costs, import prices, and regional trade conditions that directly shape household budgets.",
+      "key_watch_ar": "في عام 2026، ينبغي متابعة تكاليف المعيشة وأسعار الواردات وحركة التجارة الإقليمية التي تؤثر مباشرة على ميزانيات الأسر.",
       "gdelt_local_signals": []
     },
     "TUV": {
@@ -2493,7 +2493,7 @@
       "name": "Tuvalu",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:13:51.281277+00:00",
-      "inside_story_en": "Ordinary residents of Tuvalu continue to face minimal economic hardship, with the Chronic Hardship Score at 1.7% in 2026. Since 2000, the economy has shown resilience, though it remains vulnerable to global energy and trade fluctuations.",
+      "inside_story_en": "Ordinary residents of Tuvalu continue to face minimal economic hardship, with the chronic living-cost pressure score at 1.7% in 2026. Since 2000, the economy has shown resilience, though it remains vulnerable to global energy and trade fluctuations.",
       "inside_story_ar": "يواجه السكان العاديين في توفالو صعوبات اقتصادية ضئيلة، حيث بلغ مؤشر الصعوبة المزمنة 1.7% في عام 2026. منذ عام 2000، أظهر الاقتصاد صمودًا، لكنه لا يزال عرضة للتقلبات العالمية في الطاقة والتجارة.",
       "key_watch_en": "In 2026, the key indicator to watch is the continued impact of global energy and trade spillovers on Tuvalu's economy.",
       "key_watch_ar": "في عام 2026، يجب مراقبة تأثير التقلبات العالمية في الطاقة والتجارة على الاقتصاد التوفالي.",
@@ -2505,9 +2505,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:14:11.936891+00:00",
       "inside_story_en": "Since 2000, GIB has maintained a structurally stable economy, but residents continue to face chronic hardship at a rate of 4.7% as of 2026. The economy has been resilient, though it remains vigilant against potential global energy and trade disruptions.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، ظل الاقتصاد في GIB مستقراً بنمطياً، لكن السكان يواجهون صعوبات مستمرة بنسبة ٤.٧٪ في عام ٢٠٢٦. ظلت الاقتصادية متحفظة تجاه احتمالات التقلبات العالمية في الطاقة والتجارة.",
+      "inside_story_ar": "منذ عام 2000، ظل الاقتصاد في جبل طارق مستقراً هيكلياً مع ضغوط معيشية محدودة، مع استمرار الحذر تجاه تقلبات الطاقة والتجارة العالمية.",
       "key_watch_en": "In 2026, the focus will be on monitoring global energy and trade spillovers that could impact GIB's economic stability.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيتم التركيز على مراقبة التأثيرات العالمية للطاقة والتجارة التي قد تؤثر على استقرار الاقتصاد في GIB.",
+      "key_watch_ar": "في عام 2026، ينصب التركيز على متابعة تقلبات الطاقة والتجارة العالمية التي قد تؤثر على استقرار الاقتصاد في جبل طارق.",
       "gdelt_local_signals": []
     },
     "MHL": {
@@ -2517,8 +2517,8 @@
       "generated_at": "2026-12-05T09:14:38.542664+00:00",
       "inside_story_en": "Ordinary residents in the Marshall Islands currently face a moderate level of economic hardship, with a chronic hardship score of 3.5% as of 2026. Since 2000, the country has experienced periods of high inflation, including a peak at 17.7% in 2008, but has generally maintained structural stability without severe crises.",
       "inside_story_ar": "يواجه المواطن العادي في جمهورية مارشال حالياً مستوى متوسطاً من الصعوبات الاقتصادية، مع درجة صعبة طويلة بلغت 3.5% في عام 2026. منذ عام 2000، شهدت البلاد فترات من التضخم المرتفع، بما في ذلك ذروة بلغت 17.7% في عام 2008، لكنها حافظت بشكل عام على استقرار هيكلية دون حدوث أزمات حادة.",
-      "key_watch_en": "In 2026, key indicators to watch include a projected consumer price index of 8.6%, GDP growth of 3.0%, and a debt-to-GDP ratio of 14%.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم المتوقع البالغ 8.6%，GDP النمو المتوقع البالغ 3.0%，و نسبة الدين إلى الناتج المحلي الإجمالي البالغة 14%。",
+      "key_watch_en": "In 2026, key indicators to watch include a projected inflation rate of 8.6%, GDP growth of 3.0%, and a debt-to-GDP ratio of 14%.",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الرئيسية للمتابعة معدل تضخم متوقع عند 8.6% ونمواً اقتصادياً بنسبة 3.0% وديناً عاماً عند 14% من الناتج المحلي.",
       "gdelt_local_signals": [
         {
           "title": "賴總統接見馬紹爾國會議長 盼攜手維護印太和平 | 政治",
@@ -2556,9 +2556,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:14:56.955248+00:00",
       "inside_story_en": "Since 2000, VGB has maintained a structurally stable economy, but residents continue to face chronic hardship at a rate of 4.7% as of 2026. This reflects ongoing challenges despite the absence of severe crises.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، ظل الاقتصاد في VGB مستقراً بنمطياً، لكن السكان يواجهون صعوبات مستمرة بنسبة ٤.٧٪ في عام ٢٠٢٦، مما يعكس التحديات المستمرة رغم عدم وجود أزمات حادة.",
+      "inside_story_ar": "منذ عام 2000، ظل الاقتصاد في جزر فيرجن البريطانية مستقراً هيكلياً دون أزمات حادة، رغم استمرار بعض التحديات المعيشية وتكاليف الاستيراد.",
       "key_watch_en": "In 2026, VGB should closely monitor global energy and trade spillovers that could impact its economic stability.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب على VGB مراقبة التأثيرات العالمية للطاقة والتجارة التي قد تؤثر على استقرار اقتصادها.",
+      "key_watch_ar": "في عام 2026، ينبغي متابعة تطورات الطاقة والتجارة العالمية وتأثيرها على استقرار اقتصاد جزر فيرجن البريطانية.",
       "gdelt_local_signals": []
     },
     "VUT": {
@@ -2578,7 +2578,7 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:15:38.720954+00:00",
       "inside_story_en": "Since 2000, Guam has experienced a series of economic challenges, including a sharp contraction in 2020 where real GDP growth declined by -10.5%. Today, the chronic hardship score stands at 4.6%, indicating ongoing economic struggles for many residents. The economy remains structurally stable, but it continues to face risks from global energy and trade fluctuations.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، واجهت جوام تحديات اقتصادية متعددة، بما في ذلك انكماش حاد في عام ٢٠٢٠ حيث انخفض النمو الحقيقي للاقتصاد بنسبة -١٠.٥٪. اليوم، يبلغ مؤشر الفقر المزمن ٤.٦٪، مما يشير إلى أن الكثير من السكان يواجهون صعوبات اقتصادية مستمرة. الاقتصاد يظل стабильным структурно, لكنه لا يزال يواجه مخاطر من التقلبات العالمية في الطاقة والتجارة.",
+      "inside_story_ar": "منذ عام 2000، واجهت غوام عدة تحديات اقتصادية أبرزها الانكماش الحاد في عام 2020 بنسبة -10.5%. واليوم يظل الاقتصاد مستقراً هيكلياً مع ضغوط معيشية منخفضة نسبياً، لكنه يراقب تقلبات الطاقة والتجارة العالمية.",
       "key_watch_en": "In 2026, the key indicator to watch will be the chronic hardship score, which currently stands at 4.6%, indicating ongoing economic challenges for residents.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة مؤشر الفقر المزمن، الذي يبلغ حالياً ٤.٦٪، مما يشير إلى أن السكان يواجهون تحديات اقتصادية مستمرة.",
       "gdelt_local_signals": []
@@ -2599,7 +2599,7 @@
       "name": "Greenland",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:16:18.711320+00:00",
-      "inside_story_en": "Today, ordinary residents of Greenland face a Chronic Hardship Score of 4.5%, indicating a persistent level of economic struggle. Since 2000, the economy has shown resilience but continues to be vulnerable to global energy and trade fluctuations.",
+      "inside_story_en": "Today, ordinary residents of Greenland face a chronic living-cost pressure score of 4.5%, indicating a persistent level of economic struggle. Since 2000, the economy has shown resilience but continues to be vulnerable to global energy and trade fluctuations.",
       "inside_story_ar": "يواجه المواطنون العاديون في غرينلاند اليوم نسبة صعوبة مستمرة تبلغ 4.5٪، مما يشير إلى مستوى مستدام من المعاناة الاقتصادية. منذ عام 2000، أظهر الاقتصاد صمودًا لكنه لا يزال عرضة للتقلبات العالمية في الطاقة والتجارة.",
       "key_watch_en": "In 2026, the key indicator to watch will be the GDP per capita drawdown percentage, which is currently at 0.0% but could be affected by global energy and trade spillovers.",
       "key_watch_ar": "في عام 2026، يجب مراقبة نسبة الانكماش في الناتج المحلي الإجمالي للفرد، والتي تبلغ حالياً 0.0٪ وقد تتأثر بالتقلبات العالمية في الطاقة والتجارة.",
@@ -2610,7 +2610,7 @@
       "name": "Naoero",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:16:46.343790+00:00",
-      "inside_story_en": "Since 2000, Naoero has experienced significant economic fluctuations, including a sharp contraction in 2007 and a peak in inflation in 2009. Today, the country faces a more stable economic environment with a Chronic Hardship Score of 1.8% and an outlook of 2.1% GDP growth in 2026.",
+      "inside_story_en": "Since 2000, Naoero has experienced significant economic fluctuations, including a sharp contraction in 2007 and a peak in inflation in 2009. Today, the country faces a more stable economic environment with a chronic living-cost pressure score of 1.8% and an outlook of 2.1% GDP growth in 2026.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهدت ناوورو تقلبات اقتصادية كبيرة، بما في ذلك انكماش حاد في عام ٢٠٠٧ وارتفاع قوي في التضخم في عام ٢٠٠٩. اليوم، تواجه البلاد بيئة اقتصادية أكثر استقرارًا مع درجة صعبة مستمرة بنسبة ١٫٨٪ وتوقعات بنمو الناتج المحلي الإجمالي بنسبة ٢٫١٪ في عام ٢٠٢٦.",
       "key_watch_en": "In 2026, key indicators to watch include a CPI of 5.7%, GDP growth of 2.1%, and a debt-to-GDP ratio of 2.6%.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم بنسبة ٥٫٧٪، نمو الناتج المحلي الإجمالي بنسبة ٢٫١٪، ونسبة الدين إلى الناتج المحلي الإجمالي بنسبة ٢٫٦٪.",
@@ -2672,8 +2672,8 @@
       "name": "American Samoa",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:17:51.218307+00:00",
-      "inside_story_en": "American Samoa faces a Chronic Hardship Score of 4.3% as of 2026, indicating ongoing economic challenges. Since 2000, the territory has experienced a significant contraction in 2017, with real GDP growth dropping by -7.0%, reflecting persistent economic difficulties despite some stability.",
-      "inside_story_ar": "تواجه ساموا الأمريكية درجة صعبة مستمرة بلغت 4.3% في عام 2026، مما يشير إلى تحديات اقتصادية مستمرة. منذ عام 2000، شهدت المنطقة انكماشاً كبيراً في 2017، حيث انخفض النمو الحقيقي للناتج المحلي الإجمالي بنسبة -7.0%，反映了自2000年以来持续的经济困难，尽管存在一些稳定性。",
+      "inside_story_en": "American Samoa faces a chronic living-cost pressure score of 4.3% as of 2026, indicating ongoing economic challenges. Since 2000, the territory has experienced a significant contraction in 2017, with real GDP growth dropping by -7.0%, reflecting persistent economic difficulties despite some stability.",
+      "inside_story_ar": "تواجه ساموا الأمريكية ضغوطاً معيشية محدودة في عام 2026، بعد أن شهد الإقليم انكماشاً ملحوظاً في عام 2017 تراجع فيه النمو الحقيقي بنسبة -7.0%، مما يعكس استمرار بعض التحديات رغم الاستقرار النسبي.",
       "key_watch_en": "In 2026, monitor global energy and trade spillovers that could impact American Samoa's economy.",
       "key_watch_ar": "في عام 2026، راقب التأثيرات العالمية للطاقة والتجارة التي قد تؤثر على الاقتصاد لساموا الأمريكية.",
       "gdelt_local_signals": []
@@ -2777,7 +2777,7 @@
       "inside_story_en": "Ordinary residents of Lesotho continue to face moderate economic challenges, with a chronic hardship rate of 2.2% in 2026, down from previous peaks but still reflecting ongoing economic struggles. Since 2000, the country has experienced significant fluctuations, including a sharp contraction in 2020 and an inflation peak in 2002, which have shaped current economic conditions.",
       "inside_story_ar": "يواجه السكان العاديين في لوسوتو تحديات اقتصادية معتدلة، حيث بلغ معدل الفقر المزمن 2.2% في 2026، وهو أقل من الذروات السابقة لكنه لا يزال يعكس التحديات الاقتصادية المستمرة. منذ عام 2000، شهدت البلاد تقلبات كبيرة، بما في ذلك انكماش حاد في 2020 وذروة التضخم في 2002، والتي أثرت على الظروف الاقتصادية الحالية.",
       "key_watch_en": "In 2026, key indicators to watch include a projected 4.6% inflation rate and a 1.1% GDP growth, indicating potential economic stability but also the need to monitor global energy and trade spillovers that could impact these figures.",
-      "key_watch_ar": "في 2026، يجب مراقبة المؤشرات الرئيسية مثل معدل التضخم المتوقع البالغ 4.6% ونمو الناتج المحلي الإجمالي بنسبة 1.1%，这句是中文，不符合要求，请重新生成。",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الرئيسية للمتابعة معدل تضخم متوقع عند 4.6% ونمواً اقتصادياً بنسبة 1.1%، مع ضرورة متابعة تقلبات الطاقة والتجارة العالمية.",
       "gdelt_local_signals": []
     },
     "VIR": {
@@ -2785,7 +2785,7 @@
       "name": "Virgin Islands (U.S.)",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:19:53.785417+00:00",
-      "inside_story_en": "Since 2000, the U.S. Virgin Islands have experienced a period of relative stability, marked by a sharp contraction in 2012. Today, residents face a Chronic Hardship Score of 4.1%, reflecting ongoing economic challenges despite structural stability.",
+      "inside_story_en": "Since 2000, the U.S. Virgin Islands have experienced a period of relative stability, marked by a sharp contraction in 2012. Today, residents face a chronic living-cost pressure score of 4.1%, reflecting ongoing economic challenges despite structural stability.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهدت أرخبيل الولايات المتحدة فيرجينياس فترة من الاستقرار النسبي، مصحوبة بانكماش حاد في عام ٢٠١٢. اليوم، يواجه السكان مستوى مرتفع من الفقر المستمر بنسبة ٤.١٪، مع وجود استقرار بنائي رغم ذلك.",
       "key_watch_en": "In 2026, the key indicator to watch will be the GDP per capita drawdown percentage, which remains at zero but could be affected by global energy and trade spillovers.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة نسبة الانكماش في الدخل القومي للفرد، والتي تبقى عند الصفر لكنها قد تتأثر بالتأثيرات العالمية للطاقة والتجارة.",
@@ -2831,8 +2831,8 @@
       "generated_at": "2026-12-05T09:21:12.843539+00:00",
       "inside_story_en": "Albanian residents today face a stable economic environment with low chronic hardship and no new crises expected. Since 2000, the country has maintained structural stability, though it continues to monitor global energy and trade fluctuations that could impact its economy.",
       "inside_story_ar": "يواجه المواطنون الألبان اليوم بيئة اقتصادية مستقرة مع نسبة صعبة دائمة منخفضة وغير متوقعة حدوث أزمات جديدة. منذ عام ٢٠٠٠، الحفاظ على الاستقرار الهيكلي للبلاد، رغم استمرار المراقبة للأثر المحتمل للاضطرابات العالمية في الطاقة والتجارة على الاقتصاد.",
-      "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 3.2% according to the IMF WEO baseline.",
-      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون ٣.٢% وفقاً للمؤشر الأساسي لـ IMF WEO.",
+      "key_watch_en": "In 2026, the key indicator to watch is the inflation rate, which is projected to be 3.2%.",
+      "key_watch_ar": "في عام ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل التضخم، والذي يتوقع أن يكون ٣.٢% وفقاً للمؤشر الأساسي لـ التوقعات الحالية.",
       "gdelt_local_signals": []
     },
     "GAB": {
@@ -2902,7 +2902,7 @@
       "name": "Nepal",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:22:39.624225+00:00",
-      "inside_story_en": "Since 2000, Nepal has seen a gradual improvement in economic stability, with the Chronic Hardship Score dropping to 1.8% in 2026. However, residents still face challenges such as inflation, which peaked at 12.6% in 2009, and must continue to monitor global energy and trade trends that could impact their economy.",
+      "inside_story_en": "Since 2000, Nepal has seen a gradual improvement in economic stability, with the chronic living-cost pressure score dropping to 1.8% in 2026. However, residents still face challenges such as inflation, which peaked at 12.6% in 2009, and must continue to monitor global energy and trade trends that could impact their economy.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهدت نيبال تحسناً تدريجياً في الاستقرار الاقتصادي، حيث انخفض متوسط المعاناة الحادة إلى ١.٨٪ في عام ٢٠٢٦. ومع ذلك، لا يزال السكان يواجهون تحديات مثل التضخم، الذي بلغ ذروته عند ١٢.٦٪ في عام ٢٠٠٩، ويجب عليهم متابعة الاتجاهات العالمية في الطاقة والتجارة التي قد تؤثر على اقتصادهم.",
       "key_watch_en": "In 2026, the key indicator to watch is the continued monitoring of global energy and trade spillovers, as these can significantly impact Nepal's economic stability.",
       "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة المؤشر الرئيسي وهو استمرار متابعة التأثيرات العالمية للطاقة والتجارة، حيث يمكن أن يؤثر ذلك بشكل كبير على استقرار الاقتصاد النيبالي.",
@@ -2914,9 +2914,9 @@
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:22:58.719411+00:00",
       "inside_story_en": "Since 2000, Denmark has experienced steady economic growth, with low inflation and unemployment rates. The country is currently structurally stable, with no severe crises detected, although it continues to monitor global energy and trade impacts.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت الدنمارك نموًا اقتصاديًا مستقرًا، مع معدلات التضخم والبطالة المنخفضة. تعتبر الدولة حالياً مستقرة بنظامها الاقتصادي، دون وجود أزمات حادة، رغم استمرارها في مراقبة Impacts عالمية للطاقة والتجارة.",
+      "inside_story_ar": "منذ عام 2000، شهدت الدنمارك نمواً اقتصادياً مستقراً مع معدلات تضخم وبطالة منخفضة. ويُعد الاقتصاد اليوم مستقراً هيكلياً دون أزمات حادة، مع استمرار متابعة التأثيرات العالمية للطاقة والتجارة.",
       "key_watch_en": "In 2026, Denmark will focus on maintaining its low inflation rate and managing the potential impacts of global energy and trade spillovers.",
-      "key_watch_ar": "في ٢٠٢٦، ستركز الدنمارك على الحفاظ على معدلاتها من التضخم المنخفض وادارة Impacts محتملة للطاقة والتجارة العالمية.",
+      "key_watch_ar": "في عام 2026، ستركز الدنمارك على الحفاظ على انخفاض التضخم وإدارة أي تأثيرات محتملة لأسواق الطاقة والتجارة العالمية.",
       "gdelt_local_signals": []
     },
     "HKG": {
@@ -2935,10 +2935,10 @@
       "name": "Tajikistan",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T09:23:41.425081+00:00",
-      "inside_story_en": "Since 2000, Tajikistan has seen significant economic growth, but challenges remain, particularly in terms of inflation. The country is currently experiencing a relatively stable economy, with the Chronic Hardship Score at 0.6% in 2026, indicating low levels of chronic hardship among its population.",
+      "inside_story_en": "Since 2000, Tajikistan has seen significant economic growth, but challenges remain, particularly in terms of inflation. The country is currently experiencing a relatively stable economy, with the chronic living-cost pressure score at 0.6% in 2026, indicating low levels of chronic hardship among its population.",
       "inside_story_ar": "منذ عام ٢٠٠٠، شهدت طاجيكستان نمواً اقتصادياً كبيراً، لكن التحديات لا تزال قائمة، خاصة فيما يتعلق بالضخامة. البلد حالياً يمر باقتصاد مستقر، مع أنخفاض درجة الشدة المزمنة إلى 0.6% في ٢٠٢٦، مما يشير إلى مستويات منخفضة من الشدة المزمنة بين سكانها.",
       "key_watch_en": "In 2026, key indicators to watch include a projected 4.1% inflation rate and a GDP growth of 7.3%, which will be crucial in assessing the sustainability of the economic recovery.",
-      "key_watch_ar": "في ٢٠٢٦، يجب مراقبة المؤشرات الرئيسية مثل معدل الضخامة المتوقع بنسبة 4.1% ونمو الناتج المحلي الإجمالي بنسبة 7.3%，这句是多余的，应该删除。",
+      "key_watch_ar": "في عام 2026، تشمل المؤشرات الرئيسية للمتابعة معدل تضخم متوقع عند 4.1% ونمواً اقتصادياً قوياً بنسبة 7.3% لقياس استدامة التعافي الاقتصادي.",
       "gdelt_local_signals": []
     },
     "BEN": {
@@ -2960,7 +2960,7 @@
       "inside_story_en": "Residents of the Northern Mariana Islands face a chronic hardship rate of 2.7% as of 2026, having experienced a sharp economic contraction in 2020 with real GDP growth dropping by -29.1%. The economy has since shown signs of stabilization but continues to be vulnerable to global energy and trade fluctuations.",
       "inside_story_ar": "يواجه السكان في شمال ماريانا نسبة شقاء مستمرة تبلغ 2.7% بحلول عام 2026، حيث شهد الاقتصاد انكماشاً حاداً في عام 2020 بلغت نسبته انكماش الناتج المحلي الإجمالي الحقيقي -29.1%. ازداد الاقتصاد استقراراً منذ ذلك الحين لكنه لا يزال عرضة للتقلبات العالمية في الطاقة والتجارة.",
       "key_watch_en": "In 2026, the key indicator to watch will be the chronic hardship score, which stands at 2.7%, indicating ongoing challenges for residents.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة مؤشر الشقاء المستمر، الذي يبلغ حالياً 2.7%，这似乎是一个中文数字，应该转换为阿拉伯数字2.7%，以符合阿拉伯语的书写习惯，表示持续的居民面临的挑战。",
+      "key_watch_ar": "في عام 2026، يبقى متابعة تكاليف المعيشة واستقرار النشاط الاقتصادي المحلي هو الأولوية الأبرز للسكان.",
       "gdelt_local_signals": []
     },
     "CRI": {
@@ -2970,8 +2970,8 @@
       "generated_at": "2026-12-05T09:24:42.149354+00:00",
       "inside_story_en": "Costa Ricans today face a chronic hardship rate of 0.4%, down from previous peaks but still a concern. Since 2000, the country has experienced significant economic fluctuations, including a sharp contraction in 2020, yet has maintained a structurally stable economy.",
       "inside_story_ar": "يواجه السكان الكوستاريكين اليوم نسبة صعبة مستمرة تبلغ 0.4٪، وهي أقل من الذروات السابقة لكنها لا تزال مصدر قلق. منذ عام 2000، شهد الاقتصاد الوطني تقلبات كبيرة، بما في ذلك انكماش حاد في عام 2020، لكنه استمر في الحفاظ على استقرار بناء.",
-      "key_watch_en": "In 2026, key indicators to watch include a projected slight decrease in consumer price index and a moderate GDP growth rate.",
-      "key_watch_ar": "في عام 2026، يجب مراقبة المؤشرات الرئيسية مثل انخفاض طفيف في مؤشر أسعار المستهلك ونمو الناتج المحلي الإجمالي بنسبة مoderate.",
+      "key_watch_en": "In 2026, key indicators to watch include a projected slight decrease in inflation rate and a moderate GDP growth rate.",
+      "key_watch_ar": "في عام 2026، يجب مراقبة المؤشرات الرئيسية مثل انخفاض طفيف في معدل التضخم ونمو الناتج المحلي الإجمالي بنسبة مoderate.",
       "gdelt_local_signals": []
     },
     "MAC": {
@@ -2996,5 +2996,6 @@
       "key_watch_ar": "في عام ٢٠٢٦، سيكون المهم إدارة التضخم وتحقيق الاستقرار الاقتصادي على الرغم من ارتفاع مستويات الدين.",
       "gdelt_local_signals": []
     }
-  }
+  },
+  "qa_verified": true
 }

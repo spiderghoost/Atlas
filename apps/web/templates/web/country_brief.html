@@ -119,8 +119,16 @@
 
     <!-- 1. THE COUNTRY STORY (2000 - TODAY) -->
     <h2 class="sec-title" data-en="1. The Story (2000 – Today)" data-ar="١. القصة الاقتصادية (٢٠٠٠ – اليوم)">1. The Story (2000 – Today)</h2>
-    <div class="story-box" data-en="{{ grec.story_2000_2026_en|default:'Long-term data shows how prices, jobs, and growth evolved across the past two decades.' }}" data-ar="{{ grec.story_2000_2026_ar|default:'توضح البيانات كيف تطورت الأسعار والوظائف والنمو الاقتصادي خلال العقدين الماضيين.' }}">
-      {{ grec.story_2000_2026_en|default:"Long-term data shows how prices, jobs, and growth evolved across the past two decades." }}
+    <div class="story-box">
+      <div data-en="{{ grec.story_2000_2026_en|default:'Long-term data shows how prices, jobs, and growth evolved across the past two decades.' }}" data-ar="{{ grec.story_2000_2026_ar|default:'توضح البيانات كيف تطورت الأسعار والوظائف والنمو الاقتصادي خلال العقدين الماضيين.' }}">
+        {{ grec.story_2000_2026_en|default:"Long-term data shows how prices, jobs, and growth evolved across the past two decades." }}
+      </div>
+      {% if grec.key_watch_en %}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #cbd5e1;">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#0369a1;margin-bottom:4px;" data-en="What to Watch in 2026" data-ar="ما يجب مراقبته في ٢٠٢٦">What to Watch in 2026</div>
+        <div data-en="{{ grec.key_watch_en }}" data-ar="{{ grec.key_watch_ar|default:grec.key_watch_en }}">{{ grec.key_watch_en }}</div>
+      </div>
+      {% endif %}
     </div>
 
     {% if grec.timeline_2000_2026 %}

@@ -241,6 +241,10 @@
       <div class="dark-kpi" style="margin-bottom:12px;border-color:rgba(125,211,252,0.32);">
         <div style="font-size:0.7rem;color:#7DD3FC;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;" id="gd-story-heading">The Story Since 2000</div>
         <p id="gd-story-text" style="margin:0;font-size:0.83rem;line-height:1.62;color:#F1F5F9;">Loading country story...</p>
+        <div id="gd-watch-wrap" style="display:none;margin-top:10px;padding-top:9px;border-top:1px solid rgba(125,211,252,0.2);">
+          <div style="font-size:0.68rem;color:#38BDF8;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:3px;" id="gd-watch-heading">What to Watch in 2026</div>
+          <p id="gd-watch-text" style="margin:0;font-size:0.8rem;line-height:1.58;color:#E0F2FE;"></p>
+        </div>
       </div>
 
       <div class="dark-kpi" style="margin-bottom:12px;background:rgba(251,191,36,0.08);border-color:rgba(251,191,36,0.26);">
@@ -572,6 +576,18 @@ const G_PAGE = {
     }
     const storyTxt = ar ? (rec.story_2000_2026_ar || rec.inside_story_ar || "") : (rec.story_2000_2026_en || rec.inside_story_en || "");
     document.getElementById("gd-story-text").textContent = storyTxt || (ar ? "ملخص تاريخي غير متاح لهذه الدولة بعد." : "Historical narrative is being updated for this country.");
+
+    const watchWrap = document.getElementById("gd-watch-wrap");
+    const watchTxt = ar ? (rec.key_watch_ar || "") : (rec.key_watch_en || "");
+    if (watchWrap) {
+      if (watchTxt) {
+        watchWrap.style.display = "block";
+        document.getElementById("gd-watch-heading").textContent = ar ? "ما يجب مراقبته في ٢٠٢٦" : "What to Watch in 2026";
+        document.getElementById("gd-watch-text").textContent = watchTxt;
+      } else {
+        watchWrap.style.display = "none";
+      }
+    }
 
     const facingTxt = ar
       ? (rec.facing_today_ar || (rec.pain_points_ar || []).join(" "))
