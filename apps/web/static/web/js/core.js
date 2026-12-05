@@ -201,7 +201,10 @@
       this.session = d;
       this.renderUserChrome();
       this.toast(`Signed in as ${d.user.full_name} (${d.user.role.toUpperCase()})`);
-      if (redirectTo) window.location.href = redirectTo;
+      if (redirectTo) {
+        if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+        else window.location.href = redirectTo;
+      }
     },
 
     async login(username, password, redirectTo) {
@@ -210,7 +213,10 @@
       localStorage.setItem("atlas_token", this.token);
       this.session = d;
       this.renderUserChrome();
-      if (redirectTo) window.location.href = redirectTo;
+      if (redirectTo) {
+        if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+        else window.location.href = redirectTo;
+      }
       return d;
     },
 
@@ -220,7 +226,10 @@
       localStorage.setItem("atlas_token", this.token);
       this.session = d;
       this.renderUserChrome();
-      if (redirectTo) window.location.href = redirectTo;
+      if (redirectTo) {
+        if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+        else window.location.href = redirectTo;
+      }
       return d;
     },
 
@@ -230,7 +239,10 @@
       localStorage.setItem("atlas_token", this.token);
       this.session = d;
       this.renderUserChrome();
-      if (redirectTo) window.location.href = redirectTo;
+      if (redirectTo) {
+        if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+        else window.location.href = redirectTo;
+      }
       return d;
     },
 

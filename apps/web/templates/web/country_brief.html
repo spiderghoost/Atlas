@@ -6,6 +6,7 @@
   <title>ATLAS Country Brief — {{ country.name|default:iso3 }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/web/css/atlas_loader.css" />
   <style>
     body { font-family: 'Inter', 'Cairo', system-ui, sans-serif; color: #0f172a; margin: 0; padding: 28px 18px; background: #f4f4f0; }
     .sheet { max-width: 920px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 34px; box-shadow: 0 12px 36px rgba(15,23,42,.08); }
@@ -67,6 +68,8 @@
   </style>
 </head>
 <body>
+  {% include "web/_atlas_loader.html" %}
+  <script src="/static/web/js/atlas_loader.js"></script>
   <div class="sheet">
     <div class="actions">
       <button class="btn" onclick="window.print()" data-en="Save as PDF / Print" data-ar="حفظ كملف PDF / طباعة">Save as PDF / Print</button>
