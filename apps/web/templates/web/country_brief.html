@@ -3,22 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATLAS Country Brief — {{ country.name|default:iso3 }} ({{ iso3 }})</title>
+  <title>ATLAS Country Brief — {{ country.name|default:iso3 }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Segoe UI', system-ui, sans-serif; color: #0f172a; margin: 0; padding: 28px; background: #f8fafc; }
-    .sheet { max-width: 920px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 32px; box-shadow: 0 8px 30px rgba(15,23,42,.08); }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; color: #fff; background: #0f172a; }
-    .badge.High, .badge.RED { background: #dc2626; }
-    .badge.Moderate, .badge.YELLOW { background: #d97706; }
+    body { font-family: 'Inter', 'Cairo', system-ui, sans-serif; color: #0f172a; margin: 0; padding: 28px 18px; background: #f4f4f0; }
+    .sheet { max-width: 920px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 34px; box-shadow: 0 12px 36px rgba(15,23,42,.08); }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0f172a; padding-bottom: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; color: #fff; background: #0f172a; }
+    .badge.Critical, .badge.High, .badge.RED { background: #dc2626; }
+    .badge.Elevated, .badge.Moderate, .badge.YELLOW { background: #d97706; }
     .badge.Low, .badge.GREEN { background: #059669; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
-    .kpi { background: #f1f5f9; border-radius: 10px; padding: 14px; border: 1px solid #e2e8f0; }
-    .kpi label { display: block; font-size: 11px; text-transform: uppercase; color: #475569; font-weight: 700; }
-    .kpi strong { display: block; font-size: 22px; margin-top: 4px; color: #0f172a; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: start; }
-    th { background: #f8fafc; font-weight: 700; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 22px; }
+    @media (max-width: 780px) { .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+    .kpi { background: #f8fafc; border-radius: 14px; padding: 14px 16px; border: 1px solid #e2e8f0; }
+    .kpi label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; }
+    .kpi strong { display: block; font-size: 21px; margin-top: 4px; color: #0f172a; }
+    .kpi small { display: block; font-size: 12px; color: #475569; margin-top: 4px; }
+    .story-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; line-height: 1.72; font-size: 15px; color: #1e293b; }
+    .facing-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; line-height: 1.7; font-size: 15px; color: #451a03; }
+    .action-card { border-radius: 14px; padding: 18px 20px; line-height: 1.68; font-size: 14.5px; }
+    .action-fam { background: #ecfdf5; border: 1px solid #a7f3d0; color: #064e3b; }
+    .action-pol { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .chapter { border-inline-start: 3px solid #0284c7; padding: 4px 0 4px 14px; margin-bottom: 12px; }
+    [dir="rtl"] .chapter { padding: 4px 14px 4px 0; }
+    .chapter-yr { font-weight: 700; color: #0f172a; font-size: 14px; }
+    .chapter-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; margin-inline-start: 6px; }
+    .chapter-txt { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: #334155; }
+    h2.sec-title { font-size: 17px; margin: 24px 0 10px; color: #0f172a; letter-spacing: -0.01em; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+    th { background: #f8fafc; font-weight: 700; color: #475569; }
+    .pill-soft { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .pill-green { background: #d1fae5; color: #047857; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
     .actions { margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .btn {
       position: relative; isolation: isolate; overflow: visible;
@@ -43,79 +63,147 @@
       box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 6px 18px rgba(15,20,25,0.08);
     }
     .btn.sec::before, .btn.sec::after { display: none; }
-    @media print { .actions { display: none; } body { padding: 0; background: #fff; } .sheet { box-shadow: none; border: none; } }
+    @media print { .actions { display: none; } body { padding: 0; background: #fff; } .sheet { box-shadow: none; border: none; padding: 12px; } }
   </style>
 </head>
 <body>
   <div class="sheet">
     <div class="actions">
-      <button class="btn" onclick="window.print()">Print / Save as PDF</button>
-      <a class="btn sec" href="/api/macro/country-brief/{{ iso3 }}/csv">Download CSV Data</a>
+      <button class="btn" onclick="window.print()" data-en="Save as PDF / Print" data-ar="حفظ كملف PDF / طباعة">Save as PDF / Print</button>
       <button class="btn sec" id="brief-lang-btn" onclick="toggleBriefLang()">العربية</button>
-      <a class="btn sec" href="/analytics/?country={{ iso3 }}">Back to Analytics</a>
+      <a class="btn sec" href="/globe/?focus={{ iso3 }}" data-en="Open on 3D Globe" data-ar="عرض على الكرة الأرضية">Open on 3D Globe</a>
+      <a class="btn sec" href="/analytics/?country={{ iso3 }}" data-en="Back to Analytics" data-ar="العودة للتحليلات">Back to Analytics</a>
     </div>
+
     <div class="head">
       <div style="display:flex;align-items:center;gap:14px;">
         <img src="/static/web/img/atlas_logo.png" alt="ATLAS" style="height:44px;" />
         <div>
-          <div style="font-size:12px;letter-spacing:1.2px;font-weight:700;color:#0284c7;">ATLAS ECONOMIC INTELLIGENCE BRIEF (FR-23)</div>
-          <h1 style="margin:4px 0 4px;">{{ country.name|default:iso3 }} ({{ iso3 }})</h1>
-          <div style="color:#475569;font-size:13px;">Region: {{ country.region|default:"Global" }} · Income: {{ country.income_group|default:"N/A" }} · Capital: {{ country.capital|default:"N/A" }}</div>
+          <div style="font-size:12px;letter-spacing:1.1px;font-weight:700;color:#0284c7;" data-en="ATLAS COUNTRY STORY &amp; ACTION BRIEF" data-ar="ملخص أطلس الشامل للقصة الاقتصادية والحلول">ATLAS COUNTRY STORY &amp; ACTION BRIEF</div>
+          <h1 style="margin:4px 0 4px;">{{ country.name|default:iso3 }}</h1>
+          <div style="color:#475569;font-size:13px;">{{ country.region|default:"Global" }} · {{ country.capital|default:"" }}</div>
         </div>
       </div>
-      <div style="text-align:right;">
-        <span class="badge {{ risk.risk_tier|default:'Moderate' }}">{{ risk.risk_tier|default:"N/A" }} Risk Tier</span>
-        <div style="font-size:12px;color:#64748b;margin-top:6px;">Generated {{ generated_at }}</div>
+      <div style="text-align:end;">
+        <span class="badge {{ grec.threat_band|default:risk.risk_tier|default:'Moderate' }}" data-en="{{ grec.status_badge_en|default:'Economic Snapshot' }}" data-ar="{{ grec.status_badge_ar|default:'نظرة اقتصادية' }}">{{ grec.status_badge_en|default:"Economic Snapshot" }}</span>
+        <div style="font-size:12px;color:#64748b;margin-top:6px;">{{ generated_at }}</div>
       </div>
     </div>
 
-    <div class="grid">
+    <!-- 4 Clean Snapshot Cards: Pressure, Current vs Predicted GDP, Current vs Predicted Inflation, Everyday Supply -->
+    <div class="grid-4">
       <div class="kpi">
-        <label>Effective Real-Time Risk</label>
-        <strong>{{ risk.effective_realtime_risk_pct|default:"--" }}%</strong>
-        <small>Structural {{ risk.structural_macro_probability_pct|default:"--" }}% + Geo +{{ risk.live_geopolitical_boost_pct|default:"0" }}%</small>
+        <label data-en="Economic Pressure" data-ar="مستوى الضغط الاقتصادي">Economic Pressure</label>
+        <strong>{{ grec.effective_realtime_risk_pct|default:risk.effective_realtime_risk_pct|default:"--" }}%</strong>
+        <small data-en="{{ grec.threat_band|default:risk.risk_tier|default:'Moderate' }} level" data-ar="المستوى العام للضغط">{{ grec.threat_band|default:risk.risk_tier|default:"Moderate" }} level</small>
       </div>
       <div class="kpi">
-        <label>Next-Year GDP Forecast (90%)</label>
-        <strong>{{ gdp_fc.forecast|floatformat:2|default:"--" }}%</strong>
-        <small>90% Range: [{{ gdp_fc.lower_90|floatformat:2|default:"--" }}%, {{ gdp_fc.upper_90|floatformat:2|default:"--" }}%]</small>
+        <label data-en="Current vs. Predicted GDP" data-ar="النمو الحالي مقابل المتوقع">Current vs. Predicted GDP</label>
+        <strong>{{ grec.current_gdp_pct|default:macro.gdp_growth|floatformat:1 }}% → {{ grec.predicted_gdp_pct|default:gdp_fc.forecast|floatformat:1 }}%</strong>
+        <small data-en="Now vs. next year" data-ar="الحالي مقابل العام القادم">Now vs. next year</small>
       </div>
       <div class="kpi">
-        <label>Next-Year CPI Forecast (90%)</label>
-        <strong>{{ cpi_fc.forecast|floatformat:2|default:"--" }}%</strong>
-        <small>90% Range: [{{ cpi_fc.lower_90|floatformat:2|default:"--" }}%, {{ cpi_fc.upper_90|floatformat:2|default:"--" }}%]</small>
+        <label data-en="Current vs. Predicted Inflation" data-ar="التضخم الحالي مقابل المتوقع">Current vs. Predicted Inflation</label>
+        <strong>{{ grec.current_cpi_pct|default:macro.inflation|floatformat:1 }}% → {{ grec.predicted_cpi_pct|default:cpi_fc.forecast|floatformat:1 }}%</strong>
+        <small data-en="Annual price rise" data-ar="ارتفاع الأسعار السنوي">Annual price rise</small>
+      </div>
+      <div class="kpi">
+        <label data-en="Food &amp; Energy Outlook" data-ar="أوضاع الغذاء والطاقة">Food &amp; Energy Outlook</label>
+        <strong>{{ food_energy.stress_index_0_100 }}/100</strong>
+        <small data-en="{{ food_energy.stress_tier }}" data-ar="{{ food_energy.stress_tier }}">{{ food_energy.stress_tier }}</small>
       </div>
     </div>
 
-    <h3>1. Top Local SHAP Vulnerability Drivers (FR-17)</h3>
+    <!-- 1. THE COUNTRY STORY (2000 - TODAY) -->
+    <h2 class="sec-title" data-en="1. The Story (2000 – Today)" data-ar="١. القصة الاقتصادية (٢٠٠٠ – اليوم)">1. The Story (2000 – Today)</h2>
+    <div class="story-box" data-en="{{ grec.story_2000_2026_en|default:'Long-term data shows how prices, jobs, and growth evolved across the past two decades.' }}" data-ar="{{ grec.story_2000_2026_ar|default:'توضح البيانات كيف تطورت الأسعار والوظائف والنمو الاقتصادي خلال العقدين الماضيين.' }}">
+      {{ grec.story_2000_2026_en|default:"Long-term data shows how prices, jobs, and growth evolved across the past two decades." }}
+    </div>
+
+    {% if grec.timeline_2000_2026 %}
+    <div style="margin:14px 0 22px;">
+      {% for ev in grec.timeline_2000_2026 %}
+      <div class="chapter">
+        <div>
+          <span class="chapter-yr">{{ ev.year }}</span>
+          <span class="chapter-tag">{{ ev.tag }}</span>
+        </div>
+        <p class="chapter-txt" data-en="{{ ev.title_en }}" data-ar="{{ ev.title_ar }}">{{ ev.title_en }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 2. WHAT PEOPLE ARE FACING TODAY -->
+    <h2 class="sec-title" data-en="2. What People Are Facing Today" data-ar="٢. ما يواجهه الناس في حياتهم اليومية الآن">2. What People Are Facing Today</h2>
+    <div class="facing-box">
+      <div data-en="{{ grec.facing_today_en|default:food_energy.citizen_weather_en }}" data-ar="{{ grec.facing_today_ar|default:food_energy.citizen_weather_ar }}">{{ grec.facing_today_en|default:food_energy.citizen_weather_en }}</div>
+      {% if stories_bundle.total_reports > 0 %}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(180,83,9,0.2);font-size:13.5px;">
+        <strong data-en="Voices From Inside ({{ stories_bundle.total_reports }} reports · Avg pressure {{ stories_bundle.average_stress_1_to_5 }}/5):" data-ar="أصوات من الداخل ({{ stories_bundle.total_reports }} تقارير · متوسط الضغط {{ stories_bundle.average_stress_1_to_5 }}/5):">Voices From Inside ({{ stories_bundle.total_reports }} reports · Avg pressure {{ stories_bundle.average_stress_1_to_5 }}/5):</strong>
+        {% for s in stories_bundle.stories|slice:":2" %}
+        <div style="margin-top:6px;" data-en="“{{ s.story }}” — {{ s.reporter_name }}" data-ar="«{{ s.story_ar }}» — {{ s.reporter_name }}">“{{ s.story }}” — {{ s.reporter_name }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- 3. WHAT SHOULD BE DONE -->
+    <h2 class="sec-title" data-en="3. What Should Be Done" data-ar="٣. ماذا يجب أن نفعل؟">3. What Should Be Done</h2>
+    <div class="grid-2">
+      <div class="action-card action-fam">
+        <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;" data-en="For Families &amp; Residents" data-ar="للأسر والمواطنين">For Families &amp; Residents</div>
+        <div data-en="{{ grec.what_to_do_families_en|default:'Keep a steady emergency fund, compare everyday prices before big purchases, and avoid unnecessary debt.' }}" data-ar="{{ grec.what_to_do_families_ar|default:'حافظ على صندوق طوارئ مستقر، وقارن الأسعار قبل المشتريات الكبيرة، وتجنب الديون غير الضرورية.' }}">
+          {{ grec.what_to_do_families_en|default:"Keep a steady emergency fund, compare everyday prices before big purchases, and avoid unnecessary debt." }}
+        </div>
+      </div>
+      <div class="action-card action-pol">
+        <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;" data-en="For Policymakers &amp; Leaders" data-ar="لصناع القرار والحكومة">For Policymakers &amp; Leaders</div>
+        <div data-en="{{ grec.what_to_do_policy_en|default:'Keep inflation in check, protect food and energy supplies, and maintain healthy foreign savings.' }}" data-ar="{{ grec.what_to_do_policy_ar|default:'السيطرة على التضخم، وتأمين إمدادات الغذاء والطاقة، والحفاظ على احتياطي نقد أجنبي آمن.' }}">
+          {{ grec.what_to_do_policy_en|default:"Keep inflation in check, protect food and energy supplies, and maintain healthy foreign savings." }}
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. WHY IS PRESSURE AT THIS LEVEL & DEBT SAFETY CHECK -->
+    <h2 class="sec-title" data-en="4. Main Pressure Points &amp; Debt Safety Check" data-ar="٤. أبرز أسباب الضغط وفحص أمان الديون">4. Main Pressure Points &amp; Debt Safety Check</h2>
+    {% if shap_drivers %}
     <table>
-      <thead><tr><th>Indicator</th><th>SHAP Impact</th><th>Direction</th></tr></thead>
+      <thead>
+        <tr>
+          <th data-en="Economic Factor" data-ar="العامل الاقتصادي">Economic Factor</th>
+          <th data-en="Effect on Country Pressure" data-ar="تأثيره على مستوى الضغط">Effect on Country Pressure</th>
+        </tr>
+      </thead>
       <tbody>
         {% for d in shap_drivers %}
-        <tr><td>{{ d.label|default:d.indicator }}</td><td>{{ d.shap_value|default:d.shap_importance }}</td><td>{{ d.direction }}</td></tr>
-        {% empty %}
-        <tr><td colspan="3">No local SHAP drivers stored for this country.</td></tr>
+        <tr>
+          <td data-en="{{ d.plain_label_en }}" data-ar="{{ d.plain_label_ar }}">{{ d.plain_label_en }}</td>
+          <td>
+            <span class="pill-soft {% if d.raises_risk %}pill-red{% else %}pill-green{% endif %}" data-en="{{ d.effect_en }}" data-ar="{{ d.effect_ar }}">{{ d.effect_en }}</span>
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
+    {% endif %}
 
-    <h3>2. Debt Health Check &amp; -20% FX Stress Test (FR-22)</h3>
-    <p><span class="badge {{ debt.overall_light }}" data-en="{{ debt.overall_light }} — {{ debt.label_en }}" data-ar="{{ debt.overall_light }} — {{ debt.label_ar }}">{{ debt.overall_light }} — {{ debt.label_en }}</span> &nbsp; <span data-en="{{ debt.fx_depreciation_20pct_stress_test.explanation_en }}" data-ar="{{ debt.fx_depreciation_20pct_stress_test.explanation_ar }}">{{ debt.fx_depreciation_20pct_stress_test.explanation_en }}</span></p>
-    <table>
-      <thead><tr><th>Metric</th><th>Latest Value</th><th>IMF-Style Threshold</th><th>Light</th></tr></thead>
-      <tbody>
-        {% for chk in debt.checks %}
-        <tr><td>{{ chk.metric }}</td><td>{{ chk.value }}</td><td>{{ chk.threshold }}</td><td><strong>{{ chk.status|upper }}</strong></td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div style="margin-top:16px;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;line-height:1.6;">
+      <span class="badge {{ debt.overall_light }}" data-en="{{ debt.label_en }}" data-ar="{{ debt.label_ar }}">{{ debt.label_en }}</span>
+      <span style="margin-inline-start:8px;" data-en="{{ debt.fx_depreciation_20pct_stress_test.explanation_en }}" data-ar="{{ debt.fx_depreciation_20pct_stress_test.explanation_ar }}">{{ debt.fx_depreciation_20pct_stress_test.explanation_en }}</span>
+    </div>
 
-    <h3>3. Food &amp; Energy Security (FR-21) &amp; Structural Peers (FR-19)</h3>
-    <p><strong data-en="{{ food_energy.citizen_weather_en }}" data-ar="{{ food_energy.citizen_weather_ar }}">{{ food_energy.citizen_weather_en }}</strong> (Stress Score: {{ food_energy.stress_index_0_100 }}/100)</p>
-    <p><strong>Most Similar Economies:</strong> {% for p in peers %}{{ p.name }} ({{ p.iso3 }}, {{ p.similarity_pct }}% match){% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    {% if peers %}
+    <p style="margin-top:14px;font-size:13.5px;color:#334155;">
+      <strong data-en="Countries with similar economic conditions:" data-ar="دول ذات ظروف اقتصادية مشابهة:">Countries with similar economic conditions:</strong>
+      {% for p in peers %}{{ p.name }} ({{ p.similarity_pct }}%){% if not forloop.last %} · {% endif %}{% endfor %}
+    </p>
+    {% endif %}
 
-    <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;" />
-    <p style="font-size:11px;color:#64748b;">NFR-01 / NFR-02 / NFR-04 Notice: Every figure above originates from World Bank WDI records (2000–2024), LightGBM+MAPIE conformal models, and IMF Laeven-Valencia crisis early warning models. Forecasts include 90% uncertainty intervals and constitute educational/analytical guidance, not investment advice.</p>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0 12px;" />
+    <p style="font-size:11.5px;color:#64748b;" data-en="Based on official international economic data (2000–2026) and ATLAS forecasting models. Forecasts are shown as realistic ranges and are for educational and planning guidance only — not personal financial advice." data-ar="مبني على البيانات الاقتصادية الدولية الرسمية (٢٠٠٠–٢٠٢٦) ونماذج التنبؤ في أطلس. تُعرض التوقعات كنطاقات واقعية وللتوعية والتخطيط فقط — وليست نصيحة مالية شخصية.">
+      Based on official international economic data (2000–2026) and ATLAS forecasting models. Forecasts are shown as realistic ranges and are for educational and planning guidance only — not personal financial advice.
+    </p>
   </div>
   <script src="/static/web/js/i18n_full.js"></script>
   <script>

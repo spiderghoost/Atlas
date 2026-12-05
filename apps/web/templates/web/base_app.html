@@ -34,28 +34,28 @@
           <img src="{% static 'web/img/atlas_logo_light.png' %}" alt="ATLAS" />
           <div>
             <div class="sidebar-brand-title">ATLAS</div>
-            <div class="sidebar-brand-sub">{{ active_milestone }}% · {{ enabled_count }}/26 FRs</div>
+            <div class="sidebar-brand-sub">Economic Intelligence</div>
           </div>
         </a>
 
-        <div class="nav-section-label">Workspace</div>
+        <div class="nav-section-label">Explore</div>
         <a href="/app/" class="side-link {% if active_page == 'overview' %}active{% endif %}">
           <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Overview</span>
         </a>
         <a href="/globe/" class="side-link {% if active_page == 'globe' %}active{% endif %}" data-min-ms="60">
           <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <span>3D Crisis Globe</span>
+          <span>3D World Globe</span>
         </a>
         <a href="/analytics/" class="side-link {% if active_page == 'analytics' %}active{% endif %}" data-min-ms="60">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-7"/></svg>
-          <span>Analytics &amp; Forecasts</span>
+          <span>Country Analytics</span>
         </a>
 
-        <div class="nav-section-label">Household</div>
+        <div class="nav-section-label">My Wallet</div>
         <a href="/news/" class="side-link {% if active_page == 'news' %}active{% endif %}" data-min-ms="60">
           <svg class="svg-ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
-          <span>PocketRipple Reels</span>
+          <span>News &amp; Bill Impact</span>
         </a>
         <a href="/market/" class="side-link {% if active_page == 'market' %}active{% endif %}" data-min-ms="60">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M6 6L5 3H2"/></svg>
@@ -63,7 +63,7 @@
         </a>
         <a href="/wallet/inflation/" class="side-link {% if active_page == 'wallet_inflation' %}active{% endif %}" data-min-ms="80">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span>Inflation &amp; Runway</span>
+          <span>Inflation &amp; Savings</span>
         </a>
         <a href="/wallet/telegram/" class="side-link {% if active_page == 'wallet_telegram' %}active{% endif %}" data-min-ms="80">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
@@ -140,7 +140,7 @@
         <h3 class="studio-card-title">Account &amp; Role Access</h3>
         <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-roles')">Close</button>
       </div>
-      <p class="muted" style="margin-top:0;">Switch instantaneously between seeded RBAC accounts or sign in with credentials.</p>
+        <p class="muted" style="margin-top:0;">Try different demo views (Citizen, Analyst, Teacher, Student) or sign in with your account.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
         <button class="btn-glass btn-sm" onclick="ATLAS_CORE.demoLogin('citizen', location.pathname)">Citizen</button>
         <button class="btn-glass btn-sm" onclick="ATLAS_CORE.demoLogin('analyst', location.pathname)">Analyst</button>

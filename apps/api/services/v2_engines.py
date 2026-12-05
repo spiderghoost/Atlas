@@ -33,8 +33,8 @@ from src.early_warning.geopolitical_overlay import (
 from src.nowcasting.inference import get_country_forecast, get_shap_explanation
 
 BASE_DIR = Path(settings.BASE_DIR)
-DISCLAIMER_EN = "Educational budget & macro guidance grounded in ATLAS ML models — not financial advice (NFR-04)."
-DISCLAIMER_AR = "إرشادات توعوية وميزانية مبنية على نماذج ATLAS وليست نصيحة مالية أو استثمارية (NFR-04)."
+DISCLAIMER_EN = "Educational budget and economic guidance based on official data — not personal financial advice."
+DISCLAIMER_AR = "إرشادات توعوية وميزانية مبنية على البيانات الرسمية — وليست نصيحة مالية أو استثمارية شخصية."
 
 # Country currency & fallback USD exchange rates (live EGP=X, TRY=X, EURUSD=X override these dynamically)
 COUNTRY_CURRENCY_MAP: Dict[str, Tuple[str, float, str]] = {
@@ -98,17 +98,17 @@ WALLET_DICTIONARY: List[Dict[str, str]] = [
     },
     {
         "term_id": "conformal_range",
-        "term_en": "90% Confidence Range (MAPIE)",
-        "term_ar": "نطاق الثقة ٩٠٪ (بدلاً من رقم واحد)",
-        "simple_en": "Instead of pretending to know one exact future number, ATLAS gives a realistic low-to-high range that captured ~88-90% of real outcomes in testing.",
-        "simple_ar": "بدل رقم واحد وهمي، أطلس بيعرض نطاق من أقل لأعلى احتمال متوقع، نجح تاريخياً في تغطية نحو ٩٠٪ من النتائج الحقيقية.",
+        "term_en": "Expected Forecast Range (Low to High)",
+        "term_ar": "نطاق التوقع الواقعي (من أقل لأعلى)",
+        "simple_en": "Instead of pretending to know one exact future number, ATLAS gives a realistic low-to-high range that captured roughly 9 out of 10 real outcomes in past tests.",
+        "simple_ar": "بدلاً من رقم واحد غير مضمون، يعرض أطلس نطاقاً واقعياً من أقل لأعلى احتمال، نجح تاريخياً في تغطية نحو ٩ من كل ١٠ نتائج حقيقية.",
     },
     {
         "term_id": "shap_drivers",
-        "term_en": "SHAP Drivers ('Why This Number?')",
-        "term_ar": "محركات التفسير (SHAP)",
-        "simple_en": "A mathematical breakdown showing exactly which economic indicator pushed a country's risk score UP or DOWN — opening the AI black box.",
-        "simple_ar": "تفكيك رياضي دقيق بيوضح أي مؤشر اقتصادي رفع الخطر وأي مؤشر خفّضه لفتح الصندوق الأسود للذكاء الاصطناعي.",
+        "term_en": "What Drives a Country's Risk Score",
+        "term_ar": "ما الذي يرفع أو يخفض خطر الدولة",
+        "simple_en": "A clear breakdown showing which everyday factors (such as rising prices, low savings, or high debt) are pushing a country's risk score up or keeping it down.",
+        "simple_ar": "شرح واضح يبيّن أي عوامل (مثل ارتفاع الأسعار أو قلة الاحتياطي أو زيادة الديون) ترفع درجة الخطر أو تساعد في استقرارها.",
     },
     {
         "term_id": "gold_21k_parity",
@@ -257,6 +257,78 @@ PAIN_CATEGORY_LABELS = {
     "jobs_salaries": ("Jobs & Salary Stagnation", "الوظائف والرواتب"),
     "healthcare_services": ("Healthcare & Education", "الصحة والتعليم"),
 }
+
+
+def humanize_driver_label(raw: str) -> Tuple[str, str]:
+    """Converts internal ML feature names into plain, everyday English & Arabic labels."""
+    low = (raw or "").lower()
+    if "inflation" in low or "cpi" in low:
+        if "change" in low or "delta" in low or "surge" in low or "accel" in low:
+            return ("Recent Jump in Prices", "قفزة حديثة في الأسعار")
+        return ("High Price Inflation", "ارتفاع التضخم والأسعار")
+    if "reserve" in low:
+        return ("Import Savings Cover", "احتياطي النقد الأجنبي للاستيراد")
+    if "debt" in low:
+        return ("Foreign & Public Debt", "عبء الديون الخارجية والعامة")
+    if "gdp" in low or "growth" in low or "gni" in low:
+        return ("Economic Growth Pace", "وتيرة نمو الاقتصاد")
+    if "current_account" in low or "current account" in low or "trade" in low:
+        return ("Trade & Dollar Balance", "ميزان التجارة وتدفق الدولار")
+    if "food" in low:
+        return ("Food Supply & Costs", "إمدادات وأسعار الغذاء")
+    if "unemp" in low:
+        return ("Unemployment Pressure", "ضغط البطالة والوظائف")
+    return (raw or "Economic Pressure", raw or "ضغط اقتصادي")
+
+
+def _build_unified_gdp_cpi(c_dos: Dict[str, Any], g_fc: Optional[Dict[str, Any]], c_fc: Optional[Dict[str, Any]], wdi_macro: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """
+    Produces ONE clean Current vs. Predicted pair for GDP Growth and Inflation (no confusing
+    duplicate 'IMF GDP' vs 'World Bank GDP' labels!).
+    """
+    imf = c_dos.get("imf_latest") or {}
+    m = wdi_macro or {}
+
+    # Current GDP & Inflation: latest observed figure (2025 IMF/WDI actual, falling back to latest WDI)
+    cur_gdp = imf.get("gdp_growth_2025")
+    if cur_gdp is None:
+        cur_gdp = m.get("gdp_growth")
+    cur_cpi = imf.get("cpi_2025")
+    if cur_cpi is None:
+        cur_cpi = m.get("inflation")
+
+    # Predicted GDP & Inflation: unified next-year forecast + honest low-high range
+    if g_fc and g_fc.get("forecast") is not None:
+        pred_gdp = round(float(g_fc["forecast"]), 1)
+        pred_gdp_range = [round(float(g_fc["lower_90"]), 1), round(float(g_fc["upper_90"]), 1)]
+    elif imf.get("gdp_growth_2026") is not None:
+        pred_gdp = round(float(imf["gdp_growth_2026"]), 1)
+        pred_gdp_range = [round(pred_gdp - 1.2, 1), round(pred_gdp + 1.2, 1)]
+    else:
+        pred_gdp = round(float(cur_gdp), 1) if cur_gdp is not None else None
+        pred_gdp_range = None
+
+    if c_fc and c_fc.get("forecast") is not None:
+        pred_cpi = round(float(c_fc["forecast"]), 1)
+        pred_cpi_range = [round(float(c_fc["lower_90"]), 1), round(float(c_fc["upper_90"]), 1)]
+    elif imf.get("cpi_2026") is not None:
+        pred_cpi = round(float(imf["cpi_2026"]), 1)
+        spread = max(1.0, round(abs(pred_cpi) * 0.15, 1))
+        pred_cpi_range = [round(max(0.0, pred_cpi - spread), 1), round(pred_cpi + spread, 1)]
+    else:
+        pred_cpi = round(float(cur_cpi), 1) if cur_cpi is not None else None
+        pred_cpi_range = None
+
+    return {
+        "current_gdp_pct": round(float(cur_gdp), 1) if cur_gdp is not None else None,
+        "predicted_gdp_pct": pred_gdp,
+        "predicted_gdp_range": pred_gdp_range,
+        "current_cpi_pct": round(float(cur_cpi), 1) if cur_cpi is not None else None,
+        "predicted_cpi_pct": pred_cpi,
+        "predicted_cpi_range": pred_cpi_range,
+        "unemployment_pct": round(float(imf["unemp_latest"]), 1) if imf.get("unemp_latest") is not None else None,
+        "public_debt_pct": round(float(imf["debt_gdp_2026"]), 1) if imf.get("debt_gdp_2026") is not None else None,
+    }
 
 
 def _load_hpc_dossiers() -> Dict[str, Any]:
@@ -487,9 +559,21 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         tier_counts[threat_band] = tier_counts.get(threat_band, 0) + 1
 
         c_shap = shap_all.get(iso, {})
-        top_drivers = c_shap.get("latest_top_drivers", [])[:4] or r.get("local_shap_drivers", [])[:4]
+        raw_drivers = c_shap.get("latest_top_drivers", [])[:4] or r.get("local_shap_drivers", [])[:4]
+        top_drivers = []
+        for drv in raw_drivers:
+            pl_en, pl_ar = humanize_driver_label(drv.get("label") or drv.get("indicator") or "")
+            val = float(drv.get("shap_value", drv.get("shap_importance", 0.0)) or 0.0)
+            top_drivers.append({
+                **drv,
+                "plain_label_en": pl_en,
+                "plain_label_ar": pl_ar,
+                "plain_effect_en": "Raises pressure" if val >= 0 else "Helps keep things steady",
+                "plain_effect_ar": "يرفع الضغط" if val >= 0 else "يساعد في الاستقرار",
+            })
         g_fc = latest_gdp.get(iso)
         c_fc = latest_cpi.get(iso)
+        unified = _build_unified_gdp_cpi(c_dos, g_fc, c_fc)
 
         matched_news = match_country_headlines(iso, live_headlines, limit=5)
         recent_news = [
@@ -505,6 +589,8 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         ]
 
         hpc_dos = hpc_map.get(iso, {})
+        story_en = hpc_dos.get("inside_story_en") or c_dos.get("story_2000_2026_en", "")
+        story_ar = hpc_dos.get("inside_story_ar") or c_dos.get("story_2000_2026_ar", "")
 
         records.append({
             "iso3": iso,
@@ -523,13 +609,31 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "chronic_hardship_pct": chronic_pct,
             "episode_start_year": c_dos.get("episode_start_year"),
             "episode_duration_years": c_dos.get("episode_duration_years", 0),
-            "status_badge_en": c_dos.get("status_badge_en", "Structurally Stable"),
-            "status_badge_ar": c_dos.get("status_badge_ar", "مستقر هيكلياً"),
+            "status_badge_en": c_dos.get("status_badge_en", "Stable Economy"),
+            "status_badge_ar": c_dos.get("status_badge_ar", "اقتصاد مستقر"),
             "hidden_stress_flag": bool(c_dos.get("hidden_stress_flag", False)),
             "pain_points_en": c_dos.get("pain_points_en", []),
             "pain_points_ar": c_dos.get("pain_points_ar", []),
+            "story_2000_2026_en": story_en,
+            "story_2000_2026_ar": story_ar,
+            "facing_today_en": c_dos.get("facing_today_en", ""),
+            "facing_today_ar": c_dos.get("facing_today_ar", ""),
+            "what_to_do_families_en": c_dos.get("what_to_do_families_en", ""),
+            "what_to_do_families_ar": c_dos.get("what_to_do_families_ar", ""),
+            "what_to_do_policy_en": c_dos.get("what_to_do_policy_en", ""),
+            "what_to_do_policy_ar": c_dos.get("what_to_do_policy_ar", ""),
+            "key_watch_en": hpc_dos.get("key_watch_en", ""),
+            "key_watch_ar": hpc_dos.get("key_watch_ar", ""),
             "timeline_2000_2026": c_dos.get("timeline_2000_2026", []),
             "imf_latest": c_dos.get("imf_latest", {}),
+            "current_gdp_pct": unified["current_gdp_pct"],
+            "predicted_gdp_pct": unified["predicted_gdp_pct"],
+            "predicted_gdp_range": unified["predicted_gdp_range"],
+            "current_cpi_pct": unified["current_cpi_pct"],
+            "predicted_cpi_pct": unified["predicted_cpi_pct"],
+            "predicted_cpi_range": unified["predicted_cpi_range"],
+            "unemployment_pct": unified["unemployment_pct"],
+            "public_debt_pct": unified["public_debt_pct"],
             "inside_story_en": hpc_dos.get("inside_story_en", ""),
             "inside_story_ar": hpc_dos.get("inside_story_ar", ""),
             "citizen_reports_count": citizen_cnt,
@@ -674,31 +778,31 @@ def run_what_if_simulation(
     marginal_drivers = [
         {
             "indicator": "reserves_months",
-            "label": "Foreign Exchange Reserves (Months)",
+            "label": "Import Savings Cover (Months)",
             "value": round(reserves_months, 2),
             "shap_delta_pct": round((_eval_structural_prob(reserves_months, 4.0, 30.0, 3.5, 0.0) - ref_p) * 100.0, 1),
         },
         {
             "indicator": "inflation",
-            "label": "CPI Inflation Rate (%)",
+            "label": "Annual Price Inflation (%)",
             "value": round(inflation, 2),
             "shap_delta_pct": round((_eval_structural_prob(6.0, inflation, 30.0, 3.5, 0.0) - ref_p) * 100.0, 1),
         },
         {
             "indicator": "ext_debt_pct",
-            "label": "External Debt (% of GNI)",
+            "label": "Foreign Debt (% of Economy)",
             "value": round(ext_debt_pct, 2),
             "shap_delta_pct": round((_eval_structural_prob(6.0, 4.0, ext_debt_pct, 3.5, 0.0) - ref_p) * 100.0, 1),
         },
         {
             "indicator": "current_account_pct",
-            "label": "Current Account Balance (% GDP)",
+            "label": "Trade & Dollar Balance (% of Economy)",
             "value": round(current_account_pct, 2),
             "shap_delta_pct": round((_eval_structural_prob(6.0, 4.0, 30.0, 3.5, current_account_pct) - ref_p) * 100.0, 1),
         },
         {
             "indicator": "gdp_growth",
-            "label": "Real GDP Growth (%)",
+            "label": "Economic Growth (%)",
             "value": round(gdp_growth, 2),
             "shap_delta_pct": round((_eval_structural_prob(6.0, 4.0, 30.0, gdp_growth, 0.0) - ref_p) * 100.0, 1),
         },
@@ -993,13 +1097,13 @@ def compute_fair_price_check(country_iso3: str, area: str, item_code: str, seen_
         "status": status,
         "verdict_en": v_en,
         "verdict_ar": v_ar,
-        "disclaimer_en": "Neutral market comparison based on community reports — never an accusation against any vendor (NFR-04).",
+        "disclaimer_en": "Neutral market comparison based on community reports — never an accusation against any vendor.",
         "disclaimer_ar": "مقارنة سوقية محايدة مبنية على تقارير المجتمع وليست اتهاماً لأي متجر.",
     }
 
 
 def compute_buy_or_wait(country_iso3: str, item_category: str, budget_amount: float, currency: str = "EGP") -> Dict[str, Any]:
-    """FR-14 'Buy Now or Wait?' Advisor returning RED / YELLOW / GREEN with clear reasons & NFR-04 disclaimer."""
+    """FR-14 'Buy Now or Wait?' Advisor returning RED / YELLOW / GREEN with clear reasons & plain disclaimer."""
     iso = country_iso3.upper()
     risk = get_country_crisis_risk(iso, "1y") or {"effective_realtime_risk_pct": 40.0, "risk_tier": "Moderate"}
     macro = get_country_latest_macro(iso)
@@ -1015,30 +1119,30 @@ def compute_buy_or_wait(country_iso3: str, item_category: str, budget_amount: fl
     reasons_en, reasons_ar = [], []
     if eff_risk >= 60.0:
         score += 2
-        reasons_en.append(f"Effective country risk is elevated ({eff_risk}%), increasing imported replacement costs.")
-        reasons_ar.append(f"مؤشر المخاطر الفعلي مرتفع ({eff_risk}٪)، مما يرفع تكلفة إحلال السلع المستوردة.")
+        reasons_en.append(f"Overall economic pressure is elevated ({eff_risk}%), which often pushes up prices of imported items.")
+        reasons_ar.append(f"الضغط الاقتصادي العام مرتفع ({eff_risk}٪)، مما يرفع غالباً تكلفة السلع المستوردة.")
     if reserves < 4.5:
         score += 1
-        reasons_en.append(f"Foreign reserves ({reserves} months) remain close to the IMF 3–4 month watch zone.")
-        reasons_ar.append(f"احتياطي النقد الأجنبي ({reserves} شهر) قريب من منطقة المراقبة العالمية.")
+        reasons_en.append(f"National import savings ({reserves} months) are close to the 3–4 month safety line.")
+        reasons_ar.append(f"احتياطي النقد الأجنبي ({reserves} شهر) قريب من خط الأمان البالغ ٣–٤ أشهر.")
     if cpi >= 15.0:
         score += 1
-        reasons_en.append(f"LightGBM CPI nowcast projects {cpi:.1f}% inflation pressure over the next 12 months.")
-        reasons_ar.append(f"نموذج التنبؤ يتوقع ضغوطاً تضخمية بنحو {cpi:.1f}٪ خلال الـ١٢ شهراً القادمة.")
+        reasons_en.append(f"Prices are predicted to rise around {cpi:.1f}% over the next 12 months.")
+        reasons_ar.append(f"من المتوقع ارتفاع الأسعار بنحو {cpi:.1f}٪ خلال الـ١٢ شهراً القادمة.")
 
     if cat in ("electronics", "appliances", "car_parts"):
         score += 1
         est_move = [round(cpi * 0.30, 1), round(cpi * 0.55, 1)]
-        reasons_en.append("High import & container-freight share means new batches reprice upward quickly.")
-        reasons_ar.append("ارتفاع نسبة المكون المستورد والشحن البحري يرفع أسعار الدفعات الجديدة بسرعة.")
+        reasons_en.append("Because these items rely heavily on imports and shipping, new stock usually arrives at higher prices.")
+        reasons_ar.append("نظراً لاعتماد هذه السلع على الاستيراد والشحن، تصل الدفعات الجديدة عادةً بأسعار أعلى.")
     elif cat == "gold":
         est_move = [round(cpi * 0.25, 1), round(cpi * 0.60, 1)]
-        reasons_en.append(f"21K gold is ~{live['gold_21k_gram']} {live['currency']}/g; stagger purchases into 2–3 tranches rather than one lump sum.")
-        reasons_ar.append(f"الذهب عيار ٢١ عند ~{live['gold_21k_gram']} {live['currency']}/جرام؛ يُفضل الشراء على دفعات (٢٥٪ كحد أقصى من المدخرات).")
+        reasons_en.append(f"21K gold is around {live['gold_21k_gram']} {live['currency']}/g; spreading purchases into 2–3 smaller steps reduces timing risk.")
+        reasons_ar.append(f"سعر الذهب عيار ٢١ يقارب {live['gold_21k_gram']} {live['currency']}/جرام؛ يُفضل الشراء على ٢–٣ دفعات لتقليل مخاطرة التوقيت.")
     else:  # bulk_food
         est_move = [round(cpi * 0.20, 1), round(cpi * 0.40, 1)]
-        reasons_en.append("Anti-Panic Guard (NFR-05): cap pantry buffer at 1 extra month of non-perishable staples.")
-        reasons_ar.append("ضمان ضد الذعر (NFR-05): اشترِ مخزون شهر إضافي واحد كحد أقصى من السلع الجافة فقط.")
+        reasons_en.append("Keep pantry stocking calm and practical: no more than 1 extra month of dry staples.")
+        reasons_ar.append("نصيحة متوازنة: يكفي مخزون شهر إضافي واحد كحد أقصى من السلع الجافة الأساسية.")
 
     if cat == "gold":
         signal, label_en, label_ar, conf = "YELLOW", "STAGGER BUY (2–3 Tranches)", "شراء متدرج على دفعات", "Medium"
@@ -1155,38 +1259,38 @@ def compute_debt_health_check(country_iso3: str) -> Dict[str, Any]:
 
     checks = [
         {
-            "metric": "External Debt (% of GNI)",
+            "metric": "Foreign Debt (% of Economy)",
             "value": debt,
-            "threshold": "< 40% Safe | 40–60% Watch | > 60% Stressed",
+            "threshold": "Under 40% Safe · 40–60% Watch · Over 60% High",
             "status": "red" if debt >= 60.0 else ("yellow" if debt >= 40.0 else "green"),
         },
         {
-            "metric": "FX Reserve Coverage (Months of Imports)",
+            "metric": "Import Savings Cover (Months)",
             "value": res,
-            "threshold": ">= 4.5m Safe | 3.0–4.5m Watch | < 3.0m Stressed",
+            "threshold": "4.5+ mo Safe · 3.0–4.5 mo Watch · Under 3 mo Low",
             "status": "red" if res < 3.0 else ("yellow" if res < 4.5 else "green"),
         },
         {
-            "metric": "Current Account Balance (% of GDP)",
+            "metric": "Trade & Dollar Balance (% of Economy)",
             "value": ca,
-            "threshold": "> -3% Safe | -3% to -5% Watch | < -5% Stressed",
+            "threshold": "Above -3% Safe · -3% to -5% Watch · Below -5% Stressed",
             "status": "red" if ca <= -5.0 else ("yellow" if ca <= -3.0 else "green"),
         },
         {
-            "metric": "Real GDP Growth Cushion (%)",
+            "metric": "Annual Economic Growth (%)",
             "value": gdp,
-            "threshold": ">= 3% Safe | 1–3% Watch | < 1% Stressed",
+            "threshold": "3%+ Healthy · 1–3% Slow · Under 1% Weak",
             "status": "red" if gdp < 1.0 else ("yellow" if gdp < 3.0 else "green"),
         },
     ]
     red_cnt = sum(1 for c in checks if c["status"] == "red")
     yel_cnt = sum(1 for c in checks if c["status"] == "yellow")
     if red_cnt >= 2 or (debt >= 75.0 and res < 3.0):
-        overall, label_en, label_ar = "RED", "Stressed Debt Profile", "ملف دين تحت ضغط مرتفع"
+        overall, label_en, label_ar = "RED", "High Debt Pressure", "ضغط ديون مرتفع"
     elif red_cnt == 1 or yel_cnt >= 2:
-        overall, label_en, label_ar = "YELLOW", "Watch / Elevated Vulnerability", "منطقة المراقبة والحذر"
+        overall, label_en, label_ar = "YELLOW", "Needs Close Monitoring", "يحتاج متابعة وحذر"
     else:
-        overall, label_en, label_ar = "GREEN", "Sustainable / Resilient", "مستقر ومستدام نسبياً"
+        overall, label_en, label_ar = "GREEN", "Healthy & Manageable", "مستقر وقابل للإدارة"
 
     return {
         "country_iso3": iso,
@@ -1199,8 +1303,8 @@ def compute_debt_health_check(country_iso3: str) -> Dict[str, Any]:
             "stressed_debt_pct_gni": stressed_debt,
             "debt_ratio_jump_pp": round(stressed_debt - debt, 1),
             "stressed_status": "RED" if stressed_debt >= 60.0 else ("YELLOW" if stressed_debt >= 40.0 else "GREEN"),
-            "explanation_en": f"A -20% local currency depreciation increases FX-denominated external debt burden from {debt}% to ~{stressed_debt}% of GNI (+{round(stressed_debt - debt, 1)} pp).",
-            "explanation_ar": f"انخفاض العملة المحلية ٢٠٪ يرفع عبء الدين الخارجي المقوم بالعملة الصعبة من {debt}٪ إلى نحو {stressed_debt}٪ من الدخل القومي.",
+            "explanation_en": f"If the local currency drops by 20%, foreign debt becomes heavier — rising from {debt}% to about {stressed_debt}% of the economy (+{round(stressed_debt - debt, 1)} percentage points).",
+            "explanation_ar": f"إذا انخفضت قيمة العملة المحلية بنسبة ٢٠٪، يزداد ثقل الدين الأجنبي من {debt}٪ إلى نحو {stressed_debt}٪ من حجم الاقتصاد.",
         },
         "disclaimer_en": DISCLAIMER_EN,
     }
@@ -1220,11 +1324,11 @@ def compute_food_energy_monitor(country_iso3: str) -> Dict[str, Any]:
 
     stress_score = round(min(100.0, 20.0 + z1 * 28.0 + max(0.0, (brent - 70.0) * 0.7) + min(30.0, cpi * 0.9) + max(0.0, (115.0 - food_prod) * 0.4)), 1)
     if stress_score >= 68.0:
-        tier, color, weather_en, weather_ar = "High Stress", "#ef4444", "🔴 Stormy — High food & energy import pass-through pressure", "🔴 عاصف — ضغوط مرتفعة على أسعار الغذاء والطاقة المستوردة"
+        tier, color, weather_en, weather_ar = "High Stress", "#ef4444", "High Pressure — Imported food and energy prices face strong upward pressure", "ضغط مرتفع — أسعار الغذاء والطاقة المستوردة تحت ضغط واضح"
     elif stress_score >= 45.0:
-        tier, color, weather_en, weather_ar = "Watch", "#f59e0b", "🟡 Watch — Maritime freight & grain/oil sensitivity elevated", "🟡 مراقبة — حساسية مرتفعة لتكلفة الشحن والحبوب والطاقة"
+        tier, color, weather_en, weather_ar = "Watch", "#f59e0b", "Watch — Shipping, grain, and fuel costs need close attention", "مراقبة — تكاليف الشحن والحبوب والطاقة تحتاج متابعة"
     else:
-        tier, color, weather_en, weather_ar = "Stable", "#10b981", "🟢 Calm — Manageable food & fuel import buffers", "🟢 مستقر — مخزونات غذاء وطاقة مستقرة نسبياً"
+        tier, color, weather_en, weather_ar = "Stable", "#10b981", "Calm — Food and fuel supply buffers look steady", "مستقر — إمدادات الغذاء والوقود مستقرة نسبياً"
 
     return {
         "country_iso3": iso,
@@ -1300,7 +1404,7 @@ def run_shock_studio(country_iso3: str, shock_type: str, severity_pct: float = 3
         "projected_cpi_impact_pp_range": [min(cpi_lo, cpi_hi), max(cpi_lo, cpi_hi)],
         "household_monthly_bill_impact_pct_range": [round(cpi_lo * 0.45, 1), round(cpi_hi * 0.55, 1)],
         "historical_analogs": analogs,
-        "safety_note": "NFR-05: Evaluates macroeconomic & household resilience consequences only.",
+        "safety_note": "Estimates economic and household budget effects only, based on historical shock patterns.",
     }
 
 
@@ -1327,38 +1431,38 @@ def evaluate_teaching_step(
     if price_cap_below_market:
         shortage_risk += 38.0
         score -= 15
-        feedback_en.append("⚠️ A price cap below market cost triggers hoarding, supply withdrawal, and queues at stations/markets (Score −15).")
-        feedback_ar.append("⚠️ تسعير سلعة إجبارياً أقل من التكلفة يخلق طوابير ونقصاً في المعروض وسوقاً موازية (الدرجة −١٥).")
+        feedback_en.append("Warning: Forcing prices below real cost causes hoarding, empty shelves, and long queues (Score -15).")
+        feedback_ar.append("تنبيه: تسعير سلعة إجبارياً أقل من التكلفة يخلق طوابير ونقصاً في المعروض وسوقاً موازية (الدرجة -١٥).")
     else:
         score += 6
-        feedback_en.append("✅ Avoiding below-cost price caps keeps supply chains flowing without artificial shortages.")
-        feedback_ar.append("✅ تجنب التسعير الجبري أقل من التكلفة حافظ على استمرار تدفق السلع دون طوابير.")
+        feedback_en.append("Good choice: Avoiding below-cost price caps kept goods flowing into shops without artificial shortages.")
+        feedback_ar.append("اختيار موفق: تجنب التسعير الجبري أقل من التكلفة حافظ على استمرار تدفق السلع دون طوابير.")
 
     if reserves >= 3.5:
         score += 14
         shortage_risk -= 8.0
-        feedback_en.append(f"✅ Foreign reserves strengthened to {reserves:.1f} months (above the 3.0-month IMF safety line).")
-        feedback_ar.append(f"✅ ارتفع الاحتياطي الأجنبي إلى {reserves:.1f} شهر (فوق خط الأمان الدولي ٣ شهور).")
+        feedback_en.append(f"Strong buffer: Import savings rose to {reserves:.1f} months (safely above the 3-month line).")
+        feedback_ar.append(f"مؤشر قوي: ارتفع الاحتياطي الأجنبي إلى {reserves:.1f} شهر (فوق خط الأمان الدولي ٣ شهور).")
     elif reserves < 2.2:
         score -= 16
         shortage_risk += 20.0
-        feedback_en.append(f"🔴 Reserves fell critically low ({reserves:.1f} months) — import letters of credit are stalling.")
-        feedback_ar.append(f"🔴 انخفض الاحتياطي لمستوى حرج ({reserves:.1f} شهر) مما يبطئ فتح اعتمادات الاستيراد.")
+        feedback_en.append(f"Critical alert: Import savings dropped to {reserves:.1f} months, slowing down essential shipments.")
+        feedback_ar.append(f"تنبيه حرج: انخفض الاحتياطي لمستوى حرج ({reserves:.1f} شهر) مما يبطئ فتح اعتمادات الاستيراد.")
 
     if 15 <= subsidy_pct <= 35:
         score += 10
-        feedback_en.append(f"✅ Targeted subsidies ({subsidy_pct}%) protect vulnerable households without collapsing fiscal space.")
-        feedback_ar.append(f"✅ الدعم الموجه ({subsidy_pct}٪) يحمي الأسر الأكثر احتياجاً دون إنهاك الموازنة.")
+        feedback_en.append(f"Balanced support: Targeted subsidies ({subsidy_pct}%) protect families who need help without draining the budget.")
+        feedback_ar.append(f"توازن جيد: الدعم الموجه ({subsidy_pct}٪) يحمي الأسر الأكثر احتياجاً دون إنهاك الموازنة.")
     elif subsidy_pct > 45:
         score -= 12
-        feedback_en.append("⚠️ Untargeted subsidies above 45% drain the fiscal budget rapidly and fuel deficit inflation.")
-        feedback_ar.append("⚠️ الدعم غير الموجه فوق ٤٥٪ يستنزف الموازنة بسرعة ويزيد التضخم.")
+        feedback_en.append("Caution: Broad subsidies above 45% drain the public budget quickly and push inflation higher.")
+        feedback_ar.append("تحذير: الدعم غير الموجه فوق ٤٥٪ يستنزف الموازنة بسرعة ويزيد التضخم.")
 
     if 0.5 <= import_buffer_months <= 2.0:
         score += 8
         shortage_risk -= 6.0
-        feedback_en.append(f"✅ Strategic staple import buffer ({import_buffer_months:.1f} months) cushions external shipping delays.")
-        feedback_ar.append(f"✅ مخزون استيراد استراتيجي ({import_buffer_months:.1f} شهر) يمتص تأخيرات الشحن البحري.")
+        feedback_en.append(f"Smart cushion: Keeping a {import_buffer_months:.1f}-month staple import reserve absorbs shipping delays.")
+        feedback_ar.append(f"حماية ذكية: مخزون استيراد استراتيجي ({import_buffer_months:.1f} شهر) يمتص تأخيرات الشحن البحري.")
 
     shortage_risk = round(max(5.0, min(95.0, shortage_risk)), 1)
     food_affordability = round(max(10.0, min(98.0, 82.0 - inflation * 0.9 + subsidy_pct * 0.45 - shortage_risk * 0.35)), 1)

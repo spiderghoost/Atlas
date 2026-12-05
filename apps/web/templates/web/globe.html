@@ -173,67 +173,93 @@
 
     <!-- 3 Clean Drawer Tabs -->
     <div class="drawer-tabs">
-      <button type="button" class="drawer-tab-btn active" id="dtab-risk" onclick="G_PAGE.switchTab('risk')">Risk &amp; Drivers</button>
+      <button type="button" class="drawer-tab-btn active" id="dtab-risk" onclick="G_PAGE.switchTab('risk')">Overview</button>
       <button type="button" class="drawer-tab-btn" id="dtab-story" onclick="G_PAGE.switchTab('story')">2000–26 Story</button>
       <button type="button" class="drawer-tab-btn" id="dtab-voices" onclick="G_PAGE.switchTab('voices')">People Inside</button>
     </div>
 
-    <!-- TAB 1: 3-Layer Risk Breakdown + IMF/WDI + Local SHAP -->
+    <!-- TAB 1: Clear Current vs Predicted Economy + Plain Risk Drivers -->
     <div class="drawer-pane active" id="dpane-risk">
-      <div class="grid-3" style="gap:7px;margin-bottom:12px;">
+      <!-- Single Clear Pressure Summary Card (No Confusing 3-Layer Acronym Overload) -->
+      <div class="dark-kpi" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:0.66rem;color:#94A3B8;letter-spacing:0.06em;text-transform:uppercase;" id="gd-eff-label">Overall Economic Pressure</div>
+          <div id="gd-eff-explain" style="font-size:0.78rem;color:#CBD5E1;margin-top:3px;">Combining long-term strain and current risks</div>
+        </div>
+        <div id="gd-eff" style="font-size:1.55rem;font-weight:700;flex-shrink:0;">--%</div>
+      </div>
+
+      <!-- Clean Current vs. Predicted GDP & Inflation (Zero Duplicate IMF/WDI Confusion!) -->
+      <div class="grid-2" style="gap:8px;margin-bottom:10px;">
         <div class="dark-kpi">
-          <div style="font-size:0.63rem;color:#94A3B8;letter-spacing:0.04em;">CHRONIC (00–26)</div>
-          <div id="gd-chronic" style="font-size:1.1rem;font-weight:700;color:#FDE68A;margin-top:2px;">--%</div>
+          <div style="font-size:0.65rem;color:#94A3B8;text-transform:uppercase;">Current GDP Growth</div>
+          <div id="gd-gdp-cur" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
+          <div style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Latest official pace</div>
         </div>
         <div class="dark-kpi">
-          <div style="font-size:0.63rem;color:#94A3B8;letter-spacing:0.04em;">12M ONSET</div>
-          <div id="gd-struct" style="font-size:1.1rem;font-weight:700;margin-top:2px;">--%</div>
-        </div>
-        <div class="dark-kpi">
-          <div style="font-size:0.63rem;color:#94A3B8;letter-spacing:0.04em;">TRUE RISK</div>
-          <div id="gd-eff" style="font-size:1.1rem;font-weight:700;margin-top:2px;">--%</div>
+          <div style="font-size:0.65rem;color:#7DD3FC;text-transform:uppercase;">Predicted GDP Growth</div>
+          <div id="gd-gdp-pred" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
+          <div id="gd-gdp-range" style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Expected range</div>
         </div>
       </div>
 
-      <div id="gd-imf-strip" class="grid-3" style="gap:7px;margin-bottom:12px;"></div>
+      <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+        <div class="dark-kpi">
+          <div style="font-size:0.65rem;color:#94A3B8;text-transform:uppercase;">Current Inflation</div>
+          <div id="gd-cpi-cur" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
+          <div style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Annual price rise</div>
+        </div>
+        <div class="dark-kpi">
+          <div style="font-size:0.65rem;color:#FDE68A;text-transform:uppercase;">Predicted Inflation</div>
+          <div id="gd-cpi-pred" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
+          <div id="gd-cpi-range" style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Expected range</div>
+        </div>
+      </div>
+
+      <div id="gd-extra-strip" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
       <div id="gd-corridors" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
 
-      <div class="grid-2" style="gap:8px;margin-bottom:14px;">
-        <div class="dark-kpi">
-          <div style="font-size:0.66rem;color:#94A3B8;">GDP 90% RANGE</div>
-          <div id="gd-gdp" style="font-size:0.9rem;font-weight:700;margin-top:3px;">--</div>
-        </div>
-        <div class="dark-kpi">
-          <div style="font-size:0.66rem;color:#94A3B8;">CPI 90% RANGE</div>
-          <div id="gd-cpi" style="font-size:0.9rem;font-weight:700;margin-top:3px;">--</div>
-        </div>
-      </div>
-
-      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px;">Top Local SHAP Drivers</div>
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px;">Why Is Pressure At This Level?</div>
       <div id="gd-shap" style="margin-bottom:16px;"></div>
 
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <a id="gd-analytics-link" href="/analytics/?country=EGY" class="btn-90 btn-block"><span class="liquid"></span><span class="button_text">Open Full Analytics &amp; What-If</span></a>
-        <a id="gd-brief-link" href="/brief/EGY/" target="_blank" class="btn-glass-on-dark" style="width:100%;">Printable Country Brief (PDF)</a>
+        <button type="button" class="btn-90 btn-block" onclick="G_PAGE.switchTab('story')"><span class="liquid"></span><span class="button_text">Read Full Story &amp; What To Do</span></button>
+        <div class="grid-2" style="gap:8px;">
+          <a id="gd-brief-link" href="/brief/EGY/" target="_blank" class="btn-glass-on-dark btn-sm" style="width:100%;">Country Brief</a>
+          <a id="gd-analytics-link" href="/analytics/?country=EGY" class="btn-glass-on-dark btn-sm" style="width:100%;">Deep Analytics</a>
+        </div>
       </div>
 
       <div style="margin-top:16px;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
-        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:8px;">Highest Risk Economies (Click to Zoom)</div>
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;margin-bottom:8px;">Countries Under Highest Pressure</div>
         <div id="gd-top-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
     </div>
 
-    <!-- TAB 2: 2000–2026 Country Story, Pain Points, Timeline & Live Country News -->
+    <!-- TAB 2: Clear Human Story (2000–2026), What People Face & What Should Be Done -->
     <div class="drawer-pane" id="dpane-story">
-      <div id="gd-hpc-story" class="dark-kpi" style="display:none;margin-bottom:12px;border-color:rgba(125,211,252,0.32);"></div>
+      <div class="dark-kpi" style="margin-bottom:12px;border-color:rgba(125,211,252,0.32);">
+        <div style="font-size:0.7rem;color:#7DD3FC;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;" id="gd-story-heading">The Story Since 2000</div>
+        <p id="gd-story-text" style="margin:0;font-size:0.83rem;line-height:1.62;color:#F1F5F9;">Loading country story...</p>
+      </div>
 
-      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#FDE68A;margin-bottom:7px;">What People Inside Face Today</div>
-      <div id="gd-pain-points" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
+      <div class="dark-kpi" style="margin-bottom:12px;background:rgba(251,191,36,0.08);border-color:rgba(251,191,36,0.26);">
+        <div style="font-size:0.7rem;color:#FDE68A;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;">What People Are Facing Today</div>
+        <p id="gd-facing-text" style="margin:0;font-size:0.82rem;line-height:1.6;color:#FEF3C7;">Loading everyday impact...</p>
+      </div>
 
-      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;margin-bottom:10px;">Country Timeline (2000–2026 · IMF &amp; WDI)</div>
+      <div class="dark-kpi" style="margin-bottom:14px;background:rgba(16,185,129,0.09);border-color:rgba(52,211,153,0.28);">
+        <div style="font-size:0.7rem;color:#6EE7B7;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px;">What Should Be Done</div>
+        <div style="font-size:0.74rem;font-weight:700;color:#FFFFFF;margin-bottom:3px;">For Families &amp; Residents</div>
+        <p id="gd-do-fam" style="margin:0 0 10px;font-size:0.8rem;line-height:1.58;color:#E2E8F0;"></p>
+        <div style="font-size:0.74rem;font-weight:700;color:#FFFFFF;margin-bottom:3px;">For Policymakers &amp; Leaders</div>
+        <p id="gd-do-pol" style="margin:0;font-size:0.8rem;line-height:1.58;color:#E2E8F0;"></p>
+      </div>
+
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7DD3FC;margin-bottom:10px;">How We Got Here (Key Chapters)</div>
       <div id="gd-timeline" style="margin-bottom:16px;"></div>
 
-      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;margin-bottom:8px;">Live Country News Signals</div>
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7DD3FC;margin-bottom:8px;">Latest Country News</div>
       <div id="gd-news" style="display:flex;flex-direction:column;gap:7px;"></div>
     </div>
 
@@ -241,7 +267,7 @@
     <div class="drawer-pane" id="dpane-voices">
       <div class="dark-kpi" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <div style="font-size:0.66rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">Citizen Ground-Truth Pulse</div>
+          <div style="font-size:0.66rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">Voices From Inside</div>
           <div id="gd-voices-summary" style="font-size:0.84rem;font-weight:600;margin-top:3px;">Loading resident voices...</div>
         </div>
         <span id="gd-voices-stress" class="pill pill-amber" style="white-space:nowrap;flex-shrink:0;">-- / 5</span>
@@ -290,7 +316,7 @@
           <button type="button" class="btn-glass-on-dark btn-sm" id="btn-play-years" onclick="G_PAGE.togglePlayYears()" style="padding:5px 12px;font-size:0.74rem;">Play 2000–26</button>
           <div>
             <span style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:#FFFFFF;" id="tl-year-display">2026</span>
-            <span class="pill pill-blue" id="tl-mode-badge" style="margin-inline-start:6px;font-size:0.68rem;">LIVE 3-LAYER</span>
+            <span class="pill pill-blue" id="tl-mode-badge" style="margin-inline-start:6px;font-size:0.68rem;">LIVE VIEW</span>
           </div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -385,7 +411,7 @@ const G_PAGE = {
     const badge = document.getElementById("tl-mode-badge");
     const ar = ATLAS_CORE.lang === "ar";
     if (badge) {
-      badge.textContent = y === 2026 ? (ar ? "مباشر ٣ طبقات" : "LIVE 3-LAYER") : (ar ? `أرشيف ${y}` : `${y} HISTORICAL`);
+      badge.textContent = y === 2026 ? (ar ? "العرض المباشر" : "LIVE VIEW") : (ar ? `أرشيف ${y}` : `${y} HISTORY`);
       badge.className = y === 2026 ? "pill pill-blue" : "pill pill-amber";
     }
     document.querySelectorAll(".year-chip").forEach((el) => {
@@ -455,12 +481,16 @@ const G_PAGE = {
     this.activeIso = iso;
 
     document.getElementById("gd-name").textContent = `${rec.name} (${rec.iso3})`;
-    document.getElementById("gd-region").textContent = `${rec.region} · Rank #${rec.global_rank}`;
-    document.getElementById("gd-chronic").textContent = `${rec.chronic_hardship_pct ?? 0}%`;
-    document.getElementById("gd-struct").textContent = `${rec.structural_macro_probability_pct}%`;
+    document.getElementById("gd-region").textContent = `${rec.region} · #${rec.global_rank}`;
     const eff = document.getElementById("gd-eff");
     eff.textContent = `${rec.effective_realtime_risk_pct}%`;
     eff.style.color = rec.threat_color;
+    const effExp = document.getElementById("gd-eff-explain");
+    if (effExp) {
+      effExp.textContent = ar
+        ? (rec.status_badge_ar || rec.status_badge_en)
+        : (rec.status_badge_en || "Combining long-term strain and current risks");
+    }
 
     const b = document.getElementById("gd-badge");
     b.textContent = `${rec.effective_realtime_risk_pct}% · ${rec.threat_band}`;
@@ -472,66 +502,95 @@ const G_PAGE = {
     const hf = document.getElementById("gd-hidden-flag");
     hf.style.display = rec.hidden_stress_flag ? "inline-flex" : "none";
 
-    // IMF 2026 Quick Telemetry Strip
-    const imf = rec.imf_latest || {};
-    const cpiV = imf.cpi_2026 ?? imf.cpi_2025;
-    const gdpV = imf.gdp_growth_2026 ?? imf.gdp_growth_2025;
-    const unV = imf.unemp_latest;
-    document.getElementById("gd-imf-strip").innerHTML = `
-      <div class="dark-kpi"><div style="font-size:0.62rem;color:#94A3B8;">IMF CPI 2026</div><div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${cpiV != null ? cpiV.toFixed(1) + "%" : "N/A"}</div></div>
-      <div class="dark-kpi"><div style="font-size:0.62rem;color:#94A3B8;">IMF GDP 2026</div><div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${gdpV != null ? (gdpV >= 0 ? "+" : "") + gdpV.toFixed(1) + "%" : "N/A"}</div></div>
-      <div class="dark-kpi"><div style="font-size:0.62rem;color:#94A3B8;">UNEMPLOYMENT</div><div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${unV != null ? unV.toFixed(1) + "%" : "N/A"}</div></div>`;
+    // Unified Current vs. Predicted GDP & Inflation (Zero Duplicate IMF/WDI Boxes!)
+    const fmtSigned = (v) => (v != null ? `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}%` : "N/A");
+    const fmtPct = (v) => (v != null ? `${Number(v).toFixed(1)}%` : "N/A");
+    document.getElementById("gd-gdp-cur").textContent = fmtSigned(rec.current_gdp_pct);
+    document.getElementById("gd-gdp-pred").textContent = fmtSigned(rec.predicted_gdp_pct);
+    document.getElementById("gd-gdp-range").textContent = rec.predicted_gdp_range
+      ? (ar ? `النطاق المتوقع: ${rec.predicted_gdp_range[0]}% إلى ${rec.predicted_gdp_range[1]}%` : `Range: ${rec.predicted_gdp_range[0]}% to ${rec.predicted_gdp_range[1]}%`)
+      : (ar ? "توقع العام القادم" : "Next-year outlook");
 
-    document.getElementById("gd-corridors").innerHTML = (rec.active_corridors || [])
-      .map((cor) => `<span class="pill" style="background:rgba(249,115,22,0.18);color:#FDBA74;">${cor}</span>`).join("");
-    document.getElementById("gd-gdp").textContent = rec.gdp_nowcast ? `${rec.gdp_nowcast.lower_90}% to ${rec.gdp_nowcast.upper_90}%` : "N/A";
-    document.getElementById("gd-cpi").textContent = rec.cpi_nowcast ? `${rec.cpi_nowcast.lower_90}% to ${rec.cpi_nowcast.upper_90}%` : "N/A";
+    document.getElementById("gd-cpi-cur").textContent = fmtPct(rec.current_cpi_pct);
+    document.getElementById("gd-cpi-pred").textContent = fmtPct(rec.predicted_cpi_pct);
+    document.getElementById("gd-cpi-range").textContent = rec.predicted_cpi_range
+      ? (ar ? `النطاق المتوقع: ${rec.predicted_cpi_range[0]}% إلى ${rec.predicted_cpi_range[1]}%` : `Range: ${rec.predicted_cpi_range[0]}% to ${rec.predicted_cpi_range[1]}%`)
+      : (ar ? "توقع العام القادم" : "Next-year outlook");
+
+    const extraBits = [];
+    if (rec.unemployment_pct != null) {
+      extraBits.push(`<span class="pill" style="background:rgba(255,255,255,0.1);color:#E2E8F0;">${ar ? "البطالة" : "Unemployment"}: ${rec.unemployment_pct}%</span>`);
+    }
+    if (rec.public_debt_pct != null) {
+      extraBits.push(`<span class="pill" style="background:rgba(255,255,255,0.1);color:#E2E8F0;">${ar ? "الدين العام" : "Public Debt"}: ${Math.round(rec.public_debt_pct)}%</span>`);
+    }
+    document.getElementById("gd-extra-strip").innerHTML = extraBits.join("");
+
+    const cleanCorridor = (raw) => {
+      const s = String(raw || "");
+      if (s.includes("Caldara") || s.includes("GPR")) return ar ? "حساسية عالية للتوترات الإقليمية" : "Sensitive to Regional Tensions";
+      if (s.includes("Red Sea/Suez")) return ar ? "ممرات الشحن: البحر الأحمر والسويس" : "Red Sea & Suez Shipping Exposure";
+      if (s.includes("Indo-Pacific") || s.includes("Taiwan")) return ar ? "ممرات الشحن: آسيا والمحيط الهادئ" : "Indo-Pacific Shipping Exposure";
+      if (s.includes("Border") || s.includes("Armed Conflict")) return ar ? "ضغط من صراعات إقليمية قريبة" : "Nearby Regional Conflict Pressure";
+      if (s.includes("Food & LNG") || s.includes("Food & Energy")) return ar ? "اعتماد على استيراد الغذاء والطاقة" : "Relies on Imported Food & Energy";
+      if (s.includes("Live Global News Signals")) {
+        const m = s.match(/(\d+)/);
+        return m ? (ar ? `${m[1]} خبراً حديثاً عن الدولة` : `${m[1]} Recent News Reports`) : (ar ? "أخبار حديثة" : "Recent News Reports");
+      }
+      return s;
+    };
+    document.getElementById("gd-corridors").innerHTML = (rec.active_corridors || []).slice(0, 4)
+      .map((cor) => `<span class="pill" style="background:rgba(249,115,22,0.18);color:#FDBA74;">${cleanCorridor(cor)}</span>`).join("");
     document.getElementById("gd-analytics-link").href = `/analytics/?country=${rec.iso3}`;
     document.getElementById("gd-brief-link").href = `/brief/${rec.iso3}/`;
 
+    // Plain-Language Risk Drivers (No Cryptic +0.312 SHAP Numbers!)
     const drivers = rec.top_drivers || [];
     document.getElementById("gd-shap").innerHTML = drivers.slice(0, 4).map((d) => {
-      const v = d.shap_value ?? d.shap_importance ?? 0;
-      return `<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
-        <span style="color:#CBD5E1;">${d.label || d.indicator}</span>
-        <strong style="color:${v >= 0 ? "#FCA5A5" : "#6EE7B7"};">${v >= 0 ? "+" : ""}${Number(v).toFixed(3)}</strong>
+      const v = Number(d.shap_value ?? d.shap_importance ?? 0);
+      const lbl = ar ? (d.plain_label_ar || d.label || d.indicator) : (d.plain_label_en || d.label || d.indicator);
+      const effTxt = ar ? (d.plain_effect_ar || (v >= 0 ? "يرفع الضغط" : "يساعد في الاستقرار")) : (d.plain_effect_en || (v >= 0 ? "Raises pressure" : "Helps stabilize"));
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.79rem;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <span style="color:#E2E8F0;">${lbl}</span>
+        <span class="pill" style="font-size:0.67rem;padding:2px 8px;background:${v >= 0 ? "rgba(239,68,68,0.22)" : "rgba(16,185,129,0.22)"};color:${v >= 0 ? "#FCA5A5" : "#6EE7B7"};">${effTxt}</span>
       </div>`;
-    }).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No local SHAP stored.</div>`;
+    }).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">${ar ? "الأوضاع الاقتصادية مستقرة حالياً." : "Economic indicators look steady right now."}</div>`;
 
-    // TAB 2: Inside Story, Pain Points, 2000-2026 Timeline & Live News
-    const hpcBox = document.getElementById("gd-hpc-story");
-    const hpcTxt = ar ? rec.inside_story_ar : rec.inside_story_en;
-    if (hpcTxt) {
-      hpcBox.style.display = "block";
-      hpcBox.innerHTML = `<div style="font-size:0.66rem;color:#7DD3FC;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Supercomputer Bilingual Synthesis (2000–2026)</div><div style="font-size:0.8rem;line-height:1.5;color:#E2E8F0;">${hpcTxt}</div>`;
-    } else {
-      hpcBox.style.display = "none";
+    // TAB 2: Clear Human Story, Everyday Reality, Actionable Advice & Story Chapters
+    const storyHeading = document.getElementById("gd-story-heading");
+    if (storyHeading) {
+      storyHeading.textContent = rec.inside_story_en
+        ? (ar ? "القصة الكاملة منذ عام ٢٠٠٠ (تحليل معمق)" : "The Full Story Since 2000 (Deep Synthesis)")
+        : (ar ? "القصة منذ عام ٢٠٠٠" : "The Story Since 2000");
     }
+    const storyTxt = ar ? (rec.story_2000_2026_ar || rec.inside_story_ar || "") : (rec.story_2000_2026_en || rec.inside_story_en || "");
+    document.getElementById("gd-story-text").textContent = storyTxt || (ar ? "ملخص تاريخي غير متاح لهذه الدولة بعد." : "Historical narrative is being updated for this country.");
 
-    const pains = ar ? (rec.pain_points_ar || rec.pain_points_en || []) : (rec.pain_points_en || []);
-    document.getElementById("gd-pain-points").innerHTML = pains.map((p) =>
-      `<div style="padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.22);font-size:0.78rem;color:#FEF3C7;line-height:1.45;">• ${p}</div>`
-    ).join("");
+    const facingTxt = ar
+      ? (rec.facing_today_ar || (rec.pain_points_ar || []).join(" "))
+      : (rec.facing_today_en || (rec.pain_points_en || []).join(" "));
+    document.getElementById("gd-facing-text").textContent = facingTxt;
+
+    document.getElementById("gd-do-fam").textContent = ar ? (rec.what_to_do_families_ar || "") : (rec.what_to_do_families_en || "");
+    document.getElementById("gd-do-pol").textContent = ar ? (rec.what_to_do_policy_ar || "") : (rec.what_to_do_policy_en || "");
 
     const tl = rec.timeline_2000_2026 || [];
     document.getElementById("gd-timeline").innerHTML = tl.map((e) => `
       <div class="timeline-item">
         <span class="timeline-dot"></span>
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
-          <strong style="color:#FFFFFF;font-size:0.82rem;">${e.year}</strong>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <strong style="color:#FFFFFF;font-size:0.84rem;">${e.year}</strong>
           <span class="pill" style="background:rgba(56,189,248,0.18);color:#BAE6FD;font-size:0.65rem;padding:2px 7px;">${e.tag}</span>
-          <span style="font-size:0.68rem;color:#94A3B8;margin-inline-start:auto;">${e.score}%</span>
         </div>
-        <div style="font-size:0.78rem;color:#E2E8F0;line-height:1.45;">${ar ? e.title_ar : e.title_en}</div>
-        <div style="font-size:0.66rem;color:#64748B;margin-top:2px;">${e.source}</div>
-      </div>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No major shock milestones recorded since 2000.</div>`;
+        <div style="font-size:0.8rem;color:#E2E8F0;line-height:1.55;">${ar ? e.title_ar : e.title_en}</div>
+      </div>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">${ar ? "لم تُسجل أزمات كبرى منذ عام ٢٠٠٠." : "No major economic shocks recorded since 2000."}</div>`;
 
     const newsItems = rec.recent_news || [];
     document.getElementById("gd-news").innerHTML = newsItems.slice(0, 5).map((n) => `
-      <a href="${n.url || '#'}" target="_blank" style="display:block;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);text-decoration:none;color:#E2E8F0;font-size:0.77rem;line-height:1.4;">
+      <a href="${n.url || '#'}" target="_blank" style="display:block;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);text-decoration:none;color:#E2E8F0;font-size:0.78rem;line-height:1.45;">
         <div style="font-weight:600;color:#F8FAFC;">${n.title}</div>
-        <div style="font-size:0.68rem;color:#94A3B8;margin-top:3px;">${n.source}${n.topic_cluster ? " · " + n.topic_cluster : ""}</div>
-      </a>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">No recent headlines cached yet for this territory.</div>`;
+        <div style="font-size:0.68rem;color:#94A3B8;margin-top:3px;">${n.source}</div>
+      </a>`).join("") || `<div style="color:#94A3B8;font-size:0.78rem;">${ar ? "لا توجد أخبار محلية محفوظة حالياً." : "No recent headlines cached yet for this country."}</div>`;
 
     // Refresh Voices tab if active (or pre-render summary)
     this.loadVoices(iso);

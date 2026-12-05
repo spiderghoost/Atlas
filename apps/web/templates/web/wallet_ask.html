@@ -31,18 +31,18 @@
   <section class="ask-hero">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#93C5FD;font-weight:700;">AI RESEARCH CONCIERGE · FR-06</div>
-        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.95rem;letter-spacing:-0.03em;">Ask ATLAS AI &amp; Wallet Dictionary</h1>
+        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#93C5FD;font-weight:700;">ATLAS PERSONAL ASSISTANT</div>
+        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.95rem;letter-spacing:-0.03em;">Ask ATLAS AI &amp; Everyday Dictionary</h1>
         <p style="margin:6px 0 0;color:#CBD5E1;max-width:680px;font-size:0.9rem;">
-          Have a real conversation in Arabic or English about your budget, gold prices, exchange rates, or global news. Our local neural LLM reads your exact live ATLAS numbers so it never invents statistics (NFR-02).
+          Ask anything in Arabic or English about your budget, gold prices, exchange rates, or global news. ATLAS AI uses your real numbers and live market data so it never makes up figures.
         </p>
       </div>
-      <span class="pill pill-green" id="ask-llm-pill">Local Neural LLM Ready</span>
+      <span class="pill pill-green" id="ask-llm-pill">ATLAS AI Ready</span>
     </div>
     <div class="grounded-bar" id="ask-grounded-bar">
-      <span class="g-chip">Grounded in World Bank WDI (2000–2024)</span>
-      <span class="g-chip">Live FX, 21K Gold &amp; Brent Oil</span>
-      <span class="g-chip">Your Family Size, Rent &amp; Monthly Obligations</span>
+      <span class="g-chip">Official Economic Data (2000–2026)</span>
+      <span class="g-chip">Live Exchange Rates, Gold &amp; Oil</span>
+      <span class="g-chip">Personalized to Your Monthly Budget</span>
     </div>
   </section>
 
@@ -102,7 +102,7 @@ const ASK = {
     this.loadDict();
     try {
       const st = await ATLAS_CORE.api("/ai/status");
-      document.getElementById("ask-llm-pill").textContent = st.label || "Local Neural LLM";
+      document.getElementById("ask-llm-pill").textContent = ATLAS_CORE.lang === "ar" ? "ذكاء أطلس جاهز" : "ATLAS AI Ready";
     } catch (e) {}
     const askParam = new URLSearchParams(location.search).get("ask");
     if (askParam) this.quick(askParam);
@@ -135,7 +135,7 @@ const ASK = {
         }),
       });
       const ans = r.answer || (ATLAS_CORE.lang === "ar" ? r.answer_ar : r.answer_en);
-      document.getElementById(wid).outerHTML = `<div class="bubble bot">${ans}<div class="bubble-src">${r.provider || "ATLAS AI"} · Grounded in live WDI &amp; Market Data</div></div>`;
+      document.getElementById(wid).outerHTML = `<div class="bubble bot">${ans}<div class="bubble-src">ATLAS AI · Backed by live prices &amp; official data</div></div>`;
       this.history.push({ role: "user", content: q }, { role: "assistant", content: ans });
       box.scrollTop = box.scrollHeight;
     } catch (e) {

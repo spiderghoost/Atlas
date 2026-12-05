@@ -401,59 +401,76 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
 
         duration_yrs = (2026 - episode_start_year + 1) if episode_start_year else 0
 
-        # Generate honest bilingual status badge
+        # Generate honest, plain-language bilingual status badge
         if cur_chronic >= 65.0 and duration_yrs >= 3:
-            badge_en = f"Chronic Crisis Since {episode_start_year}"
-            badge_ar = f"أزمة مزمنة منذ {episode_start_year}"
+            badge_en = f"Long-Term Crisis Since {episode_start_year}"
+            badge_ar = f"أزمة طويلة الأمد منذ {episode_start_year}"
         elif cur_chronic >= 42.0 and duration_yrs >= 3:
-            badge_en = f"Ongoing Strain Since {episode_start_year}"
-            badge_ar = f"ضغط مستمر منذ {episode_start_year}"
+            badge_en = f"Ongoing Economic Pressure Since {episode_start_year}"
+            badge_ar = f"ضغط اقتصادي مستمر منذ {episode_start_year}"
         elif cur_chronic >= 42.0:
-            badge_en = f"Acute Stress ({episode_start_year or 2025})"
-            badge_ar = f"ضغط حاد ({episode_start_year or 2025})"
+            badge_en = f"High Pressure ({episode_start_year or 2025})"
+            badge_ar = f"ضغط مرتفع ({episode_start_year or 2025})"
         elif cur_chronic >= 26.0 and duration_yrs >= 3:
-            badge_en = f"Persistent Cost Pressure Since {episode_start_year}"
+            badge_en = f"Ongoing Cost Pressure Since {episode_start_year}"
             badge_ar = f"ضغط معيشي مستمر منذ {episode_start_year}"
         elif cur_chronic >= 26.0:
-            badge_en = "Watch: Elevated Household Strain"
-            badge_ar = "تحت المراقبة: ضغط معيشي ملحوظ"
+            badge_en = "Watch: Rising Everyday Costs"
+            badge_ar = "تحت المراقبة: ارتفاع تكاليف المعيشة"
         else:
-            badge_en = "Structurally Stable"
-            badge_ar = "مستقر هيكلياً"
+            badge_en = "Stable Economy"
+            badge_ar = "اقتصاد مستقر"
 
-        # Identify top lived household pain points grounded strictly in observed metrics
+        # Identify top lived household pain points grounded strictly in observed metrics (plain language)
         s26 = series[2026]
         s25 = series[2025]
         c26 = yearly_components[2026]
         pain_points_en: List[str] = []
         pain_points_ar: List[str] = []
         if c26["cum_5y_inflation_pct"] >= 35.0:
-            pain_points_en.append(f"5-year cumulative prices up +{c26['cum_5y_inflation_pct']:.0f}% (severe purchasing-power erosion)")
-            pain_points_ar.append(f"ارتفاع تراكمي للأسعار بنسبة +{c26['cum_5y_inflation_pct']:.0f}% خلال ٥ سنوات (تآكل القوة الشرائية)")
+            pain_points_en.append(f"Everyday prices have climbed roughly +{c26['cum_5y_inflation_pct']:.0f}% over the last five years, shrinking what salaries can buy.")
+            pain_points_ar.append(f"ارتفعت الأسعار اليومية بنحو +{c26['cum_5y_inflation_pct']:.0f}% خلال آخر ٥ سنوات، مما أضعف قيمة الرواتب والمدخرات.")
         elif (s25["cpi"] or s26["cpi"] or 0) >= 8.0:
             cv = s25["cpi"] if s25["cpi"] is not None else s26["cpi"]
-            pain_points_en.append(f"Elevated consumer inflation ({cv:.1f}% CPI) squeezing groceries & bills")
-            pain_points_ar.append(f"تضخم مرتفع ({cv:.1f}%) يضغط على أسعار الغذاء والفواتير")
+            pain_points_en.append(f"Prices are rising around {cv:.1f}% a year, putting pressure on groceries and monthly bills.")
+            pain_points_ar.append(f"ترتفع الأسعار بنحو {cv:.1f}% سنوياً، مما يضغط على مصاريف الغذاء والفواتير الشهرية.")
         if (s25["unemp"] or s26["unemp"] or 0) >= 10.0:
             uv = s25["unemp"] if s25["unemp"] is not None else s26["unemp"]
-            pain_points_en.append(f"High structural unemployment ({uv:.1f}% of labor force)")
-            pain_points_ar.append(f"بطالة هيكلية مرتفعة ({uv:.1f}% من قوة العمل)")
+            pain_points_en.append(f"Finding stable work remains difficult, with unemployment near {uv:.1f}%.")
+            pain_points_ar.append(f"إيجاد عمل مستقر لا يزال صعباً مع بطالة تقارب {uv:.1f}%.")
         if (s25["drawdown_pct"] or 0) >= 15.0:
-            pain_points_en.append(f"USD income per person is {s25['drawdown_pct']:.0f}% below its post-2000 peak")
-            pain_points_ar.append(f"متوسط دخل الفرد بالدولار أقل بنسبة {s25['drawdown_pct']:.0f}% من ذروته بعد عام ٢٠٠٠")
+            pain_points_en.append(f"Average income per person (in USD) is still {s25['drawdown_pct']:.0f}% below its post-2000 peak.")
+            pain_points_ar.append(f"متوسط دخل الفرد بالدولار لا يزال أقل بنسبة {s25['drawdown_pct']:.0f}% من أعلى مستوى وصل له بعد عام ٢٠٠٠.")
         if (s26["debt_gdp"] or s25["debt_gdp"] or 0) >= (115.0 if is_adv else 70.0):
             dv = s26["debt_gdp"] if s26["debt_gdp"] is not None else s25["debt_gdp"]
-            pain_points_en.append(f"Heavy public debt overhang ({dv:.0f}% of GDP) limiting subsidies & public services")
-            pain_points_ar.append(f"عبء دين عام مرتفع ({dv:.0f}% من الناتج المحلي) يقلّص الدعم والخدمات")
+            pain_points_en.append(f"Heavy government debt ({dv:.0f}% of the economy) leaves less room for subsidies and public services.")
+            pain_points_ar.append(f"ارتفاع الدين العام ({dv:.0f}% من حجم الاقتصاد) يقلل قدرة الحكومة على الدعم والخدمات.")
         if spell_2026_meta:
-            pain_points_en.append(spell_2026_meta[2])
-            pain_points_ar.append(spell_2026_meta[3])
+            sp_en = spell_2026_meta[2].replace("FX ", "Foreign-currency ").replace("BOP ", "Balance-of-payments ").replace(" & ", " and ")
+            pain_points_en.append(sp_en + ("" if sp_en.endswith(".") else "."))
+            pain_points_ar.append(spell_2026_meta[3] + ("" if spell_2026_meta[3].endswith(".") else "."))
         if not pain_points_en:
-            pain_points_en.append("No severe structural crisis detected; monitor global energy & trade spillovers.")
-            pain_points_ar.append("لا توجد أزمة هيكلية حادة؛ يوصى بمتابعة تقلبات الطاقة والتجارة العالمية.")
+            pain_points_en.append("Prices and economic activity look generally steady, with global energy and trade shifts as the main things to watch.")
+            pain_points_ar.append("الأسعار والنشاط الاقتصادي مستقران بشكل عام، مع متابعة تقلبات الطاقة والتجارة العالمية.")
 
-        # Build cited 2000–2026 Turning-Point Timeline (NFR-02: every figure directly from IMF/WDI/IMF-LV)
+        # Build cited 2000–2026 story-style Turning-Point Chapters (every figure directly from IMF/WDI/IMF-LV)
         timeline = _build_country_timeline(iso, series, yearly_scores, meta["name"])
+
+        # Build cohesive plain-language story + "What people face" + "What should we do" (EN & AR)
+        narrative = _build_country_story_and_actions(
+            iso=iso,
+            name=meta["name"],
+            is_adv=is_adv,
+            cur_chronic=cur_chronic,
+            episode_start_year=episode_start_year,
+            duration_yrs=duration_yrs,
+            series=series,
+            c26=c26,
+            spell_meta=spell_2026_meta,
+            pain_en=pain_points_en,
+            pain_ar=pain_points_ar,
+            timeline=timeline,
+        )
 
         # True blended risk combining Layer A (12m Onset + Geopolitical Overlay) & Layer B (Chronic Hardship)
         ew_eff = round(float(ew_rec.get("effective_realtime_risk_pct", 0.0)), 1)
@@ -484,6 +501,14 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             },
             "pain_points_en": pain_points_en[:4],
             "pain_points_ar": pain_points_ar[:4],
+            "story_2000_2026_en": narrative["story_2000_2026_en"],
+            "story_2000_2026_ar": narrative["story_2000_2026_ar"],
+            "facing_today_en": narrative["facing_today_en"],
+            "facing_today_ar": narrative["facing_today_ar"],
+            "what_to_do_families_en": narrative["what_to_do_families_en"],
+            "what_to_do_families_ar": narrative["what_to_do_families_ar"],
+            "what_to_do_policy_en": narrative["what_to_do_policy_en"],
+            "what_to_do_policy_ar": narrative["what_to_do_policy_ar"],
             "timeline_2000_2026": timeline,
             "yearly_scores": {str(y): yearly_scores[y] for y in years},
         }
@@ -529,24 +554,189 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
     return validation_report
 
 
+def _pretty_country_name(name: str) -> str:
+    clean = (name or "").strip()
+    if "," in clean:
+        head = clean.split(",", 1)[0].strip()
+        if len(head) >= 4:
+            return head
+    return clean
+
+
+def _lowercase_start_safely(text: str) -> str:
+    t = (text or "").strip()
+    if not t:
+        return t
+    # Expand common shorthand into everyday language
+    t = t.replace("FX ", "foreign-currency ").replace("BOP ", "balance-of-payments ").replace(" & ", " and ")
+    first_word = t.split(" ", 1)[0]
+    if first_word.isupper() or any(ch.isdigit() for ch in first_word):
+        return t
+    return t[0].lower() + t[1:]
+
+
+def _build_country_story_and_actions(
+    iso: str,
+    name: str,
+    is_adv: bool,
+    cur_chronic: float,
+    episode_start_year: Optional[int],
+    duration_yrs: int,
+    series: Dict[int, Dict[str, Optional[float]]],
+    c26: Dict[str, float],
+    spell_meta: Optional[Tuple[int, int, str, str]],
+    pain_en: List[str],
+    pain_ar: List[str],
+    timeline: List[Dict[str, Any]],
+) -> Dict[str, str]:
+    """
+    Produces cohesive, plain-language English & Arabic narrative stories (NOT bullet points)
+    plus practical, grounded guidance for both families and leaders — strictly citing real numbers.
+    """
+    pretty = _pretty_country_name(name)
+    s26 = series[2026]
+    s25 = series[2025]
+    cpi_now = s25["cpi"] if s25["cpi"] is not None else s26["cpi"]
+    cpi_next = s26["cpi"] if s26["cpi"] is not None else s25["cpi"]
+    gdp_now = s25["gdp_growth"] if s25["gdp_growth"] is not None else s26["gdp_growth"]
+    gdp_next = s26["gdp_growth"] if s26["gdp_growth"] is not None else s25["gdp_growth"]
+    unemp = s26["unemp"] if s26["unemp"] is not None else s25["unemp"]
+    debt = s26["debt_gdp"] if s26["debt_gdp"] is not None else s25["debt_gdp"]
+    res_mo = s26["reserves_mo"] if s26["reserves_mo"] is not None else s25["reserves_mo"]
+    cum5 = c26.get("cum_5y_inflation_pct", 0.0)
+
+    # Find worst peak inflation & contraction across 2000-2025 for narrative arc
+    cpi_peaks = [(series[y]["cpi"], y) for y in range(2000, 2026) if series[y]["cpi"] is not None]
+    max_cpi, max_cpi_yr = max(cpi_peaks) if cpi_peaks else (None, None)
+    gdp_lows = [(series[y]["gdp_growth"], y) for y in range(2000, 2026) if series[y]["gdp_growth"] is not None]
+    min_gdp, min_gdp_yr = min(gdp_lows) if gdp_lows else (None, None)
+
+    # 1. Flowing 2000–2026 Story (EN & AR)
+    s_en: List[str] = []
+    s_ar: List[str] = []
+    if cur_chronic >= 60.0 and episode_start_year:
+        s_en.append(f"Over the past {duration_yrs} years (since {episode_start_year}), {pretty} has been living through deep, ongoing economic strain rather than a brief downturn.")
+        s_ar.append(f"على مدار السنوات الـ{duration_yrs} الماضية (منذ {episode_start_year})، تمر {pretty} بضغط اقتصادي عميق ومستمر وليس مجرد تراجع عابر.")
+    elif cur_chronic >= 30.0 and episode_start_year:
+        s_en.append(f"Since {episode_start_year}, everyday life in {pretty} has carried noticeable economic pressure that built up over several years.")
+        s_ar.append(f"منذ عام {episode_start_year}، تواجه الحياة اليومية في {pretty} ضغوطاً اقتصادية ومعيشية تراكمت عبر عدة سنوات.")
+    else:
+        s_en.append(f"Across 2000 to 2026, {pretty} has largely avoided prolonged economic crises, keeping everyday conditions relatively steady.")
+        s_ar.append(f"بين عامي ٢٠٠٠ و٢٠٢٦، حافظت {pretty} على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد.")
+
+    if spell_meta:
+        s_en.append(f"A major turning point began around {spell_meta[0]}, driven by {_lowercase_start_safely(spell_meta[2])}.")
+        s_ar.append(f"وكانت أبرز نقطة تحول قرابة عام {spell_meta[0]}، حيث شهدت البلاد {spell_meta[3]}.")
+    elif max_cpi is not None and max_cpi >= 12.0 and max_cpi_yr:
+        s_en.append(f"The sharpest price shock since 2000 hit in {max_cpi_yr}, when annual inflation reached {max_cpi:.1f}%.")
+        s_ar.append(f"وجاءت أقوى موجة غلاء منذ عام ٢٠٠٠ في سنة {max_cpi_yr}، حين وصل التضخم السنوي إلى {max_cpi:.1f}%.")
+    elif min_gdp is not None and min_gdp <= -3.0 and min_gdp_yr:
+        s_en.append(f"Its toughest slowdown since 2000 happened in {min_gdp_yr}, when the economy shrank by {abs(min_gdp):.1f}%.")
+        s_ar.append(f"وكان أصعب تراجع منذ عام ٢٠٠٠ في سنة {min_gdp_yr} حين انكمش الاقتصاد بنسبة {abs(min_gdp):.1f}%.")
+
+    now_bits_en, now_bits_ar = [], []
+    if gdp_next is not None:
+        now_bits_en.append(f"economic growth is expected around {gdp_next:+.1f}%")
+        now_bits_ar.append(f"يُتوقع نمو الاقتصاد بنحو {gdp_next:+.1f}%")
+    if cpi_next is not None:
+        now_bits_en.append(f"prices are projected to rise near {cpi_next:.1f}%")
+        now_bits_ar.append(f"مع توقع ارتفاع الأسعار بنحو {cpi_next:.1f}%")
+    if now_bits_en:
+        s_en.append("Heading into 2026, " + " while ".join(now_bits_en) + ".")
+        s_ar.append("ومع دخول عام ٢٠٢٦، " + "، ".join(now_bits_ar) + ".")
+
+    # 2. What People Are Facing Today (flowing paragraph, NOT bullets)
+    f_en: List[str] = []
+    f_ar: List[str] = []
+    if cum5 >= 35.0:
+        f_en.append(f"For ordinary households, the biggest daily headache is how much prices have piled up — rising roughly +{cum5:.0f}% over the last five years, meaning salaries cover far fewer groceries and bills than before.")
+        f_ar.append(f"التحدي اليومي الأكبر للأسر هو تراكم الغلاء؛ فقد ارتفعت الأسعار بنحو +{cum5:.0f}% خلال آخر ٥ سنوات، مما جعل الراتب يغطي كمية أقل بكثير من الغذاء والفواتير.")
+    elif cpi_now is not None and cpi_now >= 8.0:
+        f_en.append(f"Families are feeling noticeable cost-of-living pressure, with everyday prices rising around {cpi_now:.1f}% per year across food, transport, and utilities.")
+        f_ar.append(f"تشعر الأسر بضغط واضح في تكاليف المعيشة مع ارتفاع الأسعار بنحو {cpi_now:.1f}% سنوياً في الغذاء والمواصلات والفواتير.")
+    else:
+        f_en.append("Everyday prices are relatively calm compared with high-inflation economies, so household budgets are less exposed to sudden grocery shocks.")
+        f_ar.append("الأسعار اليومية مستقرة نسبياً مقارنة بالاقتصادات عالية التضخم، مما يمنح ميزانية الأسرة قدراً أكبر من الوضوح.")
+
+    if unemp is not None and unemp >= 10.0:
+        f_en.append(f"At the same time, job opportunities remain tight with unemployment around {unemp:.1f}%, making it harder for young people and families to grow their income.")
+        f_ar.append(f"في الوقت نفسه، لا تزال فرص العمل محدودة مع بطالة تقارب {unemp:.1f}%، مما يصعّب زيادة دخل الأسرة.")
+    if debt is not None and debt >= (115.0 if is_adv else 70.0):
+        f_en.append(f"Because government debt stands near {debt:.0f}% of the economy, public budgets stay tight for subsidies, healthcare, and energy support.")
+        f_ar.append(f"وبسبب وصول الدين العام إلى نحو {debt:.0f}% من الناتج المحلي، تظل الميزانية العامة مضغوطة أمام الدعم والخدمات الأساسية.")
+
+    # 3. What Should Families Do? (practical, calm, plain-language guidance)
+    fam_en: List[str] = []
+    fam_ar: List[str] = []
+    if cum5 >= 35.0 or (cpi_now is not None and cpi_now >= 12.0):
+        fam_en.append("Avoid keeping all long-term savings sitting idle in cash — split savings safely (for example, half liquid cash for emergencies, a portion in a value store like gold, and at most one extra month of dry kitchen staples).")
+        fam_en.append("Compare local prices before large purchases, trim non-essential subscriptions, and plan ahead for seasonal spikes like holidays and school tuition.")
+        fam_ar.append("تجنب ترك كل مدخراتك طويلة الأجل في صورة كاش فقط؛ قسّمها بأمان (مثل نصفها سيولة للطوارئ، وجزء في مخزن قيمة كالذهب، ومخزون شهر واحد إضافي كحد أقصى من السلع الجافة).")
+        fam_ar.append("قارن الأسعار قبل المشتريات الكبيرة، وخطط مبكراً لمواسم الذروة مثل الأعياد والمدارس لتجنب ضغط اللحظة الأخيرة.")
+    elif (unemp is not None and unemp >= 10.0) or cur_chronic >= 35.0:
+        fam_en.append("Focus on building a 3-to-6 month emergency cash cushion before taking on new loans or installment debt.")
+        fam_en.append("Track your essential monthly bills (food, rent, utilities) closely and keep flexible substitutes ready when imported goods jump in price.")
+        fam_ar.append("ركّز على بناء صندوق طوارئ يغطي ٣ إلى ٦ أشهر من المصاريف الأساسية قبل الدخول في قروض أو أقساط جديدة.")
+        fam_ar.append("تابع مصاريفك الأساسية شهرياً واحتفظ ببدائل محلية مرنة عند ارتفاع أسعار السلع المستوردة.")
+    else:
+        fam_en.append("Keep a steady emergency fund covering 3 to 6 months of expenses and avoid unnecessary high-interest debt.")
+        fam_en.append("Watch global energy, shipping, and seasonal price shifts so temporary price bumps never catch your monthly budget off guard.")
+        fam_ar.append("حافظ على صندوق طوارئ يغطي ٣ إلى ٦ أشهر من نفقاتك وتجنب الديون عالية الفائدة.")
+        fam_ar.append("تابع تحركات الطاقة والشحن والمواسم السنوية حتى لا تفاجئك أي زيادة مؤقتة في الأسعار.")
+
+    # 4. What Should Policymakers & Leaders Do? (clear priorities tied to real weaknesses)
+    pol_en: List[str] = []
+    pol_ar: List[str] = []
+    if cpi_now is not None and cpi_now >= 12.0:
+        pol_en.append("Prioritize bringing inflation down through steady monetary policy and removing supply bottlenecks on food and fuel.")
+        pol_ar.append("إعطاء الأولوية لخفض التضخم عبر سياسة نقدية منضبطة وإزالة اختناقات إمدادات الغذاء والوقود.")
+    if res_mo is not None and res_mo < 3.5:
+        pol_en.append(f"Rebuild foreign currency savings above the 3-month safety line (currently near {res_mo:.1f} months) by boosting exports, tourism, and productive investment.")
+        pol_ar.append(f"رفع احتياطي النقد الأجنبي فوق خط الأمان البالغ ٣ أشهر واردات (حالياً نحو {res_mo:.1f} شهر) عبر دعم التصدير والسياحة والاستثمار المنتج.")
+    if debt is not None and debt >= (115.0 if is_adv else 65.0):
+        pol_en.append("Ease debt pressure by curbing non-essential borrowing, lengthening repayment timelines, and directing support specifically to lower-income families.")
+        pol_ar.append("تخفيف عبء الدين عبر ترشيد الاقتراض غير الضروري وتوجيه الدعم مباشرةً للأسر الأكثر احتياجاً.")
+    if unemp is not None and unemp >= 10.0:
+        pol_en.append("Support small businesses, vocational training, and reliable electricity/transport so private-sector jobs can grow faster.")
+        pol_ar.append("دعم المشروعات الصغيرة والتدريب المهني واستقرار الطاقة والمواصلات لتسريع خلق فرص العمل.")
+    if not pol_en:
+        pol_en.append("Maintain strong import savings, diversify trade and energy supply routes, and keep public debt sustainable so the economy stays resilient against global shocks.")
+        pol_ar.append("الحفاظ على احتياطيات قوية وتنويع سلاسل التوريد والطاقة وضبط الدين العام ليبقى الاقتصاد محصّناً أمام الصدمات العالمية.")
+
+    return {
+        "story_2000_2026_en": " ".join(s_en),
+        "story_2000_2026_ar": " ".join(s_ar),
+        "facing_today_en": " ".join(f_en),
+        "facing_today_ar": " ".join(f_ar),
+        "what_to_do_families_en": " ".join(fam_en),
+        "what_to_do_families_ar": " ".join(fam_ar),
+        "what_to_do_policy_en": " ".join(pol_en[:3]),
+        "what_to_do_policy_ar": " ".join(pol_ar[:3]),
+    }
+
+
 def _build_country_timeline(
     iso: str,
     series: Dict[int, Dict[str, Optional[float]]],
     yearly_scores: Dict[int, float],
     country_name: str,
 ) -> List[Dict[str, Any]]:
-    """Extracts 4 to 7 data-grounded turning-point milestones across 2000–2026 in EN & AR."""
+    """Extracts 4 to 7 clear, story-style turning points across 2000–2026 in plain EN & AR."""
+    pretty = _pretty_country_name(country_name)
     events: Dict[int, Dict[str, Any]] = {}
 
     # 1. Documented protracted spells start years
     for s_yr, e_yr, en, ar, _ in DOCUMENTED_PROTRACTED_SPELLS.get(iso, []):
+        body_en = _lowercase_start_safely(en)
+        clean_en = body_en + ("." if not body_en.endswith(".") else "")
+        clean_ar = ar + ("." if not ar.endswith(".") else "")
         events[s_yr] = {
             "year": s_yr,
             "score": yearly_scores.get(s_yr, 0.0),
             "tag": "Turning Point",
-            "title_en": en,
-            "title_ar": ar,
-            "source": "IMF / UCDP / UN Historical Record",
+            "title_en": f"In {s_yr}, {pretty} entered a difficult period marked by {clean_en}",
+            "title_ar": f"في عام {s_yr}، دخلت {pretty} مرحلة صعبة تميزت بـ{clean_ar}",
+            "source": "Historical Economic Record",
         }
 
     # 2. IMF Systemic Crisis onset years (first year of each distinct cluster)
@@ -556,20 +746,20 @@ def _build_country_timeline(
             s = series[y]
             bits_en, bits_ar = [], []
             if s["cpi"] is not None:
-                bits_en.append(f"CPI {s['cpi']:.1f}%")
-                bits_ar.append(f"تضخم {s['cpi']:.1f}%")
+                bits_en.append(f"prices jumped {s['cpi']:.1f}%")
+                bits_ar.append(f"ارتفعت الأسعار بنسبة {s['cpi']:.1f}%")
             if s["gdp_growth"] is not None:
-                bits_en.append(f"GDP {s['gdp_growth']:+.1f}%")
-                bits_ar.append(f"نمو {s['gdp_growth']:+.1f}%")
-            detail_en = f" ({', '.join(bits_en)})" if bits_en else ""
-            detail_ar = f" ({'، '.join(bits_ar)})" if bits_ar else ""
+                bits_en.append(f"the economy moved {s['gdp_growth']:+.1f}%")
+                bits_ar.append(f"تغير نمو الاقتصاد بنسبة {s['gdp_growth']:+.1f}%")
+            detail_en = f", as {' and '.join(bits_en)}" if bits_en else ""
+            detail_ar = f" حيث {' و'.join(bits_ar)}" if bits_ar else ""
             events[y] = {
                 "year": y,
                 "score": yearly_scores.get(y, 0.0),
-                "tag": "IMF Crisis",
-                "title_en": f"IMF-documented systemic economic crisis onset{detail_en}",
-                "title_ar": f"بداية أزمة اقتصادية موثقة من صندوق النقد الدولي{detail_ar}",
-                "source": "IMF Laeven & Valencia + WEO",
+                "tag": "Major Crisis",
+                "title_en": f"A serious financial or currency crisis hit {pretty}{detail_en}.",
+                "title_ar": f"شهدت {pretty} أزمة مالية أو نقدية كبرى{detail_ar}.",
+                "source": "International Crisis Archive",
             }
 
     # 3. Peak inflation shock year (if CPI >= 12%)
@@ -580,10 +770,10 @@ def _build_country_timeline(
             events[max_cpi_y] = {
                 "year": max_cpi_y,
                 "score": yearly_scores.get(max_cpi_y, 0.0),
-                "tag": "Inflation Peak",
-                "title_en": f"Peak consumer inflation spike at {max_cpi:.1f}% CPI",
-                "title_ar": f"ذروة التضخم الاستهلاكي عند {max_cpi:.1f}%",
-                "source": "IMF WEO / World Bank WDI",
+                "tag": "Highest Prices",
+                "title_en": f"Prices rose at their fastest pace since 2000 ({max_cpi:.1f}% in a single year), stretching household budgets.",
+                "title_ar": f"ارتفعت الأسعار بأسرع وتيرة منذ عام ٢٠٠٠ ({max_cpi:.1f}% خلال عام واحد)، مما ضغط على ميزانيات الأسر.",
+                "source": "Official Price Records",
             }
 
     # 4. Worst GDP contraction year (if GDP <= -3%)
@@ -594,39 +784,35 @@ def _build_country_timeline(
             events[min_gdp_y] = {
                 "year": min_gdp_y,
                 "score": yearly_scores.get(min_gdp_y, 0.0),
-                "tag": "Contraction",
-                "title_en": f"Sharp economic contraction ({min_gdp:.1f}% real GDP growth)",
-                "title_ar": f"انكماش اقتصادي حاد ({min_gdp:.1f}% نمو الناتج الحقيقي)",
-                "source": "IMF WEO / World Bank WDI",
+                "tag": "Sharp Slowdown",
+                "title_en": f"The economy suffered its deepest drop since 2000, shrinking by {abs(min_gdp):.1f}% and hurting jobs and incomes.",
+                "title_ar": f"تعرض الاقتصاد لأقوى تراجع منذ عام ٢٠٠٠ بانكماش قدره {abs(min_gdp):.1f}%، مما أثر على الوظائف والدخول.",
+                "source": "Official Growth Records",
             }
 
-    # 5. Always include latest 2025–2026 IMF WEO snapshot
+    # 5. Always include latest 2026 Outlook in plain everyday language
     s26 = series[2026]
     s25 = series[2025]
     cpi_now = s26["cpi"] if s26["cpi"] is not None else s25["cpi"]
     gdp_now = s26["gdp_growth"] if s26["gdp_growth"] is not None else s25["gdp_growth"]
-    debt_now = s26["debt_gdp"] if s26["debt_gdp"] is not None else s25["debt_gdp"]
     parts_en, parts_ar = [], []
-    if cpi_now is not None:
-        parts_en.append(f"CPI {cpi_now:.1f}%")
-        parts_ar.append(f"تضخم {cpi_now:.1f}%")
     if gdp_now is not None:
-        parts_en.append(f"GDP {gdp_now:+.1f}%")
-        parts_ar.append(f"نمو {gdp_now:+.1f}%")
-    if debt_now is not None:
-        parts_en.append(f"Debt {debt_now:.0f}% GDP")
-        parts_ar.append(f"دين عام {debt_now:.0f}%")
+        parts_en.append(f"the economy is expected to move around {gdp_now:+.1f}%")
+        parts_ar.append(f"يُتوقع أن يسجل الاقتصاد نمواً بنحو {gdp_now:+.1f}%")
+    if cpi_now is not None:
+        parts_en.append(f"annual inflation is projected near {cpi_now:.1f}%")
+        parts_ar.append(f"مع تضخم سنوي يقارب {cpi_now:.1f}%")
     if parts_en:
         events[2026] = {
             "year": 2026,
             "score": yearly_scores.get(2026, 0.0),
-            "tag": "2026 Outlook",
-            "title_en": f"IMF WEO 2026 baseline: {', '.join(parts_en)}",
-            "title_ar": f"تقديرات صندوق النقد ٢٠٢٦: {'، '.join(parts_ar)}",
-            "source": "IMF World Economic Outlook (2026)",
+            "tag": "Where Things Stand",
+            "title_en": f"In 2026, {' while '.join(parts_en)}.",
+            "title_ar": f"في عام ٢٠٢٦، {'، '.join(parts_ar)}.",
+            "source": "2026 Economic Outlook",
         }
 
-    # Keep chronological order (up to 7 clearest milestones)
+    # Keep chronological order (up to 7 clearest chapters)
     ordered = [events[y] for y in sorted(events.keys())]
     if len(ordered) > 7:
         ordered = ordered[:3] + ordered[-4:]

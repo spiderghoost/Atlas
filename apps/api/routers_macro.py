@@ -106,9 +106,23 @@ def get_nowcast_history(request, country_iso3: str):
     )
     gdp_fc = get_country_forecast(iso, "gdp")
     cpi_fc = get_country_forecast(iso, "cpi")
+    chronic = load_chronic_dossiers().get("countries", {}).get(iso, {})
+    imf = chronic.get("imf_latest") or {}
+    cur_gdp = imf.get("gdp_growth_2025")
+    if cur_gdp is None and gdp_hist:
+        cur_gdp = float(gdp_hist[-1]["value"])
+    cur_cpi = imf.get("cpi_2025")
+    if cur_cpi is None and cpi_hist:
+        cur_cpi = float(cpi_hist[-1]["value"])
+    pred_gdp = round(float(gdp_fc["forecast"]), 1) if (gdp_fc and gdp_fc.get("forecast") is not None) else (round(float(imf["gdp_growth_2026"]), 1) if imf.get("gdp_growth_2026") is not None else None)
+    pred_cpi = round(float(cpi_fc["forecast"]), 1) if (cpi_fc and cpi_fc.get("forecast") is not None) else (round(float(imf["cpi_2026"]), 1) if imf.get("cpi_2026") is not None else None)
     return {
         "country_iso3": iso,
         "country_name": c.name if c else iso,
+        "current_gdp_pct": round(float(cur_gdp), 1) if cur_gdp is not None else None,
+        "predicted_gdp_pct": pred_gdp,
+        "current_cpi_pct": round(float(cur_cpi), 1) if cur_cpi is not None else None,
+        "predicted_cpi_pct": pred_cpi,
         "gdp_history": [{"year": r["year"], "value": round(float(r["value"]), 2)} for r in gdp_hist],
         "cpi_history": [{"year": r["year"], "value": round(float(r["value"]), 2)} for r in cpi_hist],
         "gdp_forecast": gdp_fc,
@@ -198,7 +212,9 @@ def compare_countries(request, countries: str = "EGY,TUR,MAR,KEN"):
             "geo_boost_pct": r.get("live_geopolitical_boost_pct", 0.0),
             "risk_tier": r.get("risk_tier", "Low"),
             "gdp_growth": m["gdp_growth"],
+            "predicted_gdp_pct": round(float(g["forecast"]), 1) if g.get("forecast") is not None else None,
             "inflation": m["inflation"],
+            "predicted_cpi_pct": round(float(cp["forecast"]), 1) if cp.get("forecast") is not None else None,
             "ext_debt_pct": m["ext_debt_pct"],
             "reserves_months": m["reserves_months"],
             "current_account_pct": m["current_account_pct"],

@@ -30,20 +30,20 @@
   <section class="tg-hero">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">TELEGRAM MESSAGING HUB · FR-11</div>
-        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.9rem;letter-spacing:-0.03em;">Telegram Wallet Bot &amp; Live Account Sync</h1>
+        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">TELEGRAM WALLET ASSISTANT</div>
+        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.9rem;letter-spacing:-0.03em;">Telegram Wallet Bot &amp; Live Expense Tracker</h1>
         <p style="margin:6px 0 0;color:#BAE6FD;max-width:680px;font-size:0.9rem;">
-          Link your real Telegram account to chat with ATLAS directly inside Telegram, log everyday expenses in Arabic or English by typing naturally (only real spending amounts are logged), and track your shared family wallet in real time.
+          Connect your Telegram account to chat with ATLAS, log everyday spending in Arabic or English naturally, and track your family budget in real time.
         </p>
       </div>
-      <span class="pill" id="tg-llm-badge" style="background:rgba(255,255,255,0.14);color:#FFFFFF;">Local Neural LLM</span>
+      <span class="pill" id="tg-llm-badge" style="background:rgba(255,255,255,0.14);color:#FFFFFF;">ATLAS AI Active</span>
     </div>
 
     <!-- Real Telegram Account Linking Panel -->
     <div class="tg-connect-strip">
       <div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <strong style="font-size:0.9rem;">1. Link Your Real Telegram Account</strong>
+          <strong style="font-size:0.9rem;">1. Link Your Telegram Account</strong>
           <span class="pill pill-amber" id="tg-link-status">Not Linked Yet</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -52,22 +52,24 @@
           <a id="tg-open-app-btn" href="https://t.me/ATLAS_WalletBot" target="_blank" class="btn-glass btn-sm" style="color:#0A2540;font-weight:700;">Open in Telegram</a>
         </div>
         <div style="font-size:0.76rem;color:#BAE6FD;margin-top:8px;">
-          One-click link command: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — tapping Open in Telegram binds your real chat automatically.
+          Link code: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — tap Open in Telegram to connect your chat.
         </div>
       </div>
 
       <div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <strong style="font-size:0.86rem;">2. Live @BotFather Token (Optional)</strong>
-          <span class="pill" id="tg-bot-cfg-pill" style="background:rgba(255,255,255,0.14);color:#E0F2FE;font-size:0.7rem;">Web Sync Active</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token (123456:ABC...)" style="flex:1;background:rgba(255,255,255,0.92);color:#0E1116;font-size:0.8rem;" />
-          <button class="btn-glass-on-dark btn-sm" onclick="TG.saveBotToken()">Connect Bot</button>
-        </div>
-        <div style="font-size:0.74rem;color:#BAE6FD;margin-top:6px;">
-          Create a free bot with <strong>@BotFather</strong> on Telegram, paste its token here, then run <code>python manage.py run_telegram_bot</code> to reply live inside Telegram.
-        </div>
+        <details>
+          <summary style="cursor:pointer;font-size:0.86rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;list-style:none;">
+            <span>Advanced: Use Your Own Telegram Bot</span>
+            <span class="pill" id="tg-bot-cfg-pill" style="background:rgba(255,255,255,0.14);color:#E0F2FE;font-size:0.7rem;">Web Sync Active</span>
+          </summary>
+          <div style="display:flex;gap:6px;margin-top:10px;">
+            <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token" style="flex:1;background:rgba(255,255,255,0.92);color:#0E1116;font-size:0.8rem;" />
+            <button class="btn-glass-on-dark btn-sm" onclick="TG.saveBotToken()">Connect</button>
+          </div>
+          <div style="font-size:0.73rem;color:#BAE6FD;margin-top:6px;">
+            Optional: if you created a private bot via <strong>@BotFather</strong>, paste its token here to connect it directly.
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -77,9 +79,9 @@
       <div class="studio-card-head">
         <div>
           <h3 class="studio-card-title">Live Wallet Bot Chat</h3>
-          <p class="muted" style="margin:2px 0 0;font-size:0.78rem;">Say hello, ask about your balance, or log an expense like "paid 420 chicken" — powered by our real LLM.</p>
+          <p class="muted" style="margin:2px 0 0;font-size:0.78rem;">Ask about your remaining balance or type an expense like "paid 420 chicken" — casual chat never adds fake expenses.</p>
         </div>
-        <span class="pill pill-blue">Synced to SQLite</span>
+        <span class="pill pill-blue">Live Sync</span>
       </div>
       <div class="chat-stream" id="tg-box">
         <div class="bubble bot">Welcome to ATLAS Wallet Bot. Chat naturally in Arabic or English, ask about your remaining budget, log an expense (e.g. "دفعت ٤٢٠ جنيه فراخ" or "spent 350 on petrol"), or use /balance, /report, /brief.</div>
@@ -138,7 +140,7 @@ const TG = {
     this.loadExpenses();
     try {
       const st = await ATLAS_CORE.api("/ai/status");
-      document.getElementById("tg-llm-badge").textContent = st.label || "Local Neural LLM";
+      document.getElementById("tg-llm-badge").textContent = ATLAS_CORE.lang === "ar" ? "ذكاء أطلس نشط" : "ATLAS AI Active";
     } catch (e) {}
   },
   syncProfileUI() {

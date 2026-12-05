@@ -45,7 +45,7 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">Smart Grocery Market &amp; Monthly Basket</h1>
-      <p class="page-sub">Real local staple prices, community fair ranges, and your Anti-Panic monthly household cart (FR-07, FR-12, FR-13, FR-14).</p>
+      <p class="page-sub">Real local staple prices, community fair ranges, and your smart monthly shopping basket.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-glass" data-min-ms="80" onclick="ATLAS_CORE.openModal('modal-buywait')">Buy Now or Wait Advisor</button>
@@ -157,32 +157,32 @@
   </div>
 </div>
 
-<!-- FR-12 Report Community Price Modal -->
+<!-- Report Community Price Modal -->
 <div class="modal-backdrop" id="modal-report">
   <div class="modal-glass">
     <div class="studio-card-head">
-      <h3 class="studio-card-title">Report Local Staple Price (FR-12)</h3>
+      <h3 class="studio-card-title">Report a Local Price</h3>
       <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-report')">Close</button>
     </div>
-    <p class="muted" style="margin-top:0;">Statistical IQR outlier protection flags extreme prices automatically for Admin review.</p>
+    <p class="muted" style="margin-top:0;">Share the price you paid to help neighbors know fair local ranges. Unusual typos are automatically reviewed.</p>
     <div class="form-group"><label class="field-label">Product</label><select id="rp-code"></select></div>
     <div class="grid-2" style="gap:10px;">
       <div class="form-group"><label class="field-label">Area</label><input id="rp-area" value="Nasr City" /></div>
-      <div class="form-group"><label class="field-label">Observed Price (EGP)</label><input id="rp-price" type="number" step="0.5" value="72" /></div>
+      <div class="form-group"><label class="field-label">Price You Paid (EGP)</label><input id="rp-price" type="number" step="0.5" value="72" /></div>
     </div>
     <button class="btn-glass-dark" style="width:100%;" onclick="MKT.submitReport()">Publish Price Report</button>
     <div id="rp-msg" style="margin-top:10px;font-size:0.84rem;"></div>
   </div>
 </div>
 
-<!-- FR-13 Fair Price Range Checker Modal -->
+<!-- Fair Price Range Checker Modal -->
 <div class="modal-backdrop" id="modal-fair">
   <div class="modal-glass">
     <div class="studio-card-head">
-      <h3 class="studio-card-title">Fair Price Range Checker (FR-13)</h3>
+      <h3 class="studio-card-title">Fair Price Checker</h3>
       <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-fair')">Close</button>
     </div>
-    <p class="muted" style="margin-top:0;">Neutral market range check based on verified community reports — never accuses any store.</p>
+    <p class="muted" style="margin-top:0;">Neutral check comparing the price you saw against what neighbors reported nearby.</p>
     <div class="form-group"><label class="field-label">Product</label><select id="fp-code"></select></div>
     <div class="grid-2" style="gap:10px;">
       <div class="form-group"><label class="field-label">Area</label><input id="fp-area" value="Nasr City" /></div>
@@ -193,11 +193,11 @@
   </div>
 </div>
 
-<!-- FR-14 Buy Now or Wait? Advisor Modal -->
+<!-- Buy Now or Wait? Advisor Modal -->
 <div class="modal-backdrop" id="modal-buywait">
   <div class="modal-glass">
     <div class="studio-card-head">
-      <h3 class="studio-card-title">Buy Now or Wait? Advisor (FR-14)</h3>
+      <h3 class="studio-card-title">Buy Now or Wait?</h3>
       <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-buywait')">Close</button>
     </div>
     <div class="grid-2" style="gap:10px;">
@@ -361,7 +361,7 @@ const MKT = {
     const ar = ATLAS_CORE.lang === "ar";
     ATLAS_CORE.setAiBtnLoading(btn, true);
     note.style.display = "block";
-    note.textContent = ar ? "جاري تصميم سلتك الشهرية بالذكاء الاصطناعي حسب دخلك والتزاماتك..." : "ATLAS LLM is building a custom monthly basket for your family & obligations...";
+    note.textContent = ar ? "جاري تصميم سلتك الشهرية بالذكاء الاصطناعي حسب دخلك والتزاماتك..." : "ATLAS AI is building a custom monthly basket for your family budget...";
     try {
       const r = await ATLAS_CORE.api("/personal/basket/ai-recommend", {
         method: "POST",
@@ -376,7 +376,7 @@ const MKT = {
       });
       this.cart = r.quantities || {};
       this.renderCart();
-      note.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${r.provider || "ATLAS LLM"} · ${ar ? "خطة السلة الموصى بها" : "Recommended Plan"}</div><div>${r.rationale}</div>`;
+      note.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">ATLAS AI · ${ar ? "خطة السلة الموصى بها" : "Recommended Plan"}</div><div>${r.rationale}</div>`;
       ATLAS_CORE.toast(ar ? "تم تجهيز سلة المشتريات الموصى بها بالذكاء الاصطناعي." : "AI-recommended monthly basket loaded.");
     } catch (e) {
       note.textContent = "Could not generate AI basket right now.";

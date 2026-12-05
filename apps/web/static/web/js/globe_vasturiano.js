@@ -165,16 +165,18 @@
           }
           const score = self._scoreForIso(d._iso3);
           const col = threatColor(score);
-          const yrTag = self.displayYear < 2026 ? `${self.displayYear} Historical` : "2026 Live";
+          const yrTag = self.displayYear < 2026 ? `${self.displayYear}` : "2026 Live";
           const ar = window.ATLAS_CORE && window.ATLAS_CORE.lang === "ar";
           const badge = ar ? (rec.status_badge_ar || rec.status_badge_en || "") : (rec.status_badge_en || "");
-          const nCnt = rec.matching_live_headlines_count || (rec.recent_news ? rec.recent_news.length : 0);
+          const gdpTxt = rec.current_gdp_pct != null && rec.predicted_gdp_pct != null
+            ? (ar ? `النمو: ${rec.current_gdp_pct}% الآن → ${rec.predicted_gdp_pct}% متوقع` : `GDP: ${rec.current_gdp_pct}% now → ${rec.predicted_gdp_pct}% predicted`)
+            : "";
           return `<div style="background:rgba(13,17,23,0.93);backdrop-filter:blur(14px);padding:10px 13px;border-radius:12px;border:1px solid ${col};font-family:Inter,sans-serif;font-size:12px;color:#F8FAFC;">
-            <div style="font-weight:700;font-size:13px;">${name} (${rec.iso3}) · <span style="color:#7DD3FC;font-size:11px;">${yrTag}</span></div>
-            <div style="margin-top:4px;">Risk Score: <strong style="color:${col}">${score}%</strong></div>
+            <div style="font-weight:700;font-size:13px;">${name} · <span style="color:#7DD3FC;font-size:11px;">${yrTag}</span></div>
+            <div style="margin-top:4px;">${ar ? "مستوى الضغط" : "Economic Pressure"}: <strong style="color:${col}">${score}%</strong></div>
             ${badge ? `<div style="color:#FDE68A;font-size:11px;margin-top:2px;">${badge}</div>` : ""}
-            <div style="color:#94A3B8;font-size:11px;margin-top:2px;">Chronic ${rec.chronic_hardship_pct ?? 0}% · Onset ${rec.structural_macro_probability_pct}% · ${nCnt} news</div>
-            <div style="color:#7DD3FC;font-size:11px;margin-top:4px;">Click to zoom, timeline &amp; resident voices</div>
+            ${gdpTxt ? `<div style="color:#CBD5E1;font-size:11px;margin-top:2px;">${gdpTxt}</div>` : ""}
+            <div style="color:#7DD3FC;font-size:11px;margin-top:4px;">${ar ? "اضغط لقراءة القصة وماذا تفعل" : "Click to read the story & what to do"}</div>
           </div>`;
         })
         .onPolygonHover((hoverD) => {

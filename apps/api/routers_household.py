@@ -236,8 +236,8 @@ def get_pocketripple_feed(
             "anti_panic_guard": {
                 "max_bulk_buffer_months": 1,
                 "downgraded_from_preempt": anti_panic_downgraded,
-                "rule_en": "Bulk-buying advice capped at 1 extra month; no PRE-EMPT on unconfirmed news (NFR-05).",
-                "rule_ar": "ضمان ضد الذعر: الحد الأقصى للمخزون الإضافي شهر واحد فقط ولا توصيات شراء مبكر للأخبار غير المؤكدة.",
+                "rule_en": "Calm shopping rule: keep extra dry groceries to at most 1 month, and wait for confirmed reports before acting.",
+                "rule_ar": "قاعدة تسوّق هادئة: يكفي مخزون شهر واحد إضافي كحد أقصى من السلع الجافة، وتأكد من الخبر قبل الشراء.",
             },
             "slides": {
                 "slide_1_what_happened": {
@@ -345,15 +345,17 @@ def get_daily_wallet_brief(request, country_iso3: Optional[str] = None):
     kitchen_rem = int(max(0.0, kitchen_plan - kitchen_spent))
     cur = live["currency"]
 
+    top_headline_en = top_news.title[:105] if top_news else "global supply chains are moving normally today"
+    top_headline_ar = top_news.title[:95] if top_news else "استقرار نسبي في سلاسل الإمداد اليوم"
     points_ar = [
-        f"١) الذهب عيار ٢١ عند ~{live['gold_21k_gram']} {cur}/جرام ({live['gold_change_24h_pct']:+.1f}٪) وخام برنت عند ${live['brent_oil_usd']}.",
-        f"٢) أهم إشارة اقتصادية اليوم: {top_news.title[:95] if top_news else 'استقرار نسبي في سلاسل الإمداد'}.",
-        f"٣) طقس {live['weather']['city']} ({live['weather']['temperature_c']}°م): {live['weather']['wallet_hint_ar']}",
+        f"اليوم في {live['weather']['city']}، وصل سعر جرام الذهب عيار ٢١ إلى نحو {live['gold_21k_gram']} {cur} ({live['gold_change_24h_pct']:+.1f}٪)، وسجل خام برنت ${live['brent_oil_usd']} للبرميل.",
+        f"أبرز خبر اقتصادي يستحق المتابعة: {top_headline_ar}.",
+        f"طقس {live['weather']['city']} عند {live['weather']['temperature_c']}°م: {live['weather']['wallet_hint_ar']}",
     ]
     points_en = [
-        f"1) 21K Gold is ~{live['gold_21k_gram']} {cur}/g ({live['gold_change_24h_pct']:+.1f}%), Brent Oil ${live['brent_oil_usd']}/bbl, {live['fx_pair']} {live['fx_rate']}.",
-        f"2) Top economic signal: {top_news.title[:105] if top_news else 'Global supply lines steady today.'}",
-        f"3) {live['weather']['city']} weather ({live['weather']['temperature_c']}°C): {live['weather']['wallet_hint_en']}",
+        f"Today in {live['weather']['city']}, 21K gold is around {live['gold_21k_gram']} {cur}/g ({live['gold_change_24h_pct']:+.1f}%), with oil at ${live['brent_oil_usd']}/bbl and {live['fx_pair']} near {live['fx_rate']}.",
+        f"Top economic story to watch: {top_headline_en}.",
+        f"Local weather ({live['weather']['temperature_c']}°C): {live['weather']['wallet_hint_en']}",
     ]
     return {
         "country_iso3": iso,
@@ -363,8 +365,8 @@ def get_daily_wallet_brief(request, country_iso3: Optional[str] = None):
         "kitchen_remaining": kitchen_rem,
         "disposable_budget": disposable,
         "currency": cur,
-        "brief_ar": "صباح الخير — نشرة أطلس اليومية\n" + "\n".join(points_ar) + f"\nالمتبقي لميزانية المطبخ: {kitchen_rem} {cur} (بعد الإيجار والالتزامات الثابتة).",
-        "brief_en": "Good morning — ATLAS Daily Brief\n" + "\n".join(points_en) + f"\nRemaining Kitchen budget: {kitchen_rem} {cur} (after rent and fixed obligations).",
+        "brief_ar": "صباح الخير — ملخص يومك المالي من أطلس:\n\n" + " ".join(points_ar) + f"\n\nالمتبقي لميزانية المطبخ هذا الشهر: {kitchen_rem:,} {cur} (بعد الإيجار والالتزامات الثابتة).",
+        "brief_en": "Good morning — here is your ATLAS Daily Brief:\n\n" + " ".join(points_en) + f"\n\nRemaining kitchen budget this month: {kitchen_rem:,} {cur} (after rent and fixed monthly bills).",
         "points_ar": points_ar,
         "points_en": points_en,
         "generated_at": datetime.now(timezone.utc).isoformat(),

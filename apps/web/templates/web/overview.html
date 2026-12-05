@@ -1,26 +1,26 @@
 {% extends "web/base_app.html" %}
-{% block title %}ATLAS — Executive Overview{% endblock %}
+{% block title %}ATLAS — Home Overview{% endblock %}
 {% block content %}
 <div class="page-wrap">
   <div class="page-head">
     <div>
       <h1 class="page-title" id="ov-greeting">Hello, Welcome to ATLAS</h1>
-      <p class="page-sub" id="ov-sub">Real-time macro pulse &amp; household resilience summary</p>
+      <p class="page-sub" id="ov-sub">Today's economic pulse and your family budget at a glance</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
       <a href="/globe/" class="btn-90 btn-90-black"><span class="liquid"></span><span class="button_text">Open 3D World Globe</span></a>
       <a href="/market/" class="btn-glass">Grocery Market</a>
-      <a href="/news/" class="btn-glass">Scroll News Reels</a>
+      <a href="/news/" class="btn-glass">News &amp; Bills</a>
     </div>
   </div>
 
-  <!-- Quick Action Banner + 4 Clean Shortcut Tiles (Handsell Reference Image 3!) -->
+  <!-- Morning Story Banner + 4 Clean Shortcut Tiles -->
   <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:22px;">
     <div style="background:linear-gradient(135deg,#0D1F2D 0%,#143B4E 100%);color:#fff;border-radius:18px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:var(--shadow-card);">
       <div>
-        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#7DD3FC;font-weight:700;">Morning Intelligence Brief</div>
-        <h2 style="font-family:var(--font-display);margin:6px 0 8px;font-size:1.35rem;">Daily Wallet &amp; Macro Pulse</h2>
-        <p id="ov-brief-snippet" style="margin:0;color:#CBD5E1;font-size:0.86rem;max-width:460px;">Loading today's top economic signal, 21K gold gram price, and household buffer check...</p>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#7DD3FC;font-weight:700;">Today's Morning Brief</div>
+        <h2 style="font-family:var(--font-display);margin:6px 0 8px;font-size:1.35rem;">Daily Economy &amp; Wallet Summary</h2>
+        <p id="ov-brief-snippet" style="margin:0;color:#CBD5E1;font-size:0.86rem;line-height:1.55;max-width:460px;">Loading today's top story, live gold price, and budget check...</p>
       </div>
       <span class="neon-glass-btn neon-green neon-sm"><a href="/news/">Open Reels</a></span>
     </div>
@@ -28,81 +28,81 @@
     <div class="grid-2" style="gap:12px;">
       <a href="/globe/" class="studio-card" style="padding:16px;display:flex;align-items:center;gap:12px;">
         <span class="pill pill-blue" style="padding:9px;"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg></span>
-        <div><strong style="font-size:0.9rem;">3D Threat Globe</strong><div class="muted" style="font-size:0.76rem;">222 economies</div></div>
+        <div><strong style="font-size:0.9rem;">3D World Globe</strong><div class="muted" style="font-size:0.76rem;">222 country stories</div></div>
       </a>
       <a href="/market/" class="studio-card" style="padding:16px;display:flex;align-items:center;gap:12px;">
         <span class="pill pill-green" style="padding:9px;"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/></svg></span>
-        <div><strong style="font-size:0.9rem;">Smart Basket</strong><div class="muted" style="font-size:0.76rem;">20 staple photos</div></div>
+        <div><strong style="font-size:0.9rem;">Smart Basket</strong><div class="muted" style="font-size:0.76rem;">Monthly grocery plan</div></div>
       </a>
       <a href="/analytics/" class="studio-card" style="padding:16px;display:flex;align-items:center;gap:12px;">
         <span class="pill pill-amber" style="padding:9px;"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-7"/></svg></span>
-        <div><strong style="font-size:0.9rem;">Deep Analytics</strong><div class="muted" style="font-size:0.76rem;">SHAP &amp; What-If</div></div>
+        <div><strong style="font-size:0.9rem;">Country Analytics</strong><div class="muted" style="font-size:0.76rem;">Forecasts &amp; What-If</div></div>
       </a>
       <a href="/wallet/ask/" class="studio-card" style="padding:16px;display:flex;align-items:center;gap:12px;" data-min-ms="80">
         <span class="pill pill-neutral" style="padding:9px;"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/></svg></span>
-        <div><strong style="font-size:0.9rem;">Ask ATLAS AI</strong><div class="muted" style="font-size:0.76rem;">Local Neural LLM</div></div>
+        <div><strong style="font-size:0.9rem;">Ask ATLAS AI</strong><div class="muted" style="font-size:0.76rem;">Plain-language answers</div></div>
       </a>
     </div>
   </div>
 
-  <!-- 4 Humanvest-Style Sparkline KPI Tiles -->
+  <!-- 4 Clean Everyday KPI Tiles: Pressure, Current vs Predicted GDP, Current vs Predicted Inflation, Your Monthly Room -->
   <div class="grid-4" style="margin-bottom:22px;">
     <div class="metric-tile">
       <div class="metric-tile-top">
-        <span class="metric-tile-label">Effective Country Risk</span>
+        <span class="metric-tile-label">Country Economic Pressure</span>
         <span class="pill pill-red" id="ov-risk-tier">High</span>
       </div>
       <div class="metric-tile-val" id="ov-risk-val">--%</div>
       <div class="metric-tile-foot">
-        <span class="muted" id="ov-risk-sub" style="font-size:0.76rem;">Structural + Live Geo</span>
+        <span class="muted" id="ov-risk-sub" style="font-size:0.76rem;">Overall stress level</span>
         <div class="spark-bars"><span style="height:10px" class="soft"></span><span style="height:14px" class="soft"></span><span style="height:18px"></span><span style="height:22px"></span><span style="height:26px"></span></div>
       </div>
     </div>
 
     <div class="metric-tile">
       <div class="metric-tile-top">
-        <span class="metric-tile-label">21K Gold (Local Gram)</span>
-        <span class="pill pill-amber">Live Spot</span>
+        <span class="metric-tile-label">GDP: Current → Predicted</span>
+        <span class="pill pill-blue">Economy</span>
       </div>
-      <div class="metric-tile-val" id="ov-gold-val">--</div>
+      <div class="metric-tile-val" id="ov-gdp-val">--%</div>
       <div class="metric-tile-foot">
-        <span class="muted" id="ov-fx-sub" style="font-size:0.76rem;">FX parity</span>
-        <div class="spark-bars"><span style="height:12px" class="soft"></span><span style="height:16px"></span><span style="height:15px"></span><span style="height:21px"></span><span style="height:25px"></span></div>
+        <span class="muted" id="ov-gdp-sub" style="font-size:0.76rem;">Now vs. next year</span>
+        <div class="spark-bars"><span style="height:12px" class="soft"></span><span style="height:15px"></span><span style="height:17px"></span><span style="height:20px"></span><span style="height:22px"></span></div>
       </div>
     </div>
 
     <div class="metric-tile">
       <div class="metric-tile-top">
-        <span class="metric-tile-label">Next-Year CPI 90% Range</span>
-        <span class="pill pill-blue">MAPIE 90%</span>
+        <span class="metric-tile-label">Inflation: Current → Predicted</span>
+        <span class="pill pill-amber">Prices</span>
       </div>
       <div class="metric-tile-val" id="ov-cpi-val">--%</div>
       <div class="metric-tile-foot">
-        <span class="muted" id="ov-cpi-sub" style="font-size:0.76rem;">Conformal bounds</span>
+        <span class="muted" id="ov-cpi-sub" style="font-size:0.76rem;">Expected next-year range</span>
         <div class="spark-bars"><span style="height:24px" class="soft"></span><span style="height:26px"></span><span style="height:20px"></span><span style="height:16px"></span><span style="height:14px"></span></div>
       </div>
     </div>
 
     <div class="metric-tile">
       <div class="metric-tile-top">
-        <span class="metric-tile-label">Disposable Monthly Plan</span>
-        <span class="pill pill-green">On target</span>
+        <span class="metric-tile-label">Monthly Spending Room</span>
+        <span class="pill pill-green" id="ov-gold-pill">21K Gold</span>
       </div>
       <div class="metric-tile-val" id="ov-disp-val">--</div>
       <div class="metric-tile-foot">
-        <span class="muted" style="font-size:0.76rem;">Kitchen / Transport / Util</span>
+        <span class="muted" id="ov-fx-sub" style="font-size:0.76rem;">After rent &amp; fixed bills</span>
         <div class="spark-bars"><span style="height:18px"></span><span style="height:18px"></span><span style="height:19px"></span><span style="height:20px"></span><span style="height:20px"></span></div>
       </div>
     </div>
   </div>
 
-  <!-- Handsell-Inspired Main Bar Chart + Allocation Donut Side-by-Side -->
+  <!-- Main Inflation Trend Chart + Savings Split Side-by-Side -->
   <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,0.9fr);gap:20px;">
     <div class="studio-card">
       <div class="studio-card-head">
         <div>
-          <h3 class="studio-card-title">Annual Inflation &amp; Growth Trajectory (2013 – 2025)</h3>
-          <div class="muted">World Bank WDI Warehouse + LightGBM Conformal Forecast</div>
+          <h3 class="studio-card-title">How Prices Changed Over Time &amp; Next-Year Prediction</h3>
+          <div class="muted">Annual inflation rate history plus next year's predicted pace</div>
         </div>
         <a href="/analytics/" class="btn-glass btn-sm">Full Analytics</a>
       </div>
@@ -112,8 +112,8 @@
     <div class="studio-card">
       <div class="studio-card-head">
         <div>
-          <h3 class="studio-card-title">Wealth Guard Allocation</h3>
-          <div class="muted">Anti-Panic 1-month pantry cap</div>
+          <h3 class="studio-card-title">Suggested Savings Split</h3>
+          <div class="muted">Balanced safety plan (1-month pantry limit)</div>
         </div>
         <a href="/market/" class="btn-glass btn-sm">Customize</a>
       </div>
@@ -123,8 +123,8 @@
   </div>
 
   <div class="nfr-footer">
-    <span>NFR-01 / NFR-02: Every forecast and budget impact comes from deterministic ML models and WDI records, never AI guesswork.</span>
-    <span>Guidance only — not personalized financial advice (NFR-04).</span>
+    <span>All figures come from official economic records and forecasting models, always shown as realistic ranges.</span>
+    <span>For educational and planning guidance only — not personal financial advice.</span>
   </div>
 </div>
 {% endblock %}
@@ -144,7 +144,7 @@ const OV = {
     const rent = prof?.total_fixed_obligations ?? prof?.monthly_rent ?? 4000;
     const cur = prof?.currency || "EGP";
 
-    const [risk, live, hist, wealth, brief] = await Promise.all([
+    const [risk, live, hist, wealth, brief, globe] = await Promise.all([
       ATLAS_CORE.api(`/crisis-early-warning/${iso}`),
       ATLAS_CORE.api(`/realtime/live-bar?country_iso3=${iso}`),
       ATLAS_CORE.api(`/nowcast/history/${iso}`),
@@ -153,13 +153,15 @@ const OV = {
         body: JSON.stringify({ city: prof?.city || "Cairo", monthly_salary: sal, currency: cur, monthly_rent: rent, family_size: prof?.family_size || 4 }),
       }),
       ATLAS_CORE.ms >= 80 ? ATLAS_CORE.api(`/personal/daily-brief?country_iso3=${iso}`).catch(() => null) : Promise.resolve(null),
+      ATLAS_CORE.api("/globe/risk-data").catch(() => ({ countries: [] })),
     ]);
-    this.cache = { u, prof, iso, sal, rent, cur, risk, live, hist, wealth, brief };
+    const grec = (globe.countries || []).find((c) => c.iso3 === iso) || {};
+    this.cache = { u, prof, iso, sal, rent, cur, risk, live, hist, wealth, brief, grec };
     this.render();
   },
   render() {
     if (!this.cache) return;
-    const { u, prof, iso, sal, rent, cur, risk, live, hist, wealth, brief } = this.cache;
+    const { u, prof, iso, sal, rent, cur, risk, live, hist, wealth, brief, grec } = this.cache;
     const ar = ATLAS_CORE.lang === "ar";
     const curLbl = ar && cur === "EGP" ? "ج.م" : cur;
 
@@ -167,37 +169,54 @@ const OV = {
       ? (ar ? `أهلاً، ${u.full_name}` : `Hello, ${u.full_name}`)
       : (ar ? "أهلاً بك في أطلس" : "Hello, Welcome to ATLAS");
     document.getElementById("ov-sub").textContent = ar
-      ? `${iso === "EGY" ? "مصر" : iso} · ${(prof?.city || "Cairo") === "Cairo" ? "القاهرة" : (prof?.city || "Cairo")} · بيانات البنك الدولي والمخاطر الجيوسياسية اللحظية`
-      : `${iso} · ${prof?.city || "Cairo"} · Live World Bank & Geopolitical Intelligence`;
+      ? `${iso === "EGY" ? "مصر" : (grec.name || iso)} · ${(prof?.city || "Cairo") === "Cairo" ? "القاهرة" : (prof?.city || "Cairo")} · ملخص الاقتصاد وميزانية الأسرة اليوم`
+      : `${grec.name || iso} · ${prof?.city || "Cairo"} · Today's economy and family budget at a glance`;
 
-    document.getElementById("ov-risk-val").textContent = `${risk.effective_realtime_risk_pct}%`;
-    document.getElementById("ov-risk-tier").textContent = risk.risk_tier;
-    document.getElementById("ov-risk-sub").textContent = `Structural ${risk.structural_macro_probability_pct}% + Geo +${risk.live_geopolitical_boost_pct}%`;
-    document.getElementById("ov-gold-val").textContent = `${live.gold_21k_gram} ${curLbl}`;
-    document.getElementById("ov-fx-sub").textContent = `${live.fx_pair} ${live.fx_rate} · Brent $${live.brent_oil_usd}`;
+    const effRisk = grec.effective_realtime_risk_pct ?? risk.effective_realtime_risk_pct;
+    document.getElementById("ov-risk-val").textContent = `${effRisk}%`;
+    document.getElementById("ov-risk-tier").textContent = grec.threat_band || risk.risk_tier;
+    document.getElementById("ov-risk-sub").textContent = ar ? (grec.status_badge_ar || "مستوى الضغط العام") : (grec.status_badge_en || "Overall country stress");
 
+    const curGdp = grec.current_gdp_pct ?? hist.current_gdp_pct;
+    const predGdp = grec.predicted_gdp_pct ?? hist.predicted_gdp_pct;
+    document.getElementById("ov-gdp-val").textContent = (curGdp != null && predGdp != null)
+      ? `${Number(curGdp).toFixed(1)}% → ${Number(predGdp).toFixed(1)}%`
+      : (predGdp != null ? `${Number(predGdp).toFixed(1)}%` : "--");
+    document.getElementById("ov-gdp-sub").textContent = grec.predicted_gdp_range
+      ? (ar ? `نطاق النمو المتوقع: ${grec.predicted_gdp_range[0]}%–${grec.predicted_gdp_range[1]}%` : `Next-year range: ${grec.predicted_gdp_range[0]}% to ${grec.predicted_gdp_range[1]}%`)
+      : (ar ? "النمو الحالي مقابل المتوقع" : "Current vs. next-year growth");
+
+    const curCpi = grec.current_cpi_pct ?? hist.current_cpi_pct;
+    const predCpi = grec.predicted_cpi_pct ?? hist.predicted_cpi_pct;
     const cfc = hist.cpi_forecast;
-    document.getElementById("ov-cpi-val").textContent = cfc ? `${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%` : "N/A";
-    document.getElementById("ov-cpi-sub").textContent = cfc ? `Point estimate ${cfc.forecast.toFixed(1)}%` : "";
+    document.getElementById("ov-cpi-val").textContent = (curCpi != null && predCpi != null)
+      ? `${Number(curCpi).toFixed(1)}% → ${Number(predCpi).toFixed(1)}%`
+      : (cfc ? `${cfc.forecast.toFixed(1)}%` : "--");
+    document.getElementById("ov-cpi-sub").textContent = cfc
+      ? (ar ? `النطاق المتوقع: ${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%` : `Expected range: ${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%`)
+      : "";
+
     document.getElementById("ov-disp-val").textContent = `${Math.round(sal - rent).toLocaleString()} ${curLbl}`;
+    document.getElementById("ov-gold-pill").textContent = ar ? `ذهب ٢١: ${live.gold_21k_gram}` : `21K: ${live.gold_21k_gram} ${curLbl}`;
+    document.getElementById("ov-fx-sub").textContent = `${live.fx_pair} ${live.fx_rate} · ${ar ? "برنت" : "Oil"} $${live.brent_oil_usd}`;
 
     if (brief) {
       const arBrief = (brief.points_ar[0] + " " + brief.points_ar[2]).replace(/\bEGP\b/g, "ج.م").replace(/\bCairo\b/g, "القاهرة");
       document.getElementById("ov-brief-snippet").textContent = ar ? arBrief : brief.points_en[0] + " " + brief.points_en[2];
     }
 
-    // Handsell-style Clean Rounded Column Chart
+    // Clean Rounded Column Chart
     const cpiHist = (hist.cpi_history || []).slice(-12);
     const nextYr = (cpiHist[cpiHist.length - 1]?.year || 2024) + 1;
-    const labels = [...cpiHist.map((x) => x.year), ar ? `توقع ${nextYr}` : `${nextYr} Fcst`];
-    const vals = [...cpiHist.map((x) => x.value), cfc ? cfc.forecast : null];
+    const labels = [...cpiHist.map((x) => x.year), ar ? `توقع ${nextYr}` : `${nextYr} Predicted`];
+    const vals = [...cpiHist.map((x) => x.value), predCpi ?? (cfc ? cfc.forecast : null)];
     if (this.barChart) this.barChart.destroy();
     this.barChart = new Chart(document.getElementById("ov-bar-chart"), {
       type: "bar",
       data: {
         labels,
         datasets: [{
-          label: ar ? "معدل التضخم (%)" : "CPI Inflation (%)",
+          label: ar ? "معدل التضخم (%)" : "Inflation Rate (%)",
           data: vals,
           backgroundColor: vals.map((_, i) => i === vals.length - 1 ? "#E4634A" : "#2D5A68"),
           borderRadius: 7,
@@ -214,14 +233,14 @@ const OV = {
       },
     });
 
-    // Handsell-style Donut Chart
+    // Clean Savings Split Donut Chart
     if (this.donutChart) this.donutChart.destroy();
     this.donutChart = new Chart(document.getElementById("ov-donut-chart"), {
       type: "doughnut",
       data: {
         labels: ar
-          ? ["سيولة طوارئ نقدية", "تحوط بالذهب الفعلي", "مخزون سلع أساسية (حد شهر)"]
-          : ["Liquid Cash Buffer", "Fractional Gold Hedge", "Staple Pantry (<=1m)"],
+          ? ["سيولة طوارئ نقدية", "تحوط بالذهب", "مخزون سلع أساسية (حد شهر)"]
+          : ["Emergency Cash", "Gold Savings", "Pantry Buffer (Max 1m)"],
         datasets: [{
           data: [wealth.liquid_currency_buffer_amount, wealth.gold_amount, wealth.bulk_buying_buffer_amount],
           backgroundColor: ["#214A59", "#E4634A", "#6BA8B8"],
@@ -232,9 +251,9 @@ const OV = {
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
     });
     document.getElementById("ov-donut-legend").innerHTML = `
-      <div style="display:flex;justify-content:space-between;"><span>Liquid Cash Buffer</span><strong>50% · ${Math.round(wealth.liquid_currency_buffer_amount).toLocaleString()} ${curLbl}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>Fractional Gold Hedge</span><strong>25% · ${Math.round(wealth.gold_amount).toLocaleString()} ${curLbl}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>Pantry Buffer (1m Cap)</span><strong>25% · ${Math.round(wealth.bulk_buying_buffer_amount).toLocaleString()} ${curLbl}</strong></div>`;
+      <div style="display:flex;justify-content:space-between;"><span>${ar ? "سيولة طوارئ" : "Emergency Cash"}</span><strong>50% · ${Math.round(wealth.liquid_currency_buffer_amount).toLocaleString()} ${curLbl}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>${ar ? "مدخرات ذهب" : "Gold Savings"}</span><strong>25% · ${Math.round(wealth.gold_amount).toLocaleString()} ${curLbl}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>${ar ? "مخزون سلع (حد شهر)" : "Pantry Buffer (Max 1m)"}</span><strong>25% · ${Math.round(wealth.bulk_buying_buffer_amount).toLocaleString()} ${curLbl}</strong></div>`;
     if (ar && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
   },
 };

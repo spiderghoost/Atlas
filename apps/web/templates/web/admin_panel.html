@@ -5,14 +5,14 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">Admin Control Panel</h1>
-      <p class="page-sub">RBAC-protected governance for news trust tiers, outlier price moderation, data quality audits, and user roles (FR-26).</p>
+      <p class="page-sub">Manage trusted news sources, review flagged community prices, monitor data quality, and manage accounts.</p>
     </div>
     <button class="btn-glass-dark" onclick="ADM.syncLive()">Sync Live News &amp; Prices</button>
   </div>
 
   <div id="adm-guard" class="studio-card" style="display:none;margin-bottom:18px;">
-    <h3 class="studio-card-title">Administrator Role Required</h3>
-    <p class="muted">This panel is protected by strict RBAC authorization. Switch to the seeded Admin account to inspect controls.</p>
+    <h3 class="studio-card-title">Administrator Access Required</h3>
+    <p class="muted">This panel is for administrators only. Switch to the Admin demo account to review sources and community reports.</p>
     <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.demoLogin('admin', '/admin-panel/')">Switch to Admin Demo</button>
   </div>
 
@@ -37,7 +37,7 @@
 
     <div class="grid-2">
       <div class="studio-card">
-        <div class="studio-card-head"><h3 class="studio-card-title">User Accounts &amp; RBAC Roles</h3></div>
+        <div class="studio-card-head"><h3 class="studio-card-title">User Accounts &amp; Roles</h3></div>
         <table class="studio-table"><thead><tr><th>User</th><th>Role</th><th>Update Role</th></tr></thead><tbody id="adm-users"></tbody></table>
       </div>
       <div class="studio-card">
@@ -59,10 +59,10 @@ const ADM = {
       document.getElementById("adm-body").style.display = "block";
       const k = d.kpis;
       document.getElementById("adm-kpis").innerHTML = `
-        <div class="metric-tile"><div class="metric-tile-label">Registered Users</div><div class="metric-tile-val">${k.total_users}</div><span class="muted">Across 5 RBAC roles</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Active RSS Feeds</div><div class="metric-tile-val">${k.active_sources}</div><span class="pill pill-green" style="width:fit-content;">Verified</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Outliers</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">Pending review</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Completed AI Cascades</div><div class="metric-tile-val">${k.completed_ai_analyses}</div><span class="muted">100% unique bilingual</span></div>`;
+        <div class="metric-tile"><div class="metric-tile-label">Registered Users</div><div class="metric-tile-val">${k.total_users}</div><span class="muted">Across 5 account roles</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Active News Feeds</div><div class="metric-tile-val">${k.active_sources}</div><span class="pill pill-green" style="width:fit-content;">Verified</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Reports</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">Pending review</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">AI News Summaries</div><div class="metric-tile-val">${k.completed_ai_analyses}</div><span class="muted">English &amp; Arabic</span></div>`;
 
       document.getElementById("adm-flagged").innerHTML = (d.flagged_prices || []).map((p) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${p.item_name_en} — ${p.reported_price} ${p.currency} (${p.area})</strong>

@@ -142,11 +142,11 @@
   <div class="reels-scroller" id="reels-scroller"></div>
 </div>
 
-<!-- FR-05 Daily Brief Glass Modal -->
+<!-- Daily Brief Glass Modal -->
 <div class="modal-backdrop" id="modal-brief">
   <div class="modal-glass">
     <div class="studio-card-head">
-      <h3 class="studio-card-title">Daily Wallet Brief (FR-05)</h3>
+      <h3 class="studio-card-title">Your Daily Wallet Brief</h3>
       <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-brief')">Close</button>
     </div>
     <div id="brief-modal-body" style="white-space:pre-line;font-size:0.93rem;line-height:1.65;">Loading morning brief...</div>
@@ -248,7 +248,7 @@ const REELS = {
         <div class="reel-impact-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div>
-              <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${c.transmission_channel === "indirect_monitor" ? "Indirect / Monitor Impact Range" : "Estimated Monthly Bill Range"}</div>
+              <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${c.transmission_channel === "indirect_monitor" ? "Possible Indirect Effect on Bills" : "Estimated Monthly Bill Impact"}</div>
               <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-top:3px;">+${s2.monthly_impact_range[0]} to +${s2.monthly_impact_range[1]} ${s2.currency} / mo</div>
             </div>
             ${aiBtn}
@@ -259,7 +259,7 @@ const REELS = {
     if (step === 2) {
       return `<div class="reel-impact-box" style="margin-top:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#FDBA74;font-weight:700;">Household Pocketbook Impact (NFR-01)</div>
+            <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#FDBA74;font-weight:700;">How This Affects Your Monthly Budget</div>
             ${aiBtn}
           </div>
           <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin:6px 0;">+${s2.monthly_impact_range[0]} – +${s2.monthly_impact_range[1]} ${s2.currency}</div>
@@ -274,8 +274,8 @@ const REELS = {
         <p style="margin:0;font-size:0.92rem;color:#F8FAFC;line-height:1.55;">${ar ? s3.action_ar : s3.action_en}</p>
       </div>
       <div style="margin-top:12px;">
-        <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:6px;">Historical Crisis Analogs (62-Event Library)</div>
-        ${(s3.historical_matches || []).map((m) => `<div style="font-size:0.82rem;color:#CBD5E1;padding:3px 0;">• ${m.name || m.crisis_id} (${m.year || ""})</div>`).join("") || `<div style="font-size:0.82rem;color:#94A3B8;">Matched via ATLAS-CrisisEmbed 384-d</div>`}
+        <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:6px;">Similar Past Events</div>
+        ${(s3.historical_matches || []).map((m) => `<div style="font-size:0.82rem;color:#CBD5E1;padding:3px 0;">${m.name || m.crisis_id} (${m.year || ""})</div>`).join("") || `<div style="font-size:0.82rem;color:#94A3B8;">Matched against past global economic shocks</div>`}
       </div>
       ${aiBlock}`;
   },

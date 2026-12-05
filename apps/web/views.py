@@ -8,9 +8,12 @@ from apps.warehouse.models import Country
 from apps.api.milestones import get_milestone_summary
 from apps.api.services.v2_engines import (
     get_country_latest_macro,
+    get_country_citizen_stories,
+    get_globe_risk_dataset,
     compute_debt_health_check,
     compute_food_energy_monitor,
     find_similar_economies,
+    humanize_driver_label,
 )
 from src.early_warning.inference import get_country_crisis_risk, get_crisis_shap_explanation
 from src.nowcasting.inference import get_country_forecast
@@ -105,7 +108,7 @@ def admin_panel_view(request):
 
 
 def country_brief_view(request, country_iso3: str):
-    """FR-23: Printable One-Click Country Intelligence Brief (browser Print -> Save as PDF)."""
+    """Printable One-Click Plain-Language Country Story & Action Brief (Save as PDF)."""
     iso = country_iso3.upper()
     country = Country.objects.filter(iso3=iso).first()
     risk = get_country_crisis_risk(iso, "1y") or {}
@@ -116,6 +119,25 @@ def country_brief_view(request, country_iso3: str):
     debt = compute_debt_health_check(iso)
     fe = compute_food_energy_monitor(iso)
     peers = find_similar_economies(iso, top_k=5)
+    stories_bundle = get_country_citizen_stories(iso, limit=4)
+
+    # Pull unified Current vs. Predicted & 2000-2026 Story + Actions from globe dataset
+    globe_countries = {c["iso3"]: c for c in get_globe_risk_dataset().get("countries", [])}
+    grec = globe_countries.get(iso, {})
+
+    raw_drivers = shap_data.get("drivers", [])[:5]
+    plain_drivers = []
+    for d in raw_drivers:
+        pl_en, pl_ar = humanize_driver_label(d.get("label") or d.get("indicator") or "")
+        val = float(d.get("shap_value", d.get("shap_importance", 0.0)) or 0.0)
+        plain_drivers.append({
+            **d,
+            "plain_label_en": pl_en,
+            "plain_label_ar": pl_ar,
+            "raises_risk": val >= 0,
+            "effect_en": "Pushes pressure higher" if val >= 0 else "Helps keep economy steady",
+            "effect_ar": "يرفع مستوى الضغط" if val >= 0 else "يساعد في استقرار الاقتصاد",
+        })
 
     return render(
         request,
@@ -123,14 +145,16 @@ def country_brief_view(request, country_iso3: str):
         {
             "iso3": iso,
             "country": country,
+            "grec": grec,
             "risk": risk,
-            "shap_drivers": shap_data.get("drivers", [])[:5],
+            "shap_drivers": plain_drivers,
             "gdp_fc": gdp_fc,
             "cpi_fc": cpi_fc,
             "macro": macro,
             "debt": debt,
             "food_energy": fe,
             "peers": peers.get("peers", []),
+            "stories_bundle": stories_bundle,
             "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         },
     )
