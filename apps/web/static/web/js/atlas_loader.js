@@ -1,18 +1,23 @@
 /**
  * ATLAS Smart Branded Loader Controller
  * =====================================
- * Shows the 395-triangle low-poly ATLAS SVG animation ONLY when it genuinely helps:
- *   1. Initial website boot (first visit in session or full browser reload)
- *   2. Long loading — page navigations, asset loads, or heavy data boots (e.g. 3D Globe)
- *      that take longer than 550ms. Fast in-site clicks stay completely instant (zero flash).
- *   3. Automatic pause-when-hidden (0% idle GPU/CPU cost), bfcache Back-button & print safety.
+ * Behavior:
+ *   1. Initial website boot (first visit in tab or full reload):
+ *      Plays at least 1 complete 395-triangle assembly cycle (3400ms: scatter -> snap -> brief crisp hold)
+ *      and fades out once page assets finish loading.
+ *   2. 3D World Globe (/globe/):
+ *      Always plays at least 1 complete assembly cycle (3400ms) while WebGL, GeoJSON, and 222-country
+ *      data finish booting behind the overlay, revealing the ready globe smoothly.
+ *   3. All other pages & clicks:
+ *      Completely instant (zero loader) unless loading actually stalls beyond 2000ms (2 seconds).
+ *   4. Automatic pause-when-hidden (0% idle GPU/CPU), Back-button bfcache safety, and print safety.
  */
 (function () {
-  const INITIAL_BOOT_MIN_MS = 750;
-  const LONG_LOAD_DELAY_MS = 550;
-  const LONG_SHOW_MIN_MS = 320;
-  const LONG_NAV_TTL_MS = 8000;
-  const MAX_FAILSAFE_MS = 4500;
+  const FULL_CYCLE_MIN_MS = 3400;   // All 395 triangles complete scatter + snap-together by 2.88s; 3.4s gives crisp ~0.5s hold
+  const LONG_LOAD_DELAY_MS = 2000;  // Only trigger on other pages if a delay exceeds 2 seconds
+  const LONG_SHOW_MIN_MS = 900;     // Once triggered by a >2s delay, avoid jarring 1-frame flicker
+  const LONG_NAV_TTL_MS = 10000;
+  const MAX_FAILSAFE_MS = 9500;
 
   const params = new URLSearchParams(window.location.search);
   const keepPreview = params.get("show_loader") === "1";
@@ -134,18 +139,22 @@
   }
 
   /**
-   * Track a potentially slow async page load (e.g. 3D Globe WebGL + GeoJSON boot).
-   * If it finishes before delayMs (default 550ms), the loader never appears at all.
+   * Track an async page boot task (such as 3D Globe initialization).
+   * If delayMs === 0, ensures loader is shown with minMs; otherwise waits delayMs (default 2000ms).
    */
-  function beginLongLoad(delayMs) {
+  function beginLongLoad(delayMs, opts) {
     const id = ++taskSeq;
     activeTasks.add(id);
-    if (!visible && !fastPreview && !keepPreview) {
-      const delay = typeof delayMs === "number" ? delayMs : LONG_LOAD_DELAY_MS;
+    if (fastPreview || keepPreview) return id;
+    const delay = typeof delayMs === "number" ? delayMs : LONG_LOAD_DELAY_MS;
+    const minMs = opts && typeof opts.minMs === "number" ? opts.minMs : LONG_SHOW_MIN_MS;
+    if (delay <= 0) {
+      show({ instant: !visible, minMs: minMs });
+    } else if (!visible) {
       const timer = setTimeout(() => {
         pendingTaskTimers.delete(id);
         if (activeTasks.has(id)) {
-          show({ instant: false, minMs: LONG_SHOW_MIN_MS });
+          show({ instant: false, minMs: minMs });
         }
       }, delay);
       pendingTaskTimers.set(id, timer);
@@ -180,7 +189,7 @@
     window.location.href = url;
   }
 
-  // Determine navigation type & whether this is initial website boot or a continuing slow nav
+  // Determine navigation type, first website boot, 3D Globe entry, or continuing >2s slow nav
   let navType = "navigate";
   try {
     const entries = performance.getEntriesByType && performance.getEntriesByType("navigation");
@@ -203,19 +212,23 @@
   } catch (e) {}
 
   const isWebsiteBoot = !alreadyBooted || navType === "reload";
+  const isGlobePage = window.location.pathname === "/globe/" || window.location.pathname === "/globe";
 
   if (keepPreview) {
     show({ instant: true, minMs: 0 });
-  } else if (!fastPreview && (isWebsiteBoot || continuingLongNav)) {
+  } else if (!fastPreview && (isWebsiteBoot || isGlobePage)) {
+    // Website open/reload OR 3D Globe: always play at least one full assembly cycle (3.4s)
     try {
       sessionStorage.setItem("atlas_site_booted", "1");
     } catch (e) {}
-    show({
-      instant: true,
-      minMs: isWebsiteBoot ? INITIAL_BOOT_MIN_MS : LONG_SHOW_MIN_MS,
-    });
+    show({ instant: true, minMs: FULL_CYCLE_MIN_MS });
+  } else if (!fastPreview && continuingLongNav) {
+    try {
+      sessionStorage.setItem("atlas_site_booted", "1");
+    } catch (e) {}
+    show({ instant: true, minMs: LONG_SHOW_MIN_MS });
   } else if (!fastPreview) {
-    // Fast intra-site navigation: stay hidden unless this page takes >550ms to finish loading
+    // All other pages: stay hidden unless loading actually stalls past 2000ms (2s)
     try {
       sessionStorage.setItem("atlas_site_booted", "1");
     } catch (e) {}
@@ -255,7 +268,7 @@
   // Never cover PDF / Print output
   window.addEventListener("beforeprint", () => hide(true));
 
-  // On internal link clicks, ONLY show loader if navigation takes > 550ms
+  // On internal link clicks, ONLY show loader if navigation stalls past 2000ms (2 seconds)
   document.addEventListener(
     "click",
     (e) => {

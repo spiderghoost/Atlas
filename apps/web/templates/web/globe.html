@@ -362,7 +362,7 @@ const G_PAGE = {
   drawerOpen: true,
 
   async init() {
-    const loaderToken = window.ATLAS_LOADER ? window.ATLAS_LOADER.beginLongLoad(550) : null;
+    const loaderToken = window.ATLAS_LOADER ? window.ATLAS_LOADER.beginLongLoad(0, { minMs: 3400 }) : null;
     try {
       const [riskData, histData] = await Promise.all([
         ATLAS_CORE.api("/globe/risk-data"),
