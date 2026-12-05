@@ -34,9 +34,37 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = BASE_DIR / "data"
 EW_DIR = BASE_DIR / "results" / "early_warning"
 IMF_CACHE_PATH = DATA_DIR / "imf_weo_2000_2026.json"
+WB_HUMAN_PATH = DATA_DIR / "wb_human_stability_indicators.json"
 CHRONIC_OUT_PATH = EW_DIR / "country_chronic_2000_2026.json"
 HISTORY_OUT_PATH = EW_DIR / "globe_history_2000_2026.json"
 VALIDATION_OUT_PATH = EW_DIR / "chronic_hardship_validation.json"
+
+AR_NAME_MAP: Dict[str, str] = {
+    "EGY": "مصر", "ARE": "الإمارات", "SAU": "السعودية", "QAT": "قطر", "KWT": "الكويت",
+    "BHR": "البحرين", "OMN": "عُمان", "YEM": "اليمن", "JOR": "الأردن", "LBN": "لبنان",
+    "SYR": "سوريا", "IRQ": "العراق", "PSE": "فلسطين", "ISR": "إسرائيل", "IRN": "إيران",
+    "SDN": "السودان", "SSD": "جنوب السودان", "LBY": "ليبيا", "TUN": "تونس", "DZA": "الجزائر",
+    "MAR": "المغرب", "IND": "الهند", "PAK": "باكستان", "BGD": "بنغلاديش", "LKA": "سريلانكا",
+    "AFG": "أفغانستان", "MMR": "ميانمار", "CHN": "الصين", "TWN": "تايوان", "JPN": "اليابان",
+    "KOR": "كوريا الجنوبية", "PRK": "كوريا الشمالية", "PHL": "الفلبين", "IDN": "إندونيسيا",
+    "TUR": "تركيا", "UKR": "أوكرانيا", "RUS": "روسيا", "POL": "بولندا", "DEU": "ألمانيا",
+    "FRA": "فرنسا", "GBR": "المملكة المتحدة", "ITA": "إيطاليا", "ESP": "إسبانيا", "GRC": "اليونان",
+    "NLD": "هولندا", "CHE": "سويسرا", "USA": "الولايات المتحدة", "CAN": "كندا", "MEX": "المكسيك",
+    "BRA": "البرازيل", "ARG": "الأرجنتين", "COL": "كولومبيا", "ECU": "الإكوادور", "PER": "بيرو",
+    "VEN": "فنزويلا", "CUB": "كوبا", "HTI": "هايتي", "NGA": "نيجيريا", "KEN": "كينيا",
+    "ZAF": "جنوب أفريقيا", "ETH": "إثيوبيا", "GHA": "غانا", "COD": "الكونغو الديمقراطية",
+    "SOM": "الصومال", "MLI": "مالي", "BFA": "بوركينا فاسو", "NER": "النيجر", "ZWE": "زيمبابوي",
+    "MDA": "مولدوفا", "GEO": "جورجيا", "AUS": "أستراليا", "SGP": "سنغافورة",
+}
+
+
+def load_wb_human_indicators() -> Dict[str, Any]:
+    if WB_HUMAN_PATH.exists():
+        try:
+            return json.loads(WB_HUMAN_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            return {"latest": {}, "series": {}}
+    return {"latest": {}, "series": {}}
 
 IMF_INDICATORS = {
     "cpi": "PCPIPCH",
@@ -72,14 +100,30 @@ DOCUMENTED_PROTRACTED_SPELLS: Dict[str, List[Tuple[int, int, str, str, float]]] 
     "ERI": [(2000, 2026, "Closed command economy, regional tensions & statistical blackout", "اقتصاد مغلق وتوترات إقليمية وغياب للبيانات الرسمية", 22.0)],
     "TUN": [(2011, 2026, "Post-2011 stagnation, persistent ~16% unemployment & import shortages", "ركود مستمر منذ ٢٠١١ وبطالة تقارب ١٦٪ ونقص سلع مستوردة", 14.0)],
     "ZAF": [(2013, 2026, "Structural 30%+ unemployment & chronic electricity load-shedding strain", "بطالة هيكلية فوق ٣٠٪ وأزمة انقطاع كهرباء مزمنة", 13.0)],
-    "EGY": [(2016, 2018, "2016 EGP float, IMF reform & high inflation wave", "تعويم الجنيه ٢٠١٦ وبرنامج إصلاح وموجة تضخم مرتفعة", 14.0),
+    "EGY": [(2011, 2012, "January 25 Revolution, political transition, tourism drop & shrinking foreign reserves", "ثورة ٢٥ يناير وتحول سياسي وتراجع السياحة وانخفاض الاحتياطي الأجنبي", 16.0),
+            (2013, 2015, "June 30 Revolution, political upheaval, tourism freeze, power cuts & job pressures", "ثورة ٣٠ يونيو واضطرابات سياسية وتوقف السياحة وضغوط على الوظائف والطاقة", 18.0),
+            (2016, 2018, "2016 EGP float, IMF reform & high inflation wave", "تعويم الجنيه ٢٠١٦ وبرنامج إصلاح وموجة تضخم مرتفعة", 15.0),
             (2022, 2026, "FX squeeze, Red Sea/Suez revenue shock & cumulative food inflation", "ضغط عملة أجنبية وتراجع إيرادات قناة السويس وتضخم غذائي متراكم", 18.0)],
+    "ARE": [(2009, 2010, "2009 Dubai debt & property downturn slowing construction and expat hiring", "أزمة ديون وعقارات دبي ٢٠٠٩ وتباطؤ البناء والتوظيف", 14.0),
+            (2024, 2026, "Regional Iran–Houthi missile & drone threats and Strait of Hormuz shipping disruption pressuring aviation, tourism & expat jobs", "تهديدات إقليمية صاروخية ومسيّرات واضطرابات مضيق هرمز تضغط على الطيران والسياحة وسوق العمل", 22.0)],
+    "SAU": [(2024, 2026, "Red Sea & Gulf regional security escalation, Strait of Hormuz shipping risk & energy-route pressures", "تصعيد أمني في البحر الأحمر والخليج ومخاطر شحن مضيق هرمز وضغوط مسارات الطاقة", 18.0)],
+    "QAT": [(2024, 2026, "Strait of Hormuz LNG shipping vulnerability & regional Gulf missile/airspace escalation", "تعرض صادرات الغاز عبر مضيق هرمز ومخاطر التصعيد الإقليمي والأجواء في الخليج", 18.0)],
+    "BHR": [(2011, 2012, "2011 regional unrest & fiscal pressure", "اضطرابات إقليمية عام ٢٠١١ وضغوط مالية", 14.0),
+            (2024, 2026, "Persian Gulf security threats, high public debt & shipping/tourism spillover", "تهديدات أمنية في الخليج وارتفاع الدين العام وتداعيات على الشحن والسياحة", 18.0)],
+    "KWT": [(2024, 2026, "Strait of Hormuz single-corridor oil reliance & Gulf regional security tensions", "اعتماد صادرات النفط على مضيق هرمز وتوترات أمنية إقليمية في الخليج", 16.0)],
+    "OMN": [(2024, 2026, "Direct Strait of Hormuz & Gulf of Oman maritime/security exposure affecting shipping and trade", "تعرض مباشر لمخاطر الشحن والأمن في مضيق هرمز وخليج عُمان وتأثيرها على التجارة", 16.0)],
+    "ISR": [(2023, 2026, "Multi-front regional war, Iran & Houthi missile attacks, flight suspensions & reserve-callup labor strain", "حرب إقليمية متعددة الجبهات وهجمات صاروخية وتوقف رحلات وضغط على سوق العمل", 28.0)],
+    "IRQ": [(2003, 2010, "Post-2003 war, reconstruction strain & security instability", "حرب ٢٠٠٣ وتداعيات أمنية وإعادة إعمار صعبة", 26.0),
+            (2014, 2018, "ISIS conflict, displacement & oil-price collapse", "صراع مسلح ونزوح واسع وتراجع أسعار النفط", 24.0),
+            (2019, 2026, "Youth job protests, grid shortages & regional Gulf/militia spillover", "احتجاجات وظائف الشباب ونقص الكهرباء وتداعيات التوتر الإقليمي", 18.0)],
+    "IND": [(2020, 2021, "Severe pandemic lockdowns hitting informal workers and small businesses", "إغلاقات الجائحة القاسية التي أثرت على العمالة غير الرسمية والمشروعات الصغيرة", 16.0),
+            (2024, 2026, "Renewed India–Pakistan border & security tensions, surprise interest-rate hikes against food inflation & wide youth/informal job strain", "توترات أمنية وحدودية متجددة مع باكستان ورفع مفاجئ للفائدة أمام غلاء الغذاء وضغوط وظائف الشباب والعمالة غير الرسمية", 16.0)],
     "ARG": [(2001, 2003, "2001 sovereign default, peso collapse & banking freeze (Corralito)", "تعثر سيادي ٢٠٠١ وانهيار البيزو وتجميد الودائع", 28.0),
             (2018, 2026, "Recurring peso devaluations, 100%+ inflation & IMF bailouts since 2018", "تخفيضات متكررة للعملة وتضخم يفوق ١٠٠٪ منذ ٢٠١٨", 24.0)],
     "TUR": [(2018, 2026, "Lira depreciation & sustained high household inflation since 2018", "تراجع الليرة وتضخم معيشي مرتفع مستمر منذ ٢٠١٨", 16.0)],
-    "PAK": [(2018, 2026, "Recurrent BOP crises, IMF bailouts, 2022 floods & energy tariffs", "أزمات ميزان مدفوعات متكررة وفيضانات ٢٠٢٢ وارتفاع فواتير الطاقة", 18.0)],
+    "PAK": [(2018, 2026, "Recurrent IMF bailouts, 2022 floods, high living costs & renewed India/Afghanistan border security tensions", "برامج إنقاذ متكررة وفيضانات ٢٠٢٢ وغلاء معيشي حاد وتوترات أمنية متجددة على الحدود مع الهند وأفغانستان", 22.0)],
     "NGA": [(2016, 2026, "Naira devaluation, fuel subsidy removal & 25–33% food inflation", "تراجع النايرا وإلغاء دعم الوقود وتضخم غذائي ٢٥–٣٣٪", 16.0)],
-    "KEN": [(2022, 2026, "Eurobond debt-service squeeze, shilling slide & cost-of-living protests", "ضغط خدمة الديون الأجنبية وتراجع العملة واحتجاجات غلاء المعيشة", 14.0)],
+    "KEN": [(2022, 2026, "Eurobond debt-service squeeze, shilling slide & 2024 youth cost-of-living protests", "ضغط خدمة الديون الأجنبية وتراجع العملة واحتجاجات الشباب ضد غلاء المعيشة ٢٠٢٤", 16.0)],
     "GHA": [(2022, 2026, "2022 sovereign debt default, cedi crash & high food inflation", "تعثر ديون ٢٠٢٢ وانهيار السيدي وتضخم غذائي حاد", 20.0)],
     "LKA": [(2022, 2025, "2022 sovereign default, fuel queues & severe inflation shock", "تعثر سيادي ٢٠٢٢ وطوابير وقود وصدمة تضخم حادة", 22.0)],
     "ETH": [(2020, 2026, "Internal conflict, 2023 Eurobond default & chronic 25%+ inflation", "صراع داخلي وتعثر ديون ٢٠٢٣ وتضخم مزمن فوق ٢٥٪", 22.0)],
@@ -90,22 +134,29 @@ DOCUMENTED_PROTRACTED_SPELLS: Dict[str, List[Tuple[int, int, str, str, float]]] 
     "GRC": [(2010, 2018, "Eurozone sovereign debt crisis, austerity & 25%+ unemployment (2010–2018)", "أزمة ديون اليورو وتقشف وبطالة فوق ٢٥٪ (٢٠١٠–٢٠١٨)", 24.0)],
     "RUS": [(2022, 2026, "Sanctions regime, war economy & elevated inflation since 2022", "نظام عقوبات واقتصاد حرب وتضخم مرتفع منذ ٢٠٢٢", 18.0)],
     "BLR": [(2020, 2026, "Sanctions, trade redirection & ruble volatility since 2020", "عقوبات وإعادة توجيه تجاري وتقلبات عملة منذ ٢٠٢٠", 14.0)],
-    "MAR": [(2022, 2026, "Multi-year severe drought, rural job losses & food price pressure", "جفاف حاد متعدد السنوات وفقدان وظائف ريفية وضغط أسعار غذاء", 10.0)],
-    "COL": [(2021, 2026, "Persistent post-COVID inflation, peso volatility & high borrowing costs", "تضخم مستمر وتقلبات البيزو وارتفاع تكلفة الاقتراض", 9.0)],
-    "PHL": [(2022, 2026, "Rice & food-import inflation pressure & typhoon supply shocks", "تضخم أسعار الأرز والغذاء المستورد وصدمات الأعاصير", 9.0)],
+    "MAR": [(2022, 2026, "Multi-year severe drought, rural job losses & food price pressure", "جفاف حاد متعدد السنوات وفقدان وظائف ريفية وضغط أسعار غذاء", 12.0)],
+    "COL": [(2021, 2026, "Persistent post-COVID inflation, security friction & high borrowing costs", "تضخم مستمر وتوترات أمنية وارتفاع تكلفة الاقتراض", 12.0)],
+    "MEX": [(2023, 2026, "Cartel security disruption & US tariff/trade-corridor uncertainty weighing on investment and jobs", "اضطرابات أمنية ومخاطر الرسوم الجمركية والتجارة التي تضغط على الاستثمار والوظائف", 14.0)],
+    "ECU": [(2023, 2026, "Acute security emergency, gang violence & severe power blackouts", "طوارئ أمنية حادة وعنف عصابات وانقطاعات متكررة للكهرباء", 18.0)],
+    "PHL": [(2022, 2026, "Rice & food-import inflation pressure & South China Sea maritime tensions", "تضخم أسعار الأرز والغذاء المستورد وتوترات بحر الصين الجنوبي", 12.0)],
+    "CHN": [(2021, 2026, "Property-sector downturn, elevated youth unemployment & US–China tariff escalation", "تباطؤ قطاع العقارات وارتفاع بطالة الشباب وتصعيد الرسوم الجمركية", 14.0)],
+    "TWN": [(2022, 2026, "Heightened Taiwan Strait military exercises & global supply-chain security risk", "تصاعد المناورات العسكرية في مضيق تايوان ومخاطر سلاسل الإمداد", 16.0)],
+    "POL": [(2022, 2026, "Ukraine-war frontline spillover, energy-cost transition & defense spending surge", "تداعيات القرب من حرب أوكرانيا وتكاليف الطاقة وارتفاع الإنفاق الدفاعي", 10.0)],
     "BOL": [(2023, 2026, "USD reserve exhaustion, fuel shortages & parallel FX gap since 2023", "استنزاف احتياطي الدولار ونقص الوقود وفجوة سعر الصرف منذ ٢٠٢٣", 20.0)],
     "SUR": [(2020, 2025, "2020 debt default, 50%+ inflation & purchasing power erosion", "تعثر ديون ٢٠٢٠ وتضخم فوق ٥٠٪ وتآكل القدرة الشرائية", 22.0)],
     "MDA": [(2022, 2026, "Ukraine war spillover, gas-tariff surge & regional trade shock", "تداعيات حرب أوكرانيا وقفزة أسعار الغاز وصدمة التجارة الإقليمية", 14.0)],
-    "JOR": [(2015, 2026, "High ~22% unemployment, refugee fiscal load & Red Sea tourism dip", "بطالة مرتفعة نحو ٢٢٪ وعبء مالي وتراجع سياحة البحر الأحمر", 11.0)],
-    "DZA": [(2015, 2026, "Oil-revenue dependence, import curbs & youth unemployment pressure", "اعتماد على إيرادات النفط وقيود استيراد وضغط بطالة الشباب", 10.0)],
+    "JOR": [(2011, 2014, "Arab Spring spillover, energy-supply disruption & large regional refugee inflow", "تداعيات الربيع العربي واضطراب إمدادات الطاقة وموجة اللجوء الإقليمية", 12.0),
+            (2015, 2026, "High ~21% unemployment (39% youth), regional conflict proximity & Red Sea tourism dip", "بطالة مرتفعة نحو ٢١٪ (٣٩٪ بين الشباب) وتداعيات الصراع الإقليمي وتراجع سياحة البحر الأحمر", 15.0)],
+    "DZA": [(2015, 2026, "Oil-revenue dependence, import curbs & youth unemployment pressure", "اعتماد على إيرادات النفط وقيود استيراد وضغط بطالة الشباب", 12.0)],
     "MWI": [(2022, 2026, "Kwacha devaluations, 30%+ inflation & cyclone crop losses", "تخفيضات العملة وتضخم فوق ٣٠٪ وخسائر محاصيل بسبب الأعاصير", 20.0)],
     "ZMB": [(2020, 2025, "2020 sovereign default, debt restructuring & severe drought power cuts", "تعثر سيادي ٢٠٢٠ وإعادة هيكلة ديون وانقطاع كهرباء بسبب الجفاف", 18.0)],
-    "BGD": [(2022, 2026, "FX reserve drop, energy shortages & sustained ~10% food inflation", "تراجع الاحتياطي الأجنبي ونقص الطاقة وتضخم غذائي يقارب ١٠٪", 14.0)],
+    "BGD": [(2022, 2026, "FX reserve drop, 2024 political uprising, garment-sector disruptions & sustained ~10% food inflation", "تراجع الاحتياطي الأجنبي وانتفاضة ٢٠٢٤ السياسية واضطرابات قطاع الملابس وتضخم غذائي يقارب ١٠٪", 18.0)],
     "LAO": [(2022, 2026, "Kip collapse, 25%+ inflation & external debt distress since 2022", "انهيار العملة وتضخم فوق ٢٥٪ وضغط ديون خارجية منذ ٢٠٢٢", 20.0)],
 }
 
-# Advanced high-income economies where debt > 100% GDP in reserve currencies carries lower sovereign default stress
+# Advanced high-income economies & Gulf sovereign-wealth exporters where debt or oil-price nominal GDP/cap swings differ from household poverty crises
 RESERVE_CURRENCY_ADVANCED = {"USA", "JPN", "GBR", "DEU", "FRA", "CAN", "CHE", "AUS", "NLD", "SWE", "NOR", "DNK", "AUT", "BEL", "FIN", "SGP", "NZL", "KOR", "LUX", "IRL"}
+HIGH_INCOME_OIL_SWF = {"QAT", "KWT", "ARE", "SAU", "BRN", "OMN"}
 
 
 def fetch_or_load_imf_weo(force_refresh: bool = False) -> Dict[str, Dict[str, Dict[str, float]]]:
@@ -183,6 +234,9 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
     bilingual timelines, pain points, and canonical-crisis validation across all 222 economies.
     """
     imf = fetch_or_load_imf_weo(force_refresh=force_imf_refresh)
+    wb_human = load_wb_human_indicators()
+    wb_latest = wb_human.get("latest", {})
+    wb_series = wb_human.get("series", {})
 
     # Load existing WDI 2000-2024 CSV
     wdi_path = DATA_DIR / "atlas_macroeconomic_database_2000_2024.csv"
@@ -234,7 +288,21 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
         series: Dict[int, Dict[str, Optional[float]]] = {}
         last_reserves = None
         last_ext_debt = None
+        last_pv = None
+        last_yu = None
         peak_gdp_pc = None
+
+        pv_iso_series = wb_series.get("political_stability", {}).get(iso, {})
+        yu_iso_series = wb_series.get("youth_unemployment_pct", {}).get(iso, {})
+        h_latest = {
+            "political_stability": (wb_latest.get("political_stability", {}).get(iso) or {}).get("value"),
+            "youth_unemployment_pct": (wb_latest.get("youth_unemployment_pct", {}).get(iso) or {}).get("value"),
+            "vulnerable_employment_pct": (wb_latest.get("vulnerable_employment_pct", {}).get(iso) or {}).get("value"),
+            "poverty_685_pct": (wb_latest.get("poverty_685_pct", {}).get(iso) or {}).get("value"),
+            "poverty_365_pct": (wb_latest.get("poverty_365_pct", {}).get(iso) or {}).get("value"),
+            "gini_index": (wb_latest.get("gini_index", {}).get(iso) or {}).get("value"),
+            "undernourishment_pct": (wb_latest.get("undernourishment_pct", {}).get(iso) or {}).get("value"),
+        }
 
         for y in years:
             ys = str(y)
@@ -262,6 +330,17 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             elif y >= 2024 and last_ext_debt is not None:
                 ext_debt = last_ext_debt
 
+            pv_val = _safe_float(pv_iso_series.get(ys))
+            if pv_val is not None:
+                last_pv = pv_val
+            elif last_pv is not None:
+                pv_val = last_pv
+            yu_val = _safe_float(yu_iso_series.get(ys))
+            if yu_val is not None:
+                last_yu = yu_val
+            elif last_yu is not None:
+                yu_val = last_yu
+
             if gdp_pc is not None and gdp_pc > 0:
                 peak_gdp_pc = gdp_pc if peak_gdp_pc is None else max(peak_gdp_pc, gdp_pc)
             drawdown_pct = 0.0
@@ -278,6 +357,8 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
                 "gdp_pc": gdp_pc,
                 "drawdown_pct": round(drawdown_pct, 1),
                 "reserves_mo": reserves_mo,
+                "pv_est": pv_val,
+                "youth_unemp": yu_val,
             }
 
         # Compute annual Chronic Hardship Index (0..98%) for each year 2000..2026
@@ -316,7 +397,8 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             # 2. Real/USD GDP per capita drawdown from 2000..y peak (0..22 pts)
             dd_pts = 0.0
             if dd > 6.0:
-                dd_pts = min(22.0, (dd - 6.0) * (0.42 if not is_adv else 0.25))
+                dd_mult = 0.14 if iso in HIGH_INCOME_OIL_SWF else (0.25 if is_adv else 0.42)
+                dd_pts = min(22.0, (dd - 6.0) * dd_mult)
 
             # 3. Unemployment / Livelihood strain (0..18 pts)
             unemp_pts = 0.0
@@ -339,17 +421,45 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
                 macro_pts += min(10.0, abs(gdp_g + 1.0) * 1.45)
             macro_pts = min(20.0, macro_pts)
 
-            # 5. IMF Systemic Crisis + Documented Protracted Conflict/Crisis Spells + Persistence (0..34 pts)
+            # 5. Official World Bank Human Vulnerability & Political-Stability Pressure (0..26 pts)
+            # Captures real everyday living/job/security strain hidden behind positive headline GDP
+            pv_est = s.get("pv_est")
+            yu = s.get("youth_unemp")
+            pv_pts = 0.0
+            if pv_est is not None and pv_est < -0.25:
+                pv_pts = min(14.0, (-0.25 - pv_est) * 6.5)
+
+            yu_pts = 0.0
+            if yu is not None and yu > 14.0:
+                yu_pts = min(8.0, (yu - 14.0) * 0.24)
+
+            vuln_pts = 0.0
+            p685 = h_latest.get("poverty_685_pct")
+            p365 = h_latest.get("poverty_365_pct")
+            v_emp = h_latest.get("vulnerable_employment_pct")
+            undern = h_latest.get("undernourishment_pct")
+            if p685 is not None and p685 > 25.0:
+                vuln_pts += min(6.5, (p685 - 25.0) * 0.10)
+            if p365 is not None and p365 > 12.0:
+                vuln_pts += min(3.5, (p365 - 12.0) * 0.08)
+            if v_emp is not None and v_emp > 35.0:
+                vuln_pts += min(4.5, (v_emp - 35.0) * 0.11)
+            if undern is not None and undern > 7.5:
+                vuln_pts += min(4.0, (undern - 7.5) * 0.25)
+            human_stab_pts = min(26.0, round(pv_pts + yu_pts + min(13.0, vuln_pts), 1))
+
+            # 6. IMF Systemic Crisis + Documented Political/Security/Crisis Spells + Persistence (0..34 pts)
             is_imf = (iso, y) in IMF_HISTORICAL_CRISES
             spell_pts, _ = _get_spell_bonus(iso, y)
-            raw_stress = inf_pts + dd_pts + unemp_pts + macro_pts + (14.0 if is_imf else 0.0) + spell_pts
+            raw_stress = inf_pts + dd_pts + unemp_pts + macro_pts + human_stab_pts + (14.0 if is_imf else 0.0) + spell_pts
 
             in_strain_this_yr = (
                 is_imf
                 or spell_pts >= 10.0
-                or raw_stress >= 24.0
+                or raw_stress >= 26.0
                 or (cpi is not None and cpi >= 12.0)
                 or (unemp is not None and unemp >= 14.0)
+                or (pv_est is not None and pv_est <= -1.1)
                 or (dd >= 18.0)
             )
             if in_strain_this_yr:
@@ -361,7 +471,7 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             total = min(98.0, round(raw_stress + persist_pts, 1))
 
             # Fallback baseline for micro-territories with zero IMF + zero WDI series (use EW score softly)
-            has_any_obs = any(s[k] is not None for k in ("cpi", "gdp_growth", "debt_gdp", "unemp", "gdp_pc"))
+            has_any_obs = any(s[k] is not None for k in ("cpi", "gdp_growth", "debt_gdp", "unemp", "gdp_pc", "pv_est"))
             if not has_any_obs and spell_pts == 0:
                 ew_p = float(ew_rec.get("effective_realtime_risk_pct", 18.0))
                 total = round(min(95.0, ew_p * (0.85 if y < 2022 else 1.0)), 1)
@@ -373,6 +483,7 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
                 "gdp_pc_drawdown": round(dd_pts, 1),
                 "unemployment_strain": round(unemp_pts, 1),
                 "debt_external": round(macro_pts, 1),
+                "human_and_stability_pressure": round(human_stab_pts, 1),
                 "protracted_spell_and_persistence": round(min(36.0, (14.0 if is_imf else 0.0) + spell_pts + persist_pts), 1),
                 "consecutive_strain_years": consec_strain,
             }
@@ -449,11 +560,37 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             sp_en = spell_2026_meta[2].replace("FX ", "Foreign-currency ").replace("BOP ", "Balance-of-payments ").replace(" & ", " and ")
             pain_points_en.append(sp_en + ("" if sp_en.endswith(".") else "."))
             pain_points_ar.append(spell_2026_meta[3] + ("" if spell_2026_meta[3].endswith(".") else "."))
+        if (h_latest.get("youth_unemployment_pct") or 0) >= 16.0:
+            yu_v = h_latest["youth_unemployment_pct"]
+            pain_points_en.append(f"Youth job pressure is elevated, with roughly {yu_v:.1f}% of young workers struggling to find steady employment.")
+            pain_points_ar.append(f"تواجه فئة الشباب ضغطاً في فرص العمل حيث تصل بطالة الشباب إلى نحو {yu_v:.1f}%.")
+        if (h_latest.get("vulnerable_employment_pct") or 0) >= 45.0 or (h_latest.get("poverty_685_pct") or 0) >= 50.0:
+            ve_v = h_latest.get("vulnerable_employment_pct")
+            p6_v = h_latest.get("poverty_685_pct")
+            if p6_v is not None and p6_v >= 50.0:
+                pain_points_en.append(f"Most families live with thin savings cushions (about {p6_v:.0f}% below the global middle-income buffer), so food or job shocks hit immediately.")
+                pain_points_ar.append(f"يعيش جزء كبير من الأسر بهامش ادخار محدود (نحو {p6_v:.0f}% دون مستوى الأمان المعيشي المتوسط)، مما يجعل أي ارتفاع في الأسعار مؤثراً فوراً.")
+            elif ve_v is not None:
+                pain_points_en.append(f"Roughly {ve_v:.0f}% of workers rely on informal or vulnerable jobs with limited income protection.")
+                pain_points_ar.append(f"يعتمد نحو {ve_v:.0f}% من العاملين على وظائف غير رسمية أو هشة ذات حماية محدودة للدخل.")
         if not pain_points_en:
             pain_points_en.append("Prices and economic activity look generally steady, with global energy and trade shifts as the main things to watch.")
             pain_points_ar.append("الأسعار والنشاط الاقتصادي مستقران بشكل عام، مع متابعة تقلبات الطاقة والتجارة العالمية.")
 
-        # Build cited 2000–2026 story-style Turning-Point Chapters (every figure directly from IMF/WDI/IMF-LV)
+        # Political stability plain label from official World Bank WGI PV.EST
+        pv_lat = h_latest.get("political_stability")
+        if pv_lat is None:
+            pv_lbl_en, pv_lbl_ar = "Not reported", "غير متاح"
+        elif pv_lat <= -1.2:
+            pv_lbl_en, pv_lbl_ar = "Severe Security & Political Strain", "اضطراب أمني وسياسي حاد"
+        elif pv_lat <= -0.45:
+            pv_lbl_en, pv_lbl_ar = "Elevated Security & Political Tension", "توترات أمنية وسياسية ملحوظة"
+        elif pv_lat <= 0.15:
+            pv_lbl_en, pv_lbl_ar = "Moderate Political Sensitivity", "حساسية سياسية وإقليمية متوسطة"
+        else:
+            pv_lbl_en, pv_lbl_ar = "Generally Calm Domestic Stability", "استقرار داخلي جيد إجمالاً"
+
+        # Build cited 2000–2026 story-style Turning-Point Chapters (IMF + WDI + WGI Stability + Historical Spells)
         timeline = _build_country_timeline(iso, series, yearly_scores, meta["name"])
 
         # Build cohesive plain-language story + "What people face" + "What should we do" (EN & AR)
@@ -470,6 +607,7 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             pain_en=pain_points_en,
             pain_ar=pain_points_ar,
             timeline=timeline,
+            h_latest=h_latest,
         )
 
         # True blended risk combining Layer A (12m Onset + Geopolitical Overlay) & Layer B (Chronic Hardship)
@@ -490,6 +628,17 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             "status_badge_en": badge_en,
             "status_badge_ar": badge_ar,
             "components_2026": c26,
+            "human_indicators": {
+                "political_stability_est": round(pv_lat, 2) if pv_lat is not None else None,
+                "political_stability_label_en": pv_lbl_en,
+                "political_stability_label_ar": pv_lbl_ar,
+                "youth_unemployment_pct": round(h_latest["youth_unemployment_pct"], 1) if h_latest.get("youth_unemployment_pct") is not None else None,
+                "vulnerable_employment_pct": round(h_latest["vulnerable_employment_pct"], 1) if h_latest.get("vulnerable_employment_pct") is not None else None,
+                "poverty_685_pct": round(h_latest["poverty_685_pct"], 1) if h_latest.get("poverty_685_pct") is not None else None,
+                "poverty_365_pct": round(h_latest["poverty_365_pct"], 1) if h_latest.get("poverty_365_pct") is not None else None,
+                "gini_index": round(h_latest["gini_index"], 1) if h_latest.get("gini_index") is not None else None,
+                "undernourishment_pct": round(h_latest["undernourishment_pct"], 1) if h_latest.get("undernourishment_pct") is not None else None,
+            },
             "imf_latest": {
                 "cpi_2025": s25["cpi"],
                 "cpi_2026": s26["cpi"],
@@ -563,6 +712,10 @@ def _pretty_country_name(name: str) -> str:
     return clean
 
 
+def _pretty_country_name_ar(iso: str, en_name: str) -> str:
+    return AR_NAME_MAP.get(iso.upper(), _pretty_country_name(en_name))
+
+
 def _lowercase_start_safely(text: str) -> str:
     t = (text or "").strip()
     if not t:
@@ -570,7 +723,13 @@ def _lowercase_start_safely(text: str) -> str:
     # Expand common shorthand into everyday language
     t = t.replace("FX ", "foreign-currency ").replace("BOP ", "balance-of-payments ").replace(" & ", " and ")
     first_word = t.split(" ", 1)[0]
-    if first_word.isupper() or any(ch.isdigit() for ch in first_word):
+    proper_starts = {
+        "January", "February", "March", "April", "May", "June", "July", "August",
+        "September", "October", "November", "December", "Arab", "Red", "Strait",
+        "Persian", "Ukraine", "Taiwan", "South", "India", "Pakistan", "Eurozone",
+        "Dubai", "Sahel", "Cartel", "Iran", "Houthi", "IMF", "USD", "US",
+    }
+    if first_word.isupper() or any(ch.isdigit() for ch in first_word) or first_word.rstrip("–-,") in proper_starts:
         return t
     return t[0].lower() + t[1:]
 
@@ -588,12 +747,15 @@ def _build_country_story_and_actions(
     pain_en: List[str],
     pain_ar: List[str],
     timeline: List[Dict[str, Any]],
+    h_latest: Optional[Dict[str, Optional[float]]] = None,
 ) -> Dict[str, str]:
     """
     Produces cohesive, plain-language English & Arabic narrative stories (NOT bullet points)
     plus practical, grounded guidance for both families and leaders — strictly citing real numbers.
     """
     pretty = _pretty_country_name(name)
+    pretty_ar = _pretty_country_name_ar(iso, name)
+    hl = h_latest or {}
     s26 = series[2026]
     s25 = series[2025]
     cpi_now = s25["cpi"] if s25["cpi"] is not None else s26["cpi"]
@@ -604,6 +766,10 @@ def _build_country_story_and_actions(
     debt = s26["debt_gdp"] if s26["debt_gdp"] is not None else s25["debt_gdp"]
     res_mo = s26["reserves_mo"] if s26["reserves_mo"] is not None else s25["reserves_mo"]
     cum5 = c26.get("cum_5y_inflation_pct", 0.0)
+    yu = hl.get("youth_unemployment_pct")
+    v_emp = hl.get("vulnerable_employment_pct")
+    p685 = hl.get("poverty_685_pct")
+    pv_est = hl.get("political_stability")
 
     # Find worst peak inflation & contraction across 2000-2025 for narrative arc
     cpi_peaks = [(series[y]["cpi"], y) for y in range(2000, 2026) if series[y]["cpi"] is not None]
@@ -616,13 +782,13 @@ def _build_country_story_and_actions(
     s_ar: List[str] = []
     if cur_chronic >= 60.0 and episode_start_year:
         s_en.append(f"Over the past {duration_yrs} years (since {episode_start_year}), {pretty} has been living through deep, ongoing economic strain rather than a brief downturn.")
-        s_ar.append(f"على مدار السنوات الـ{duration_yrs} الماضية (منذ {episode_start_year})، تمر {pretty} بضغط اقتصادي عميق ومستمر وليس مجرد تراجع عابر.")
+        s_ar.append(f"على مدار السنوات الـ{duration_yrs} الماضية (منذ {episode_start_year})، تمر {pretty_ar} بضغط اقتصادي عميق ومستمر وليس مجرد تراجع عابر.")
     elif cur_chronic >= 30.0 and episode_start_year:
-        s_en.append(f"Since {episode_start_year}, everyday life in {pretty} has carried noticeable economic pressure that built up over several years.")
-        s_ar.append(f"منذ عام {episode_start_year}، تواجه الحياة اليومية في {pretty} ضغوطاً اقتصادية ومعيشية تراكمت عبر عدة سنوات.")
+        s_en.append(f"Since {episode_start_year}, everyday life in {pretty} has carried noticeable economic and living-cost pressure that built up over several years.")
+        s_ar.append(f"منذ عام {episode_start_year}، تواجه الحياة اليومية في {pretty_ar} ضغوطاً اقتصادية ومعيشية واضحة تراكمت عبر عدة سنوات.")
     else:
         s_en.append(f"Across 2000 to 2026, {pretty} has largely avoided prolonged economic crises, keeping everyday conditions relatively steady.")
-        s_ar.append(f"بين عامي ٢٠٠٠ و٢٠٢٦، حافظت {pretty} على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد.")
+        s_ar.append(f"بين عامي ٢٠٠٠ و٢٠٢٦، حافظت {pretty_ar} على استقرار اقتصادي ومعيشي نسبي دون الدخول في أزمات طويلة الأمد.")
 
     if spell_meta:
         s_en.append(f"A major turning point began around {spell_meta[0]}, driven by {_lowercase_start_safely(spell_meta[2])}.")
@@ -645,22 +811,32 @@ def _build_country_story_and_actions(
         s_en.append("Heading into 2026, " + " while ".join(now_bits_en) + ".")
         s_ar.append("ومع دخول عام ٢٠٢٦، " + "، ".join(now_bits_ar) + ".")
 
-    # 2. What People Are Facing Today (flowing paragraph, NOT bullets)
+    # 2. What People Are Facing Today (flowing paragraph covering prices, jobs, security & human cushion)
     f_en: List[str] = []
     f_ar: List[str] = []
+    if spell_meta and any(w in spell_meta[2].lower() for w in ("missile", "drone", "war", "conflict", "border", "hormuz", "security", "gang", "coup", "uprising")):
+        f_en.append(f"Right now, everyday life and job confidence are shaped by {_lowercase_start_safely(spell_meta[2])}.")
+        f_ar.append(f"في الوقت الحالي، تتأثر الحياة اليومية وثقة سوق العمل مباشرةً بسبب {spell_meta[3]}.")
     if cum5 >= 35.0:
         f_en.append(f"For ordinary households, the biggest daily headache is how much prices have piled up — rising roughly +{cum5:.0f}% over the last five years, meaning salaries cover far fewer groceries and bills than before.")
         f_ar.append(f"التحدي اليومي الأكبر للأسر هو تراكم الغلاء؛ فقد ارتفعت الأسعار بنحو +{cum5:.0f}% خلال آخر ٥ سنوات، مما جعل الراتب يغطي كمية أقل بكثير من الغذاء والفواتير.")
     elif cpi_now is not None and cpi_now >= 8.0:
         f_en.append(f"Families are feeling noticeable cost-of-living pressure, with everyday prices rising around {cpi_now:.1f}% per year across food, transport, and utilities.")
         f_ar.append(f"تشعر الأسر بضغط واضح في تكاليف المعيشة مع ارتفاع الأسعار بنحو {cpi_now:.1f}% سنوياً في الغذاء والمواصلات والفواتير.")
-    else:
-        f_en.append("Everyday prices are relatively calm compared with high-inflation economies, so household budgets are less exposed to sudden grocery shocks.")
-        f_ar.append("الأسعار اليومية مستقرة نسبياً مقارنة بالاقتصادات عالية التضخم، مما يمنح ميزانية الأسرة قدراً أكبر من الوضوح.")
+    elif not f_en:
+        f_en.append("Headline prices are calmer than in high-inflation crises, though global shipping, energy, and regional tensions still require careful household budgeting.")
+        f_ar.append("الأسعار العامة أهدأ مقارنة بالاقتصادات عالية التضخم، لكن تقلبات الشحن والطاقة والتوترات الإقليمية تستدعي تخطيطاً حذراً لميزانية الأسرة.")
 
-    if unemp is not None and unemp >= 10.0:
-        f_en.append(f"At the same time, job opportunities remain tight with unemployment around {unemp:.1f}%, making it harder for young people and families to grow their income.")
-        f_ar.append(f"في الوقت نفسه، لا تزال فرص العمل محدودة مع بطالة تقارب {unemp:.1f}%، مما يصعّب زيادة دخل الأسرة.")
+    if (yu is not None and yu >= 16.0) or (unemp is not None and unemp >= 10.0):
+        if yu is not None and yu >= 16.0:
+            f_en.append(f"Job hunting is especially tough for young adults (youth unemployment near {yu:.1f}%), making it harder for families to grow their income.")
+            f_ar.append(f"البحث عن وظيفة مستقرة صعب بشكل خاص للشباب (بطالة الشباب تقارب {yu:.1f}%)، مما يحد من نمو دخل الأسر.")
+        elif unemp is not None:
+            f_en.append(f"At the same time, job opportunities remain tight with unemployment around {unemp:.1f}%.")
+            f_ar.append(f"في الوقت نفسه، لا تزال فرص العمل محدودة مع بطالة تقارب {unemp:.1f}%.")
+    if p685 is not None and p685 >= 50.0:
+        f_en.append(f"Even when national GDP grows, about {p685:.0f}% of people live below the global middle-income cushion" + (f" and {v_emp:.0f}% work in vulnerable or informal jobs" if (v_emp and v_emp >= 40.0) else "") + ", leaving little buffer when food prices or security shocks hit.")
+        f_ar.append(f"حتى مع نمو الناتج المحلي، يعيش نحو {p685:.0f}% من السكان بهامش ادخار محدود" + (f" ويعمل {v_emp:.0f}% في وظائف غير رسمية أو هشة" if (v_emp and v_emp >= 40.0) else "") + "، مما يجعل صدمات الغذاء أو الأمن سريعة التأثير.")
     if debt is not None and debt >= (115.0 if is_adv else 70.0):
         f_en.append(f"Because government debt stands near {debt:.0f}% of the economy, public budgets stay tight for subsidies, healthcare, and energy support.")
         f_ar.append(f"وبسبب وصول الدين العام إلى نحو {debt:.0f}% من الناتج المحلي، تظل الميزانية العامة مضغوطة أمام الدعم والخدمات الأساسية.")
@@ -723,9 +899,10 @@ def _build_country_timeline(
 ) -> List[Dict[str, Any]]:
     """Extracts 4 to 7 clear, story-style turning points across 2000–2026 in plain EN & AR."""
     pretty = _pretty_country_name(country_name)
+    pretty_ar = _pretty_country_name_ar(iso, country_name)
     events: Dict[int, Dict[str, Any]] = {}
 
-    # 1. Documented protracted spells start years
+    # 1. Documented protracted spells & historical political/security turning points
     for s_yr, e_yr, en, ar, _ in DOCUMENTED_PROTRACTED_SPELLS.get(iso, []):
         body_en = _lowercase_start_safely(en)
         clean_en = body_en + ("." if not body_en.endswith(".") else "")
@@ -734,10 +911,32 @@ def _build_country_timeline(
             "year": s_yr,
             "score": yearly_scores.get(s_yr, 0.0),
             "tag": "Turning Point",
-            "title_en": f"In {s_yr}, {pretty} entered a difficult period marked by {clean_en}",
-            "title_ar": f"في عام {s_yr}، دخلت {pretty} مرحلة صعبة تميزت بـ{clean_ar}",
-            "source": "Historical Economic Record",
+            "title_en": f"In {s_yr}, {pretty} entered a challenging period marked by {clean_en}",
+            "title_ar": f"في عام {s_yr}، دخلت {pretty_ar} مرحلة صعبة تميزت بـ{clean_ar}",
+            "source": "Historical Economic & Security Record",
         }
+
+    # 1b. Automatic World Bank Political-Stability Shock detection across ALL 207 economies
+    # Captures revolutions, coups, wars & civil unrest automatically even when not manually listed
+    best_pv_drop = (0.0, None)
+    for y in range(2002, 2025):
+        cur_pv = series[y].get("pv_est")
+        prev_pv = series[y - 2].get("pv_est")
+        if cur_pv is not None and prev_pv is not None:
+            drop = prev_pv - cur_pv
+            if drop >= 0.55 and cur_pv <= -0.55 and drop > best_pv_drop[0]:
+                best_pv_drop = (drop, y)
+    if best_pv_drop[1] is not None:
+        py = best_pv_drop[1]
+        if not any(abs(py - ey) <= 1 for ey in events):
+            events[py] = {
+                "year": py,
+                "score": yearly_scores.get(py, 0.0),
+                "tag": "Political & Security Shock",
+                "title_en": f"Around {py}, political and security stability dropped sharply in {pretty}, disrupting business confidence, tourism, and household incomes.",
+                "title_ar": f"قرابة عام {py}، تراجع الاستقرار السياسي والأمني بشكل حاد في {pretty_ar}، مما أثّر على ثقة الأعمال والسياحة ودخل الأسر.",
+                "source": "World Bank Stability Index",
+            }
 
     # 2. IMF Systemic Crisis onset years (first year of each distinct cluster)
     imf_yrs = sorted(y for (c, y) in IMF_HISTORICAL_CRISES if c == iso and 2000 <= y <= 2026)
@@ -758,7 +957,7 @@ def _build_country_timeline(
                 "score": yearly_scores.get(y, 0.0),
                 "tag": "Major Crisis",
                 "title_en": f"A serious financial or currency crisis hit {pretty}{detail_en}.",
-                "title_ar": f"شهدت {pretty} أزمة مالية أو نقدية كبرى{detail_ar}.",
+                "title_ar": f"شهدت {pretty_ar} أزمة مالية أو نقدية كبرى{detail_ar}.",
                 "source": "International Crisis Archive",
             }
 

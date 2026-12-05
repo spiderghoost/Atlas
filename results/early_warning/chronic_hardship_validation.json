@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-05T08:12:42.375304+00:00",
+  "generated_at": "2026-12-05T11:02:26.923476+00:00",
   "economies_scored": 222,
   "years_covered": "2000-2026",
-  "hidden_stress_countries_flagged": 8,
+  "hidden_stress_countries_flagged": 19,
   "canonical_crises_detected": "7/7",
   "canonical_validation": [
     {
       "iso3": "ARG",
       "year": 2001,
       "episode": "Argentina 2001 Default",
-      "chronic_score_at_year": 62.3,
+      "chronic_score_at_year": 67.8,
       "detected_high_stress": true
     },
     {
@@ -23,7 +23,7 @@
       "iso3": "GRC",
       "year": 2010,
       "episode": "Greece 2010 Eurozone Debt Crisis",
-      "chronic_score_at_year": 74.0,
+      "chronic_score_at_year": 78.6,
       "detected_high_stress": true
     },
     {
@@ -37,21 +37,21 @@
       "iso3": "EGY",
       "year": 2016,
       "episode": "Egypt 2016 FX Float & Inflation",
-      "chronic_score_at_year": 46.9,
+      "chronic_score_at_year": 77.7,
       "detected_high_stress": true
     },
     {
       "iso3": "LBN",
       "year": 2019,
       "episode": "Lebanon 2019 Banking Collapse",
-      "chronic_score_at_year": 68.1,
+      "chronic_score_at_year": 97.3,
       "detected_high_stress": true
     },
     {
       "iso3": "LKA",
       "year": 2022,
       "episode": "Sri Lanka 2022 Sovereign Default",
-      "chronic_score_at_year": 85.4,
+      "chronic_score_at_year": 94.0,
       "detected_high_stress": true
     }
   ],

@@ -173,10 +173,10 @@
       "name": "Israel",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:05:38.595577+00:00",
-      "inside_story_en": "Since 2000, Israel has seen a steady economic growth with low inflation rates, though it faces a moderate risk of new crises. The chronic hardship score is at 0.9% in 2026, indicating a generally stable economic condition for residents.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت إسرائيل نمو اقتصادي مستقر مع معدلات التضخم المنخفضة، رغم أنها تواجه خطر حدوث أزمات جديدة متوسط. يبلغ متوسط صعوبة الحالة المزمنة 0.9% في ٢٠٢٦، مما يشير إلى حالة اقتصادية مستقرة للمواطنين.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the continued stability in inflation and the economic growth rate, which are expected to be 1.8% and 4.5% respectively.",
-      "key_watch_ar": "في ٢٠٢٦، يجب مراقبة استمرار الاستقرار في معدلات التضخم والنمو الاقتصادي، والتي من المتوقع أن تكون 1.8% و 4.5% على التوالي.",
+      "inside_story_en": "After two decades of strong tech-led growth since 2000, the multi-front regional war starting in late 2023 — including direct missile and drone exchanges with Iran and the Houthis, airline suspensions, reserve call-ups, and higher defense deficits — has sharply disrupted everyday work, tourism, construction, and living costs.",
+      "inside_story_ar": "بعد عقدين من النمو التكنولوجي منذ عام ٢٠٠٠، أدت الحرب الإقليمية متعددة الجبهات منذ أواخر ٢٠٢٣ — بما في ذلك الهجمات الصاروخية والمسيّرات المتبادلة وتوقف الرحلات واستدعاء الاحتياط وارتفاع العجز — إلى اضطراب حاد في السياحة والبناء وسوق العمل وارتفاع تكاليف المعيشة.",
+      "key_watch_en": "In 2026, watch regional ceasefire prospects, fiscal deficit and borrowing costs, airline restoration, and labor-market strain.",
+      "key_watch_ar": "في عام ٢٠٢٦، تتركز المتابعة على مسار التهدئة الإقليمية، وعجز الموازنة وتكاليف الاقتراض، وعودة حركة الطيران وسوق العمل.",
       "gdelt_local_signals": []
     },
     "AFG": {
@@ -363,10 +363,10 @@
       "name": "Egypt, Arab Rep.",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:10:17.045215+00:00",
-      "inside_story_en": "Ordinary residents in Egypt face chronic hardship with a score of 57.9%, reflecting severe purchasing-power erosion and ongoing economic strain since 2022. This situation has worsened over the past two decades, with key pain points including high inflation, reduced foreign exchange availability, and heavy public debt.",
-      "inside_story_ar": "يواجه المواطن العادي في مصر صعوبات مستمرة مع درجة تصل إلى 57.9%، مما يعكس انكماش قوة الشراء الشديد وضغط اقتصادي مستمر منذ عام ٢٠٢٢. هذا الوضع تفاقم على مدى العقود الماضية، مع نقاط الألم الرئيسية مثل التضخم المرتفع وشحّ العملة الأجنبية وأعباء الدين العام الثقيلة.",
-      "key_watch_en": "In 2026, the focus will be on the effectiveness of economic reforms and their impact on reducing inflation and stabilizing the economy.",
-      "key_watch_ar": "في عام ٢٠٢٦، سيتركز الاهتمام على فعالية الإصلاحات الاقتصادية وتأثيرها على خفض معدلات التضخم والاستقرار الاقتصادي.",
+      "inside_story_en": "Over the past two decades, Egyptian households have weathered repeated economic and political turning points — from the 2011 and 2013 revolutions that halted tourism, drained foreign reserves, and shook local jobs, to the 2016 currency float, and the deep 2022–2025 foreign-currency squeeze worsened by Red Sea and Suez Canal shipping losses. Cumulative food and bill inflation, high youth unemployment (~18%), and heavy public debt continue to weigh on everyday budgets.",
+      "inside_story_ar": "على مدار العقدين الماضيين، مرّت الأسر المصرية بمحطات سياسية واقتصادية متلاحقة — بدءاً من ثورتي ٢٠١١ و٢٠١٣ وما رافقهما من تراجع السياحة والاحتياطي الأجنبي وضغوط سوق العمل، مروراً بتعويم الجنيه في ٢٠١٦، وصولاً إلى أزمة العملة الأجنبية منذ ٢٠٢٢ وتراجع إيرادات قناة السويس بسبب اضطرابات البحر الأحمر. ولا يزال تراكم غلاء الغذاء والفواتير وبطالة الشباب (نحو ١٨٪) وأعباء الدين العام يضغط على ميزانيات الأسر يومياً.",
+      "key_watch_en": "In 2026, the main things to watch are whether inflation cools fast enough to ease grocery bills, whether Red Sea shipping and Suez revenues recover, and whether private-sector job creation picks up.",
+      "key_watch_ar": "في عام ٢٠٢٦، يتركز الاهتمام على مدى تراجع التضخم لتخفيف فواتير الغذاء، وتعافي حركة الملاحة في البحر الأحمر وإيرادات قناة السويس، وتسارع خلق فرص العمل بالقطاع الخاص.",
       "gdelt_local_signals": []
     },
     "ZWE": {
@@ -561,10 +561,10 @@
       "name": "Pakistan",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:17:21.492625+00:00",
-      "inside_story_en": "Ordinary residents of Pakistan face ongoing economic strain with a chronic hardship score of 51.9% as of 2026, reflecting severe purchasing-power erosion over the past two decades. This situation has worsened due to recurrent balance of payments crises, IMF bailouts, and the impact of natural disasters like the 2022 floods, which have been compounded by rising energy tariffs and inflation rates that peaked at 29.2% in 2023.",
-      "inside_story_ar": "يواجه المواطنون العاديون في باكستان ضغوطًا اقتصادية مستمرة مع نسبة صعبة مستمرة بلغت 51.9% في عام 2026، مما يعكس انحدار قوة الشراء بشكل حاد على مدى العقود الماضية. هذا الوضع تفاقم بسبب الأزمات المتكررة لتعادل الحسابات الخارجية، والمساعدات من صندوق النقد الدولي، وتأثير الكوارث الطبيعية مثل الفيضانات في عام 2022، والتي تم تضخيمها بزيادات في أسعار الطاقة والضخامة التي بلغت ذروتها عند 29.2% في عام 2023.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the inflation rate, which is projected to stabilize at 7.1% according to the IMF's World Economic Outlook.",
-      "key_watch_ar": "في عام 2026، المؤشر المهم الذي يجب مراقبته هو معدل التضخم، والذي من المتوقع أن يتباطأ إلى 7.1% وفقًا للتوقعات الواردة في تقرير نظرية الاقتصاد العالمي لصندوق النقد الدولي.",
+      "inside_story_en": "Ordinary families in Pakistan have faced years of severe living-cost and job strain since 2018 — driven by recurring balance-of-payments crises, IMF bailout austerity, steep electricity and fuel tariffs, the devastating 2022 floods, and high household poverty (over 85% below the global middle-income buffer). In 2025–2026, renewed cross-border security tensions with India and Afghanistan add further pressure on investor confidence and everyday livelihoods.",
+      "inside_story_ar": "تواجه الأسر في باكستان منذ عام ٢٠١٨ سنوات متواصلة من الغلاء وضغوط المعيشة والعمل بسبب أزمات ميزان المدفوعات المتكررة، وبرامج التقشف ورفع فواتير الكهرباء والوقود، وفيضانات ٢٠٢٢ المدمرة، وارتفاع نسب الهشاشة المعيشية. وخلال ٢٠٢٥–٢٠٢٦، فاقمت التوترات الأمنية المتجددة على الحدود مع الهند وأفغانستان الضغوط على الاستثمار والوظائف ومستوى المعيشة.",
+      "key_watch_en": "In 2026, watch border security with India and Afghanistan, electricity and food costs, and whether debt reforms stabilize the rupee without choking household incomes.",
+      "key_watch_ar": "في عام ٢٠٢٦، يبقى استقرار الوضع الأمني على الحدود مع الهند وأفغانستان، وأسعار الكهرباء والغذاء، واستقرار الروبية دون مزيد من الضغط على الدخول هي أبرز ما يجب مراقبته.",
       "gdelt_local_signals": []
     },
     "TCD": {
@@ -660,10 +660,10 @@
       "name": "Kuwait",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:20:54.822281+00:00",
-      "inside_story_en": "Ordinary residents of Kuwait face ongoing economic strain, with incomes 40% below their pre-2000 levels and a significant GDP drawdown of 40.5%. The situation has worsened since 2009 when the economy contracted by 7.1%, and it is expected to deteriorate further in 2026 with a projected GDP decline of 16.7%.",
-      "inside_story_ar": "يواجه المواطنون العاديون في الكويت ضغوطاً اقتصادية مستمرة، حيث انخفض دخلهم بنسبة 40% عن مستوياته قبل عام ٢٠٠٠ وشهد الاقتصاد انكماشاً كبيراً بنسبة ٤٠.٥٪. وتفاقم الوضع منذ عام ٢٠٠٩ عندما انكمش الاقتصاد بنسبة ٧.١٪، ويتوقع أن يتفاقم الوضع في ٢٠٢٦ مع انكماش متوقع في الناتج المحلي الإجمالي بنسبة ١٦.٧٪.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the GDP growth rate, which is projected to be -16.7%, indicating a severe economic downturn.",
-      "key_watch_ar": "في ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل نمو الناتج المحلي الإجمالي، والذي يتوقع أن يكون سالباً بنسبة ١٦.٧٪، مما يشير إلى تدهور اقتصادي حاد.",
+      "inside_story_en": "Kuwait maintains large sovereign buffers built since 2000, but its economy remains heavily dependent on oil exports transiting the Strait of Hormuz. In 2024–2026, regional Gulf missile and maritime escalations alongside slower fiscal reform keep business sentiment cautious.",
+      "inside_story_ar": "تحتفظ الكويت باحتياطيات سيادية قوية منذ عام ٢٠٠٠، لكن اقتصادها يظل معتمداً بدرجة كبيرة على صادرات النفط المارة عبر مضيق هرمز. وخلال ٢٠٢٤–٢٠٢٦، يفرض التصعيد الإقليمي في الخليج إلى جانب بطء الإصلاحات المالية حالة من الحذر لدى الأعمال.",
+      "key_watch_en": "In 2026, watch Strait of Hormuz shipping security, crude oil prices, and progress on domestic economic diversification.",
+      "key_watch_ar": "في عام ٢٠٢٦، يتركز الاهتمام على أمن الشحن في مضيق هرمز، وأسعار النفط، وتقدم خطط تنويع الاقتصاد المحلي.",
       "gdelt_local_signals": []
     },
     "SLV": {
@@ -737,10 +737,10 @@
       "name": "Bahrain",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:23:39.144445+00:00",
-      "inside_story_en": "Ordinary residents in Bahrain face a heavy burden of public debt, which has limited government spending on subsidies and public services. Since 2000, the country has experienced significant economic fluctuations, including a sharp contraction in 2020 and a projected severe downturn in 2026.",
-      "inside_story_ar": "يواجه المواطنون العاديون في بحرين عبئاً ثقيلاً من الدين العام، مما أدى إلى تقليص الإنفاق الحكومي على الدعمات والخدمات العامة. منذ عام ٢٠٠٠، شهدت البلاد تقلبات اقتصادية كبيرة، بما في ذلك انكماش حاد في عام ٢٠٢٠ وانهيار حاد متوقع في ٢٠٢٦.",
-      "key_watch_en": "In 2026, the key indicator to watch will be the GDP growth rate, which is projected to be -11.3%, indicating a severe economic downturn.",
-      "key_watch_ar": "في ٢٠٢٦، المؤشر الرئيسي الذي يجب مراقبته هو معدل نمو الناتج المحلي الإجمالي، والذي يتوقع أن يكون سالباً بنسبة ١١.٣٪، مما يشير إلى انكماش اقتصادي حاد.",
+      "inside_story_en": "Since 2000, Bahrain has balanced financial-hub growth against rising public debt and regional pressures, including the 2011 unrest. In 2024–2026, elevated government debt combined with Persian Gulf security and Strait of Hormuz tensions squeezes fiscal space and exposes tourism and local commerce to regional disruptions.",
+      "inside_story_ar": "منذ عام ٢٠٠٠، سعت البحرين للموازنة بين نشاطها المالي والتجاري وارتفاع الدين العام وتداعيات اضطرابات ٢٠١١. وخلال ٢٠٢٤–٢٠٢٦، يجتمع عبء الدين العام المرتفع مع التوترات الأمنية في الخليج ومضيق هرمز ليضغط على الميزانية العامة وحركة السياحة والتجارة.",
+      "key_watch_en": "In 2026, watch Persian Gulf maritime security, public-debt sustainability, and regional tourism flows.",
+      "key_watch_ar": "في عام ٢٠٢٦، يجب متابعة أمن الملاحة في الخليج، واستدامة الدين العام، وحركة السياحة والتجارة الإقليمية.",
       "gdelt_local_signals": []
     },
     "MNE": {
@@ -759,10 +759,10 @@
       "name": "Qatar",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:24:32.614475+00:00",
-      "inside_story_en": "Ordinary residents in Qatar face persistent cost pressures, with incomes still 33% below their pre-2000 peak. The country has seen significant economic fluctuations, including a sharp decline in GDP growth forecasted for 2026, alongside rising debt levels and chronic hardship affecting nearly 40% of the population.",
-      "inside_story_ar": "يواجه المواطن العادي في قطر ضغوطاً اقتصادية مستمرة، حيث لا يزال الدخل يقل بنسبة 33٪ عن الذروة التي كان عليها قبل عام 2000. شهدت البلاد تقلبات اقتصادية كبيرة، بما في ذلك انخفاض حاد في نمو الناتج المحلي الإجمالي المتوقع لعام 2026، إلى جانب ارتفاع مستويات الدين وتأثيرات الفقر المستمرة على حوالي 40٪ من السكان.",
-      "key_watch_en": "The key to watch in 2026 will be the country's ability to manage its high debt levels while navigating a severe economic contraction.",
-      "key_watch_ar": "النقطة الرئيسية التي يجب مراقبتها في 2026 هي قدرة الدولة على إدارة مستويات ديونها المرتفعة بينما تمر بانكماش اقتصادي حاد.",
+      "inside_story_en": "Qatar grew rapidly since 2000 as a premier global LNG exporter, keeping domestic prices calm. In 2024–2026, direct reliance on the Strait of Hormuz for gas exports and regional Gulf missile and airspace escalations expose shipping, aviation, and business confidence to sudden geopolitical shocks.",
+      "inside_story_ar": "حققت قطر نمواً قوياً منذ عام ٢٠٠٠ كأحد أكبر مصدّري الغاز المسال عالمياً مع استقرار نسبي في الأسعار المحلية. لكن خلال ٢٠٢٤–٢٠٢٦، يجعل الاعتماد المباشر على مضيق هرمز والتصعيد الأمني في الخليج وأجواء المنطقة قطاعات الشحن والطيران والأعمال أكثر حساسية للتوترات الإقليمية.",
+      "key_watch_en": "In 2026, watch Strait of Hormuz LNG shipping safety, Gulf airspace continuity, and global natural gas prices.",
+      "key_watch_ar": "في عام ٢٠٢٦، يتركز الاهتمام على أمان صادرات الغاز عبر مضيق هرمز، واستمرارية حركة الطيران الإقليمية، وأسعار الغاز العالمية.",
       "gdelt_local_signals": []
     },
     "GNQ": {
@@ -1198,10 +1198,10 @@
       "name": "Oman",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:36:18.881813+00:00",
-      "inside_story_en": "Oman's economy has seen a gradual recovery from the 2020 contraction, but ordinary residents still face chronic hardships, with incomes remaining 18% below their 2000 peak. The country has been structurally stable since 2000, navigating through peaks like the 2008 inflation spike and contractions such as the 2020 economic downturn.",
-      "inside_story_ar": "شهد الاقتصاد العماني تعافياً تدريجياً من الانكماش الذي حدث في ٢٠٢٠، لكن المواطنين العاديين لا يزالون يواجهون تحديات مستمرة، حيث أنcomes تقل عن ذروتها في عام ٢٠٠٠ بنسبة ١٨٪. منذ عام ٢٠٠٠، ظل الاقتصاد مستقراً، واجه خلاله أوجه قصور مثل ارتفاع التضخم في ٢٠٠٨ والانكماش الاقتصادي في ٢٠٢٠.",
-      "key_watch_en": "In 2026, the key will be whether the projected 4.1% GDP growth materializes and if it can lead to a reduction in the 8.5% chronic hardship rate.",
-      "key_watch_ar": "في ٢٠٢٦، سيكون المهم هو تحقق النمو الاقتصادي المتوقع بنسبة ٤.١٪ وهل يمكن أن يؤدي إلى خفض نسبة الفقر المستمر التي تبلغ ٨.٥٪.",
+      "inside_story_en": "Oman has improved its fiscal position since 2020, yet sits directly along the Strait of Hormuz and borders Yemen. In 2024–2026, escalating Gulf and Red Sea maritime security incidents directly affect port logistics, shipping insurance, and energy exports.",
+      "inside_story_ar": "حسّنت عُمان وضعها المالي منذ عام ٢٠٢٠، لكن موقعها المباشر على مضيق هرمز وحدودها مع اليمن يجعلها في قلب تداعيات التوترات البحرية والأمنية في الخليج والبحر الأحمر خلال ٢٠٢٤–٢٠٢٦، مع تأثير مباشر على الشحن والموانئ وتكاليف التأمين.",
+      "key_watch_en": "In 2026, watch Strait of Hormuz maritime security, port logistics flows, and non-oil job creation.",
+      "key_watch_ar": "في عام ٢٠٢٦، ينبغي متابعة أمن الملاحة في مضيق هرمز، وحركة الموانئ واللوجستيات، وتوفير فرص العمل خارج قطاع النفط.",
       "gdelt_local_signals": []
     },
     "SAU": {
@@ -1209,10 +1209,10 @@
       "name": "Saudi Arabia",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:36:42.288593+00:00",
-      "inside_story_en": "Since 2000, Saudi Arabia has experienced significant economic growth, but the country faces challenges such as a sharp contraction in 2020 and a projected negative GDP growth of -3.3% in 2026. The chronic hardship score is currently at 3.3%, indicating ongoing economic struggles for some segments of the population.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت المملكة العربية السعودية نموًا اقتصاديًا كبيرًا، لكنها تواجه تحديات مثل انكماش اقتصادي حاد في عام ٢٠٢٠ ونمو سالب في الناتج المحلي الإجمالي بنسبة -٣.٣٪ في عام ٢٠٢٦. يبلغ مستوى الضغوط المعيشية حالياً ٣.٣٪، مما يشير إلى تحديات اقتصادية مستمرة لبعض أجزاء السكان.",
-      "key_watch_en": "In 2026, the focus should be on monitoring the impact of global energy and trade spillovers on the economy, given the projected negative GDP growth.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة تأثير التقلبات العالمية في الطاقة والتجارة على الاقتصاد، مع مراعاة النمو السالب المتوقع في الناتج المحلي الإجمالي.",
+      "inside_story_en": "Since 2000, Saudi Arabia has driven major economic diversification beyond oil, recovering from the 2020 downturn. In 2024–2026, however, heightened regional conflict across the Red Sea and Persian Gulf — including Houthi and Iran-linked missile and shipping threats — raises energy-route insurance costs and creates fiscal and business caution.",
+      "inside_story_ar": "منذ عام ٢٠٠٠، قادت السعودية تحولاً اقتصادياً واسعاً لتنويع مصادر الدخل خارج النفط متجاوزةً تراجع عام ٢٠٢٠. غير أن التصعيد الإقليمي في البحر الأحمر والخليج خلال ٢٠٢٤–٢٠٢٦ ومخاطر الملاحة في مضيق هرمز ترفع تكاليف الشحن والتأمين وتفرض حذراً أكبر على التجارة وبعض خطط الاستثمار.",
+      "key_watch_en": "In 2026, watch Red Sea and Strait of Hormuz security, oil revenue stability, and private-sector job growth for young Saudis.",
+      "key_watch_ar": "في عام ٢٠٢٦، تتركز المتابعة على أمن الملاحة في البحر الأحمر ومضيق هرمز، واستقرار إيرادات الطاقة، ونمو وظائف القطاع الخاص للشباب.",
       "gdelt_local_signals": []
     },
     "PAN": {
@@ -1414,10 +1414,10 @@
       "name": "United Arab Emirates",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:43:21.564646+00:00",
-      "inside_story_en": "Since 2000, the United Arab Emirates has experienced significant economic growth, but by 2026, the country faces a projected GDP contraction of -3.9%, with a chronic hardship rate of 4.2%. The economy has become more resilient, though it remains vulnerable to global energy and trade fluctuations.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهدت الإمارات العربية المتحدة نموًا اقتصاديًا كبيرًا، لكن بحلول عام ٢٠٢٦، تواجه الاقتصاد توقعات انكماش الناتج المحلي الإجمالي بنسبة -٣.٩٪، مع نسبة صعبة مستمرة تبلغ ٤.٢٪. أصبح الاقتصاد أكثر قدرة على الصمود، لكنه لا يزال معرضًا للاضطرابات العالمية في الطاقة والتجارة.",
-      "key_watch_en": "In 2026, the key indicator to watch is the projected GDP contraction and its impact on employment rates.",
-      "key_watch_ar": "في عام ٢٠٢٦، يجب مراقبة الانكماش المتوقع في الناتج المحلي الإجمالي وتأثيره على معدلات البطالة.",
+      "inside_story_en": "Since 2000, the United Arab Emirates built one of the world's most dynamic trade, aviation, and finance hubs — recovering strongly from the 2009 Dubai debt downturn. In 2024–2026, however, strong headline GDP masks growing regional security risks: escalating Iran–Houthi missile and drone threats and Strait of Hormuz disruptions directly pressure Gulf airspace, tourism, shipping insurance, and corporate hiring plans for resident and expat workers.",
+      "inside_story_ar": "منذ عام ٢٠٠٠، نجحت الإمارات في بناء أحد أبرز مراكز التجارة والطيران والمال عالمياً متجاوزةً أزمة ديون وعقارات دبي في ٢٠٠٩ بقوة. لكن خلال ٢٠٢٤–٢٠٢٦، ورغم النمو الاقتصادي الظاهر، تفرض التوترات الإقليمية وتهديدات الصواريخ والمسيّرات المرتبطة بإيران والحوثيين واضطرابات مضيق هرمز ضغوطاً حقيقية على حركة الطيران والسياحة وتكاليف الشحن، مما ينعكس على ثقة الشركات وفرص التوظيف والعمل.",
+      "key_watch_en": "In 2026, watch Gulf security and Strait of Hormuz shipping conditions closely — prolonged missile/drone escalation can slow tourism, delay hiring, and raise imported living and business costs.",
+      "key_watch_ar": "في عام ٢٠٢٦، تبقى التطورات الأمنية في الخليج وحركة الملاحة في مضيق هرمز هي العامل الأهم؛ فاستمرار التصعيد قد يبطئ السياحة والتوظيف ويرفع تكاليف الشحن والأعمال.",
       "gdelt_local_signals": []
     },
     "KOR": {
@@ -1502,10 +1502,10 @@
       "name": "India",
       "model": "Qwen/Qwen2.5-7B-Instruct",
       "generated_at": "2026-12-05T08:47:10.488859+00:00",
-      "inside_story_en": "Since 2000, India has seen significant economic growth, but heavy public debt has limited the government's ability to provide subsidies and public services. The economy faced a sharp contraction in 2020, and while growth is expected to rebound to 7.0% in 2026, chronic hardship remains at 3.9%.",
-      "inside_story_ar": "منذ عام ٢٠٠٠، شهد الاقتصاد الهندي نمواً اقتصادياً كبيراً، لكن الديون العامة الثقيلة حالت دون قدرة الحكومة على تقديم الدعم النقدي والخدمات العامة. واجه الاقتصاد انكماشاً حاداً في عام ٢٠٢٠، ومع ذلك، من المتوقع أن يرتفع النمو إلى ٧٪ في ٢٠٢٦، لكن الفقر المستمر يبقى عند ٣.٩٪.",
-      "key_watch_en": "In 2026, the key will be whether inflation can be kept under control without stifling economic growth.",
-      "key_watch_ar": "في عام 2026، يظل التحدي الرئيسي هو إبقاء التضخم تحت السيطرة دون إبطاء وتيرة النمو الاقتصادي القوي.",
+      "inside_story_en": "Since 2000, India has become one of the fastest-growing major economies, yet headline GDP growth hides real everyday pressure for hundreds of millions of families. More than 70% of workers rely on informal or vulnerable jobs, youth unemployment sits near 16%, and in 2025–2026 renewed India–Pakistan border tensions alongside surprise interest-rate hikes against rising food costs have tightened household budgets.",
+      "inside_story_ar": "منذ عام ٢٠٠٠، أصبحت الهند من أسرع الاقتصادات الكبرى نمواً، لكن أرقام النمو المرتفعة تخفي ضغوطاً يومية حقيقية لمئات الملايين من الأسر؛ إذ يعمل أكثر من ٧٠٪ من القوى العاملة في وظائف غير رسمية أو هشة، وتقارب بطالة الشباب ١٦٪، كما زادت التوترات الأمنية والحدودية المتجددة مع باكستان ورفع الفائدة المفاجئ لمواجهة غلاء الغذاء من الضغط على ميزانيات الأسر.",
+      "key_watch_en": "In 2026, watch India–Pakistan border stability, food inflation, higher borrowing costs, and whether growth translates into steady formal jobs for young workers.",
+      "key_watch_ar": "في عام ٢٠٢٦، يتركز الاهتمام على استقرار الحدود بين الهند وباكستان، وأسعار الغذاء، وتكاليف الاقتراض، ومدى تحول النمو الاقتصادي إلى وظائف رسمية مستقرة للشباب.",
       "gdelt_local_signals": []
     },
     "PHL": {

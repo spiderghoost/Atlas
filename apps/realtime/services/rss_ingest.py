@@ -23,62 +23,69 @@ RSS_FEEDS = [
 ]
 
 # Priority global economies & strategic flashpoints for live country-level news queries
+# Explicitly covers security/missile/border shocks, jobs/layoffs/cost-of-living, AND macro/trade
 GLOBAL_COUNTRY_NEWS_QUERIES: Dict[str, tuple[str, str]] = {
-    "USA": ("United States", "United States economy OR tariff OR inflation OR Federal Reserve OR conflict"),
-    "ARE": ("United Arab Emirates", "United Arab Emirates OR Dubai OR Abu Dhabi economy OR oil OR Hormuz OR trade"),
-    "OMN": ("Oman", "Oman economy OR Muscat OR Strait of Hormuz OR oil OR shipping"),
-    "YEM": ("Yemen", "Yemen conflict OR Houthi OR Red Sea OR economy OR humanitarian"),
-    "SAU": ("Saudi Arabia", "Saudi Arabia economy OR Aramco OR OPEC OR oil OR Middle East"),
-    "QAT": ("Qatar", "Qatar LNG OR gas OR economy OR Gulf OR Middle East"),
-    "KWT": ("Kuwait", "Kuwait economy OR oil OR Gulf OR fiscal"),
-    "BHR": ("Bahrain", "Bahrain economy OR debt OR Gulf OR oil"),
-    "IRN": ("Iran", "Iran sanctions OR oil OR Strait of Hormuz OR conflict OR economy"),
-    "ISR": ("Israel", "Israel economy OR conflict OR Middle East OR trade"),
-    "PSE": ("Palestine", "Gaza OR Palestine humanitarian OR conflict OR economy"),
-    "SYR": ("Syria", "Syria economy OR conflict OR sanctions OR inflation"),
-    "IRQ": ("Iraq", "Iraq oil OR economy OR conflict OR Gulf"),
-    "JOR": ("Jordan", "Jordan economy OR inflation OR debt OR Red Sea"),
-    "LBN": ("Lebanon", "Lebanon economy OR crisis OR inflation OR conflict"),
-    "EGY": ("Egypt", "Egypt economy OR Suez Canal OR inflation OR IMF OR pound"),
-    "SDN": ("Sudan", "Sudan conflict OR famine OR economy OR Port Sudan"),
-    "ERI": ("Eritrea", "Eritrea Red Sea OR conflict OR economy OR Horn of Africa"),
-    "SOM": ("Somalia", "Somalia conflict OR drought OR Red Sea OR economy"),
-    "ETH": ("Ethiopia", "Ethiopia economy OR debt OR inflation OR Red Sea"),
-    "KEN": ("Kenya", "Kenya economy OR debt OR inflation OR shilling"),
-    "NGA": ("Nigeria", "Nigeria economy OR inflation OR naira OR oil"),
-    "ZAF": ("South Africa", "South Africa economy OR rand OR power OR trade"),
-    "COD": ("DR Congo", "Congo conflict OR mining OR economy OR crisis"),
-    "LBY": ("Libya", "Libya oil OR conflict OR economy OR central bank"),
-    "TUN": ("Tunisia", "Tunisia economy OR debt OR inflation OR IMF"),
-    "MAR": ("Morocco", "Morocco economy OR inflation OR drought OR trade"),
-    "DZA": ("Algeria", "Algeria gas OR oil OR economy OR energy"),
-    "TUR": ("Turkey", "Turkey inflation OR lira OR central bank OR economy"),
-    "UKR": ("Ukraine", "Ukraine war OR economy OR grain OR Black Sea OR energy"),
-    "RUS": ("Russia", "Russia sanctions OR oil OR ruble OR inflation OR war"),
-    "CHN": ("China", "China economy OR tariffs OR trade war OR stimulus OR Taiwan"),
-    "TWN": ("Taiwan", "Taiwan Strait OR semiconductor OR China tension OR economy"),
-    "PRK": ("North Korea", "North Korea sanctions OR missile OR military OR economy"),
-    "JPN": ("Japan", "Japan yen OR inflation OR Bank of Japan OR tariffs"),
-    "KOR": ("South Korea", "South Korea economy OR exports OR won OR trade"),
-    "IND": ("India", "India economy OR inflation OR oil OR rupee OR trade"),
-    "PAK": ("Pakistan", "Pakistan IMF OR inflation OR debt OR rupee OR energy"),
-    "AFG": ("Afghanistan", "Afghanistan economy OR humanitarian OR crisis OR food"),
-    "MMR": ("Myanmar", "Myanmar conflict OR economy OR currency OR crisis"),
-    "IDN": ("Indonesia", "Indonesia economy OR rupiah OR commodities OR trade"),
-    "GBR": ("United Kingdom", "UK economy OR inflation OR Bank of England OR trade"),
-    "DEU": ("Germany", "Germany economy OR recession OR energy OR industrial"),
-    "FRA": ("France", "France economy OR debt OR deficit OR inflation"),
-    "ITA": ("Italy", "Italy economy OR debt OR inflation OR energy"),
-    "ESP": ("Spain", "Spain economy OR inflation OR energy OR trade"),
-    "POL": ("Poland", "Poland economy OR defense OR energy OR inflation"),
-    "CAN": ("Canada", "Canada economy OR tariffs OR inflation OR trade"),
-    "MEX": ("Mexico", "Mexico economy OR tariffs OR peso OR trade"),
-    "BRA": ("Brazil", "Brazil economy OR inflation OR real OR fiscal"),
-    "ARG": ("Argentina", "Argentina inflation OR peso OR IMF OR economy"),
-    "VEN": ("Venezuela", "Venezuela oil OR sanctions OR inflation OR crisis"),
-    "CUB": ("Cuba", "Cuba blackout OR economy OR crisis OR fuel"),
-    "HTI": ("Haiti", "Haiti crisis OR conflict OR economy OR humanitarian"),
-    "AUS": ("Australia", "Australia economy OR inflation OR China trade OR energy"),
+    "USA": ("United States", '("United States" OR US) (tariff OR inflation OR layoffs OR recession OR "Federal Reserve" OR Iran OR Hormuz)'),
+    "ARE": ("United Arab Emirates", '(UAE OR Dubai OR "Abu Dhabi") (missile OR drone OR Iran OR Houthi OR Hormuz OR strike OR flights OR jobs OR economy)'),
+    "OMN": ("Oman", 'Oman (Hormuz OR Iran OR shipping OR oil OR missile OR jobs OR economy)'),
+    "YEM": ("Yemen", 'Yemen (Houthi OR missile OR drone OR "Red Sea" OR strike OR conflict OR humanitarian)'),
+    "SAU": ("Saudi Arabia", '"Saudi Arabia" (Iran OR Houthi OR missile OR drone OR Aramco OR oil OR Hormuz OR jobs OR economy)'),
+    "QAT": ("Qatar", 'Qatar (Iran OR Hormuz OR missile OR LNG OR gas OR flights OR economy OR conflict)'),
+    "KWT": ("Kuwait", 'Kuwait (Iran OR Hormuz OR missile OR oil OR Gulf OR security OR economy)'),
+    "BHR": ("Bahrain", 'Bahrain (Iran OR Hormuz OR missile OR Gulf OR debt OR security OR economy)'),
+    "IRN": ("Iran", 'Iran (missile OR strike OR sanctions OR Hormuz OR war OR inflation OR rial OR protest)'),
+    "ISR": ("Israel", 'Israel (missile OR Iran OR Houthi OR war OR conflict OR economy OR flights OR jobs)'),
+    "PSE": ("Palestine", '(Gaza OR Palestine) (war OR conflict OR humanitarian OR blockade OR economy OR food)'),
+    "SYR": ("Syria", 'Syria (conflict OR strike OR sanctions OR economy OR inflation OR currency)'),
+    "IRQ": ("Iraq", 'Iraq (Iran OR missile OR militia OR oil OR conflict OR power OR economy)'),
+    "JOR": ("Jordan", 'Jordan (Iran OR missile OR "Red Sea" OR unemployment OR inflation OR debt OR economy)'),
+    "LBN": ("Lebanon", 'Lebanon (strike OR conflict OR Hezbollah OR crisis OR inflation OR economy)'),
+    "EGY": ("Egypt", 'Egypt ("Suez Canal" OR "Red Sea" OR inflation OR IMF OR pound OR jobs OR economy OR prices)'),
+    "SDN": ("Sudan", 'Sudan (war OR conflict OR famine OR Khartoum OR "Port Sudan" OR crisis)'),
+    "ERI": ("Eritrea", 'Eritrea ("Red Sea" OR conflict OR military OR economy OR sanctions)'),
+    "SOM": ("Somalia", 'Somalia (conflict OR piracy OR "Red Sea" OR drought OR food OR economy)'),
+    "ETH": ("Ethiopia", 'Ethiopia (conflict OR inflation OR debt OR birr OR "Red Sea" OR economy)'),
+    "KEN": ("Kenya", 'Kenya (protest OR inflation OR debt OR shilling OR jobs OR taxes OR economy)'),
+    "NGA": ("Nigeria", 'Nigeria (inflation OR naira OR fuel OR food OR security OR protest OR economy)'),
+    "ZAF": ("South Africa", '"South Africa" (unemployment OR power OR rand OR crime OR inflation OR economy)'),
+    "COD": ("DR Congo", '"DR Congo" (conflict OR M23 OR Goma OR mining OR crisis OR displacement)'),
+    "LBY": ("Libya", 'Libya (oil OR blockade OR conflict OR militia OR central bank OR economy)'),
+    "TUN": ("Tunisia", 'Tunisia (inflation OR debt OR unemployment OR IMF OR shortage OR economy)'),
+    "MAR": ("Morocco", 'Morocco (drought OR inflation OR unemployment OR food OR protest OR economy)'),
+    "DZA": ("Algeria", 'Algeria (gas OR oil OR inflation OR youth OR unemployment OR economy)'),
+    "TUR": ("Turkey", 'Turkey (inflation OR lira OR interest rate OR protest OR conflict OR economy)'),
+    "UKR": ("Ukraine", 'Ukraine (war OR missile OR drone OR "Black Sea" OR energy OR economy)'),
+    "RUS": ("Russia", 'Russia (war OR sanctions OR inflation OR oil OR ruble OR drone OR economy)'),
+    "CHN": ("China", 'China (tariff OR "trade war" OR youth unemployment OR property OR Taiwan OR stimulus OR economy)'),
+    "TWN": ("Taiwan", 'Taiwan (China OR military OR "Taiwan Strait" OR semiconductor OR tension OR economy)'),
+    "PRK": ("North Korea", '"North Korea" (missile OR sanctions OR nuclear OR military OR food OR economy)'),
+    "JPN": ("Japan", 'Japan (yen OR inflation OR "Bank of Japan" OR tariff OR wages OR economy)'),
+    "KOR": ("South Korea", '"South Korea" (tariff OR "North Korea" OR won OR jobs OR exports OR economy)'),
+    "IND": ("India", 'India (Pakistan OR Kashmir OR border OR conflict OR inflation OR "rate hike" OR unemployment OR jobs OR rupee)'),
+    "PAK": ("Pakistan", 'Pakistan (India OR border OR conflict OR Kashmir OR IMF OR inflation OR debt OR protests OR jobs)'),
+    "BGD": ("Bangladesh", 'Bangladesh (protest OR inflation OR currency OR textile OR jobs OR IMF OR crisis)'),
+    "LKA": ("Sri Lanka", '"Sri Lanka" (IMF OR debt OR inflation OR crisis OR economy OR protests)'),
+    "AFG": ("Afghanistan", 'Afghanistan (Pakistan OR border OR conflict OR humanitarian OR food OR crisis)'),
+    "MMR": ("Myanmar", 'Myanmar (war OR airstrike OR conflict OR currency OR inflation OR crisis)'),
+    "IDN": ("Indonesia", 'Indonesia (rupiah OR inflation OR layoffs OR protest OR tariff OR economy)'),
+    "PHL": ("Philippines", 'Philippines ("South China Sea" OR China OR inflation OR food OR jobs OR economy)'),
+    "GBR": ("United Kingdom", '("United Kingdom" OR UK) (inflation OR recession OR jobs OR layoffs OR strikes OR "Bank of England")'),
+    "DEU": ("Germany", 'Germany (recession OR layoffs OR industrial OR tariff OR energy OR inflation OR economy)'),
+    "FRA": ("France", 'France (deficit OR debt OR strikes OR protests OR inflation OR jobs OR economy)'),
+    "ITA": ("Italy", 'Italy (debt OR inflation OR energy OR jobs OR strikes OR economy)'),
+    "ESP": ("Spain", 'Spain (housing OR rent OR unemployment OR inflation OR strikes OR economy)'),
+    "POL": ("Poland", 'Poland (Ukraine OR Russia OR border OR defense OR inflation OR economy)'),
+    "CAN": ("Canada", 'Canada (tariff OR "trade war" OR layoffs OR housing OR inflation OR recession)'),
+    "MEX": ("Mexico", 'Mexico (tariff OR cartel OR security OR violence OR peso OR jobs OR recession)'),
+    "COL": ("Colombia", 'Colombia (conflict OR violence OR inflation OR protest OR peso OR economy)'),
+    "ECU": ("Ecuador", 'Ecuador (gang OR violence OR blackout OR energy OR IMF OR crisis OR economy)'),
+    "PER": ("Peru", 'Peru (protest OR crime OR inflation OR mining OR political OR economy)'),
+    "BRA": ("Brazil", 'Brazil (inflation OR fiscal OR real OR "interest rate" OR tariff OR economy)'),
+    "ARG": ("Argentina", 'Argentina (inflation OR peso OR IMF OR protest OR poverty OR recession)'),
+    "VEN": ("Venezuela", 'Venezuela (sanctions OR oil OR inflation OR crisis OR migration OR economy)'),
+    "CUB": ("Cuba", 'Cuba (blackout OR power OR fuel OR food OR shortage OR crisis OR economy)'),
+    "HTI": ("Haiti", 'Haiti (gang OR violence OR blockade OR famine OR crisis OR humanitarian)'),
+    "AUS": ("Australia", 'Australia (housing OR inflation OR "cost of living" OR China OR tariff OR economy)'),
 }
 
 # 40 Curated High-Impact Regional & Global Geopolitical / Macro Headlines (Iran, US, Saudi Arabia, Yemen/Red Sea, Suez Canal, Oil, Gold, Wheat, Egypt Inflation)
@@ -655,13 +662,10 @@ def ingest_global_country_news(
         if item["url"] in existing_urls or item["title"] in existing_titles:
             duplicates += 1
             continue
-        is_rel, cluster = evaluate_relevance(item["title"], item["country_name"])
+        is_rel, cluster = evaluate_relevance(item["title"], "")
         if not is_rel:
-            # Country economic/geopolitical queries are relevant if macro/policy/crisis terms appear
-            is_rel = True
-            cluster = "Geopolitical & Conflict" if any(
-                w in item["title"].lower() for w in ("war", "attack", "missile", "military", "sanction", "conflict", "hormuz", "houthi", "strike")
-            ) else "Macroeconomic & Financial"
+            # Skip lifestyle/culture/sports noise returned by Google News
+            continue
         loc = f"{item['country_name']} ({item['iso3']})"
         emb = compute_384d_embedding(f"{item['title']} {loc}")
         NewsHeadline.objects.create(
@@ -671,12 +675,20 @@ def ingest_global_country_news(
             location=loc[:150],
             published_at=item["published_at"],
             topic_cluster=cluster,
-            is_relevant=is_rel,
+            is_relevant=True,
             embedding=emb,
         )
         existing_urls.add(item["url"])
         existing_titles.add(item["title"])
         created += 1
+
+    # Also demote previously-saved non-economic lifestyle/cultural noise in DB
+    fluff_cleaned = 0
+    for obj in NewsHeadline.objects.filter(is_relevant=True).only("id", "title"):
+        ok, _ = evaluate_relevance(obj.title, "")
+        if not ok:
+            NewsHeadline.objects.filter(id=obj.id).update(is_relevant=False)
+            fluff_cleaned += 1
 
     return {
         "countries_queried": len(targets),
@@ -684,4 +696,5 @@ def ingest_global_country_news(
         "headlines_fetched": len(fetched_items),
         "headlines_created": created,
         "duplicates_skipped": duplicates,
+        "fluff_cleaned": fluff_cleaned,
     }

@@ -532,8 +532,17 @@ const G_PAGE = {
     if (rec.unemployment_pct != null) {
       extraBits.push(`<span class="pill" style="background:rgba(255,255,255,0.1);color:#E2E8F0;">${ar ? "البطالة" : "Unemployment"}: ${rec.unemployment_pct}%</span>`);
     }
+    if (rec.youth_unemployment_pct != null && rec.youth_unemployment_pct >= 12) {
+      extraBits.push(`<span class="pill" style="background:rgba(251,191,36,0.16);color:#FDE68A;">${ar ? "بطالة الشباب" : "Youth Unemployment"}: ${rec.youth_unemployment_pct}%</span>`);
+    }
+    if (rec.vulnerable_employment_pct != null && rec.vulnerable_employment_pct >= 40) {
+      extraBits.push(`<span class="pill" style="background:rgba(251,146,60,0.16);color:#FDBA74;">${ar ? "عمالة غير رسمية" : "Informal Jobs"}: ${Math.round(rec.vulnerable_employment_pct)}%</span>`);
+    }
     if (rec.public_debt_pct != null) {
       extraBits.push(`<span class="pill" style="background:rgba(255,255,255,0.1);color:#E2E8F0;">${ar ? "الدين العام" : "Public Debt"}: ${Math.round(rec.public_debt_pct)}%</span>`);
+    }
+    if (rec.live_news_shock_pct && rec.live_news_shock_pct >= 4) {
+      extraBits.push(`<span class="pill" style="background:rgba(239,68,68,0.22);color:#FCA5A5;">${ar ? "ضغط الأخبار العاجلة" : "Live News Impact"}: +${rec.live_news_shock_pct}%</span>`);
     }
     document.getElementById("gd-extra-strip").innerHTML = extraBits.join("");
 
@@ -550,8 +559,11 @@ const G_PAGE = {
       }
       return s;
     };
-    document.getElementById("gd-corridors").innerHTML = (rec.active_corridors || []).slice(0, 4)
-      .map((cor) => `<span class="pill" style="background:rgba(249,115,22,0.18);color:#FDBA74;">${cleanCorridor(cor)}</span>`).join("");
+    const liveChans = (ar ? (rec.live_news_channels_ar || []) : (rec.live_news_channels_en || [])).slice(0, 2);
+    const chanHtml = liveChans.map((ch) => `<span class="pill" style="background:rgba(239,68,68,0.2);color:#FECACA;white-space:normal;text-align:start;line-height:1.35;">${ch}</span>`);
+    const corrHtml = (rec.active_corridors || []).slice(0, 3)
+      .map((cor) => `<span class="pill" style="background:rgba(249,115,22,0.18);color:#FDBA74;">${cleanCorridor(cor)}</span>`);
+    document.getElementById("gd-corridors").innerHTML = chanHtml.concat(corrHtml).join("");
     document.getElementById("gd-analytics-link").href = `/analytics/?country=${rec.iso3}`;
     document.getElementById("gd-brief-link").href = `/brief/${rec.iso3}/`;
 

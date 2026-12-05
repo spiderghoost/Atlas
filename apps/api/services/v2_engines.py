@@ -20,6 +20,7 @@ from django.db.models import Avg, Count
 
 from apps.warehouse.models import Country, MacroObservation
 from apps.realtime.models import CommodityLivePrice, WeatherObservation, HistoricalCrisis
+from apps.realtime.services.relevance_gate import analyze_country_live_news
 from apps.platform_core.models import CommunityPriceReport, CitizenGroundReport
 from src.early_warning.chronic_hardship import load_chronic_dossiers, load_globe_history_2000_2026
 from src.early_warning.inference import get_country_crisis_risk, get_global_risk_rankings, get_crisis_shap_explanation
@@ -537,9 +538,10 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         geo_pct = round(float(r.get("live_geopolitical_boost", 0.0)) * 100.0, 1)
         onset_eff_pct = round(float(r.get("effective_realtime_risk_pct", r["crisis_probability_pct"])), 1)
 
-        # Layer B: 2000–2026 Chronic Structural Hardship
+        # Layer B: 2000–2026 Chronic Hardship + Official World Bank Human & Stability Pressure
         c_dos = chronic_map.get(iso, {})
         chronic_pct = round(float(c_dos.get("chronic_hardship_pct", 0.0)), 1)
+        human_ind = c_dos.get("human_indicators", {})
 
         # Layer C: Voices From Inside Citizen Stress
         cst = citizen_stats.get(iso)
@@ -553,8 +555,20 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         if cst and cst["live_cnt"] >= 3 and citizen_avg >= 3.8:
             citizen_boost = min(6.0, round((citizen_avg - 3.5) * 4.0, 1))
 
-        # True composite risk: never hide a multi-year chronic crisis behind a low 12m new-onset score!
-        eff_pct = round(min(98.0, max(onset_eff_pct, chronic_pct) + citizen_boost), 1)
+        # Layer D: Real-Time Breaking News Shock Severity Engine (scores up to 20 matched headlines live)
+        matched_all = match_country_headlines(iso, live_headlines, limit=20)
+        news_eval = analyze_country_live_news(matched_all)
+        live_news_shock_pct = float(news_eval["live_news_shock_pct"])
+        matched_news = news_eval["prioritized_headlines"]
+
+        # Composite Pressure Formula:
+        #   1) Base structural & human floor = max(macro+geo onset, chronic+human+stability hardship)
+        #   2) Dynamic live breaking-news shock (missiles, strikes, Hormuz/Red Sea, rate hikes, protests, layoffs)
+        #   3) Dual-pressure interaction when a country faces BOTH domestic/human strain AND active external/geo risk
+        base_pressure = max(onset_eff_pct, chronic_pct)
+        news_add = round(live_news_shock_pct * (1.0 - 0.55 * (base_pressure / 100.0)), 1)
+        dual_pressure = round(min(10.0, 0.20 * min(onset_eff_pct, chronic_pct)), 1)
+        eff_pct = round(min(98.0, base_pressure + news_add + dual_pressure + citizen_boost), 1)
         color, threat_band = risk_pct_to_color(eff_pct)
         tier_counts[threat_band] = tier_counts.get(threat_band, 0) + 1
 
@@ -575,7 +589,6 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         c_fc = latest_cpi.get(iso)
         unified = _build_unified_gdp_cpi(c_dos, g_fc, c_fc)
 
-        matched_news = match_country_headlines(iso, live_headlines, limit=5)
         recent_news = [
             {
                 "id": h.get("id"),
@@ -634,6 +647,14 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "predicted_cpi_range": unified["predicted_cpi_range"],
             "unemployment_pct": unified["unemployment_pct"],
             "public_debt_pct": unified["public_debt_pct"],
+            "youth_unemployment_pct": human_ind.get("youth_unemployment_pct"),
+            "vulnerable_employment_pct": human_ind.get("vulnerable_employment_pct"),
+            "poverty_685_pct": human_ind.get("poverty_685_pct"),
+            "political_stability_label_en": human_ind.get("political_stability_label_en", ""),
+            "political_stability_label_ar": human_ind.get("political_stability_label_ar", ""),
+            "live_news_shock_pct": live_news_shock_pct,
+            "live_news_channels_en": news_eval["channels_en"],
+            "live_news_channels_ar": news_eval["channels_ar"],
             "inside_story_en": hpc_dos.get("inside_story_en", ""),
             "inside_story_ar": hpc_dos.get("inside_story_ar", ""),
             "citizen_reports_count": citizen_cnt,
@@ -646,7 +667,7 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "threat_band": threat_band,
             "threat_color": color,
             "active_corridors": (r.get("geopolitical_conflict_overlay") or {}).get("active_corridors", []),
-            "matching_live_headlines_count": len(matched_news) or (r.get("geopolitical_conflict_overlay") or {}).get("matching_live_headlines_count", 0),
+            "matching_live_headlines_count": len(matched_all) or (r.get("geopolitical_conflict_overlay") or {}).get("matching_live_headlines_count", 0),
             "recent_news": recent_news,
             "top_drivers": top_drivers,
             "gdp_nowcast": {

@@ -149,6 +149,14 @@
     <h2 class="sec-title" data-en="2. What People Are Facing Today" data-ar="٢. ما يواجهه الناس في حياتهم اليومية الآن">2. What People Are Facing Today</h2>
     <div class="facing-box">
       <div data-en="{{ grec.facing_today_en|default:food_energy.citizen_weather_en }}" data-ar="{{ grec.facing_today_ar|default:food_energy.citizen_weather_ar }}">{{ grec.facing_today_en|default:food_energy.citizen_weather_en }}</div>
+      {% if grec.live_news_channels_en %}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(180,83,9,0.2);font-size:13.5px;">
+        <strong data-en="Active Breaking Signals:" data-ar="إشارات عاجلة من الأخبار الحالية:">Active Breaking Signals:</strong>
+        {% for ch in grec.live_news_channels_en %}
+        <div style="margin-top:4px;">{{ ch }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
       {% if stories_bundle.total_reports > 0 %}
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(180,83,9,0.2);font-size:13.5px;">
         <strong data-en="Voices From Inside ({{ stories_bundle.total_reports }} reports · Avg pressure {{ stories_bundle.average_stress_1_to_5 }}/5):" data-ar="أصوات من الداخل ({{ stories_bundle.total_reports }} تقارير · متوسط الضغط {{ stories_bundle.average_stress_1_to_5 }}/5):">Voices From Inside ({{ stories_bundle.total_reports }} reports · Avg pressure {{ stories_bundle.average_stress_1_to_5 }}/5):</strong>

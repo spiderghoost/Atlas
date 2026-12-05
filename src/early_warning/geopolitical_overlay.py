@@ -54,12 +54,12 @@ EMPIRICAL_GEO_FEATURES: Dict[str, Tuple[float, float, float]] = {
     "ISR": (0.66, 0.88, 0.85),  # Active multi-front conflict + Red Sea shipping rerouting
     "IRQ": (0.78, 0.82, 0.64),  # Persian Gulf & Ceyhan oil export chokepoints
     "JOR": (0.76, 0.74, 0.52),  # Aqaba Red Sea port + regional border exposure
-    "SAU": (0.76, 0.68, 0.42),  # Dual Red Sea (Jeddah) & Hormuz (Ras Tanura) maritime trade
-    "OMN": (0.80, 0.64, 0.38),  # Directly on Strait of Hormuz & Gulf of Oman + Yemen border
-    "ARE": (0.82, 0.64, 0.36),  # Strait of Hormuz / Fujairah / Jebel Ali shipping hub + Gulf security exposure
-    "BHR": (0.82, 0.64, 0.36),  # Persian Gulf naval hub + fiscal/oil exposure
-    "KWT": (0.82, 0.62, 0.34),  # Hormuz single-corridor oil export reliance
-    "QAT": (0.86, 0.62, 0.32),  # Global LNG exports routed through Strait of Hormuz
+    "SAU": (0.80, 0.76, 0.62),  # Dual Red Sea & Hormuz exposure + regional missile/drone spillover
+    "OMN": (0.84, 0.72, 0.56),  # Directly on Strait of Hormuz & Gulf of Oman + Yemen border
+    "ARE": (0.88, 0.78, 0.68),  # Strait of Hormuz / Jebel Ali / aviation hub facing Iran-Houthi missile & drone spillover
+    "BHR": (0.86, 0.76, 0.64),  # Persian Gulf naval hub + Iran/Hormuz regional escalation
+    "KWT": (0.84, 0.72, 0.56),  # Hormuz single-corridor oil export reliance + Gulf security exposure
+    "QAT": (0.88, 0.74, 0.58),  # Global LNG exports routed through Strait of Hormuz + airspace/security exposure
     "LBY": (0.64, 0.76, 0.72),  # Divided governance + oil terminal blockades
     "TUN": (0.52, 0.64, 0.32),  # Mediterranean grain/energy import exposure
     "MAR": (0.48, 0.50, 0.22),  # Strait of Gibraltar + Western Sahara corridor
@@ -140,8 +140,8 @@ EMPIRICAL_GEO_FEATURES: Dict[str, Tuple[float, float, float]] = {
     "MMR": (0.52, 0.82, 0.90),  # Civil war + kyat currency collapse
     "TWN": (0.86, 0.90, 0.72),  # Taiwan Strait flashpoint + global semiconductor chokepoint
     "CHN": (0.68, 0.78, 0.44),  # Malacca/Red Sea trade + US tariff war + Taiwan Strait
-    "PAK": (0.64, 0.76, 0.56),  # Hormuz LNG/oil dependence + IMF/border stress
-    "IND": (0.54, 0.60, 0.34),  # Hormuz/Red Sea energy imports + regional borders
+    "PAK": (0.68, 0.84, 0.74),  # Hormuz LNG/oil dependence + IMF/debt + India/Afghanistan border security stress
+    "IND": (0.60, 0.72, 0.58),  # Hormuz/Red Sea energy imports + India-Pakistan border flashpoint + food/rate pressure
     "JPN": (0.74, 0.64, 0.28),  # Heavy Hormuz/Malacca oil/LNG reliance + East Asia tension
     "KOR": (0.76, 0.68, 0.38),  # Hormuz/Malacca trade + Korean Peninsula risk
     "PHL": (0.64, 0.66, 0.44),  # South China Sea maritime friction
@@ -160,13 +160,13 @@ EMPIRICAL_GEO_FEATURES: Dict[str, Tuple[float, float, float]] = {
 COUNTRY_SEARCH_TERMS: Dict[str, List[str]] = {
     "EGY": ["egypt", "egyptian", "suez", "red sea", "cairo", "alexandria", "egp", "gasc", "capmas", "central bank of egypt"],
     "USA": ["united states", "u.s.", "u.s", "washington", "federal reserve", "pentagon", "white house", "wall street", "us navy", "us treasury", "us tariff", "us tariffs", "trump", "american", "dollar index", "wti"],
-    "ARE": ["united arab emirates", "uae", "emirates", "dubai", "abu dhabi", "fujairah", "jebel ali", "strait of hormuz", "persian gulf"],
+    "ARE": ["united arab emirates", "uae", "emirates", "dubai", "abu dhabi", "fujairah", "jebel ali", "etihad", "strait of hormuz", "persian gulf"],
     "OMN": ["oman", "omani", "muscat", "duqm", "sohar", "gulf of oman", "strait of hormuz", "persian gulf"],
     "YEM": ["yemen", "yemeni", "houthi", "houthis", "sanaa", "aden", "hodeidah", "bab el-mandeb", "red sea"],
-    "SAU": ["saudi", "saudi arabia", "riyadh", "aramco", "opec", "jeddah", "red sea", "persian gulf"],
-    "QAT": ["qatar", "qatari", "doha", "strait of hormuz", "lng"],
+    "SAU": ["saudi", "saudi arabia", "riyadh", "aramco", "opec", "jeddah", "red sea", "persian gulf", "strait of hormuz"],
+    "QAT": ["qatar", "qatari", "doha", "strait of hormuz", "lng", "persian gulf"],
     "KWT": ["kuwait", "kuwaiti", "strait of hormuz", "persian gulf"],
-    "BHR": ["bahrain", "bahraini", "manama", "persian gulf"],
+    "BHR": ["bahrain", "bahraini", "manama", "persian gulf", "strait of hormuz"],
     "IRN": ["iran", "iranian", "tehran", "hormuz", "persian gulf", "tanker"],
     "ISR": ["israel", "israeli", "tel aviv", "jerusalem", "idf", "gaza", "hezbollah"],
     "PSE": ["palestine", "palestinian", "gaza", "west bank", "rafah"],
@@ -187,8 +187,8 @@ COUNTRY_SEARCH_TERMS: Dict[str, List[str]] = {
     "PRK": ["north korea", "pyongyang", "dprk"],
     "JPN": ["japan", "japanese", "tokyo", "yen", "bank of japan"],
     "KOR": ["south korea", "korean", "seoul", "won"],
-    "IND": ["india", "indian", "new delhi", "mumbai", "rupee", "rbi"],
-    "PAK": ["pakistan", "pakistani", "islamabad", "karachi"],
+    "IND": ["india", "indian", "new delhi", "mumbai", "rupee", "rbi", "kashmir", "pahalgam", "indus"],
+    "PAK": ["pakistan", "pakistani", "islamabad", "karachi", "lahore", "kashmir", "indus"],
     "AFG": ["afghanistan", "afghan", "kabul", "taliban"],
     "MMR": ["myanmar", "burma", "yangon", "naypyidaw"],
     "GBR": ["united kingdom", "britain", "british", "london", "bank of england", "sterling"],
