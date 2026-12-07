@@ -32,6 +32,7 @@ from apps.platform_core.management.commands.seed_atlas_v2_demo import STAPLE_ITE
 from src.early_warning.inference import get_country_crisis_risk
 from src.nowcasting.inference import get_country_forecast
 from src.llm.atlas_econ_student import ATLASEconStudent
+from src.llm.atlas_rag import assess_headline_link_to_country
 from src.llm.real_llm_engine import (
     chat_ask_atlas,
     chat_telegram_wallet_bot,
@@ -68,55 +69,106 @@ def _compute_disposable_and_obligations(prof, hh):
     return salary, rent, extra_list, extra_total, disposable
 
 
-def _classify_headline_transmission(title: str, location: str, scale_factor: float, currency: str):
+def _resolve_voter_key(request, user=None) -> str:
+    """Stable per-user or per-browser voter key so Likes/Dislikes are shared across all users without spam."""
+    if user and getattr(user, "is_authenticated", False):
+        return f"voter:u:{user.id}"
+    hdr = (request.headers.get("X-Atlas-Voter") or request.META.get("HTTP_X_ATLAS_VOTER") or "").strip()
+    if hdr:
+        safe = "".join(ch for ch in hdr if ch.isalnum() or ch in "-_")[:40]
+        if safe:
+            return f"voter:g:{safe}"
+    if hasattr(request, "session"):
+        if not request.session.session_key:
+            request.session.save()
+        if request.session.session_key:
+            return f"voter:s:{request.session.session_key[:32]}"
+    return "voter:anon"
+
+
+def _classify_headline_transmission(
+    title: str,
+    location: str,
+    scale_factor: float,
+    currency: str,
+    source: str = "",
+    user_iso3: str = "EGY",
+):
     """
-    Determines the real economic transmission channel from a headline to a household's wallet.
-    Returns (channel_type, base_lo, base_hi, why_en, why_ar, action_en, action_ar, badge).
+    Determines the REAL economic transmission channel from a headline to a household's wallet.
+    First checks country-to-country / corridor / global-benchmark relevance so distant unrelated
+    stories (like a US opinion piece on Cuba for a family in Egypt) honestly show 0 impact!
+    Returns (channel_type, base_lo, base_hi, why_en, why_ar, action_en, action_ar, badge, link_info).
     """
+    link = assess_headline_link_to_country(title, source, location, user_iso3=user_iso3)
     t = f"{title} {location}".lower()
+
+    if link["link_type"] == "unrelated_local":
+        tp_en = link["trade_profile_en"]
+        tp_ar = link["trade_profile_ar"]
+        why_en = link["link_reason_en"] + (f" {tp_en}" if tp_en else "")
+        why_ar = link["link_reason_ar"] + (f" {tp_ar}" if tp_ar else "")
+        return (
+            "no_direct_impact",
+            0, 0,
+            why_en,
+            why_ar,
+            "No budget changes needed — this story is outside your country's direct supply chain. Follow it for world awareness only.",
+            "لا حاجة لأي تعديل في ميزانيتك — هذا الخبر خارج سلاسل الإمداد المباشرة لبلدك، ويمكن متابعته للمعرفة العامة فقط.",
+            "WATCH ONLY",
+            link,
+        )
+
+    strength = float(link["strength"] or 0.75)
+    eff_scale = scale_factor * strength
+
     if any(k in t for k in ("red sea", "suez", "bab el-mandeb", "houthi", "wheat", "grain", "food", "cooking oil", "poultry", "dairy", "meat", "cattle", "freight", "container", "gasc", "capmas", "black sea", "fao")):
-        lo, hi = int(round(145 * scale_factor)), int(round(310 * scale_factor))
+        lo, hi = int(round(145 * eff_scale)), int(round(310 * eff_scale))
         return (
             "food_shipping",
             lo, hi,
-            f"Shipping route detours and imported grain/food costs raise landed prices for cooking oil, flour, rice, and poultry feed — adding roughly +{lo} to +{hi} {currency}/month over 3–6 weeks.",
-            f"تحويل مسارات الشحن أو ارتفاع أسعار الحبوب والغذاء يرفع تكلفة استيراد الزيت والدقيق والأرز وأعلاف الدواجن، مما يضيف نحو +{lo} إلى +{hi} {currency} شهرياً خلال ٣–٦ أسابيع.",
+            f"{link['link_reason_en']} Shipping detours or grain/food pressures push up cooking oil, flour, rice, and poultry feed — roughly +{lo} to +{hi} {currency}/month over 3–6 weeks.",
+            f"{link['link_reason_ar']} اضطراب الشحن أو أسعار الحبوب يرفع تكلفة الزيت والدقيق والأرز وأعلاف الدواجن بنحو +{lo} إلى +{hi} {currency} شهرياً خلال ٣–٦ أسابيع.",
             "Compare area fair price ranges before shopping, keep at most 1 extra month of dry staples (rice, lentils, oil), and substitute pricey meat with eggs, chicken, or fava beans.",
             "قارن النطاق العادل للأسعار في منطقتك قبل الشراء، واحتفظ بحد أقصى شهر واحد إضافي من السلع الجافة (أرز، عدس، زيت)، واستبدل اللحوم الحمراء بالبيض أو الدجاج أو الفول عند الارتفاع.",
             "PROTECT",
+            link,
         )
     if any(k in t for k in ("brent", "wti", "crude", "oil", "petrol", "diesel", "fuel", "electricity", "lng", "natural gas", "opec", "hormuz", "tanker", "energy")):
-        lo, hi = int(round(120 * scale_factor)), int(round(255 * scale_factor))
+        lo, hi = int(round(115 * eff_scale)), int(round(245 * eff_scale))
         return (
             "energy_fuel",
             lo, hi,
-            f"Higher crude oil, LNG, or fuel prices flow into domestic petrol, transport fares, electricity tariffs, and supermarket delivery costs — estimated +{lo} to +{hi} {currency}/month.",
-            f"ارتفاع خام برنت أو الغاز المسال والوقود ينعكس على تكلفة البنزين والمواصلات وفاتورة الكهرباء ونقل السلع للأسواق، بتأثير تقديري +{lo} إلى +{hi} {currency} شهرياً.",
-            "Combine weekly errands to save fuel, avoid running high-wattage appliances during peak evening hours, and check local diesel/petrol updates before long trips.",
+            f"{link['link_reason_en']} Higher crude oil, LNG, or fuel costs pass into petrol, transport fares, electricity bills, and grocery delivery — estimated +{lo} to +{hi} {currency}/month.",
+            f"{link['link_reason_ar']} ارتفاع النفط الخام أو الغاز والوقود ينعكس على البنزين والمواصلات وفاتورة الكهرباء ونقل السلع للأسواق، بتأثير تقديري +{lo} إلى +{hi} {currency} شهرياً.",
+            "Combine weekly errands to save fuel, avoid running high-wattage appliances during peak evening hours, and check local petrol/diesel updates before long trips.",
             "اجمع مشاويرك الأسبوعية لتقليل استهلاك الوقود، وتجنب تشغيل الأجهزة عالية الاستهلاك في ساعات الذروة المسائية، وتابع تحديثات الوقود قبل السفر.",
             "ADAPT",
+            link,
         )
     if any(k in t for k in ("egp", "usd", "dollar", "currency", "devaluation", "inflation", "cpi", "central bank", "cbe", "interest rate", "gold", "imf", "debt", "reserves", "tariff", "sanction")):
-        lo, hi = int(round(95 * scale_factor)), int(round(215 * scale_factor))
+        lo, hi = int(round(90 * eff_scale)), int(round(205 * eff_scale))
         return (
             "fx_monetary",
             lo, hi,
-            f"Currency pressure, interest-rate policy, or tariffs mainly affect imported electronics, appliances, medicine, and gold parity — roughly +{lo} to +{hi} {currency}/month in purchasing-power drag.",
-            f"ضغوط سعر الصرف أو أسعار الفائدة والجمارك تؤثر أساساً على السلع المستوردة والأجهزة والأدوية وسعر الذهب، بضغط تقديري +{lo} إلى +{hi} {currency} شهرياً على القوة الشرائية.",
-            "Hold 50% of surplus savings in liquid cash for emergencies, avoid panic-buying big imported items on high-interest installments, and use the Buy-or-Wait Advisor before major purchases.",
-            "احتفظ بنصف فائضك كسيولة نقدية للطوارئ، وتجنب شراء الأجهزة المستوردة بالتقسيط عالي الفائدة، واستخدم مستشار أشتري أم أنتظر قبل المشتريات الكبيرة.",
+            f"{link['link_reason_en']} Currency, interest-rate, or tariff shifts mainly hit imported appliances, medicine, electronics, and gold — roughly +{lo} to +{hi} {currency}/month.",
+            f"{link['link_reason_ar']} تحركات سعر الصرف أو الفائدة والجمارك تؤثر أساساً على الأجهزة المستوردة والأدوية والذهب، بضغط تقديري +{lo} إلى +{hi} {currency} شهرياً.",
+            "Hold half of surplus savings in liquid cash for emergencies, avoid high-interest installments on imported electronics, and check the Buy-or-Wait Advisor before big purchases.",
+            "احتفظ بنصف فائضك كسيولة نقدية للطوارئ، وتجنب التقسيط عالي الفائدة على الأجهزة المستوردة، واستخدم مستشار أشتري أم أنتظر قبل المشتريات الكبيرة.",
             "PROTECT",
+            link,
         )
-    # Indirect / distant geopolitical or macro commentary -> honest low/indirect impact
-    lo, hi = 0, int(round(45 * scale_factor))
+    # Relevant regional/domestic headline without direct commodity jump -> honest low monitor range
+    lo, hi = 0, int(round(45 * eff_scale))
     return (
         "indirect_monitor",
         lo, hi,
-        f"This is an indirect global macro signal with minimal immediate impact on your weekly household bills (+{lo} to +{hi} {currency}/month). Tap 'Explain Why This Affects Me (AI)' for a tailored breakdown.",
-        f"هذا الخبر يمثل إشارة اقتصادية عالمية غير مباشرة بتأثير فوري محدود جداً على فواتيرك الأسبوعية (+{lo} إلى +{hi} {currency} شهرياً). اضغط على 'اشرح أثره عليّ بالذكاء الاصطناعي' لتفصيل مخصص.",
-        "No immediate shopping or budget changes needed — continue your normal weekly plan and monitor whether confirmed commodity or currency shifts follow.",
-        "لا حاجة لتغيير مشترياتك أو ميزانيتك حالياً — استمر في خطتك الأسبوعية المعتادة وتابع فقط إذا تبعته تحركات فعلية في أسعار السلع أو العملة.",
+        f"{link['link_reason_en']} Immediate bill impact looks small (+{lo} to +{hi} {currency}/month) — tap Explain Why for the full story.",
+        f"{link['link_reason_ar']} التأثير المباشر على فواتيرك حالياً محدود (+{lo} إلى +{hi} {currency} شهرياً) — اضغط اشرح السبب لمعرفة التفاصيل.",
+        "No immediate shopping changes needed — keep your normal weekly budget and watch whether confirmed fuel, food, or currency moves follow.",
+        "لا حاجة لتغيير مشترياتك حالياً — استمر في ميزانيتك الأسبوعية وتابع فقط إذا تبعته تحركات فعلية في الأسعار أو العملة.",
         "ADAPT",
+        link,
     )
 
 
@@ -168,10 +220,42 @@ def get_pocketripple_feed(
     if category and category.lower() != "all":
         qs = qs.filter(topic_cluster__icontains=category)
 
-    cards = []
-    for h in qs[: max(40, min(limit * 3, 120))]:
-        if not _is_economic_household_headline(h):
+    voter_key = _resolve_voter_key(request, user)
+    raw_candidates = [h for h in qs[: max(80, min(limit * 5, 180))] if _is_economic_household_headline(h)]
+
+    # Pre-classify & rank by real relevance to user's country (Direct -> Regional Corridor -> Global Benchmark -> Distant)
+    # while skipping distant editorial/opinion fluff (e.g. Sun Sentinel Cuba opinion pieces)
+    priority_rank = {"direct_domestic": 0, "regional_corridor": 1, "global_benchmark": 2, "unrelated_local": 3}
+    ranked_rows = []
+    for pos, h in enumerate(raw_candidates):
+        res = _classify_headline_transmission(
+            h.title, h.location or "", scale_factor, currency, source=h.source or "", user_iso3=iso
+        )
+        link = res[8]
+        if link["is_opinion"] and link["link_type"] == "unrelated_local":
             continue
+        ranked_rows.append((priority_rank.get(link["link_type"], 3), pos, h, res))
+
+    ranked_rows.sort(key=lambda item: (item[0], item[1]))
+    chosen_rows = ranked_rows[: max(1, min(limit, 50))]
+
+    # Batch-fetch shared community Likes/Dislikes + this user's active vote in ONE fast query
+    chosen_ids = [str(row[2].id) for row in chosen_rows]
+    vote_counts: Dict[str, Dict[str, Any]] = {tid: {"useful": 0, "not_useful": 0, "my_vote": None} for tid in chosen_ids}
+    if chosen_ids:
+        for fb in UserFeedback.objects.filter(target_type="headline", target_id__in=chosen_ids).only("target_id", "is_useful", "comment", "user_id"):
+            st = vote_counts.get(fb.target_id)
+            if not st:
+                continue
+            if fb.is_useful:
+                st["useful"] += 1
+            else:
+                st["not_useful"] += 1
+            if (fb.comment or "") == voter_key or (user and fb.user_id == user.id):
+                st["my_vote"] = "up" if fb.is_useful else "down"
+
+    cards = []
+    for _, _, h, res in chosen_rows:
         cache: Optional[AnalysisCache] = getattr(h, "analysis", None)
         src_low = (h.source or "").lower()
         is_confirmed = any(co in src_low for co in confirmed_outlets) or tier_map.get(src_low) == "confirmed"
@@ -182,39 +266,39 @@ def get_pocketripple_feed(
         s6 = (cache.stage_6_pocketbook if cache and cache.status == "COMPLETED" else None) or {}
         matches = (cache.historical_matches if cache else None) or []
 
-        chan, calc_lo, calc_hi, why_en, why_ar, clean_act_en, clean_act_ar, default_badge = _classify_headline_transmission(
-            h.title, h.location or "", scale_factor, currency
-        )
+        chan, calc_lo, calc_hi, why_en, why_ar, clean_act_en, clean_act_ar, default_badge, link = res
 
-        raw_badge = str(s6.get("primary_action_badge") or s6.get("action_badge") or default_badge).upper()
-        if chan == "indirect_monitor" and raw_badge == "PRE-EMPT":
-            raw_badge = "ADAPT"
-        # NFR-05 Anti-Panic Guard: never emit PRE-EMPT on unconfirmed single-source news!
+        raw_badge = default_badge if chan == "no_direct_impact" else str(s6.get("primary_action_badge") or s6.get("action_badge") or default_badge).upper()
+        if chan in ("indirect_monitor", "no_direct_impact") and raw_badge == "PRE-EMPT":
+            raw_badge = "WATCH ONLY" if chan == "no_direct_impact" else "ADAPT"
         anti_panic_downgraded = False
         if not is_confirmed and raw_badge == "PRE-EMPT":
             raw_badge = "ADAPT"
             anti_panic_downgraded = True
 
-        # Deterministic household monthly range (NFR-01) — never slap fake high ranges on indirect headlines
+        # Deterministic household monthly range (NFR-01): NEVER slap fake positive ranges onto unrelated distant stories!
         base_lo, base_hi = calc_lo, calc_hi
-        if chan != "indirect_monitor" and isinstance(s6.get("monthly_impact_egp_range"), list) and len(s6["monthly_impact_egp_range"]) == 2:
-            base_lo = int(round(float(s6["monthly_impact_egp_range"][0]) * scale_factor))
-            base_hi = int(round(float(s6["monthly_impact_egp_range"][1]) * scale_factor))
+        if chan not in ("indirect_monitor", "no_direct_impact") and isinstance(s6.get("monthly_impact_egp_range"), list) and len(s6["monthly_impact_egp_range"]) == 2:
+            base_lo = int(round(float(s6["monthly_impact_egp_range"][0]) * scale_factor * float(link["strength"] or 1.0)))
+            base_hi = int(round(float(s6["monthly_impact_egp_range"][1]) * scale_factor * float(link["strength"] or 1.0)))
 
-        impact_level = "LOW" if chan == "indirect_monitor" else str(s1.get("severity") or s1.get("impact_level") or ("HIGH" if is_confirmed else "MODERATE")).upper()
-        if impact_level not in ("HIGH", "MODERATE", "LOW", "CRITICAL"):
-            impact_level = "HIGH" if chan in ("food_shipping", "energy_fuel") else "MODERATE"
+        if chan == "no_direct_impact":
+            impact_level = "NO DIRECT IMPACT"
+        elif chan == "indirect_monitor":
+            impact_level = "LOW"
+        else:
+            impact_level = str(s1.get("severity") or s1.get("impact_level") or ("HIGH" if is_confirmed else "MODERATE")).upper()
+            if impact_level not in ("HIGH", "MODERATE", "LOW", "CRITICAL"):
+                impact_level = "HIGH" if chan in ("food_shipping", "energy_fuel") else "MODERATE"
 
-        summary_en = s1.get("trigger_summary_en") or why_en
-        summary_ar = s1.get("trigger_summary_ar") or why_ar
-        # Always provide clean, everyday household actions (never weird robotic 'Kitchen:' fragments)
+        summary_en = why_en if chan == "no_direct_impact" else (s1.get("trigger_summary_en") or why_en)
+        summary_ar = why_ar if chan == "no_direct_impact" else (s1.get("trigger_summary_ar") or why_ar)
         cached_act_en = str(s6.get("household_action_en") or "").strip()
         cached_act_ar = str(s6.get("household_action_ar") or "").strip()
-        action_en = cached_act_en if (cached_act_en and not cached_act_en.lower().startswith("kitchen")) else clean_act_en
-        action_ar = cached_act_ar if (cached_act_ar and not cached_act_ar.startswith("المطبخ:")) else clean_act_ar
+        action_en = clean_act_en if chan == "no_direct_impact" else (cached_act_en if (cached_act_en and not cached_act_en.lower().startswith("kitchen")) else clean_act_en)
+        action_ar = clean_act_ar if chan == "no_direct_impact" else (cached_act_ar if (cached_act_ar and not cached_act_ar.startswith("المطبخ:")) else clean_act_ar)
 
-        fb_up = UserFeedback.objects.filter(target_type="headline", target_id=str(h.id), is_useful=True).count()
-        fb_dn = UserFeedback.objects.filter(target_type="headline", target_id=str(h.id), is_useful=False).count()
+        v_state = vote_counts.get(str(h.id), {"useful": 0, "not_useful": 0, "my_vote": None})
 
         card = {
             "id": h.id,
@@ -224,6 +308,7 @@ def get_pocketripple_feed(
             "location": h.location or "Global",
             "category": h.topic_cluster or "Macro & Supply Chain",
             "transmission_channel": chan,
+            "link_type": link["link_type"],
             "published_at": h.published_at.isoformat(),
             "impact_level": impact_level,
             "action_badge": raw_badge,
@@ -266,12 +351,10 @@ def get_pocketripple_feed(
                 "stage_5_cascade": cache.stage_5_cascade if cache else None,
                 "stage_6_pocketbook": s6,
             } if full_ai_mode else None,
-            "feedback": {"useful": fb_up, "not_useful": fb_dn},
+            "feedback": v_state,
             "disclaimer_en": DISCLAIMER_EN,
         }
         cards.append(card)
-        if len(cards) >= max(1, min(limit, 50)):
-            break
 
     return {
         "milestone_mode": "80-100% Full 6-Stage AI" if full_ai_mode else "60% Basic Rule-Based Impact",
@@ -284,9 +367,62 @@ class ReelExplainIn(Schema):
     lang: Optional[str] = "en"
 
 
+class ReelVoteIn(Schema):
+    is_useful: bool
+
+
+@household_router.post("/realtime/reel/{headline_id}/vote")
+def vote_pocketripple_reel(request, headline_id: int, payload: ReelVoteIn):
+    """
+    Shared community Like / Dislike voting on a news reel across ALL users.
+    Clicking the same vote again toggles it off; clicking the opposite vote switches cleanly.
+    """
+    h = NewsHeadline.objects.filter(id=headline_id).first()
+    if not h:
+        raise HttpError(404, "News headline not found.")
+    user = get_authenticated_user(request)
+    voter_key = _resolve_voter_key(request, user)
+    tid = str(headline_id)
+
+    qs = UserFeedback.objects.filter(target_type="headline", target_id=tid)
+    if user:
+        existing = qs.filter(user=user).first() or qs.filter(comment=voter_key).first()
+    else:
+        existing = qs.filter(comment=voter_key).first()
+
+    my_vote: Optional[str] = None
+    if existing:
+        if existing.is_useful == payload.is_useful:
+            existing.delete()
+            my_vote = None
+        else:
+            existing.is_useful = payload.is_useful
+            existing.comment = voter_key
+            if user and not existing.user_id:
+                existing.user = user
+            existing.save(update_fields=["is_useful", "comment", "user"])
+            my_vote = "up" if payload.is_useful else "down"
+    else:
+        UserFeedback.objects.create(
+            user=user,
+            target_type="headline",
+            target_id=tid,
+            is_useful=payload.is_useful,
+            comment=voter_key,
+        )
+        my_vote = "up" if payload.is_useful else "down"
+
+    return {
+        "headline_id": headline_id,
+        "useful": UserFeedback.objects.filter(target_type="headline", target_id=tid, is_useful=True).count(),
+        "not_useful": UserFeedback.objects.filter(target_type="headline", target_id=tid, is_useful=False).count(),
+        "my_vote": my_vote,
+    }
+
+
 @household_router.post("/realtime/reel/{headline_id}/explain")
 def explain_pocketripple_reel(request, headline_id: int, payload: ReelExplainIn):
-    """Real LLM personalized causal explanation: reads the exact headline and explains WHY/WHETHER it affects this user's bills."""
+    """Hybrid-RAG + real LLM causal explanation: tells the real story of HOW/WHETHER this headline affects this user's bills."""
     require_feature("FR-03")
     h = NewsHeadline.objects.filter(id=headline_id).first()
     if not h:
@@ -295,7 +431,9 @@ def explain_pocketripple_reel(request, headline_id: int, payload: ReelExplainIn)
     salary, rent, extra_list, extra_total, disposable = _compute_disposable_and_obligations(prof, hh)
     cur = prof.currency if prof else "EGP"
     scale_factor = max(0.5, min(2.5, disposable / 10000.0))
-    _, lo, hi, _, _, _, _, _ = _classify_headline_transmission(h.title, h.location or "", scale_factor, cur)
+    _, lo, hi, _, _, _, _, _, link_info = _classify_headline_transmission(
+        h.title, h.location or "", scale_factor, cur, source=h.source or "", user_iso3=iso
+    )
     user_ctx = {
         "country_iso3": iso,
         "city": city,
@@ -314,6 +452,8 @@ def explain_pocketripple_reel(request, headline_id: int, payload: ReelExplainIn)
         currency=cur,
         user_ctx=user_ctx,
         preferred_lang=(payload.lang or (prof.preferred_lang if prof else "en")),
+        headline_id=h.id,
+        link_info=link_info,
     )
 
 
@@ -325,38 +465,89 @@ def get_live_bar(request, country_iso3: Optional[str] = None, city: Optional[str
     return get_country_live_bar(iso, target_city)
 
 
-# ── FR-05: Daily Wallet Brief ─────────────────────────────────────────────────
+# ── FR-05: Daily Wallet Brief (Structured, Country-Specific & Immediately Actionable) ─
 @household_router.get("/personal/daily-brief")
 def get_daily_wallet_brief(request, country_iso3: Optional[str] = None):
     require_feature("FR-05")
     user, prof, hh, iso, city = _resolve_user_context(request, country_iso3)
     live = get_country_live_bar(iso, city)
-    top_news = None
-    for cand in NewsHeadline.objects.filter(is_relevant=True).order_by("-published_at")[:30]:
-        if _is_economic_household_headline(cand):
-            top_news = cand
-            break
-
     salary, rent, extra_list, extra_total, disposable = _compute_disposable_and_obligations(prof, hh)
+    scale_factor = max(0.5, min(2.5, disposable / 10000.0))
+    cur = live["currency"]
+
     kitchen_plan = disposable * 0.50
     kitchen_spent = sum(
         e.amount for e in WalletExpenseLog.objects.filter(household=hh, category="Kitchen")
     ) if hh else 0.0
     kitchen_rem = int(max(0.0, kitchen_plan - kitchen_spent))
-    cur = live["currency"]
 
-    top_headline_en = top_news.title[:105] if top_news else "global supply chains are moving normally today"
-    top_headline_ar = top_news.title[:95] if top_news else "استقرار نسبي في سلاسل الإمداد اليوم"
-    points_ar = [
-        f"اليوم في {live['weather']['city']}، وصل سعر جرام الذهب عيار ٢١ إلى نحو {live['gold_21k_gram']} {cur} ({live['gold_change_24h_pct']:+.1f}٪)، وسجل خام برنت ${live['brent_oil_usd']} للبرميل.",
-        f"أبرز خبر اقتصادي يستحق المتابعة: {top_headline_ar}.",
-        f"طقس {live['weather']['city']} عند {live['weather']['temperature_c']}°م: {live['weather']['wallet_hint_ar']}",
-    ]
+    # Separate live news that ACTUALLY touches this user's country vs. distant global noise they can ignore
+    relevant_stories = []
+    distant_ignored = 0
+    for cand in NewsHeadline.objects.filter(is_relevant=True).order_by("-published_at")[:60]:
+        if not _is_economic_household_headline(cand):
+            continue
+        chan, lo, hi, why_en, why_ar, _, _, badge, link = _classify_headline_transmission(
+            cand.title, cand.location or "", scale_factor, cur, source=cand.source or "", user_iso3=iso
+        )
+        if link["link_type"] == "unrelated_local":
+            distant_ignored += 1
+            continue
+        if len(relevant_stories) < 3:
+            relevant_stories.append({
+                "id": cand.id,
+                "title": cand.title,
+                "source": cand.source,
+                "link_type": link["link_type"],
+                "badge": badge,
+                "impact_range": [lo, hi],
+                "why_en": why_en,
+                "why_ar": why_ar,
+            })
+
+    # Build 2 clear, tailored practical steps for TODAY
+    oil_px = float(live.get("brent_oil_usd") or 85.0)
+    gold_chg = float(live.get("gold_change_24h_pct") or 0.0)
+    actions_en = []
+    actions_ar = []
+    if relevant_stories and relevant_stories[0]["impact_range"][1] >= 120:
+        actions_en.append(
+            f"Keep groceries within your remaining {kitchen_rem:,} {cur} kitchen budget this month — compare local fair prices before restocking cooking oil, flour, or poultry, and never hoard more than 1 extra month."
+        )
+        actions_ar.append(
+            f"التزم بميزانية المطبخ المتبقية ({kitchen_rem:,} {cur} هذا الشهر) — قارن الأسعار المحلية قبل شراء الزيت أو الدقيق أو الدواجن، ولا تخزّن أكثر من شهر إضافي."
+        )
+    else:
+        actions_en.append(
+            f"No urgent price shock hit your local basket today — stay on your normal weekly plan with {kitchen_rem:,} {cur} remaining for groceries this month."
+        )
+        actions_ar.append(
+            f"لا توجد صدمة أسعار عاجلة اليوم — استمر في خطتك الأسبوعية المعتادة مع بقاء {kitchen_rem:,} {cur} لميزانية المطبخ هذا الشهر."
+        )
+
+    if abs(gold_chg) >= 1.5:
+        actions_en.append(f"Gold moved {gold_chg:+.1f}% in the last 24h (now ~{live['gold_21k_gram']} {cur}/g) — avoid chasing sudden spikes; split long-term savings calmly.")
+        actions_ar.append(f"تحرك الذهب بنسبة {gold_chg:+.1f}% خلال ٢٤ ساعة (نحو {live['gold_21k_gram']} {cur}/جم) — تجنب الشراء المندفع مع القفزات وقسّم مدخراتك بهدوء.")
+    elif oil_px >= 85.0:
+        actions_en.append(f"Brent crude is elevated near ${oil_px:.1f}/bbl — combine weekly errands to save fuel, and note today's local tip: {live['weather']['wallet_hint_en']}")
+        actions_ar.append(f"خام برنت مرتفع قرب ${oil_px:.1f} للبرميل — اجمع مشاويرك الأسبوعية لتوفير الوقود، وملاحظة اليوم: {live['weather']['wallet_hint_ar']}")
+    else:
+        actions_en.append(f"Today in {live['weather']['city']} ({live['weather']['temperature_c']}°C): {live['weather']['wallet_hint_en']}")
+        actions_ar.append(f"اليوم في {live['weather']['city']} ({live['weather']['temperature_c']}°م): {live['weather']['wallet_hint_ar']}")
+
+    top_en = relevant_stories[0]["title"] if relevant_stories else "markets and supply chains are steady today"
+    top_ar = relevant_stories[0]["why_ar"] if relevant_stories else "الأسواق وسلاسل الإمداد مستقرة نسبياً اليوم"
     points_en = [
-        f"Today in {live['weather']['city']}, 21K gold is around {live['gold_21k_gram']} {cur}/g ({live['gold_change_24h_pct']:+.1f}%), with oil at ${live['brent_oil_usd']}/bbl and {live['fx_pair']} near {live['fx_rate']}.",
-        f"Top economic story to watch: {top_headline_en}.",
-        f"Local weather ({live['weather']['temperature_c']}°C): {live['weather']['wallet_hint_en']}",
+        f"Markets in {live['weather']['city']}: {live['fx_pair']} near {live['fx_rate']}, 21K gold ~{live['gold_21k_gram']} {cur}/g ({gold_chg:+.1f}%), Brent oil ${oil_px:.1f}/bbl.",
+        f"Top story touching your country: {top_en}.",
+        actions_en[0],
     ]
+    points_ar = [
+        f"أسعار اليوم في {live['weather']['city']}: {live['fx_pair']} قرب {live['fx_rate']}، والذهب عيار ٢١ نحو {live['gold_21k_gram']} {cur}/جم ({gold_chg:+.1f}%)، وخام برنت ${oil_px:.1f}.",
+        f"أبرز ما يمس ميزانيتك اليوم: {top_ar}",
+        actions_ar[0],
+    ]
+
     return {
         "country_iso3": iso,
         "city": city,
@@ -365,8 +556,23 @@ def get_daily_wallet_brief(request, country_iso3: Optional[str] = None):
         "kitchen_remaining": kitchen_rem,
         "disposable_budget": disposable,
         "currency": cur,
-        "brief_ar": "صباح الخير — ملخص يومك المالي من أطلس:\n\n" + " ".join(points_ar) + f"\n\nالمتبقي لميزانية المطبخ هذا الشهر: {kitchen_rem:,} {cur} (بعد الإيجار والالتزامات الثابتة).",
-        "brief_en": "Good morning — here is your ATLAS Daily Brief:\n\n" + " ".join(points_en) + f"\n\nRemaining kitchen budget this month: {kitchen_rem:,} {cur} (after rent and fixed monthly bills).",
+        "snapshot": {
+            "fx_pair": live["fx_pair"],
+            "fx_rate": live["fx_rate"],
+            "gold_21k_gram": live["gold_21k_gram"],
+            "gold_change_24h_pct": gold_chg,
+            "brent_oil_usd": oil_px,
+            "temperature_c": live["weather"]["temperature_c"],
+            "weather_city": live["weather"]["city"],
+            "kitchen_remaining": kitchen_rem,
+            "currency": cur,
+        },
+        "relevant_stories": relevant_stories,
+        "distant_noise_ignored_count": distant_ignored,
+        "actions_today_en": actions_en,
+        "actions_today_ar": actions_ar,
+        "brief_ar": "صباح الخير — ملخص يومك المالي من أطلس:\n\n" + "\n".join(points_ar),
+        "brief_en": "Good morning — here is your ATLAS Daily Brief:\n\n" + "\n".join(points_en),
         "points_ar": points_ar,
         "points_en": points_en,
         "generated_at": datetime.now(timezone.utc).isoformat(),

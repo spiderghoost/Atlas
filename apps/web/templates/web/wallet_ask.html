@@ -135,7 +135,11 @@ const ASK = {
         }),
       });
       const ans = r.answer || (ATLAS_CORE.lang === "ar" ? r.answer_ar : r.answer_en);
-      document.getElementById(wid).outerHTML = `<div class="bubble bot">${ans}<div class="bubble-src">ATLAS AI · Backed by live prices &amp; official data</div></div>`;
+      const srcs = (r.rag_sources_used || []).slice(0, 3).join(" · ");
+      const srcLine = srcs
+        ? (ATLAS_CORE.lang === "ar" ? `ذكاء أطلس · مصادر الفحص: ${srcs}` : `ATLAS AI · Checked: ${srcs}`)
+        : (ATLAS_CORE.lang === "ar" ? "ذكاء أطلس · مبني على الأسعار المباشرة والبيانات الرسمية" : "ATLAS AI · Backed by live prices & official data");
+      document.getElementById(wid).outerHTML = `<div class="bubble bot">${ans}<div class="bubble-src">${srcLine}</div></div>`;
       this.history.push({ role: "user", content: q }, { role: "assistant", content: ans });
       box.scrollTop = box.scrollHeight;
     } catch (e) {

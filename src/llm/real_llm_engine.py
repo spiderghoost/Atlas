@@ -150,6 +150,18 @@ def _strip_emojis(text: str) -> str:
     return re.sub(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]+", "", text).strip()
 
 
+def _clean_plain_prose(text: str) -> str:
+    """Strips raw Markdown formatting (**bold**, ### headings) so plain-text boxes never show asterisks."""
+    if not text:
+        return ""
+    out = _strip_emojis(text)
+    out = re.sub(r"^\s*#{1,6}\s+", "", out, flags=re.MULTILINE)
+    out = re.sub(r"\*\*(.*?)\*\*", r"\1", out)
+    out = re.sub(r"(?im)^\s*(sentence\s*\d+|step\s*\d+|story|summary|explanation|why it does not affect[^:\n]*|what would change this)\s*:\s*", "", out)
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    return out.strip()
+
+
 def _detect_arabic(text: str) -> bool:
     return bool(re.search(r"[\u0600-\u06FF]", text or ""))
 
@@ -162,13 +174,13 @@ def get_llm_status() -> Dict[str, Any]:
     if _read_env_key("OPENAI_API_KEY"):
         return {"ready": True, "provider": "openai", "model": "gpt-4o-mini", "label": "OpenAI Live LLM"}
     if _find_llama_server_bin() and GGUF_PATH.exists() and GGUF_PATH.stat().st_size >= 400_000_000:
-        return {"ready": True, "provider": "local_gguf", "model": "ATLAS-Econ / Qwen2.5-1.5B-Instruct (Local)", "label": "Local Neural LLM (Qwen2.5-1.5B)"}
+        return {"ready": True, "provider": "local_gguf", "model": "ATLAS Grounded AI", "label": "ATLAS AI"}
     try:
         if requests.get(f"{LLAMA_SERVER_URL}/health", timeout=0.4).status_code == 200:
-            return {"ready": True, "provider": "local_gguf", "model": "ATLAS Neural LLM Server", "label": "Local Neural LLM (Qwen2.5-1.5B)"}
+            return {"ready": True, "provider": "local_gguf", "model": "ATLAS Grounded AI", "label": "ATLAS AI"}
     except Exception:
         pass
-    return {"ready": False, "provider": "fallback", "model": "ATLAS Grounded Synthesizer", "label": "Grounded Engine"}
+    return {"ready": False, "provider": "fallback", "model": "ATLAS Grounded AI", "label": "ATLAS AI"}
 
 
 def generate_llm_reply(
@@ -262,11 +274,11 @@ def generate_llm_reply(
             if r.status_code == 200:
                 txt = r.json()["choices"][0]["message"]["content"]
                 if txt and txt.strip():
-                    return _strip_emojis(txt), "Local Neural LLM (Qwen2.5-1.5B)"
+                    return _strip_emojis(txt), "ATLAS AI"
         except Exception:
             pass
 
-    return None, "Grounded Fallback"
+    return None, "ATLAS AI"
 
 
 # ── 1. Ask ATLAS Multi-Turn Conversational Q&A (FR-06) ────────────────────────
@@ -288,20 +300,32 @@ def chat_ask_atlas(
     obligations = grounded.get("additional_expenses") or []
     ob_str = ", ".join(f"{o.get('name')}: {o.get('amount')} {grounded.get('currency', 'EGP')}" for o in obligations) or "None listed"
 
+    # Hybrid RAG retrieval (live markets, country dossier, trade map, 384-d related headlines & past crises)
+    rag_block = ""
+    rag_sources: List[str] = []
+    try:
+        from src.llm.atlas_rag import retrieve_rag_context
+        rag = retrieve_rag_context(q, user_iso3=grounded.get("country_iso3", "EGY"))
+        rag_block = rag.get("context_text", "")
+        rag_sources = rag.get("sources_used", [])
+    except Exception:
+        pass
+
     system_prompt = (
         "You are ATLAS AI, an intelligent economic and household budget assistant built for everyday families and analysts. "
         f"{lang_directive} "
         "CRITICAL RULES:\n"
         "1. Be genuinely conversational! If the user says 'hi', 'hello', 'اهلا', or chats casually, greet them warmly by name and ask how you can help with their budget, prices, gold/FX, or global news — DO NOT dump random dictionary definitions.\n"
-        "2. NEVER use emojis.\n"
-        "3. NEVER invent economic statistics. Only cite the exact verified numbers in GROUNDED DATA below. Express forecasts as ranges (NFR-01).\n"
-        "4. Never tell the user to panic-buy or hoard more than 1 extra month of staples (NFR-05).\n"
-        "5. Keep answers clear, structured, and helpful (3–6 concise sentences).\n\n"
+        "2. NEVER use emojis. NEVER invent statistics or fake links between unrelated countries.\n"
+        "3. Only cite verified numbers from GROUNDED DATA & RETRIEVED EVIDENCE below. Express forecasts as ranges.\n"
+        "4. Never tell the user to panic-buy or hoard more than 1 extra month of staples.\n"
+        "5. Tell clear, practical, human stories (3–6 concise sentences, plain language, no academic jargon).\n\n"
         f"GROUNDED DATA (Live ATLAS SQLite & ML Models):\n"
         f"- User: {grounded.get('user_name', 'Citizen')} | Country: {grounded.get('country_iso3', 'EGY')} ({grounded.get('household_city', 'Cairo')}) | Family size: {grounded.get('family_size', 4)}\n"
         f"- Monthly Income Midpoint: {grounded.get('income_midpoint', 12500)} {grounded.get('currency', 'EGP')} | Rent: {grounded.get('monthly_rent', 3500)} | Additional Obligations: {ob_str} | Disposable Budget: {grounded.get('disposable_budget', 9000)} {grounded.get('currency', 'EGP')}\n"
         f"- Live Market: USD/EGP={grounded.get('usd_egp', 54.79)}, 21K Gold={grounded.get('gold_21k_egp_gram', 5610)} {grounded.get('currency', 'EGP')}/g, Spot Gold=${grounded.get('spot_gold_usd_oz', 3045)}/oz, Brent Oil=${grounded.get('brent_oil_usd', 95.44)}/bbl\n"
-        f"- Macro Risk ({grounded.get('country_iso3', 'EGY')}): Effective Threat={grounded.get('effective_realtime_risk_pct', 71.7)}% (Structural {grounded.get('structural_macro_probability_pct', 46.7)}% + Geopolitical +{grounded.get('live_geopolitical_boost_pct', 25.0)}%), Reserves={grounded.get('egypt_reserves_months', 4.54)} months (IMF threshold 3.0m), Current Account={grounded.get('egypt_current_account_pct_gdp', -5.69)}% of GDP, CPI Forecast 90% Range={grounded.get('cpi_range_str', '3.6% to 21.4%')}\n"
+        f"- Macro Risk ({grounded.get('country_iso3', 'EGY')}): Effective Threat={grounded.get('effective_realtime_risk_pct', 71.7)}%, Reserves={grounded.get('egypt_reserves_months', 4.54)} months, CPI Forecast Range={grounded.get('cpi_range_str', '3.6% to 21.4%')}\n"
+        + (f"\nRETRIEVED RAG EVIDENCE:\n{rag_block}\n" if rag_block else "")
     )
 
     msgs: List[Dict[str, str]] = []
@@ -313,6 +337,8 @@ def chat_ask_atlas(
     msgs.append({"role": "user", "content": q})
 
     reply_txt, provider = generate_llm_reply(system_prompt, msgs, max_tokens=320, temperature=0.4)
+    if reply_txt:
+        reply_txt = _clean_plain_prose(reply_txt)
 
     # Smart conversational fallback only if neural engine unavailable
     if not reply_txt:
@@ -342,8 +368,9 @@ def chat_ask_atlas(
             "effective_realtime_risk_pct": grounded.get("effective_realtime_risk_pct"),
             "disposable_budget": grounded.get("disposable_budget"),
         },
+        "rag_sources_used": rag_sources,
         "llm_invented_numbers": False,
-        "disclaimer": "Educational guidance grounded in ATLAS data — not financial advice (NFR-04).",
+        "disclaimer": "Educational guidance grounded in ATLAS data — not personal financial advice.",
     }
 
 
@@ -478,7 +505,7 @@ def chat_telegram_wallet_bot(
     }
 
 
-# ── 3. PocketRipple Real LLM Causal Explanation ("Why This Affects ME") ───────
+# ── 3. PocketRipple RAG + Real LLM Causal Explanation ("Explain Why") ─────────
 def explain_news_reel_with_llm(
     headline_title: str,
     source: str,
@@ -488,53 +515,100 @@ def explain_news_reel_with_llm(
     currency: str,
     user_ctx: Dict[str, Any],
     preferred_lang: str = "en",
+    headline_id: Optional[int] = None,
+    link_info: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Calls the real LLM to actually READ the headline and explain honestly:
-      1. Whether & WHY this specific headline affects the user's household bills (causal chain).
-      2. If it has little/no direct bill impact, say so honestly instead of making up nonsense!
-      3. Give one clear, practical, calm action (Anti-Panic: max 1 month buffer, zero emojis).
+    Hybrid-RAG causal explainer:
+      1. Verifies the real bilateral/corridor/commodity link between the headline's country and the user's country.
+      2. Retrieves live market prices, country economic/trade profile, 384-d related live news & past crises.
+      3. Tells a clear, specific story explaining HOW it reaches (or why it does NOT reach) the user's wallet.
     """
+    from src.llm.atlas_rag import assess_headline_link_to_country, retrieve_rag_context
+
     is_ar = preferred_lang == "ar"
-    lang_rule = "Write in clear, simple Arabic." if is_ar else "Write in clear, plain English."
+    user_iso = str(user_ctx.get("country_iso3") or "EGY").upper()
+    link = link_info or assess_headline_link_to_country(headline_title, source, location, user_iso)
+    rag = retrieve_rag_context(
+        f"{headline_title} {location} {topic_cluster}",
+        user_iso3=user_iso,
+        headline_iso=link.get("headline_iso"),
+        exclude_headline_id=headline_id,
+    )
+
+    is_unrelated = link["link_type"] == "unrelated_local" or (bill_range[0] == 0 and bill_range[1] == 0)
+    lang_rule = "Write in natural, clear everyday Arabic." if is_ar else "Write in natural, clear everyday English."
     ob_total = user_ctx.get("total_additional_expenses", 0)
 
-    system_prompt = (
-        f"You are ATLAS PocketRipple AI Analyst. {lang_rule} NEVER use emojis. "
-        "Your job is to read the exact news headline below and explain honestly to an everyday household:\n"
-        "1. WHY it affects (or does NOT directly affect) their monthly bills — trace the real economic link (shipping -> import freight -> cooking oil/wheat, or crude oil -> petrol/delivery -> groceries, or FX/tariffs -> electronics/appliances). If the headline is political rhetoric or indirect news with minimal immediate cost impact, state clearly that the direct bill impact is low/indirect and requires monitoring only.\n"
-        "2. Give ONE calm, practical, real-world household step (never weird robotic labels like 'Kitchen:', never suggest hoarding more than 1 month).\n"
-        "3. Use ONLY the numbers given below. Keep the entire explanation to 3–4 crisp sentences."
-    )
+    if is_unrelated:
+        system_prompt = (
+            f"You are ATLAS Economic Storyteller. {lang_rule} NEVER use emojis, markdown bold (**), headings, numbered labels, or bullet lists — write one smooth 3-sentence paragraph (under 85 words total). "
+            "IMPORTANT: Our trade-link check confirmed this headline has NO direct trade, fuel, or food link to the user's country right now. "
+            "In natural storytelling prose, briefly explain what the story is about in its own country (noting if it is an opinion piece), "
+            "explain specifically WHY it does not affect bills in the user's country using the RAG trade profile (where their country actually imports fuel and food from), "
+            "and clearly state that the expected direct bill impact is 0 unless global oil or Suez/Hormuz shipping benchmarks move."
+        )
+        impact_line = f"Verified Direct Bill Impact: 0 {currency}/month (No direct trade/supply link)"
+    else:
+        system_prompt = (
+            f"You are ATLAS Economic Storyteller. {lang_rule} NEVER use emojis, markdown bold (**), headings, numbered labels, or bullet lists — write one smooth 3 to 4 sentence paragraph (under 100 words total). "
+            "Tell a specific cause-and-effect story explaining WHY this headline touches a family in the user's city: "
+            "trace the exact chain step-by-step using the RAG trade and market evidence (specific corridor or supplier -> import/currency cost -> everyday items like bread, cooking oil, petrol, or electricity), "
+            "state the honest monthly impact range against their disposable budget, and end with ONE calm practical step (never panic-buying, max 1 extra month of staples)."
+        )
+        impact_line = f"Verified Estimated Monthly Bill Impact Range: +{bill_range[0]} to +{bill_range[1]} {currency}/month"
+
     user_prompt = (
         f"Headline: \"{headline_title}\"\n"
         f"Source: {source} | Location: {location} | Topic: {topic_cluster}\n"
-        f"Estimated Monthly Household Impact Range: +{bill_range[0]} to +{bill_range[1]} {currency}/month\n"
-        f"User Profile: {user_ctx.get('country_iso3', 'EGY')} ({user_ctx.get('city', 'Cairo')}), Family of {user_ctx.get('family_size', 4)}, "
-        f"Monthly Income ~{user_ctx.get('monthly_salary', 15000)} {currency}, Rent {user_ctx.get('monthly_rent', 3500)} {currency}, "
-        f"Other Monthly Obligations {ob_total} {currency}, Disposable Budget {user_ctx.get('disposable_budget', 9000)} {currency}."
+        f"Country Link Assessment: {link['link_type']} — {link['link_reason_en']}\n"
+        f"{impact_line}\n"
+        f"User Household: {link['user_country_en']} ({user_ctx.get('city', 'Cairo')}), Family of {user_ctx.get('family_size', 4)}, "
+        f"Disposable Budget ~{int(user_ctx.get('disposable_budget', 9000))} {currency}/mo (after rent & {int(ob_total)} {currency} fixed bills).\n\n"
+        f"RETRIEVED ATLAS RAG EVIDENCE:\n{rag['context_text']}"
     )
 
-    reply_txt, provider = generate_llm_reply(system_prompt, [{"role": "user", "content": user_prompt}], max_tokens=260, temperature=0.3)
+    reply_txt, provider = generate_llm_reply(system_prompt, [{"role": "user", "content": user_prompt}], max_tokens=260, temperature=0.25)
+
+    # Clean any stray markdown markers (**, ###) or robotic labels and trim cleanly if a generation hit token limit
+    if reply_txt:
+        reply_txt = re.sub(r"\*\*|__|^\s*#+\s*", "", reply_txt, flags=re.MULTILINE)
+        reply_txt = re.sub(r"(?im)^\s*(?:sentence\s*\d+|story|summary|explanation)\s*:\s*", "", reply_txt).strip()
+        reply_txt = re.sub(r"\n{3,}", "\n\n", reply_txt).strip()
+        if reply_txt and reply_txt[-1] not in ".!?؟۔":
+            last_end = max(reply_txt.rfind("."), reply_txt.rfind("؟"), reply_txt.rfind("!"))
+            if last_end > 60:
+                reply_txt = reply_txt[: last_end + 1].strip()
+
+    # Guardrail: if headline is unrelated, make sure the small 1.5B model did NOT hallucinate a fake positive EGP range
+    if is_unrelated and reply_txt:
+        if re.search(r"\+\s*[1-9]\d+\s*(to|-|–)\s*\+?\d+", reply_txt):
+            reply_txt = None
+
     if not reply_txt:
-        if bill_range[1] <= 50:
+        if is_unrelated:
+            tp = link["trade_profile_ar"] if is_ar else link["trade_profile_en"]
             reply_txt = (
-                f"هذا الخبر ({headline_title[:80]}) تأثيره مباشر محدود جداً على فواتير أسرتك حالياً (+{bill_range[0]} إلى +{bill_range[1]} {currency}/شهر). لا حاجة لأي تغيير في مشترياتك اليومية سوى المتابعة الهادئة."
+                f"{link['link_reason_ar']} {tp} لذلك التأثير المباشر المتوقع على فواتيرك الشهرية هو 0 {currency}، ولا داعي لأي تعديل في ميزانيتك إلا إذا تحركت أسعار النفط أو الشحن العالمية فعلياً."
                 if is_ar else
-                f"This headline has a low/indirect immediate effect on your monthly bills (+{bill_range[0]} to +{bill_range[1]} {currency}/mo). Keep your normal weekly shopping routine and monitor for confirmed price shifts rather than reacting early."
+                f"{link['link_reason_en']} {tp} Expected direct impact on your monthly bills is 0 {currency}/month — you can safely treat this as global background news unless global oil or shipping benchmarks move."
             )
         else:
+            tp = link["trade_profile_ar"] if is_ar else link["trade_profile_en"]
             reply_txt = (
-                f"يرتبط هذا الخبر مباشرة بتكاليف الاستيراد والطاقة والشحن في {user_ctx.get('city', 'القاهرة')}، مما قد يضيف بين +{bill_range[0]} و+{bill_range[1]} {currency} شهرياً على ميزانيتك المتاحة ({user_ctx.get('disposable_budget', 9000)} {currency}). التصرف الأهدأ هو مقارنة الأسعار قبل الشراء والاحتفاظ بحد أقصى شهر واحد من السلع الجافة فقط."
+                f"{link['link_reason_ar']} {tp} هذا المسار قد يضيف ما بين +{bill_range[0]} و+{bill_range[1]} {currency} شهرياً أمام ميزانيتك المتاحة ({int(user_ctx.get('disposable_budget', 9000))} {currency}). الخطوة الأهدأ هي مقارنة الأسعار المحلية قبل الشراء والالتزام بحد أقصى شهر واحد إضافي للسلع الجافة."
                 if is_ar else
-                f"This event affects import freight, energy, or currency pass-through into {user_ctx.get('city', 'Cairo')}, adding an estimated +{bill_range[0]} to +{bill_range[1]} {currency}/mo against your {user_ctx.get('disposable_budget', 9000)} {currency} disposable budget. Compare area fair ranges before restocking and cap any pantry buffer at 1 month."
+                f"{link['link_reason_en']} {tp} That pass-through adds an estimated +{bill_range[0]} to +{bill_range[1]} {currency}/month against your {int(user_ctx.get('disposable_budget', 9000))} {currency} disposable budget. Keep things calm: compare local fair price ranges before shopping and cap extra dry staples at 1 month."
             )
 
     return {
         "explanation": reply_txt,
-        "provider": provider,
-        "bill_range": bill_range,
+        "provider": "ATLAS AI",
+        "link_type": link["link_type"],
+        "is_direct_link": not is_unrelated,
+        "bill_range": [0, 0] if is_unrelated else bill_range,
         "currency": currency,
+        "rag_sources_used": rag["sources_used"],
     }
 
 

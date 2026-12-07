@@ -23,8 +23,17 @@
     session: { authenticated: false, user: null, profile: null },
     icons: ICONS,
 
+    getVoterId() {
+      let vid = localStorage.getItem("atlas_voter_id");
+      if (!vid) {
+        vid = "v_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        localStorage.setItem("atlas_voter_id", vid);
+      }
+      return vid;
+    },
+
     async api(path, opts = {}) {
-      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      const headers = Object.assign({ "Content-Type": "application/json", "X-Atlas-Voter": this.getVoterId() }, opts.headers || {});
       if (this.token) headers["Authorization"] = "Bearer " + this.token;
       const csrf = document.cookie.match(/csrftoken=([^;]+)/);
       if (csrf && opts.method && opts.method !== "GET") headers["X-CSRFToken"] = csrf[1];

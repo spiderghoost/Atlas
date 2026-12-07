@@ -1,5 +1,5 @@
 {% extends "web/base_app.html" %}
-{% block title %}ATLAS — PocketRipple News Reels{% endblock %}
+{% block title %}ATLAS — News &amp; Bill Impact{% endblock %}
 {% block extra_head %}
 <style>
   .reels-shell {
@@ -57,7 +57,7 @@
   .reel-ai-scroll::-webkit-scrollbar-thumb { background: rgba(125,211,252,0.55); border-radius: 999px; }
   .reel-ai-box {
     margin-top: 10px;
-    background: rgba(14, 30, 48, 0.82);
+    background: rgba(14, 30, 48, 0.86);
     border: 1px solid rgba(125, 211, 252, 0.38);
     backdrop-filter: blur(18px);
     border-radius: 16px;
@@ -70,8 +70,8 @@
     padding-inline-end: 6px;
     margin-top: 6px;
     color: #F8FAFC;
-    font-size: 0.85rem;
-    line-height: 1.6;
+    font-size: 0.86rem;
+    line-height: 1.62;
     white-space: pre-line;
     scrollbar-width: thin;
     scrollbar-color: rgba(125,211,252,0.72) rgba(255,255,255,0.08);
@@ -82,14 +82,12 @@
   .reel-bg-trade { background: radial-gradient(circle at 80% 18%, rgba(0,149,217,0.44), transparent 52%), linear-gradient(165deg, #0D1926 0%, #070A10 100%); }
   .reel-bg-monetary { background: radial-gradient(circle at 80% 18%, rgba(29,143,154,0.42), transparent 52%), linear-gradient(165deg, #101C22 0%, #080B10 100%); }
 
-  /* Abstract liquid metallic sheen inside reel card */
   .reel-orb {
     position: absolute; top: -60px; right: -40px; width: 260px; height: 260px; border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.22), rgba(255,255,255,0.03) 55%, transparent 72%);
     filter: blur(2px); pointer-events: none;
   }
 
-  /* TikTok-style Right Floating Vertical iOS Glass Action Rail */
   .reel-rail {
     position: absolute; right: 16px; bottom: 28px; z-index: 10;
     display: flex; flex-direction: column; align-items: center; gap: 14px;
@@ -101,9 +99,17 @@
     background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.08) 100%);
     backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 26px rgba(0,0,0,0.4);
-    transition: transform 0.18s ease, background 0.18s ease;
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   }
   .glass-orb-btn:hover { transform: scale(1.08); background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.14) 100%); }
+  .glass-orb-btn.voted-up {
+    background: linear-gradient(180deg, rgba(16,185,129,0.52) 0%, rgba(5,150,105,0.28) 100%);
+    border-color: rgba(110,231,183,0.85); color: #ECFDF5;
+  }
+  .glass-orb-btn.voted-down {
+    background: linear-gradient(180deg, rgba(239,68,68,0.52) 0%, rgba(185,28,28,0.28) 100%);
+    border-color: rgba(252,165,165,0.85); color: #FEF2F2;
+  }
   .rail-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: #CBD5E1; font-weight: 600; }
 
   .reel-slide-tabs {
@@ -120,6 +126,29 @@
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
     backdrop-filter: blur(16px); border-radius: 16px; padding: 14px 16px; margin-top: 14px;
   }
+
+  /* Rich Structured Daily Wallet Brief Modal */
+  .brief-snap-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+  }
+  .brief-snap-card {
+    background: rgba(15, 23, 42, 0.05); border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 14px; padding: 10px 12px;
+  }
+  .brief-snap-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+  .brief-snap-val { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
+  .brief-sec-title {
+    font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.07em;
+    font-weight: 700; color: var(--ocean); margin: 14px 0 8px;
+  }
+  .brief-story-item {
+    background: rgba(15, 23, 42, 0.04); border: 1px solid rgba(15, 23, 42, 0.09);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .brief-action-item {
+    background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.88rem; line-height: 1.55;
+  }
 </style>
 {% endblock %}
 
@@ -135,21 +164,23 @@
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <span class="neon-glass-btn neon-blue neon-sm" data-min-ms="80"><button type="button" onclick="REELS.openBrief()">Daily Wallet Brief</button></span>
-      <span class="btn-glass-on-dark btn-sm" id="reels-counter">1 / --</span>
     </div>
   </div>
 
   <div class="reels-scroller" id="reels-scroller"></div>
 </div>
 
-<!-- Daily Brief Glass Modal -->
+<!-- Daily Wallet Brief Glass Modal -->
 <div class="modal-backdrop" id="modal-brief">
-  <div class="modal-glass">
+  <div class="modal-glass" style="max-width:600px;max-height:86vh;overflow-y:auto;">
     <div class="studio-card-head">
-      <h3 class="studio-card-title">Your Daily Wallet Brief</h3>
+      <div>
+        <h3 class="studio-card-title" id="brief-modal-title">Your Daily Wallet Brief</h3>
+        <div class="muted" id="brief-modal-sub" style="font-size:0.8rem;">What actually matters to your money today — and what you can safely ignore.</div>
+      </div>
       <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-brief')">Close</button>
     </div>
-    <div id="brief-modal-body" style="white-space:pre-line;font-size:0.93rem;line-height:1.65;">Loading morning brief...</div>
+    <div id="brief-modal-body" style="font-size:0.91rem;line-height:1.6;">Loading today's brief...</div>
   </div>
 </div>
 {% endblock %}
@@ -159,6 +190,7 @@
 const REELS = {
   cards: [],
   activeSlideByCard: {},
+  aiExplanations: {},
   async init(cat = "all") {
     const data = await ATLAS_CORE.api(`/realtime/feed?category=${encodeURIComponent(cat)}&limit=24`);
     this.cards = data.cards || [];
@@ -172,7 +204,6 @@ const REELS = {
     if (c.includes("monetary") || c.includes("fx") || c.includes("gold")) return "reel-bg-monetary";
     return "reel-bg-trade";
   },
-  aiExplanations: {},
   trapScroll(e, el) {
     if (!el) return;
     if (el.scrollHeight > el.clientHeight + 2) {
@@ -190,11 +221,24 @@ const REELS = {
     const box = document.getElementById(`reel-ai-exp-${idx}`);
     const bodyEl = document.getElementById(`reel-ai-body-${idx}`);
     const btn = document.getElementById(`reel-ai-btn-${idx}`);
+
+    // If explanation is already loaded and open, toggle cleanly
+    if (this.aiExplanations[c.id] && box && box.style.display === "block") {
+      box.style.display = "none";
+      return;
+    }
+    if (this.aiExplanations[c.id] && box) {
+      box.innerHTML = this.renderAiInner(c, this.aiExplanations[c.id], idx);
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
     ATLAS_CORE.setAiBtnLoading(btn, true);
     if (box) {
       box.style.display = "block";
       if (bodyEl) {
-        bodyEl.textContent = ar ? "جاري تحليل أثر هذا الخبر على ميزانيتك بالذكاء الاصطناعي..." : "ATLAS AI is reading this headline and checking your household profile...";
+        bodyEl.textContent = ar ? "جاري فحص علاقة هذا الخبر ببلدك وفواتيرك..." : "Checking trade links, live prices, and how this reaches your bills...";
       }
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -209,49 +253,60 @@ const REELS = {
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     } catch (e) {
-      if (bodyEl) bodyEl.textContent = ar ? "تعذر تحميل الشرح بالذكاء حالياً." : "Could not load AI explanation right now.";
+      if (bodyEl) bodyEl.textContent = ar ? "تعذر تحميل الشرح حالياً." : "Could not load explanation right now.";
     } finally {
       ATLAS_CORE.setAiBtnLoading(btn, false);
     }
   },
   renderAiInner(c, r, idx) {
     const ar = ATLAS_CORE.lang === "ar";
-    const askHref = `/wallet/ask/?ask=${encodeURIComponent("Why does this headline affect my monthly bills? " + c.title)}`;
+    const askHref = `/wallet/ask/?ask=${encodeURIComponent("Explain in detail whether and why this headline affects my monthly bills: " + c.title)}`;
+    const srcs = (r.rag_sources_used || []).slice(0, 3).join(" · ");
     return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(125,211,252,0.2);padding-bottom:6px;">
-        <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${r.provider || "ATLAS AI"} · ${ar ? "تحليل الأثر الشخصي" : "Personalized Impact Analysis"}</div>
+        <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${ar ? "تفسير أطلس" : "ATLAS Explains Why"}</div>
         <button type="button" class="btn-glass-on-dark btn-sm" style="padding:2px 8px;font-size:0.72rem;" onclick="REELS.closeAiBox(${idx})" title="Close">×</button>
       </div>
       <div id="reel-ai-body-${idx}" class="reel-ai-scroll" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()">${r.explanation}</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);font-size:0.72rem;color:#94A3B8;">
-        <span>${ar ? "مرّر داخل الصندوق لقراءة الشرح كاملاً" : "Scroll inside box for full analysis"}</span>
-        <a href="${askHref}" style="color:#7DD3FC;font-weight:600;text-decoration:underline;">${ar ? "اسأل المزيد في محادثة AI" : "Continue in Ask AI"}</a>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);font-size:0.71rem;color:#94A3B8;">
+        <span>${srcs ? (ar ? "مصادر الفحص: " : "Checked: ") + srcs : (ar ? "مرّر لقراءة الشرح كاملاً" : "Scroll inside box for full story")}</span>
+        <a href="${askHref}" style="color:#7DD3FC;font-weight:600;text-decoration:underline;">${ar ? "اسأل المزيد" : "Ask Follow-Up"}</a>
       </div>`;
   },
   slideHtml(c, step, idx) {
     const ar = ATLAS_CORE.lang === "ar";
     const s2 = c.slides.slide_2_your_bills_range;
+    const noDirect = c.transmission_channel === "no_direct_impact" || (s2.monthly_impact_range[0] === 0 && s2.monthly_impact_range[1] === 0);
     const cachedAi = this.aiExplanations[c.id];
-    const aiBtn = ATLAS_CORE.aiBtnMarkup({
+    const explainBtn = ATLAS_CORE.aiBtnMarkup({
       id: `reel-ai-btn-${idx}`,
       sm: true,
-      enIdle: "Ask AI",
-      enBusy: "Analyzing",
-      arIdle: "اشرح بالذكاء",
-      arBusy: "جاري التحليل",
+      enIdle: "Explain Why",
+      enBusy: "Checking",
+      arIdle: "اشرح السبب",
+      arBusy: "جاري الفحص",
       onclick: `REELS.explainWithAI(${idx})`,
     });
     const aiBlock = `<div id="reel-ai-exp-${idx}" class="reel-ai-box" style="display:${cachedAi ? "block" : "none"};" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()">
       ${cachedAi ? this.renderAiInner(c, cachedAi, idx) : `<div id="reel-ai-body-${idx}" class="reel-ai-scroll" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()"></div>`}
     </div>`;
+    const rangeHeadline = noDirect
+      ? (ar ? "لا أثر مباشر على فواتيرك" : "No Direct Bill Impact")
+      : `+${s2.monthly_impact_range[0]} to +${s2.monthly_impact_range[1]} ${s2.currency} / mo`;
+    const rangeLabel = noDirect
+      ? (ar ? "خبر عالمي بعيد عن فواتيرك" : "Global Context — Local Bills Unaffected")
+      : (c.transmission_channel === "indirect_monitor"
+          ? (ar ? "أثر غير مباشر محتمل" : "Possible Indirect Effect on Bills")
+          : (ar ? "الأثر التقديري الشهري على الفواتير" : "Estimated Monthly Bill Impact"));
+
     if (step === 1) {
       return `<p style="font-size:0.93rem;line-height:1.55;color:#E2E8F0;margin:0;">${ar ? c.slides.slide_1_what_happened.ar : c.slides.slide_1_what_happened.en}</p>
         <div class="reel-impact-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div>
-              <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">${c.transmission_channel === "indirect_monitor" ? "Possible Indirect Effect on Bills" : "Estimated Monthly Bill Impact"}</div>
-              <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-top:3px;">+${s2.monthly_impact_range[0]} to +${s2.monthly_impact_range[1]} ${s2.currency} / mo</div>
+              <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:${noDirect ? "#94A3B8" : "#7DD3FC"};font-weight:700;">${rangeLabel}</div>
+              <div style="font-family:var(--font-display);font-size:${noDirect ? "1.08rem" : "1.28rem"};font-weight:700;margin-top:3px;color:${noDirect ? "#CBD5E1" : "#FFFFFF"};">${rangeHeadline}</div>
             </div>
-            ${aiBtn}
+            ${explainBtn}
           </div>
         </div>
         ${aiBlock}`;
@@ -259,23 +314,26 @@ const REELS = {
     if (step === 2) {
       return `<div class="reel-impact-box" style="margin-top:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#FDBA74;font-weight:700;">How This Affects Your Monthly Budget</div>
-            ${aiBtn}
+            <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:${noDirect ? "#94A3B8" : "#FDBA74"};font-weight:700;">${ar ? "كيف يؤثر ذلك على ميزانيتك الشهرية" : "How This Affects Your Monthly Budget"}</div>
+            ${explainBtn}
           </div>
-          <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin:6px 0;">+${s2.monthly_impact_range[0]} – +${s2.monthly_impact_range[1]} ${s2.currency}</div>
-          <p style="margin:0;color:#CBD5E1;font-size:0.86rem;">${ar ? s2.text_ar : s2.text_en}</p>
+          <div style="font-family:var(--font-display);font-size:${noDirect ? "1.2rem" : "1.55rem"};font-weight:700;margin:6px 0;">${noDirect ? (ar ? "0 " + s2.currency + " (تأثير مباشر غير موجود)" : "0 " + s2.currency + " (No Direct Link)") : `+${s2.monthly_impact_range[0]} – +${s2.monthly_impact_range[1]} ${s2.currency}`}</div>
+          <p style="margin:0;color:#CBD5E1;font-size:0.86rem;line-height:1.58;">${ar ? s2.text_ar : s2.text_en}</p>
         </div>
         ${aiBlock}
         <div style="margin-top:10px;font-size:0.76rem;color:#94A3B8;">${ar ? c.anti_panic_guard.rule_ar : c.anti_panic_guard.rule_en}</div>`;
     }
     const s3 = c.slides.slide_3_action_and_analog;
     return `<div class="reel-impact-box" style="margin-top:0;">
-        <span class="pill pill-blue" style="margin-bottom:8px;">${s3.badge}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+          <span class="pill pill-blue">${s3.badge}</span>
+          ${explainBtn}
+        </div>
         <p style="margin:0;font-size:0.92rem;color:#F8FAFC;line-height:1.55;">${ar ? s3.action_ar : s3.action_en}</p>
       </div>
       <div style="margin-top:12px;">
-        <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:6px;">Similar Past Events</div>
-        ${(s3.historical_matches || []).map((m) => `<div style="font-size:0.82rem;color:#CBD5E1;padding:3px 0;">${m.name || m.crisis_id} (${m.year || ""})</div>`).join("") || `<div style="font-size:0.82rem;color:#94A3B8;">Matched against past global economic shocks</div>`}
+        <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:6px;">${ar ? "أحداث مشابهة في التاريخ" : "Similar Past Events"}</div>
+        ${(s3.historical_matches || []).map((m) => `<div style="font-size:0.82rem;color:#CBD5E1;padding:3px 0;">${m.name || m.crisis_id} (${m.year || ""})</div>`).join("") || `<div style="font-size:0.82rem;color:#94A3B8;">${ar ? "تمت المقارنة بأزمات اقتصادية عالمية سابقة" : "Checked against past global economic shocks"}</div>`}
       </div>
       ${aiBlock}`;
   },
@@ -289,16 +347,92 @@ const REELS = {
     const sc = document.getElementById("reels-scroller");
     sc.scrollBy({ top: delta * sc.clientHeight, behavior: "smooth" });
   },
-  async vote(id, useful) {
-    if (ATLAS_CORE.ms < 100) { ATLAS_CORE.toast("Feedback logging unlocks at 100% milestone."); return; }
-    await ATLAS_CORE.api("/trust/feedback", { method: "POST", body: JSON.stringify({ target_type: "headline", target_id: String(id), is_useful: useful }) });
-    ATLAS_CORE.toast(useful ? "Marked useful — thank you." : "Feedback recorded.");
-    this.init("all");
+  async vote(idx, useful) {
+    const c = this.cards[idx];
+    if (!c) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    try {
+      const res = await ATLAS_CORE.api(`/realtime/reel/${c.id}/vote`, {
+        method: "POST",
+        body: JSON.stringify({ is_useful: useful }),
+      });
+      c.feedback.useful = res.useful;
+      c.feedback.not_useful = res.not_useful;
+      c.feedback.my_vote = res.my_vote;
+      const upCnt = document.getElementById(`vote-up-cnt-${idx}`);
+      const dnCnt = document.getElementById(`vote-dn-cnt-${idx}`);
+      const upBtn = document.getElementById(`vote-up-btn-${idx}`);
+      const dnBtn = document.getElementById(`vote-dn-btn-${idx}`);
+      if (upCnt) upCnt.textContent = res.useful;
+      if (dnCnt) dnCnt.textContent = res.not_useful;
+      if (upBtn) upBtn.classList.toggle("voted-up", res.my_vote === "up");
+      if (dnBtn) dnBtn.classList.toggle("voted-down", res.my_vote === "down");
+      if (res.my_vote === "up") ATLAS_CORE.toast(ar ? "تم تسجيل إعجابك" : "Liked — shared with all readers.");
+      else if (res.my_vote === "down") ATLAS_CORE.toast(ar ? "تم تسجيل عدم الإعجاب" : "Dislike recorded.");
+      else ATLAS_CORE.toast(ar ? "تم إلغاء التصويت" : "Vote removed.");
+    } catch (e) {}
   },
   async openBrief() {
+    const ar = ATLAS_CORE.lang === "ar";
     ATLAS_CORE.openModal("modal-brief");
+    const titleEl = document.getElementById("brief-modal-title");
+    const subEl = document.getElementById("brief-modal-sub");
+    const bodyEl = document.getElementById("brief-modal-body");
+    if (titleEl) titleEl.textContent = ar ? "ملخص محفظتك اليومي" : "Your Daily Wallet Brief";
+    if (subEl) subEl.textContent = ar ? "ما يهم مصاريفك فعلاً اليوم — وما يمكنك تجاهله بهدوء." : "What actually matters to your money today — and what you can safely ignore.";
+    bodyEl.innerHTML = `<div class="muted">${ar ? "جاري تجهيز ملخص اليوم..." : "Preparing today's wallet brief..."}</div>`;
+
     const b = await ATLAS_CORE.api("/personal/daily-brief");
-    document.getElementById("brief-modal-body").textContent = ATLAS_CORE.lang === "ar" ? b.brief_ar : b.brief_en;
+    const snap = b.snapshot || {};
+    const cur = b.currency || snap.currency || "EGP";
+    const stories = b.relevant_stories || [];
+    const actions = ar ? (b.actions_today_ar || []) : (b.actions_today_en || []);
+    const ignored = Number(b.distant_noise_ignored_count || 0);
+
+    const storiesHtml = stories.length
+      ? stories.map((st) => {
+          const rng = st.impact_range && st.impact_range[1] > 0
+            ? `+${st.impact_range[0]}–${st.impact_range[1]} ${cur}/${ar ? "شهر" : "mo"}`
+            : (ar ? "تأثير محدود" : "Low impact");
+          return `<div class="brief-story-item">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <strong style="font-size:0.88rem;line-height:1.4;">${st.title}</strong>
+              <span class="pill pill-amber" style="white-space:nowrap;flex-shrink:0;">${rng}</span>
+            </div>
+            <div class="muted" style="font-size:0.82rem;margin-top:5px;line-height:1.5;">${ar ? st.why_ar : st.why_en}</div>
+          </div>`;
+        }).join("")
+      : `<div class="brief-story-item"><div class="muted">${ar ? "لا توجد أخبار عاجلة تؤثر مباشرة على فواتيرك اليوم." : "No urgent headlines directly threaten your local household bills today."}</div></div>`;
+
+    const actionsHtml = actions.map((a) => `<div class="brief-action-item">${a}</div>`).join("");
+
+    bodyEl.innerHTML = `
+      <div class="brief-snap-grid">
+        <div class="brief-snap-card">
+          <div class="brief-snap-lbl">${snap.fx_pair || "FX Rate"}</div>
+          <div class="brief-snap-val">${snap.fx_rate ?? "--"}</div>
+        </div>
+        <div class="brief-snap-card">
+          <div class="brief-snap-lbl">${ar ? "ذهب عيار ٢١" : "21K Gold / g"}</div>
+          <div class="brief-snap-val">${snap.gold_21k_gram ?? "--"} ${cur} <small class="muted">(${Number(snap.gold_change_24h_pct || 0) >= 0 ? "+" : ""}${snap.gold_change_24h_pct ?? 0}%)</small></div>
+        </div>
+        <div class="brief-snap-card">
+          <div class="brief-snap-lbl">${ar ? "خام برنت العالمي" : "Brent Oil"}</div>
+          <div class="brief-snap-val">$${snap.brent_oil_usd ?? "--"} / bbl</div>
+        </div>
+        <div class="brief-snap-card">
+          <div class="brief-snap-lbl">${ar ? "المتبقي لميزانية المطبخ" : "Kitchen Budget Left"}</div>
+          <div class="brief-snap-val" style="color:var(--emerald);">${Number(b.kitchen_remaining || 0).toLocaleString()} ${cur}</div>
+        </div>
+      </div>
+
+      <div class="brief-sec-title">${ar ? "الأخبار التي تمس ميزانيتك اليوم فعلاً" : "What Actually Touches Your Wallet Today"}</div>
+      ${storiesHtml}
+      ${ignored > 0 ? `<div class="muted" style="font-size:0.78rem;margin:4px 0 8px;">${ar ? `تم استبعاد ${ignored} خبراً عالمياً بعيداً لا يؤثر مباشرة على فواتير بلدك اليوم.` : `Filtered out ${ignored} distant global headlines that have no direct effect on your local bills today.`}</div>` : ""}
+
+      <div class="brief-sec-title">${ar ? "ماذا تفعل اليوم؟" : "Your Practical Steps Today"}</div>
+      ${actionsHtml}
+    `;
   },
   render() {
     const ar = ATLAS_CORE.lang === "ar";
@@ -309,6 +443,7 @@ const REELS = {
       const arCardHeadline = (c.full_6stage?.stage_6_pocketbook?.bilingual_card_ar || c.slides.slide_1_what_happened.ar || c.title)
         .split(/[.!؟\n]/)[0].trim().slice(0, 115);
       const displayHeadline = ar ? arCardHeadline : c.title;
+      const myVote = c.feedback && c.feedback.my_vote;
       return `<section class="reel-slide" data-idx="${idx}">
         <article class="reel-frame ${this.bgClass(c.category)}">
           <div class="reel-orb"></div>
@@ -324,38 +459,32 @@ const REELS = {
 
           <div class="reel-lower">
             <div class="reel-slide-tabs" style="align-self:flex-start;flex-shrink:0;">
-              <button class="reel-stab ${step === 1 ? "active" : ""}" id="rtab-${idx}-1" onclick="REELS.setSlide(${idx},1)">01 Story</button>
-              <button class="reel-stab ${step === 2 ? "active" : ""}" id="rtab-${idx}-2" onclick="REELS.setSlide(${idx},2)">02 Your Bills</button>
-              <button class="reel-stab ${step === 3 ? "active" : ""}" id="rtab-${idx}-3" onclick="REELS.setSlide(${idx},3)">03 Action</button>
+              <button class="reel-stab ${step === 1 ? "active" : ""}" id="rtab-${idx}-1" onclick="REELS.setSlide(${idx},1)">${ar ? "٠١ القصة" : "01 Story"}</button>
+              <button class="reel-stab ${step === 2 ? "active" : ""}" id="rtab-${idx}-2" onclick="REELS.setSlide(${idx},2)">${ar ? "٠٢ فواتيرك" : "02 Your Bills"}</button>
+              <button class="reel-stab ${step === 3 ? "active" : ""}" id="rtab-${idx}-3" onclick="REELS.setSlide(${idx},3)">${ar ? "٠٣ التصرف" : "03 Action"}</button>
             </div>
             <div id="reel-body-${idx}" class="reel-body-scroll" onwheel="REELS.trapScroll(event, this)" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()">${this.slideHtml(c, step, idx)}</div>
           </div>
 
-          <!-- TikTok-Style Right Floating Vertical iOS Glass Buttons (Zero Emojis) -->
+          <!-- Clean Right Floating Action Rail: Shared Like / Shared Dislike / Source / Nav (No Duplicate AI Button) -->
           <div class="reel-rail">
             <div class="rail-item">
-              <button class="glass-orb-btn" onclick="REELS.vote(${c.id}, true)" title="Useful">
+              <button id="vote-up-btn-${idx}" class="glass-orb-btn ${myVote === "up" ? "voted-up" : ""}" onclick="REELS.vote(${idx}, true)" title="Like">
                 <svg class="svg-ic" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
               </button>
-              <span>${c.feedback.useful}</span>
+              <span id="vote-up-cnt-${idx}">${c.feedback.useful}</span>
             </div>
             <div class="rail-item">
-              <button class="glass-orb-btn" onclick="REELS.vote(${c.id}, false)" title="Not Useful">
+              <button id="vote-dn-btn-${idx}" class="glass-orb-btn ${myVote === "down" ? "voted-down" : ""}" onclick="REELS.vote(${idx}, false)" title="Dislike">
                 <svg class="svg-ic" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg>
               </button>
-              <span>${c.feedback.not_useful}</span>
-            </div>
-            <div class="rail-item">
-              <button type="button" class="glass-orb-btn" onclick="REELS.explainWithAI(${idx})" title="Ask ATLAS AI">
-                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </button>
-              <span>Ask AI</span>
+              <span id="vote-dn-cnt-${idx}">${c.feedback.not_useful}</span>
             </div>
             <div class="rail-item">
               <a class="glass-orb-btn" href="${c.url}" target="_blank" title="Read Source">
                 <svg class="svg-ic" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
               </a>
-              <span>Source</span>
+              <span>${ar ? "المصدر" : "Source"}</span>
             </div>
             <div class="rail-item">
               <button class="glass-orb-btn" onclick="REELS.scrollByCard(-1)" title="Previous Reel">
@@ -369,12 +498,6 @@ const REELS = {
         </article>
       </section>`;
     }).join("");
-
-    document.getElementById("reels-counter").textContent = `1 / ${this.cards.length}`;
-    sc.onscroll = () => {
-      const idx = Math.min(this.cards.length, Math.max(1, Math.round(sc.scrollTop / sc.clientHeight) + 1));
-      document.getElementById("reels-counter").textContent = `${idx} / ${this.cards.length}`;
-    };
   },
 };
 document.addEventListener("DOMContentLoaded", () => REELS.init());
