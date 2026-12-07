@@ -106,19 +106,47 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertEqual(d.status_code, 200)
         self.assertEqual(d.json()["status"], "deleted")
 
-        # Register + Login normal user
+        # Register normal user: public self-signup ALWAYS forces 'citizen' & requires 6-digit email OTP
+        from django.core import mail
+        import re as _re
+        mail.outbox.clear()
         reg = c.post("/api/auth/register", data=json.dumps({
-            "username": "mona_test_2026", "password": "SecurePassword123!", "role": "analyst"
+            "username": "mona_test_2026",
+            "email": "mona_test_2026@example.com",
+            "password": "SecurePassword123!",
+            "role": "analyst",
         }), content_type="application/json")
         self.assertEqual(reg.status_code, 200)
-        self.assertEqual(reg.json()["user"]["role"], "analyst")
+        self.assertEqual(reg.json()["status"], "verification_required")
+        self.assertEqual(reg.json()["role_assigned"], "citizen")
+        self.assertEqual(len(mail.outbox), 1)
+        otp_match = _re.search(r"\b(\d{6})\b", mail.outbox[0].body)
+        self.assertIsNotNone(otp_match)
+        otp_code = otp_match.group(1)
 
-        # Registering as admin must downgrade to citizen
+        # Wrong OTP rejected cleanly
+        bad_v = c.post("/api/auth/verify-email", data=json.dumps({
+            "email": "mona_test_2026@example.com", "code": "000000" if otp_code != "000000" else "999999"
+        }), content_type="application/json")
+        self.assertEqual(bad_v.status_code, 400)
+
+        # Correct 6-digit OTP verifies email & signs in strictly as citizen
+        good_v = c.post("/api/auth/verify-email", data=json.dumps({
+            "email": "mona_test_2026@example.com", "code": otp_code
+        }), content_type="application/json")
+        self.assertEqual(good_v.status_code, 200)
+        self.assertEqual(good_v.json()["user"]["role"], "citizen")
+        self.assertTrue(good_v.json()["user"]["email_verified"])
+
+        # Attempting to self-register as admin or student ALWAYS downgrades to citizen
         reg_adm = c.post("/api/auth/register", data=json.dumps({
-            "username": "sneaky_user", "password": "SecurePassword123!", "role": "admin"
+            "username": "sneaky_user",
+            "email": "sneaky@example.com",
+            "password": "SecurePassword123!",
+            "role": "admin",
         }), content_type="application/json")
         self.assertEqual(reg_adm.status_code, 200)
-        self.assertEqual(reg_adm.json()["user"]["role"], "citizen")
+        self.assertEqual(reg_adm.json()["role_assigned"], "citizen")
 
     def test_rbac_authorization_guards(self):
         c = Client()
@@ -268,10 +296,13 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertEqual(hi_res["command"], "chat_reply")
         self.assertIsNone(hi_res["logged_expense"])
 
-        # 3. Real Telegram account linking returns t.me deep link & start code
+        # 3. Real Telegram account linking returns start code & only emits t.me link when a real bot token is configured
         tg_conn = c.post("/api/auth/telegram/connect", data=json.dumps({"telegram_username": "@mona_atlas"}), content_type="application/json", **cit_hdr).json()
-        self.assertIn("https://t.me/", tg_conn["deep_link"])
         self.assertTrue(tg_conn["telegram_link_code"].startswith("ATLAS-"))
+        if tg_conn["telegram_bot_configured"]:
+            self.assertIn("https://t.me/", tg_conn["deep_link"])
+        else:
+            self.assertEqual(tg_conn["deep_link"], "")
 
         # 4. LLM-recommended grocery basket respects budget & returns rationale
         ai_b = c.post(
@@ -367,3 +398,112 @@ class AtlasV2FullPlatformTests(TestCase):
             )
             self.assertEqual(dec.status_code, 200)
             self.assertEqual(dec.json()["status"], "dismissed")
+
+    @override_settings(GOOGLE_CLIENT_ID="test-google-client-id.apps.googleusercontent.com")
+    def test_v6_3nf_organizations_provisioning_google_oauth_and_strict_rbac(self):
+        """Verifies 3NF Organization -> Classroom -> Provisioned Teacher/Student, Google Sign-In, & Citizen blocks."""
+        from unittest.mock import patch, MagicMock
+        from apps.platform_core.models import Organization
+
+        c = Client()
+        cit_hdr = self._auth_headers("citizen")
+        adm_hdr = self._auth_headers("admin")
+
+        # 1. Citizen is strictly blocked from Teaching Lab, Organization Portal, Admin Org API, and Telegram Bot config
+        self.assertEqual(c.get("/api/teaching/challenges", **cit_hdr).status_code, 403)
+        self.assertEqual(c.get("/api/org/overview", **cit_hdr).status_code, 403)
+        self.assertEqual(c.get("/api/admin/organizations", **cit_hdr).status_code, 403)
+        self.assertEqual(
+            c.post("/api/auth/telegram/config-bot", data=json.dumps({"bot_token": "123456:ABCDEFGHIJKLMNOPQRSTUVWX"}), content_type="application/json", **cit_hdr).status_code,
+            403,
+        )
+
+        # 2. Platform Admin creates a new Organization + Org Admin
+        org_r = c.post(
+            "/api/admin/organizations",
+            data=json.dumps({
+                "name": "Cairo Tech University",
+                "org_type": "university",
+                "country_iso3": "EGY",
+                "contact_email": "info@ctu.edu.eg",
+                "org_admin_username": "dean_ctu",
+                "org_admin_email": "dean@ctu.edu.eg",
+                "org_admin_password": "OrgAdminPassword1!",
+                "org_admin_full_name": "Dr. Adel Salem",
+            }),
+            content_type="application/json",
+            **adm_hdr,
+        )
+        self.assertEqual(org_r.status_code, 200)
+        ctu_id = org_r.json()["organization"]["id"]
+
+        # 3. Org Admin logs in, creates a Classroom, provisions Teacher & Student inside CTU ONLY
+        oa_login = c.post("/api/auth/login", data=json.dumps({"username": "dean@ctu.edu.eg", "password": "OrgAdminPassword1!"}), content_type="application/json")
+        self.assertEqual(oa_login.status_code, 200)
+        oa_hdr = {"HTTP_AUTHORIZATION": f"Bearer {oa_login.json()['token']}"}
+
+        # Org Admin CANNOT touch MIU (another org) or provision org_admin
+        miu = Organization.objects.get(slug="miu-university")
+        self.assertEqual(c.get(f"/api/org/overview?organization_id={miu.id}", **oa_hdr).status_code, 403)
+        self.assertEqual(
+            c.post("/api/org/provision-user", data=json.dumps({
+                "organization_id": ctu_id, "role": "org_admin", "username": "bad_oa",
+                "email": "bad@ctu.edu.eg", "password": "Password123!"
+            }), content_type="application/json", **oa_hdr).status_code,
+            403,
+        )
+
+        cl_r = c.post("/api/org/classrooms", data=json.dumps({
+            "organization_id": ctu_id, "code": "ECON-500", "title": "Monetary Economics"
+        }), content_type="application/json", **oa_hdr)
+        self.assertEqual(cl_r.status_code, 200)
+        cl_id = cl_r.json()["id"]
+
+        t_r = c.post("/api/org/provision-user", data=json.dumps({
+            "organization_id": ctu_id, "role": "teacher", "username": "prof_ctu",
+            "email": "prof@ctu.edu.eg", "password": "Password123!", "full_name": "Prof. Nadia", "classroom_id": cl_id
+        }), content_type="application/json", **oa_hdr)
+        self.assertEqual(t_r.status_code, 200)
+
+        s_r = c.post("/api/org/provision-user", data=json.dumps({
+            "organization_id": ctu_id, "role": "student", "username": "stud_ctu",
+            "email": "stud@ctu.edu.eg", "password": "Password123!", "full_name": "Ali Student", "classroom_id": cl_id
+        }), content_type="application/json", **oa_hdr)
+        self.assertEqual(s_r.status_code, 200)
+
+        # 4. Google Sign-In preserves pre-provisioned Teacher role, and assigns 'citizen' to new Google users
+        fake_resp_teacher = MagicMock(status_code=200)
+        fake_resp_teacher.json.return_value = {
+            "aud": "test-google-client-id.apps.googleusercontent.com",
+            "email_verified": "true",
+            "sub": "google-sub-prof-001",
+            "email": "prof@ctu.edu.eg",
+            "given_name": "Nadia",
+            "family_name": "Kamel",
+        }
+        with patch("apps.api.routers_auth.requests.get", return_value=fake_resp_teacher):
+            g_t = c.post("/api/auth/google", data=json.dumps({"credential": "x" * 60}), content_type="application/json")
+        self.assertEqual(g_t.status_code, 200)
+        self.assertEqual(g_t.json()["user"]["role"], "teacher")
+
+        fake_resp_cit = MagicMock(status_code=200)
+        fake_resp_cit.json.return_value = {
+            "aud": "test-google-client-id.apps.googleusercontent.com",
+            "email_verified": "true",
+            "sub": "google-sub-citizen-999",
+            "email": "fresh.citizen@gmail.com",
+            "given_name": "Salma",
+            "family_name": "Nour",
+        }
+        with patch("apps.api.routers_auth.requests.get", return_value=fake_resp_cit):
+            g_c = c.post("/api/auth/google", data=json.dumps({"credential": "y" * 60}), content_type="application/json")
+        self.assertEqual(g_c.status_code, 200)
+        self.assertEqual(g_c.json()["user"]["role"], "citizen")
+        self.assertTrue(g_c.json()["user"]["email_verified"])
+
+        # 5. Pages render cleanly & fake @ATLAS_WalletBot link is gone
+        self.assertEqual(c.get("/org/").status_code, 200)
+        tg_html = c.get("/wallet/telegram/").content.decode("utf-8")
+        self.assertNotIn("ATLAS_WalletBot", tg_html)
+        land_html = c.get("/").content.decode("utf-8")
+        self.assertNotIn("Quick Demo Accounts", land_html)

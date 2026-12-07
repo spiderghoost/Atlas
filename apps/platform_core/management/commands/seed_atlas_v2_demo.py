@@ -13,7 +13,7 @@ from apps.realtime.models import UserHousehold
 from apps.platform_core.models import (
     UserProfile, FamilyWalletMember, WalletExpenseLog, CommunityPriceReport,
     TeachingChallenge, StudentSimulationSubmission, TrackRecordEntry, NewsSourceConfig,
-    CitizenGroundReport,
+    CitizenGroundReport, Organization, OrganizationMembership, Classroom, ClassroomEnrollment,
 )
 
 User = get_user_model()
@@ -51,6 +51,7 @@ class Command(BaseCommand):
         demo_accounts = [
             ("citizen_demo", "AtlasCitizen2026!", "citizen", "Mona", "Hassan", "EGY", "Cairo", "10000-15000", 4, 3500.0, False),
             ("analyst_demo", "AtlasAnalyst2026!", "analyst", "Karim", "El-Sayed", "EGY", "Cairo", "25000-45000", 2, 7000.0, False),
+            ("org_admin_demo", "AtlasOrgAdmin2026!", "org_admin", "Dr. Hany", "Nabil", "EGY", "Cairo", "25000-45000", 3, 7000.0, False),
             ("teacher_demo", "AtlasTeacher2026!", "teacher", "Dr. Sara", "Saad", "EGY", "Cairo", "25000-45000", 3, 6000.0, False),
             ("student_demo", "AtlasStudent2026!", "student", "Omar", "Mohamed", "EGY", "Cairo", "5000-10000", 1, 2000.0, False),
             ("admin_demo", "AtlasAdmin2026!", "admin", "ATLAS", "Administrator", "EGY", "Cairo", "25000-45000", 3, 6000.0, True),
@@ -88,7 +89,9 @@ class Command(BaseCommand):
                     "monthly_rent": rent,
                     "savings_amount": 55000.0 if role == "citizen" else 120000.0,
                     "is_guest": False,
-                    "classroom_code": "ECON-401",
+                    "email_verified": True,
+                    "auth_provider": "admin_provisioned" if role != "citizen" else "password",
+                    "classroom_code": "ECON-401" if role in ("teacher", "student") else "",
                 },
             )
             users_by_role[role] = u
@@ -211,9 +214,53 @@ class Command(BaseCommand):
                 shap_summary="Persistent high-inflation regime (>=20% CPI) remains top structural SHAP vulnerability driver.",
             )
 
-        # Seed Teaching & Simulation Lab Challenges (FR-24)
+        # Seed Normalized 3NF Organization -> Memberships -> Classroom -> Enrollment
+        admin_u = users_by_role["admin"]
+        org_admin_u = users_by_role["org_admin"]
         teacher = users_by_role["teacher"]
         student = users_by_role["student"]
+        analyst = users_by_role["analyst"]
+        miu_org, _ = Organization.objects.get_or_create(
+            slug="miu-university",
+            defaults={
+                "name": "Misr International University (MIU)",
+                "org_type": "university",
+                "country_iso3": "EGY",
+                "contact_email": "admin@miuegypt.edu.eg",
+                "created_by": admin_u,
+                "is_active": True,
+            },
+        )
+        for member_u, m_role in (
+            (org_admin_u, "org_admin"),
+            (teacher, "teacher"),
+            (student, "student"),
+            (analyst, "analyst"),
+        ):
+            OrganizationMembership.objects.update_or_create(
+                organization=miu_org,
+                user=member_u,
+                defaults={"org_role": m_role, "added_by": admin_u, "is_active": True},
+            )
+            UserProfile.objects.filter(user=member_u, provisioned_by__isnull=True).update(provisioned_by=admin_u)
+
+        econ401, _ = Classroom.objects.get_or_create(
+            code="ECON-401",
+            defaults={
+                "organization": miu_org,
+                "teacher": teacher,
+                "title": "Macroeconomic Crisis Simulation Lab (GP27)",
+                "created_by": org_admin_u,
+                "is_active": True,
+            },
+        )
+        ClassroomEnrollment.objects.get_or_create(
+            classroom=econ401,
+            student=student,
+            defaults={"enrolled_by": org_admin_u},
+        )
+
+        # Seed Teaching & Simulation Lab Challenges (FR-24) scoped to MIU / ECON-401
         challenges_seed = [
             {
                 "title": "Sri Lanka 2022: Reserves Exhaustion & Food Affordability",
@@ -265,6 +312,8 @@ class Command(BaseCommand):
                     "description": ch_data["description"],
                     "description_ar": ch_data["description_ar"],
                     "created_by": teacher,
+                    "organization": miu_org,
+                    "classroom": econ401,
                     "classroom_code": "ECON-401",
                     "country_iso3": ch_data["country_iso3"],
                     "is_synthetic": ch_data.get("is_synthetic", False),

@@ -7,8 +7,16 @@
       <h1 class="page-title">Teaching &amp; Simulation Lab</h1>
       <p class="page-sub">Practice handling real economic crises and see immediately how policy decisions affect prices, shortages, and families.</p>
     </div>
-    <button class="btn-glass-dark" onclick="document.getElementById('lab-new-box').style.display = document.getElementById('lab-new-box').style.display === 'none' ? 'block' : 'none'">Create Challenge (Teacher)</button>
+    <button class="btn-glass-dark" id="lab-create-btn" style="display:none;" onclick="document.getElementById('lab-new-box').style.display = document.getElementById('lab-new-box').style.display === 'none' ? 'block' : 'none'">Create Challenge (Teacher)</button>
   </div>
+
+  <div id="lab-guard" class="studio-card" style="display:none;margin-bottom:20px;">
+    <h3 class="studio-card-title">Organization / Classroom Access Required</h3>
+    <p class="muted">The Teaching &amp; Simulation Lab is strictly reserved for provisioned <strong>Students</strong>, <strong>Teachers</strong>, and <strong>Organizations</strong>. Citizens cannot self-register as students — ask your university or Platform Admin to add your account.</p>
+    <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.openAuthModal()">Sign In with Provisioned Account</button>
+  </div>
+
+  <div id="lab-workspace" style="display:none;">
 
   <div id="lab-new-box" class="studio-card" style="display:none;margin-bottom:20px;">
     <h3 class="studio-card-title" style="margin-bottom:12px;">New Classroom Crisis Scenario</h3>
@@ -46,6 +54,7 @@
       </table>
     </div>
   </div>
+  </div>
 </div>
 {% endblock %}
 
@@ -54,15 +63,27 @@
 const LAB = {
   activeId: null,
   async init() {
+    await ATLAS_CORE.bootShared();
     const ar = ATLAS_CORE.lang === "ar";
-    const d = await ATLAS_CORE.api("/teaching/challenges");
-    document.getElementById("lab-list").innerHTML = (d.challenges || []).map((ch) => `
-      <div style="padding:14px;border:1px solid var(--hairline);border-radius:14px;cursor:pointer;" onclick="LAB.pick(${ch.id}, '${(ar ? ch.title_ar : ch.title).replace(/'/g, "")}')">
-        <div style="display:flex;justify-content:space-between;"><strong>${ar ? ch.title_ar : ch.title}</strong><span class="pill pill-neutral">${ch.classroom_code}</span></div>
-        <p class="muted" style="margin:6px 0;">${ar ? ch.description_ar : ch.description}</p>
-        <div style="font-size:0.78rem;color:var(--atlas-blue);">Goal: ${ch.goal_description}</div>
-      </div>`).join("");
-    if (d.challenges && d.challenges.length) this.pick(d.challenges[0].id, ar ? d.challenges[0].title_ar : d.challenges[0].title);
+    const perms = ATLAS_CORE.session?.user?.permissions || {};
+    const createBtn = document.getElementById("lab-create-btn");
+    if (createBtn) createBtn.style.display = perms.can_create_challenges ? "inline-flex" : "none";
+    try {
+      const d = await ATLAS_CORE.api("/teaching/challenges");
+      document.getElementById("lab-guard").style.display = "none";
+      document.getElementById("lab-workspace").style.display = "block";
+      document.getElementById("lab-list").innerHTML = (d.challenges || []).map((ch) => `
+        <div style="padding:14px;border:1px solid var(--hairline);border-radius:14px;cursor:pointer;" onclick="LAB.pick(${ch.id}, '${(ar ? ch.title_ar : ch.title).replace(/'/g, "")}')">
+          <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${ar ? ch.title_ar : ch.title}</strong><span class="pill pill-neutral">${ch.classroom_code}</span></div>
+          <div class="muted" style="font-size:0.74rem;margin-top:2px;">${ch.organization_name || "ATLAS Lab"}</div>
+          <p class="muted" style="margin:6px 0;">${ar ? ch.description_ar : ch.description}</p>
+          <div style="font-size:0.78rem;color:var(--atlas-blue);">Goal: ${ch.goal_description}</div>
+        </div>`).join("") || `<p class="muted">No challenges assigned to your enrolled classrooms yet.</p>`;
+      if (d.challenges && d.challenges.length) this.pick(d.challenges[0].id, ar ? d.challenges[0].title_ar : d.challenges[0].title);
+    } catch (e) {
+      document.getElementById("lab-guard").style.display = "block";
+      document.getElementById("lab-workspace").style.display = "none";
+    }
   },
   async pick(id, title) {
     this.activeId = id;

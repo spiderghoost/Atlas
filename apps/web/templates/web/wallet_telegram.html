@@ -49,25 +49,25 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <input id="tg-username-in" placeholder="@your_telegram_username" style="flex:1;min-width:180px;background:rgba(255,255,255,0.92);color:#0E1116;" />
           <button class="btn-glass-on-dark btn-sm" onclick="TG.saveUsername()">Save Account</button>
-          <a id="tg-open-app-btn" href="https://t.me/ATLAS_WalletBot" target="_blank" class="btn-glass btn-sm" style="color:#0A2540;font-weight:700;">Open in Telegram</a>
+          <a id="tg-open-app-btn" href="https://t.me/BotFather" target="_blank" class="btn-glass btn-sm" style="color:#0A2540;font-weight:700;">Setup via @BotFather</a>
         </div>
-        <div style="font-size:0.76rem;color:#BAE6FD;margin-top:8px;">
-          Link code: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — tap Open in Telegram to connect your chat.
+        <div id="tg-link-hint" style="font-size:0.76rem;color:#BAE6FD;margin-top:8px;">
+          Link code: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — live web chat below works immediately; to connect Telegram Desktop/Mobile, an Admin must paste a real <strong>@BotFather</strong> token.
         </div>
       </div>
 
       <div>
-        <details>
+        <details id="tg-admin-bot-details">
           <summary style="cursor:pointer;font-size:0.86rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;list-style:none;">
-            <span>Advanced: Use Your Own Telegram Bot</span>
-            <span class="pill" id="tg-bot-cfg-pill" style="background:rgba(255,255,255,0.14);color:#E0F2FE;font-size:0.7rem;">Web Sync Active</span>
+            <span>Connect Real Telegram Bot (Admin · 30s)</span>
+            <span class="pill" id="tg-bot-cfg-pill" style="background:rgba(251,191,36,0.24);color:#FEF3C7;font-size:0.7rem;">Bot Token Needed</span>
           </summary>
           <div style="display:flex;gap:6px;margin-top:10px;">
-            <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token" style="flex:1;background:rgba(255,255,255,0.92);color:#0E1116;font-size:0.8rem;" />
-            <button class="btn-glass-on-dark btn-sm" onclick="TG.saveBotToken()">Connect</button>
+            <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token (123456:ABC...)" style="flex:1;background:rgba(255,255,255,0.92);color:#0E1116;font-size:0.8rem;" />
+            <button class="btn-glass-on-dark btn-sm" onclick="TG.saveBotToken()">Connect Bot</button>
           </div>
           <div style="font-size:0.73rem;color:#BAE6FD;margin-top:6px;">
-            Optional: if you created a private bot via <strong>@BotFather</strong>, paste its token here to connect it directly.
+            1. Open <a href="https://t.me/BotFather" target="_blank" style="color:#FFFFFF;text-decoration:underline;">@BotFather</a> in Telegram &rarr; send <code>/newbot</code>. 2. Copy the HTTP token &rarr; paste above (Admin only). ATLAS automatically verifies your real <code>@username</code>.
           </div>
         </details>
       </div>
@@ -149,7 +149,22 @@ const TG = {
     if (p.telegram_username) document.getElementById("tg-username-in").value = "@" + p.telegram_username;
     const code = p.telegram_link_code || "ATLAS-LINK";
     document.getElementById("tg-start-cmd").textContent = `/start ${code}`;
-    document.getElementById("tg-open-app-btn").href = p.telegram_deep_link || `https://t.me/${p.telegram_bot_username || "ATLAS_WalletBot"}?start=${code}`;
+    const openBtn = document.getElementById("tg-open-app-btn");
+    const cfg = document.getElementById("tg-bot-cfg-pill");
+    const hint = document.getElementById("tg-link-hint");
+    const det = document.getElementById("tg-admin-bot-details");
+    if (p.telegram_bot_configured && p.telegram_bot_username) {
+      openBtn.href = p.telegram_deep_link || `https://t.me/${p.telegram_bot_username}?start=${code}`;
+      openBtn.textContent = `Open @${p.telegram_bot_username}`;
+      cfg.textContent = "@" + p.telegram_bot_username + " Live";
+      cfg.style.background = "rgba(16,185,129,0.28)";
+      cfg.style.color = "#ECFDF5";
+      if (hint) hint.innerHTML = `Link code: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ${code}</code> — tap <strong>Open @${p.telegram_bot_username}</strong> to bind your Telegram chat.`;
+    } else {
+      openBtn.href = "https://t.me/BotFather";
+      openBtn.textContent = "Create Bot (@BotFather)";
+      if (det && ATLAS_CORE.session?.user?.permissions?.can_access_admin) det.open = true;
+    }
     const st = document.getElementById("tg-link-status");
     if (p.telegram_connected) {
       st.textContent = "Linked Live";
@@ -158,22 +173,20 @@ const TG = {
       st.textContent = "@" + p.telegram_username + " Saved";
       st.className = "pill pill-blue";
     }
-    const cfg = document.getElementById("tg-bot-cfg-pill");
-    if (p.telegram_bot_configured) {
-      cfg.textContent = "@" + p.telegram_bot_username + " Ready";
-      cfg.style.background = "rgba(16,185,129,0.28)";
-    }
   },
   async saveUsername() {
     const raw = (document.getElementById("tg-username-in").value || "").trim();
     if (!raw) { ATLAS_CORE.toast("Enter your Telegram @username first."); return; }
     try {
       const r = await ATLAS_CORE.api("/auth/telegram/connect", { method: "POST", body: JSON.stringify({ telegram_username: raw }) });
-      document.getElementById("tg-open-app-btn").href = r.deep_link;
+      if (r.deep_link) {
+        document.getElementById("tg-open-app-btn").href = r.deep_link;
+        document.getElementById("tg-open-app-btn").textContent = `Open @${r.telegram_bot_username}`;
+      }
       document.getElementById("tg-start-cmd").textContent = r.command_to_send;
       document.getElementById("tg-link-status").textContent = "@" + r.telegram_username + " Saved";
       document.getElementById("tg-link-status").className = "pill pill-green";
-      ATLAS_CORE.toast("Telegram username saved. Click 'Open in Telegram' to bind your chat.");
+      ATLAS_CORE.toast(r.telegram_bot_configured ? `Saved! Open @${r.telegram_bot_username} in Telegram to bind your chat.` : "Telegram @username saved. Connect a @BotFather token as Admin to open in Telegram.");
     } catch (e) {}
   },
   async saveBotToken() {
@@ -213,7 +226,7 @@ const TG = {
       box.scrollTop = box.scrollHeight;
       if (r.logged_expense) this.loadExpenses();
     } catch (e) {
-      document.getElementById(thinkingId).outerHTML = `<div class="bubble bot">Sign in (Switch Role -> Citizen) to connect your personal wallet.</div>`;
+      document.getElementById(thinkingId).outerHTML = `<div class="bubble bot">Please sign in to connect your personal wallet.</div>`;
     } finally {
       ATLAS_CORE.setAiBtnLoading(btn, false);
     }

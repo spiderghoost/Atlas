@@ -130,8 +130,27 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
-sudo systemctl daemon-reload
-sudo systemctl enable --now atlas-realtime-3h.timer atlas-daily-ml.timer atlas-agent-light.timer atlas-agent-deep.timer
+# 5. atlas-telegram-bot.service -> Lightweight 24/7 Telegram Wallet Bot listener (auto-starts once token is saved!)
+sudo tee /etc/systemd/system/atlas-telegram-bot.service >/dev/null <<EOF
+[Unit]
+Description=ATLAS 24/7 Telegram Wallet Bot Listener
+After=network-online.target
+Wants=network-online.target
 
-echo "[OK] ATLAS MLOps & 24/7 Site Coordinator timers installed and enabled:"
+[Service]
+Type=simple
+User=azureuser
+WorkingDirectory=${APP_DIR}
+EnvironmentFile=-${APP_DIR}/.env
+ExecStart=${VENV_PY} manage.py run_telegram_bot --watch
+Nice=15
+MemoryMax=256M
+Restart=always
+RestartSec=10
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now atlas-realtime-3h.timer atlas-daily-ml.timer atlas-agent-light.timer atlas-agent-deep.timer atlas-telegram-bot.service
+
+echo "[OK] ATLAS MLOps, 24/7 Site Coordinator timers, and Telegram Bot daemon enabled:"
 systemctl list-timers --all 'atlas-*' --no-pager

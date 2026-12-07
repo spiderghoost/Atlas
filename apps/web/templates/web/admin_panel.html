@@ -66,13 +66,30 @@
   </div>
 
   <div id="adm-guard" class="studio-card" style="display:none;margin-bottom:18px;">
-    <h3 class="studio-card-title">Administrator Access Required</h3>
-    <p class="muted">This panel is for administrators only. Switch to the Admin demo account to review sources, community reports, and 24/7 Coordinator proposals.</p>
-    <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.demoLogin('admin', '/admin-panel/')">Switch to Admin Demo</button>
+    <h3 class="studio-card-title">Platform Administrator Access Required</h3>
+    <p class="muted">This panel is strictly restricted to Platform Administrators. Sign in with your Administrator account to manage Organizations, Teachers, Students, and the 24/7 AI Site Coordinator.</p>
+    <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.openAuthModal()">Sign In as Administrator</button>
   </div>
 
   <div id="adm-body" style="display:none;">
     <div class="grid-4" id="adm-kpis" style="margin-bottom:22px;"></div>
+
+    <!-- Admin-Only Presentation Role Preview Strip (Hidden from all non-admins!) -->
+    <div class="studio-card" style="margin-bottom:20px;padding:14px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:0.9rem;">Admin Presentation Role Preview</strong>
+          <div class="muted" style="font-size:0.78rem;">Preview any role safely for demos — a "Return to Admin" button stays pinned in the sidebar.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-glass btn-sm" onclick="ATLAS_CORE.impersonateRole('citizen', '/app/')">Preview Citizen</button>
+          <button class="btn-glass btn-sm" onclick="ATLAS_CORE.impersonateRole('student', '/lab/')">Preview Student</button>
+          <button class="btn-glass btn-sm" onclick="ATLAS_CORE.impersonateRole('teacher', '/lab/')">Preview Teacher</button>
+          <button class="btn-glass btn-sm" onclick="ATLAS_CORE.impersonateRole('org_admin', '/org/')">Preview Org Admin</button>
+          <button class="btn-glass btn-sm" onclick="ATLAS_CORE.impersonateRole('analyst', '/analytics/')">Preview Analyst</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 24/7 Multi-Agent Site Coordinator Mission Control -->
     <section class="director-hero" id="director-hero">
@@ -124,6 +141,38 @@
         <button type="button" class="prop-tab" id="ptab-history" onclick="ADM.setPropTab('history')">Approved &amp; Dismissed</button>
       </div>
       <div id="agent-proposals-list"></div>
+    </div>
+
+    <!-- Normalized Organizations & Hierarchical Provisioning (Admin -> Organization -> Teacher / Student) -->
+    <div class="studio-card" style="margin-bottom:22px;">
+      <div class="studio-card-head" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 class="studio-card-title">Organizations, Teachers &amp; Students</h3>
+          <div class="muted" style="font-size:0.8rem;">Platform Admin adds Organizations and appoints Org Admins, Teachers &amp; Students. Open the Organization Portal to manage classrooms and enrollments.</div>
+        </div>
+        <a href="/org/" class="btn-glass-dark btn-sm">Open Organization Portal</a>
+      </div>
+      <div class="grid-2" style="gap:16px;">
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:14px;">
+          <strong style="font-size:0.88rem;display:block;margin-bottom:10px;">Add New Organization (+ Optional Org Admin)</strong>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group"><label class="field-label">Organization Name</label><input id="ao-name" placeholder="Cairo University Economics" /></div>
+            <div class="form-group"><label class="field-label">Type</label>
+              <select id="ao-type"><option value="university">University / College</option><option value="school">School</option><option value="research">Research Institute</option><option value="government">Public Institution</option><option value="enterprise">Organization</option></select>
+            </div>
+            <div class="form-group"><label class="field-label">Country ISO3</label><input id="ao-iso" value="EGY" /></div>
+            <div class="form-group"><label class="field-label">Contact Email</label><input id="ao-email" type="email" placeholder="contact@org.edu" /></div>
+            <div class="form-group"><label class="field-label">Org Admin Username (Optional)</label><input id="ao-au" placeholder="dean_cairo" /></div>
+            <div class="form-group"><label class="field-label">Org Admin Email (Optional)</label><input id="ao-ae" type="email" placeholder="dean@org.edu" /></div>
+          </div>
+          <div class="form-group"><label class="field-label">Org Admin Temporary Password (Optional)</label><input id="ao-ap" type="password" placeholder="Min 6 characters" /></div>
+          <button type="button" class="btn-glass-dark btn-sm" style="width:100%;" onclick="ADM.createOrg()">Create Organization</button>
+        </div>
+        <div>
+          <strong style="font-size:0.88rem;display:block;margin-bottom:10px;">Active Organizations</strong>
+          <div id="adm-orgs-list" style="max-height:270px;overflow-y:auto;"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Classic Admin Controls -->
@@ -179,11 +228,13 @@ const ADM = {
   async load() {
     this.mountDeepBtn();
     try {
-      const [d, ag] = await Promise.all([
+      const [d, ag, orgRes] = await Promise.all([
         ATLAS_CORE.api("/admin/overview"),
         ATLAS_CORE.api("/admin/agents/status"),
+        ATLAS_CORE.api("/admin/organizations"),
       ]);
       this.agentData = ag;
+      this.renderOrgs(orgRes?.organizations || []);
       document.getElementById("adm-guard").style.display = "none";
       document.getElementById("adm-body").style.display = "block";
       const k = d.kpis;
@@ -207,7 +258,7 @@ const ADM = {
         <button class="btn-glass btn-sm" onclick="ADM.delSrc(${s.id})">Remove</button>
       </div>`).join("");
 
-      document.getElementById("adm-users").innerHTML = (d.users || []).map((u) => `<tr><td><strong>${u.username}</strong></td><td><span class="pill pill-blue">${u.role}</span></td><td><select style="width:120px;padding:5px;" onchange="ADM.setRole(${u.id},this.value)">${["citizen","analyst","teacher","student","admin"].map((r) => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("");
+      document.getElementById("adm-users").innerHTML = (d.users || []).map((u) => `<tr><td><strong>${u.username}</strong></td><td><span class="pill pill-blue">${u.role}</span></td><td><select style="width:130px;padding:5px;" onchange="ADM.setRole(${u.id},this.value)">${["citizen","student","teacher","org_admin","analyst","admin"].map((r) => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("");
       document.getElementById("adm-dq").innerHTML = (d.data_quality_alerts || []).map((q) => `<tr><td>${q.country_iso3}</td><td>${q.indicator_code}</td><td>${q.missing_fraction_pct}%</td><td>${q.last_observed_year || "--"}</td></tr>`).join("");
     } catch (e) {
       document.getElementById("adm-guard").style.display = "block";
@@ -387,6 +438,36 @@ const ADM = {
     } catch (e) {
       ATLAS_CORE.toast("Could not save Telegram alert settings.");
     }
+  },
+  renderOrgs(orgs) {
+    const el = document.getElementById("adm-orgs-list");
+    if (!el) return;
+    el.innerHTML = orgs.map((o) => `<div style="padding:11px 12px;border:1px solid var(--hairline);border-radius:12px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong>${o.name}</strong>
+        <span class="pill pill-blue" style="font-size:0.7rem;">${o.org_type} · ${o.country_iso3}</span>
+      </div>
+      <div class="muted" style="font-size:0.77rem;margin-top:4px;">
+        Org Admins: ${o.counts.org_admin} · Teachers: ${o.counts.teacher} · Students: ${o.counts.student} · Classrooms: ${o.counts.classrooms}
+      </div>
+    </div>`).join("") || `<p class="muted">No organizations created yet.</p>`;
+  },
+  async createOrg() {
+    await ATLAS_CORE.api("/admin/organizations", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.getElementById("ao-name").value.trim(),
+        org_type: document.getElementById("ao-type").value,
+        country_iso3: document.getElementById("ao-iso").value.trim() || "EGY",
+        contact_email: document.getElementById("ao-email").value.trim(),
+        org_admin_username: document.getElementById("ao-au").value.trim(),
+        org_admin_email: document.getElementById("ao-ae").value.trim(),
+        org_admin_password: document.getElementById("ao-ap").value,
+      }),
+    });
+    ATLAS_CORE.toast("Organization created.");
+    ["ao-name", "ao-email", "ao-au", "ao-ae", "ao-ap"].forEach((id) => { document.getElementById(id).value = ""; });
+    this.load();
   },
   async mod(id, st) { await ATLAS_CORE.api(`/admin/price-reports/${id}`, { method: "PATCH", body: JSON.stringify({ moderation_status: st }) }); ATLAS_CORE.toast(`Report #${id} ${st}.`); this.load(); },
   async addSrc() { await ATLAS_CORE.api("/admin/sources", { method: "POST", body: JSON.stringify({ name: document.getElementById("src-nm").value, rss_url: document.getElementById("src-url").value, trust_tier: document.getElementById("src-tier").value }) }); ATLAS_CORE.toast("Source added."); this.load(); },

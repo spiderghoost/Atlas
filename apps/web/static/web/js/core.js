@@ -174,17 +174,179 @@
     renderUserChrome() {
       const u = this.session?.user;
       const role = u?.role || "visitor";
+      const perms = u?.permissions || this.session?.permissions || {};
       const nameEl = document.getElementById("side-user-name");
       const roleEl = document.getElementById("side-user-role");
       const avEl = document.getElementById("side-user-avatar");
       if (nameEl) nameEl.textContent = u ? u.full_name : "Guest Visitor";
-      if (roleEl) roleEl.textContent = u ? role.toUpperCase() : "NOT SIGNED IN";
+      const orgTag = u?.organizations?.length ? ` · ${u.organizations[0].organization_name}` : "";
+      if (roleEl) roleEl.textContent = u ? (role.replace("_", " ").toUpperCase() + orgTag) : "NOT SIGNED IN";
       if (avEl) avEl.textContent = u ? (u.full_name || "A").slice(0, 2).toUpperCase() : "AT";
 
+      const labLink = document.getElementById("side-link-lab");
+      if (labLink) labLink.style.display = MS >= 100 && perms.can_access_teaching_lab ? "flex" : "none";
+
+      const orgLink = document.getElementById("side-link-org");
+      if (orgLink) orgLink.style.display = MS >= 80 && perms.can_access_org_portal ? "flex" : "none";
+
       const adminLink = document.getElementById("side-link-admin");
-      if (adminLink) {
-        adminLink.style.display = MS >= 80 && role === "admin" ? "flex" : "none";
+      if (adminLink) adminLink.style.display = MS >= 80 && perms.can_access_admin ? "flex" : "none";
+
+      const apiLink = document.getElementById("hdr-api-docs-link");
+      if (apiLink) apiLink.style.display = perms.can_access_api_docs ? "inline-flex" : "none";
+
+      const retBtn = document.getElementById("btn-return-admin");
+      if (retBtn) retBtn.style.display = this.session?.admin_preview_active ? "block" : "none";
+    },
+
+    authConfig: null,
+    async getAuthConfig() {
+      if (this.authConfig) return this.authConfig;
+      try {
+        this.authConfig = await this.api("/auth/config");
+      } catch (e) {
+        this.authConfig = { google_enabled: false, google_client_id: "", email_otp_enabled: true, smtp_configured: false };
       }
+      return this.authConfig;
+    },
+
+    async mountGoogleButton(containerId, redirectTo) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const cfg = await this.getAuthConfig();
+      if (!cfg.google_enabled || !cfg.google_client_id) {
+        el.innerHTML = `<div style="padding:9px 12px;border:1px dashed var(--hairline);border-radius:12px;font-size:0.78rem;color:var(--ink-muted);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span><strong>Google Sign-In</strong> ready once <code>GOOGLE_CLIENT_ID</code> is set on server.</span>
+        </div>`;
+        return;
+      }
+      const renderGsi = () => {
+        if (!window.google?.accounts?.id) return;
+        window.google.accounts.id.initialize({
+          client_id: cfg.google_client_id,
+          callback: async (response) => {
+            if (!response?.credential) return;
+            try {
+              const d = await this.api("/auth/google", {
+                method: "POST",
+                body: JSON.stringify({ credential: response.credential }),
+              });
+              this.token = d.token || "";
+              localStorage.setItem("atlas_token", this.token);
+              this.session = d;
+              this.renderUserChrome();
+              this.toast(`Signed in via Google as ${d.user.full_name} (${d.user.role.toUpperCase()})`);
+              if (redirectTo) {
+                if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+                else window.location.href = redirectTo;
+              }
+            } catch (e) {}
+          },
+        });
+        el.innerHTML = "";
+        window.google.accounts.id.renderButton(el, {
+          theme: "outline",
+          size: "large",
+          width: Math.min(360, el.clientWidth || 320),
+          text: "continue_with",
+          shape: "pill",
+        });
+      };
+      if (window.google?.accounts?.id) {
+        renderGsi();
+      } else {
+        let s = document.getElementById("atlas-gsi-sdk");
+        if (!s) {
+          s = document.createElement("script");
+          s.id = "atlas-gsi-sdk";
+          s.src = "https://accounts.google.com/gsi/client";
+          s.async = true;
+          s.defer = true;
+          document.head.appendChild(s);
+        }
+        s.addEventListener("load", renderGsi, { once: true });
+      }
+    },
+
+    openAuthModal() {
+      this.openModal("modal-roles");
+      this.mountGoogleButton("modal-google-slot", location.pathname);
+    },
+
+    switchModalAuth(tab) {
+      ["pass", "otp", "reg"].forEach((t) => {
+        const p = document.getElementById(`mauth-pane-${t}`);
+        const b = document.getElementById(`mauth-tab-${t}`);
+        if (p) p.style.display = t === tab ? "block" : "none";
+        if (b) {
+          b.classList.toggle("btn-glass-dark", t === tab);
+          b.classList.toggle("btn-glass", t !== tab);
+        }
+      });
+    },
+
+    async modalRegisterCitizen() {
+      const username = (document.getElementById("mr-user")?.value || "").trim();
+      const email = (document.getElementById("mr-email")?.value || "").trim();
+      const password = document.getElementById("mr-pass")?.value || "";
+      const res = await this.api("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ username, email, password }),
+      });
+      this.toast(res.delivery_note || "Confirmation code sent to your email.");
+      const emIn = document.getElementById("m-otp-email");
+      if (emIn) emIn.value = email;
+      this.switchModalAuth("otp");
+    },
+
+    async requestEmailCode(email, purpose = "login") {
+      const res = await this.api("/auth/request-email-code", {
+        method: "POST",
+        body: JSON.stringify({ email: (email || "").trim(), purpose }),
+      });
+      this.toast(res.delivery_note || "6-digit confirmation code sent.");
+      return res;
+    },
+
+    async verifyEmailCode(email, code, purpose = "signup", redirectTo = "/app/") {
+      const d = await this.api("/auth/verify-email", {
+        method: "POST",
+        body: JSON.stringify({ email: (email || "").trim(), code: (code || "").trim(), purpose }),
+      });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      this.toast(`Email verified! Signed in as ${d.user.full_name} (${d.user.role.toUpperCase()}).`);
+      if (redirectTo) {
+        if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+        else window.location.href = redirectTo;
+      }
+      return d;
+    },
+
+    async impersonateRole(role, redirectTo) {
+      const d = await this.api("/admin/impersonate", { method: "POST", body: JSON.stringify({ role }) });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      this.toast(`Previewing role: ${d.user.role.toUpperCase()} (Return to Admin anytime).`);
+      if (redirectTo) {
+        if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
+        else window.location.href = redirectTo;
+      }
+    },
+
+    async returnToAdmin() {
+      const d = await this.api("/admin/impersonate/return", { method: "POST" });
+      this.token = d.token || "";
+      localStorage.setItem("atlas_token", this.token);
+      this.session = d;
+      this.renderUserChrome();
+      this.toast("Returned to Platform Admin session.");
+      if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate("/admin-panel/");
+      else window.location.href = "/admin-panel/";
     },
 
     async loadLiveBar() {

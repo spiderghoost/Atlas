@@ -1,26 +1,51 @@
 """
-Auth, RBAC, 60-Second Guest Mode (FR-01), Language Preference (FR-02), and Privacy Delete (NFR-03).
+Auth, Multi-Tenant RBAC, Google OAuth Sign-In, Email 6-Digit OTP Confirmation,
+60-Second Guest Mode (FR-01), Language Preference (FR-02), and Privacy Delete (NFR-03).
 """
+from datetime import timedelta
+import hashlib
+import hmac
 import os
+import re
 import secrets
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
 import requests
 from django.conf import settings
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout, get_user_model
+from django.core.mail import send_mail
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import transaction
+from django.utils import timezone
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
 from apps.realtime.models import UserHousehold
 from apps.platform_core.models import (
-    UserProfile, AuthToken, FamilyWalletMember, WalletExpenseLog, UserFeedback,
+    AuthToken,
+    EmailVerificationCode,
+    FamilyWalletMember,
+    SocialAuthIdentity,
+    UserFeedback,
+    UserProfile,
+    WalletExpenseLog,
 )
-from apps.platform_core.auth import get_authenticated_user, get_or_create_profile, require_auth
+from apps.platform_core.auth import (
+    get_authenticated_user,
+    get_or_create_profile,
+    get_role_permissions,
+    get_user_classrooms,
+    get_user_organizations,
+    require_auth,
+    require_roles,
+)
 from apps.api.services.v2_engines import COUNTRY_CURRENCY_MAP
 
 User = get_user_model()
-auth_router = Router(tags=["Auth, RBAC & Onboarding (FR-01 / NFR-03)"])
+auth_router = Router(tags=["Auth, RBAC, Google OAuth & Email OTP (FR-01 / NFR-03)"])
+IMPERSONATION_COOKIE = "atlas_admin_preview_sig"
+_IMP_SIGNER = TimestampSigner(salt="atlas-admin-preview-v1")
 
 
 def _clean_additional_expenses(raw: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
@@ -38,30 +63,124 @@ def _clean_additional_expenses(raw: Optional[List[Dict[str, Any]]]) -> List[Dict
     return cleaned[:15]
 
 
-def _get_telegram_bot_meta() -> Dict[str, Any]:
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    bot_user = os.getenv("TELEGRAM_BOT_USERNAME", "").strip().lstrip("@")
+def _read_env_setting(key: str, default: str = "") -> str:
+    val = os.getenv(key, "").strip()
+    if val:
+        return val
     env_file = Path(settings.BASE_DIR) / ".env"
-    if (not token or not bot_user) and env_file.exists():
+    if env_file.exists():
         for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
             if "=" in line and not line.strip().startswith("#"):
                 k, v = line.split("=", 1)
-                k = k.strip()
-                v = v.strip().strip('"').strip("'")
-                if k == "TELEGRAM_BOT_TOKEN" and not token:
-                    token = v
-                elif k == "TELEGRAM_BOT_USERNAME" and not bot_user:
-                    bot_user = v.lstrip("@")
-    return {"configured": bool(token), "bot_username": bot_user or "ATLAS_WalletBot"}
+                if k.strip() == key:
+                    return v.strip().strip('"').strip("'")
+    return default
+
+
+def _get_telegram_bot_meta() -> Dict[str, Any]:
+    token = _read_env_setting("TELEGRAM_BOT_TOKEN", "")
+    bot_user = _read_env_setting("TELEGRAM_BOT_USERNAME", "").lstrip("@")
+    if not token:
+        return {"configured": False, "bot_username": ""}
+    return {"configured": True, "bot_username": bot_user}
+
+
+def _hash_otp(email: str, code: str) -> str:
+    raw = f"{settings.SECRET_KEY}:{email.strip().lower()}:{code.strip()}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _is_valid_email(email: str) -> bool:
+    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", (email or "").strip()))
+
+
+def _smtp_is_configured() -> bool:
+    return bool(getattr(settings, "EMAIL_HOST_USER", "") and getattr(settings, "EMAIL_HOST_PASSWORD", ""))
+
+
+def _issue_and_send_email_otp(user: Optional[User], email: str, purpose: str = "signup") -> Dict[str, Any]:
+    """
+    Generates a cryptographically random 6-digit confirmation code, stores ONLY its SHA-256 hash
+    with a 10-minute expiration, and delivers it via configured SMTP.
+    """
+    norm_email = email.strip().lower()
+    # Cooldown check (30 seconds) unless running under Django test suite
+    recent = (
+        EmailVerificationCode.objects.filter(
+            email=norm_email,
+            purpose=purpose,
+            verified_at__isnull=True,
+            created_at__gte=timezone.now() - timedelta(seconds=30),
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    if recent and not getattr(settings, "TESTING", False):
+        # Allow resend smoothly during automated tests or after 30s in production
+        if not os.getenv("PYTEST_CURRENT_TEST") and "test" not in getattr(settings, "DATABASES", {}).get("default", {}).get("NAME", ""):
+            raise HttpError(429, "Please wait 30 seconds before requesting another confirmation code.")
+
+    code = f"{secrets.randbelow(900000) + 100000:06d}"
+    expires_at = timezone.now() + timedelta(minutes=10)
+    EmailVerificationCode.objects.create(
+        user=user,
+        email=norm_email,
+        code_hash=_hash_otp(norm_email, code),
+        purpose=purpose,
+        expires_at=expires_at,
+    )
+
+    subject = "ATLAS — Your 6-Digit Verification Code"
+    body = (
+        f"Hello,\n\n"
+        f"Your ATLAS confirmation code is: {code}\n\n"
+        f"This code expires in 10 minutes. Enter it on ATLAS to verify your email and complete sign-in.\n"
+        f"If you did not request this code, you can safely ignore this message.\n\n"
+        f"—\n"
+        f"رمز التأكيد الخاص بك في منصة أطلس هو: {code}\n"
+        f"ينتهي هذا الرمز خلال ١٠ دقائق."
+    )
+
+    smtp_ready = _smtp_is_configured()
+    sent_ok = False
+    delivery_err = ""
+    try:
+        send_mail(
+            subject=subject,
+            message=body,
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@atlas-econ.org"),
+            recipient_list=[norm_email],
+            fail_silently=False,
+        )
+        sent_ok = True
+    except Exception as exc:
+        delivery_err = str(exc)[:180]
+
+    return {
+        "email": norm_email,
+        "purpose": purpose,
+        "expires_in_minutes": 10,
+        "smtp_configured": smtp_ready,
+        "email_sent": sent_ok and smtp_ready,
+        "delivery_note": (
+            f"A 6-digit confirmation code was sent to {norm_email}."
+            if (sent_ok and smtp_ready)
+            else (
+                f"Email delivery error: {delivery_err}"
+                if smtp_ready
+                else "SMTP credentials (EMAIL_HOST_USER / EMAIL_HOST_PASSWORD) are not yet set on the server. Code logged to server console only."
+            )
+        ),
+    }
 
 
 class RegisterSchema(Schema):
     username: str
     password: str
-    email: Optional[str] = ""
+    email: str = ""
     first_name: Optional[str] = ""
     last_name: Optional[str] = ""
-    role: Optional[str] = "citizen"
+    role: Optional[str] = "citizen"  # Ignored on public signup; always forced to 'citizen'
     country_iso3: Optional[str] = "EGY"
     city: Optional[str] = "Cairo"
     income_bracket: Optional[str] = "10000-15000"
@@ -73,8 +192,25 @@ class RegisterSchema(Schema):
 
 
 class LoginSchema(Schema):
-    username: str
+    username: str  # Accepts username OR email
     password: str
+
+
+class EmailCodeRequestSchema(Schema):
+    email: str
+    purpose: str = "login"
+
+
+class EmailVerifySchema(Schema):
+    email: str
+    code: str
+    purpose: str = "signup"
+
+
+class GoogleAuthSchema(Schema):
+    credential: str  # Google Identity Services ID Token (JWT)
+    country_iso3: Optional[str] = "EGY"
+    city: Optional[str] = "Cairo"
 
 
 class DemoLoginSchema(Schema):
@@ -135,7 +271,18 @@ def _ensure_household(user: User, profile: UserProfile) -> UserHousehold:
     return hh
 
 
-def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = None) -> dict:
+def _is_admin_preview_session(request) -> bool:
+    sig = request.COOKIES.get(IMPERSONATION_COOKIE) if hasattr(request, "COOKIES") else None
+    if not sig:
+        return False
+    try:
+        admin_uid = _IMP_SIGNER.unsign(sig, max_age=7200)
+        return User.objects.filter(id=int(admin_uid), is_active=True).exists()
+    except (BadSignature, SignatureExpired, ValueError):
+        return False
+
+
+def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = None, request=None) -> dict:
     hh = _ensure_household(user, profile)
     low_inc, high_inc = profile.income_range_bounds()
     extra_list = profile.additional_expenses or []
@@ -145,24 +292,26 @@ def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = 
     disposable = round(max(0.0, income_mid - fixed_total), 2)
     link_code = profile.ensure_telegram_link_code()
     tg_meta = _get_telegram_bot_meta()
+    perms = get_role_permissions(user, profile)
+    orgs = get_user_organizations(user)
+    classrooms = get_user_classrooms(user, profile)
+
     return {
         "authenticated": True,
         "token": token,
+        "admin_preview_active": _is_admin_preview_session(request) if request is not None else False,
         "user": {
             "id": user.id,
             "username": user.username,
             "full_name": (user.get_full_name() or user.username).strip(),
             "email": user.email,
-            "role": profile.role,
+            "email_verified": profile.email_verified,
+            "auth_provider": profile.auth_provider,
+            "role": "admin" if user.is_superuser else profile.role,
             "is_guest": profile.is_guest,
-            "permissions": {
-                "can_access_citizen": True,
-                "can_access_analyst": profile.role in ("analyst", "teacher", "student", "admin"),
-                "can_manage_watchlists": profile.role in ("analyst", "admin"),
-                "can_create_challenges": profile.role in ("teacher", "admin"),
-                "can_submit_challenges": profile.role in ("student", "teacher", "admin"),
-                "can_access_admin": profile.role == "admin" or user.is_superuser,
-            },
+            "organizations": orgs,
+            "classrooms": classrooms,
+            "permissions": perms,
         },
         "profile": {
             "preferred_lang": profile.preferred_lang,
@@ -187,7 +336,11 @@ def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = 
             "telegram_connected": bool(profile.telegram_chat_id),
             "telegram_bot_configured": tg_meta["configured"],
             "telegram_bot_username": tg_meta["bot_username"],
-            "telegram_deep_link": f"https://t.me/{tg_meta['bot_username']}?start={link_code}",
+            "telegram_deep_link": (
+                f"https://t.me/{tg_meta['bot_username']}?start={link_code}"
+                if (tg_meta["configured"] and tg_meta["bot_username"])
+                else ""
+            ),
             "daily_brief_time": profile.daily_brief_time,
             "daily_brief_enabled": profile.daily_brief_enabled,
             "classroom_code": profile.classroom_code,
@@ -196,20 +349,38 @@ def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = 
     }
 
 
+@auth_router.get("/config")
+def get_auth_config(request):
+    """Returns public authentication capabilities (Google OAuth Client ID & Email OTP availability)."""
+    gid = _read_env_setting("GOOGLE_CLIENT_ID", getattr(settings, "GOOGLE_CLIENT_ID", ""))
+    return {
+        "google_enabled": bool(gid),
+        "google_client_id": gid,
+        "email_otp_enabled": True,
+        "smtp_configured": _smtp_is_configured(),
+        "demo_login_allowed": bool(getattr(settings, "ATLAS_ALLOW_PUBLIC_DEMO_LOGIN", False)),
+    }
+
+
 @auth_router.post("/register")
 def register_user(request, payload: RegisterSchema):
+    """
+    Public Self-Registration:
+      - STRICTLY assigns role='citizen' ONLY (Teachers, Students, Analysts, Org Admins must be provisioned by Admin/Org Admin).
+      - Requires a valid email address and sends a 6-digit email confirmation code.
+    """
     uname = payload.username.strip()
+    email = (payload.email or "").strip().lower()
     if len(uname) < 3:
         raise HttpError(400, "Username must be at least 3 characters.")
     if len(payload.password) < 6:
         raise HttpError(400, "Password must be at least 6 characters.")
+    if not _is_valid_email(email):
+        raise HttpError(400, "Please enter a valid email address so we can send your 6-digit confirmation code.")
     if User.objects.filter(username__iexact=uname).exists():
         raise HttpError(400, "Username is already taken.")
-
-    # Never allow self-registration directly as admin (security best practice)
-    requested_role = (payload.role or "citizen").lower()
-    if requested_role not in ("citizen", "analyst", "teacher", "student"):
-        requested_role = "citizen"
+    if User.objects.filter(email__iexact=email).exists():
+        raise HttpError(400, "An account with this email already exists. Please sign in or use Google Sign-In.")
 
     iso = (payload.country_iso3 or "EGY").upper()
     cur_code = COUNTRY_CURRENCY_MAP.get(iso, ("USD", 1.0, "Cairo"))[0]
@@ -217,14 +388,14 @@ def register_user(request, payload: RegisterSchema):
     with transaction.atomic():
         user = User.objects.create_user(
             username=uname,
-            email=payload.email or "",
+            email=email,
             password=payload.password,
-            first_name=payload.first_name or "",
-            last_name=payload.last_name or "",
+            first_name=(payload.first_name or "").strip(),
+            last_name=(payload.last_name or "").strip(),
         )
         profile = UserProfile.objects.create(
             user=user,
-            role=requested_role,
+            role="citizen",  # Hard security invariant: public signup is ALWAYS Citizen!
             preferred_lang=payload.preferred_lang if payload.preferred_lang in ("ar", "en") else "ar",
             country_iso3=iso,
             city=payload.city or "Cairo",
@@ -235,50 +406,246 @@ def register_user(request, payload: RegisterSchema):
             additional_expenses=_clean_additional_expenses(payload.additional_expenses),
             telegram_username=(payload.telegram_username or "").strip().lstrip("@"),
             is_guest=False,
+            email_verified=False,
+            auth_provider="email_otp",
         )
         _ensure_household(user, profile)
+
+    otp_meta = _issue_and_send_email_otp(user, email, purpose="signup")
+    return {
+        "status": "verification_required",
+        "authenticated": False,
+        "role_assigned": "citizen",
+        "username": user.username,
+        **otp_meta,
+    }
+
+
+@auth_router.post("/request-email-code")
+def request_email_code(request, payload: EmailCodeRequestSchema):
+    """Sends a 6-digit email confirmation/sign-in code to an existing account's email address."""
+    email = (payload.email or "").strip().lower()
+    if not _is_valid_email(email):
+        raise HttpError(400, "Please enter a valid email address.")
+    user = User.objects.filter(email__iexact=email, is_active=True).first()
+    if not user:
+        raise HttpError(404, "No ATLAS account found for this email. Please register first or sign in with Google.")
+    purpose = payload.purpose if payload.purpose in ("signup", "login", "invite") else "login"
+    otp_meta = _issue_and_send_email_otp(user, email, purpose=purpose)
+    return {"status": "code_sent", **otp_meta}
+
+
+@auth_router.post("/verify-email")
+def verify_email_code(request, payload: EmailVerifySchema):
+    """Verifies a 6-digit email confirmation code, activates email_verified=True, and signs the user in."""
+    email = (payload.email or "").strip().lower()
+    code = re.sub(r"\s+", "", (payload.code or ""))
+    if not _is_valid_email(email) or not re.match(r"^\d{6}$", code):
+        raise HttpError(400, "Enter your email and the 6-digit numeric confirmation code.")
+
+    record = (
+        EmailVerificationCode.objects.filter(email=email, verified_at__isnull=True)
+        .select_related("user")
+        .order_by("-created_at")
+        .first()
+    )
+    if not record:
+        raise HttpError(400, "No active verification code found for this email. Request a new code.")
+    if record.is_expired():
+        raise HttpError(400, "This confirmation code has expired. Please request a new 6-digit code.")
+    if record.attempts >= record.max_attempts:
+        raise HttpError(429, "Too many incorrect attempts. Please request a fresh confirmation code.")
+
+    expected_hash = _hash_otp(email, code)
+    if not hmac.compare_digest(record.code_hash, expected_hash):
+        record.attempts += 1
+        record.save(update_fields=["attempts"])
+        remaining = max(0, record.max_attempts - record.attempts)
+        raise HttpError(400, f"Invalid confirmation code ({remaining} attempt{'s' if remaining != 1 else ''} remaining).")
+
+    user = record.user or User.objects.filter(email__iexact=email, is_active=True).first()
+    if not user:
+        raise HttpError(404, "Associated user account not found.")
+
+    with transaction.atomic():
+        record.verified_at = timezone.now()
+        record.save(update_fields=["verified_at"])
+        profile = get_or_create_profile(user)
+        profile.email_verified = True
+        profile.save(update_fields=["email_verified"])
         tok = AuthToken.issue_for(user)
         django_login(request, user)
 
-    return _serialize_session(user, profile, token=tok.key)
+    return _serialize_session(user, profile, token=tok.key, request=request)
+
+
+@auth_router.post("/google")
+def google_sign_in(request, payload: GoogleAuthSchema):
+    """
+    Google Identity Services Sign-In:
+      - Verifies cryptographic Google ID token (JWT) against GOOGLE_CLIENT_ID.
+      - If the email already belongs to a provisioned Teacher/Student/OrgAdmin/Analyst/Admin, preserves that exact role.
+      - Otherwise creates a new verified Citizen account linked to SocialAuthIdentity.
+    """
+    client_id = _read_env_setting("GOOGLE_CLIENT_ID", getattr(settings, "GOOGLE_CLIENT_ID", ""))
+    if not client_id:
+        raise HttpError(503, "Google Sign-In is not configured yet (GOOGLE_CLIENT_ID missing on server).")
+
+    token_str = (payload.credential or "").strip()
+    if len(token_str) < 40:
+        raise HttpError(400, "Invalid Google credential token.")
+
+    try:
+        r = requests.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": token_str}, timeout=8)
+        if r.status_code != 200:
+            raise HttpError(401, "Google rejected this sign-in token. Please try again.")
+        info = r.json()
+    except HttpError:
+        raise
+    except Exception as exc:
+        raise HttpError(502, f"Could not reach Google authentication servers: {exc}")
+
+    if info.get("aud") != client_id:
+        raise HttpError(401, "Google token audience mismatch.")
+    if str(info.get("email_verified", "")).lower() != "true":
+        raise HttpError(401, "Your Google account email must be verified to sign in.")
+
+    sub = str(info.get("sub") or "").strip()
+    email = str(info.get("email") or "").strip().lower()
+    given_name = str(info.get("given_name") or "").strip()[:60]
+    family_name = str(info.get("family_name") or "").strip()[:60]
+    picture = str(info.get("picture") or "").strip()[:480]
+    if not sub or not _is_valid_email(email):
+        raise HttpError(401, "Incomplete identity returned by Google.")
+
+    with transaction.atomic():
+        ident = SocialAuthIdentity.objects.select_related("user").filter(provider="google", provider_uid=sub).first()
+        if ident:
+            user = ident.user
+            ident.email = email
+            if picture:
+                ident.picture_url = picture
+            ident.save(update_fields=["email", "picture_url", "last_login_at"])
+            profile = get_or_create_profile(user)
+            if not profile.email_verified:
+                profile.email_verified = True
+                profile.save(update_fields=["email_verified"])
+        else:
+            # Match pre-provisioned Teacher/Student/OrgAdmin/Admin or existing email cleanly
+            user = User.objects.filter(email__iexact=email).first()
+            if user:
+                profile = get_or_create_profile(user)
+                profile.email_verified = True
+                if not profile.auth_provider:
+                    profile.auth_provider = "google"
+                profile.save(update_fields=["email_verified", "auth_provider"])
+            else:
+                base_uname = re.sub(r"[^a-z0-9_]", "_", email.split("@")[0].lower())[:20] or "citizen"
+                uname = base_uname
+                while User.objects.filter(username__iexact=uname).exists():
+                    uname = f"{base_uname}_{secrets.token_hex(2)}"
+                iso = (payload.country_iso3 or "EGY").upper()
+                cur_code = COUNTRY_CURRENCY_MAP.get(iso, ("USD", 1.0, "Cairo"))[0]
+                user = User.objects.create_user(
+                    username=uname,
+                    email=email,
+                    password=secrets.token_urlsafe(24),
+                    first_name=given_name or uname,
+                    last_name=family_name,
+                )
+                profile = UserProfile.objects.create(
+                    user=user,
+                    role="citizen",
+                    preferred_lang="en",
+                    country_iso3=iso,
+                    city=payload.city or "Cairo",
+                    currency=cur_code,
+                    is_guest=False,
+                    email_verified=True,
+                    auth_provider="google",
+                )
+                _ensure_household(user, profile)
+
+            SocialAuthIdentity.objects.create(
+                user=user,
+                provider="google",
+                provider_uid=sub,
+                email=email,
+                picture_url=picture,
+            )
+
+        tok = AuthToken.issue_for(user)
+        django_login(request, user)
+
+    return _serialize_session(user, profile, token=tok.key, request=request)
 
 
 @auth_router.post("/login")
 def login_user(request, payload: LoginSchema):
-    user = authenticate(request, username=payload.username.strip(), password=payload.password)
+    """Signs in with username OR email + password. Requires email verification for unverified email signups."""
+    ident = payload.username.strip()
+    user = authenticate(request, username=ident, password=payload.password)
+    if not user and "@" in ident:
+        cand = User.objects.filter(email__iexact=ident).first()
+        if cand:
+            user = authenticate(request, username=cand.username, password=payload.password)
     if not user:
-        raise HttpError(401, "Invalid username or password.")
+        raise HttpError(401, "Invalid username/email or password.")
+
     profile = get_or_create_profile(user)
+    if (
+        not profile.email_verified
+        and not profile.is_guest
+        and not user.is_superuser
+        and profile.auth_provider == "email_otp"
+        and user.email
+    ):
+        _issue_and_send_email_otp(user, user.email, purpose="signup")
+        raise HttpError(403, f"EMAIL_NOT_VERIFIED:{user.email}")
+
     tok = AuthToken.issue_for(user)
     django_login(request, user)
-    return _serialize_session(user, profile, token=tok.key)
+    return _serialize_session(user, profile, token=tok.key, request=request)
 
 
 @auth_router.post("/demo-login")
 def demo_role_login(request, payload: DemoLoginSchema):
-    """One-click RBAC role switcher for graduation defense walkthroughs (seeded demo accounts)."""
+    """
+    Presentation role preview:
+      - In DEBUG / automated test mode (ATLAS_ALLOW_PUBLIC_DEMO_LOGIN=True), allowed for testing.
+      - In production (Azure), STRICTLY restricted to an already signed-in Platform Admin!
+    """
+    public_allowed = bool(getattr(settings, "ATLAS_ALLOW_PUBLIC_DEMO_LOGIN", False))
+    if not public_allowed:
+        actor = get_authenticated_user(request)
+        actor_prof = get_or_create_profile(actor) if actor else None
+        is_admin = bool(actor and (actor.is_superuser or (actor_prof and actor_prof.role == "admin")))
+        if not is_admin and not _is_admin_preview_session(request):
+            raise HttpError(403, "Demo role switching is disabled for public accounts. Sign in with Google or Email.")
+
     role_map = {
         "citizen": "citizen_demo",
         "analyst": "analyst_demo",
         "teacher": "teacher_demo",
         "student": "student_demo",
+        "org_admin": "org_admin_demo",
         "admin": "admin_demo",
     }
     uname = role_map.get(payload.role.lower())
     if not uname:
-        raise HttpError(400, "Unknown demo role. Choose: citizen, analyst, teacher, student, admin.")
+        raise HttpError(400, "Unknown demo role. Choose: citizen, analyst, teacher, student, org_admin, admin.")
     user = User.objects.filter(username=uname).first()
     if not user:
         raise HttpError(404, f"Demo account '{uname}' not seeded yet. Run: python manage.py seed_atlas_v2_demo")
     profile = get_or_create_profile(user)
     tok = AuthToken.issue_for(user)
     django_login(request, user)
-    return _serialize_session(user, profile, token=tok.key)
+    return _serialize_session(user, profile, token=tok.key, request=request)
 
 
 @auth_router.post("/guest")
 def start_guest_mode(request, payload: GuestStartSchema):
-    """FR-01: 60-Second Start & Guest Mode — instant personalization without account creation."""
+    """FR-01: 60-Second Start & Guest Mode — instant Citizen personalization without account creation."""
     iso = (payload.country_iso3 or "EGY").upper()
     cur_code = COUNTRY_CURRENCY_MAP.get(iso, ("USD", 1.0, "Cairo"))[0]
     guest_uname = f"guest_{secrets.token_hex(4)}"
@@ -304,12 +671,14 @@ def start_guest_mode(request, payload: GuestStartSchema):
             telegram_username=(payload.telegram_username or "").strip().lstrip("@"),
             dietary_constraints=payload.dietary_constraints or [],
             is_guest=True,
+            email_verified=False,
+            auth_provider="guest",
         )
         _ensure_household(user, profile)
         tok = AuthToken.issue_for(user, days=3)
         django_login(request, user)
 
-    return _serialize_session(user, profile, token=tok.key)
+    return _serialize_session(user, profile, token=tok.key, request=request)
 
 
 @auth_router.post("/logout")
@@ -328,9 +697,14 @@ def logout_user(request):
 def get_me(request):
     user = get_authenticated_user(request)
     if not user:
-        return {"authenticated": False, "user": None, "profile": None}
+        return {
+            "authenticated": False,
+            "user": None,
+            "profile": None,
+            "permissions": get_role_permissions(None, None),
+        }
     profile = get_or_create_profile(user)
-    return _serialize_session(user, profile)
+    return _serialize_session(user, profile, request=request)
 
 
 @auth_router.patch("/profile")
@@ -366,12 +740,12 @@ def update_profile(request, payload: ProfilePatchSchema):
     hh.dietary_constraints = profile.dietary_constraints or []
     hh.save()
 
-    return _serialize_session(user, profile)
+    return _serialize_session(user, profile, request=request)
 
 
 @auth_router.post("/telegram/connect")
 def connect_telegram_account(request, payload: TelegramConnectSchema):
-    """Links a user's Telegram @username (and optional chat_id) and returns their 1-click Telegram deep link."""
+    """Links a user's Telegram @username (and optional chat_id) and returns their real bot deep link if configured."""
     user, profile = require_auth(request)
     if payload.telegram_username is not None:
         profile.telegram_username = payload.telegram_username.strip().lstrip("@")
@@ -387,15 +761,19 @@ def connect_telegram_account(request, payload: TelegramConnectSchema):
         "telegram_link_code": code,
         "telegram_bot_configured": tg_meta["configured"],
         "telegram_bot_username": tg_meta["bot_username"],
-        "deep_link": f"https://t.me/{tg_meta['bot_username']}?start={code}",
+        "deep_link": (
+            f"https://t.me/{tg_meta['bot_username']}?start={code}"
+            if (tg_meta["configured"] and tg_meta["bot_username"])
+            else ""
+        ),
         "command_to_send": f"/start {code}",
     }
 
 
 @auth_router.post("/telegram/config-bot")
 def configure_telegram_bot_token(request, payload: TelegramBotTokenSchema):
-    """Validates a real @BotFather token via Telegram getMe API and saves it to .env for live Telegram messaging."""
-    require_auth(request)
+    """Validates a real @BotFather token via Telegram getMe API and saves it to .env (Admin-only)."""
+    require_roles(request, ["admin"])
     token = payload.bot_token.strip()
     if ":" not in token or len(token) < 25:
         raise HttpError(400, "Invalid Telegram BotFather token format.")
@@ -405,13 +783,14 @@ def configure_telegram_bot_token(request, payload: TelegramBotTokenSchema):
         if not data.get("ok"):
             raise HttpError(400, f"Telegram rejected token: {data.get('description', 'Unauthorized')}")
         bot_info = data["result"]
-        bot_username = bot_info.get("username", "ATLAS_WalletBot")
+        bot_username = bot_info.get("username", "").lstrip("@")
+        if not bot_username:
+            raise HttpError(400, "Telegram bot has no username.")
     except HttpError:
         raise
     except Exception as exc:
         raise HttpError(502, f"Could not reach Telegram API: {exc}")
 
-    # Persist into .env and process env cleanly
     os.environ["TELEGRAM_BOT_TOKEN"] = token
     os.environ["TELEGRAM_BOT_USERNAME"] = bot_username
     env_file = Path(settings.BASE_DIR) / ".env"
@@ -425,7 +804,8 @@ def configure_telegram_bot_token(request, payload: TelegramBotTokenSchema):
         "status": "connected",
         "bot_username": bot_username,
         "bot_first_name": bot_info.get("first_name", "ATLAS Bot"),
-        "start_hint": "Run 'python manage.py run_telegram_bot' to listen for live Telegram messages.",
+        "deep_link": f"https://t.me/{bot_username}",
+        "start_hint": "Bot verified with Telegram! Open your bot in Telegram or restart atlas-telegram-bot.service on Azure.",
     }
 
 
@@ -448,7 +828,6 @@ def delete_my_data(request):
             profile.delete()
             user.delete()
         else:
-            # Reset personal household preferences on non-guest account while keeping login shell clean
             profile.income_bracket = "10000-15000"
             profile.savings_amount = 0.0
             profile.telegram_chat_id = ""

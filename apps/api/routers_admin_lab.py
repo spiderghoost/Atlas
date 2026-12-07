@@ -5,22 +5,29 @@ Strictly enforces RBAC roles:
   • FR-26 Admin Panel: Admin only (HTTP 403 for Citizen/Analyst/Teacher/Student)
 """
 from typing import List, Optional, Dict, Any
+import re
 from django.core.management import call_command
-from django.contrib.auth import get_user_model
-from django.db.models import Count, Avg
+from django.contrib.auth import get_user_model, login as django_login
+from django.db import transaction
+from django.db.models import Count, Avg, Q
+from django.http import JsonResponse
 from django.utils import timezone as dj_tz
+from django.utils.text import slugify
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
 from apps.warehouse.models import DataQualityAudit
-from apps.realtime.models import AnalysisCache, NewsHeadline
+from apps.realtime.models import AnalysisCache, NewsHeadline, UserHousehold
 from apps.platform_core.models import (
     UserProfile, CommunityPriceReport, TeachingChallenge, StudentSimulationSubmission,
     TrackRecordEntry, UserFeedback, NewsSourceConfig, AgentCycleRun, AdminAgentProposal,
+    Organization, OrganizationMembership, Classroom, ClassroomEnrollment, AuthToken,
 )
-from apps.platform_core.auth import require_auth, require_roles, get_or_create_profile
+from apps.platform_core.auth import (
+    get_authenticated_user, require_auth, require_roles, get_or_create_profile,
+)
 from apps.api.milestones import require_feature
-from apps.api.services.v2_engines import evaluate_teaching_step
+from apps.api.services.v2_engines import evaluate_teaching_step, COUNTRY_CURRENCY_MAP
 
 User = get_user_model()
 lab_admin_router = Router(tags=["Teaching Lab, Trust & Admin (FR-24..FR-26)"])
@@ -52,8 +59,30 @@ class SimulationStepIn(Schema):
 
 @lab_admin_router.get("/teaching/challenges")
 def list_challenges(request):
+    """RBAC: Strictly Student (enrolled classrooms), Teacher, Org Admin, or Platform Admin. Citizens/Analysts blocked (403)."""
     require_feature("FR-24")
-    challenges = TeachingChallenge.objects.filter(is_active=True).select_related("created_by")
+    user, profile = require_roles(request, ["student", "teacher", "org_admin"])
+    qs = TeachingChallenge.objects.filter(is_active=True).select_related("created_by", "organization", "classroom")
+
+    if not user.is_superuser and profile.role != "admin":
+        if profile.role == "student":
+            enrolled_ids = list(
+                ClassroomEnrollment.objects.filter(student=user, classroom__is_active=True)
+                .values_list("classroom_id", flat=True)
+            )
+            enrolled_codes = list(
+                Classroom.objects.filter(id__in=enrolled_ids).values_list("code", flat=True)
+            )
+            if profile.classroom_code and profile.classroom_code not in enrolled_codes:
+                enrolled_codes.append(profile.classroom_code)
+            qs = qs.filter(Q(classroom_id__in=enrolled_ids) | Q(classroom_code__in=enrolled_codes))
+        else:
+            org_ids = list(
+                OrganizationMembership.objects.filter(user=user, is_active=True)
+                .values_list("organization_id", flat=True)
+            )
+            qs = qs.filter(Q(organization_id__in=org_ids) | Q(created_by=user) | Q(organization__isnull=True))
+
     return {
         "challenges": [
             {
@@ -62,7 +91,8 @@ def list_challenges(request):
                 "title_ar": ch.title_ar or ch.title,
                 "description": ch.description,
                 "description_ar": ch.description_ar or ch.description,
-                "classroom_code": ch.classroom_code,
+                "organization_name": ch.organization.name if ch.organization else "ATLAS Global Lab",
+                "classroom_code": ch.classroom.code if ch.classroom else ch.classroom_code,
                 "country_iso3": ch.country_iso3,
                 "is_synthetic": ch.is_synthetic,
                 "crisis_reference_id": ch.crisis_reference_id,
@@ -71,23 +101,31 @@ def list_challenges(request):
                 "created_by": ch.created_by.get_full_name() if ch.created_by else "Professor",
                 "submissions_count": ch.submissions.count(),
             }
-            for ch in challenges
+            for ch in qs
         ]
     }
 
 
 @lab_admin_router.post("/teaching/challenges")
 def create_challenge(request, payload: CreateChallengeIn):
-    """RBAC: strictly Teacher or Admin."""
+    """RBAC: strictly Teacher, Org Admin, or Platform Admin."""
     require_feature("FR-24")
-    user, _ = require_roles(request, ["teacher"])
+    user, profile = require_roles(request, ["teacher", "org_admin"])
+    code = payload.classroom_code.strip().upper() or "ECON-401"
+    classroom = Classroom.objects.filter(code__iexact=code).select_related("organization").first()
+    org = classroom.organization if classroom else None
+    if not org:
+        mem = OrganizationMembership.objects.filter(user=user, is_active=True).select_related("organization").first()
+        org = mem.organization if mem else None
     ch = TeachingChallenge.objects.create(
         title=payload.title.strip(),
         title_ar=payload.title_ar.strip() or payload.title.strip(),
         description=payload.description.strip(),
         description_ar=payload.description_ar.strip() or payload.description.strip(),
         created_by=user,
-        classroom_code=payload.classroom_code.strip() or "ECON-401",
+        organization=org,
+        classroom=classroom,
+        classroom_code=classroom.code if classroom else code,
         country_iso3=payload.country_iso3.upper(),
         is_synthetic=payload.is_synthetic,
         crisis_reference_id=payload.crisis_reference_id,
@@ -102,17 +140,26 @@ def create_challenge(request, payload: CreateChallengeIn):
         },
         goal_description=payload.goal_description.strip(),
     )
-    return {"id": ch.id, "title": ch.title, "classroom_code": ch.classroom_code}
+    return {
+        "id": ch.id,
+        "title": ch.title,
+        "classroom_code": ch.classroom_code,
+        "organization_name": org.name if org else None,
+    }
 
 
 @lab_admin_router.post("/teaching/challenges/{challenge_id}/step")
 def submit_simulation_step(request, challenge_id: int, payload: SimulationStepIn):
-    """RBAC: Student, Teacher, or Admin plays a deterministic economic policy move."""
+    """RBAC: Student (enrolled), Teacher, Org Admin, or Admin plays a deterministic economic policy move."""
     require_feature("FR-24")
-    user, _ = require_roles(request, ["student", "teacher"])
-    ch = TeachingChallenge.objects.filter(id=challenge_id).first()
+    user, profile = require_roles(request, ["student", "teacher", "org_admin"])
+    ch = TeachingChallenge.objects.filter(id=challenge_id).select_related("classroom").first()
     if not ch:
         raise HttpError(404, "Challenge not found.")
+    if profile.role == "student" and ch.classroom_id:
+        is_enr = ClassroomEnrollment.objects.filter(classroom_id=ch.classroom_id, student=user).exists()
+        if not is_enr and (profile.classroom_code or "").upper() != ch.classroom.code.upper():
+            raise HttpError(403, f"You are not enrolled in classroom {ch.classroom.code}.")
 
     sub, _ = StudentSimulationSubmission.objects.get_or_create(
         challenge=ch,
@@ -165,6 +212,7 @@ def submit_simulation_step(request, challenge_id: int, payload: SimulationStepIn
 @lab_admin_router.get("/teaching/challenges/{challenge_id}/leaderboard")
 def challenge_leaderboard(request, challenge_id: int):
     require_feature("FR-24")
+    require_roles(request, ["student", "teacher", "org_admin"])
     subs = StudentSimulationSubmission.objects.filter(challenge_id=challenge_id).select_related("student").order_by("-score")
     return {
         "challenge_id": challenge_id,
@@ -393,7 +441,7 @@ def admin_moderate_price(request, report_id: int, payload: ModeratePriceIn):
 def admin_update_user_role(request, user_id: int, payload: UpdateUserRoleIn):
     require_feature("FR-26")
     require_roles(request, ["admin"])
-    if payload.role not in ("citizen", "analyst", "teacher", "student", "admin"):
+    if payload.role not in ("citizen", "analyst", "teacher", "student", "org_admin", "admin"):
         raise HttpError(400, "Invalid role.")
     target_u = User.objects.filter(id=user_id).first()
     if not target_u:
@@ -603,3 +651,485 @@ def admin_configure_telegram_alerts(request, payload: AdminTelegramConfigIn):
             else f"Saved Chat ID, but test delivery reported: {status_txt}"
         )
     return {"status": "saved", "chat_id": chat_id, "test_sent": test_sent > 0, "message": test_msg}
+
+
+# ── Multi-Tenant 3NF Organization, Classroom & Provisioning APIs ──────────────
+class CreateOrganizationIn(Schema):
+    name: str
+    org_type: str = "university"
+    country_iso3: str = "EGY"
+    contact_email: str = ""
+    org_admin_username: str = ""
+    org_admin_email: str = ""
+    org_admin_password: str = ""
+    org_admin_full_name: str = ""
+
+
+class ProvisionUserIn(Schema):
+    organization_id: int
+    role: str                     # teacher | student | analyst | org_admin (admin only)
+    username: str
+    email: str
+    password: str
+    full_name: str = ""
+    country_iso3: str = "EGY"
+    classroom_id: Optional[int] = None
+
+
+class CreateClassroomIn(Schema):
+    organization_id: int
+    code: str
+    title: str
+    teacher_user_id: Optional[int] = None
+
+
+class EnrollStudentIn(Schema):
+    student_user_id: int
+
+
+class ImpersonateRoleIn(Schema):
+    role: str
+
+
+def _actor_manages_org(user, profile: UserProfile, org_id: int) -> bool:
+    if user.is_superuser or profile.role == "admin":
+        return True
+    return OrganizationMembership.objects.filter(
+        organization_id=org_id,
+        user=user,
+        org_role="org_admin",
+        is_active=True,
+        organization__is_active=True,
+    ).exists()
+
+
+def _serialize_org(org: Organization) -> Dict[str, Any]:
+    mems = list(org.memberships.filter(is_active=True).select_related("user"))
+    counts = {"org_admin": 0, "teacher": 0, "student": 0, "analyst": 0}
+    for m in mems:
+        if m.org_role in counts:
+            counts[m.org_role] += 1
+    return {
+        "id": org.id,
+        "name": org.name,
+        "slug": org.slug,
+        "org_type": org.org_type,
+        "country_iso3": org.country_iso3,
+        "contact_email": org.contact_email,
+        "is_active": org.is_active,
+        "counts": {
+            **counts,
+            "total_members": len(mems),
+            "classrooms": org.classrooms.filter(is_active=True).count(),
+        },
+        "created_at": org.created_at.isoformat(),
+    }
+
+
+@lab_admin_router.get("/admin/organizations")
+def admin_list_organizations(request):
+    """Platform Admin lists all Organizations with member and classroom counts."""
+    require_feature("FR-26")
+    require_roles(request, ["admin"])
+    orgs = Organization.objects.all().prefetch_related("memberships", "classrooms")
+    return {"organizations": [_serialize_org(o) for o in orgs]}
+
+
+@lab_admin_router.post("/admin/organizations")
+def admin_create_organization(request, payload: CreateOrganizationIn):
+    """Platform Admin creates an Organization and optionally provisions its initial Org Admin."""
+    require_feature("FR-26")
+    admin_user, _ = require_roles(request, ["admin"])
+    name = payload.name.strip()
+    if len(name) < 2:
+        raise HttpError(400, "Organization name must be at least 2 characters.")
+    if Organization.objects.filter(name__iexact=name).exists():
+        raise HttpError(400, f"Organization '{name}' already exists.")
+
+    base_slug = slugify(name)[:70] or f"org-{int(dj_tz.now().timestamp())}"
+    slug = base_slug
+    idx = 2
+    while Organization.objects.filter(slug=slug).exists():
+        slug = f"{base_slug[:64]}-{idx}"
+        idx += 1
+
+    org_type = payload.org_type if payload.org_type in ("university", "school", "research", "government", "enterprise") else "university"
+    iso = (payload.country_iso3 or "EGY").upper()[:3]
+
+    with transaction.atomic():
+        org = Organization.objects.create(
+            name=name,
+            slug=slug,
+            org_type=org_type,
+            country_iso3=iso,
+            contact_email=payload.contact_email.strip().lower(),
+            created_by=admin_user,
+            is_active=True,
+        )
+        created_admin_uname = None
+        if payload.org_admin_username.strip() and payload.org_admin_email.strip() and len(payload.org_admin_password) >= 6:
+            oa_uname = payload.org_admin_username.strip()
+            oa_email = payload.org_admin_email.strip().lower()
+            if User.objects.filter(username__iexact=oa_uname).exists():
+                raise HttpError(400, f"Username '{oa_uname}' already exists.")
+            if User.objects.filter(email__iexact=oa_email).exists():
+                raise HttpError(400, f"Email '{oa_email}' already exists.")
+            fn, *rest = (payload.org_admin_full_name.strip() or oa_uname).split(" ", 1)
+            oa_u = User.objects.create_user(
+                username=oa_uname,
+                email=oa_email,
+                password=payload.org_admin_password,
+                first_name=fn,
+                last_name=rest[0] if rest else "",
+            )
+            cur = COUNTRY_CURRENCY_MAP.get(iso, ("USD", 1.0, "Cairo"))[0]
+            prof = UserProfile.objects.create(
+                user=oa_u,
+                role="org_admin",
+                country_iso3=iso,
+                currency=cur,
+                email_verified=True,
+                auth_provider="admin_provisioned",
+                provisioned_by=admin_user,
+            )
+            UserHousehold.objects.get_or_create(
+                user=oa_u,
+                defaults={"city": prof.city, "monthly_salary": prof.income_midpoint(), "currency": cur, "monthly_rent": prof.monthly_rent, "family_size": prof.family_size},
+            )
+            OrganizationMembership.objects.create(
+                organization=org,
+                user=oa_u,
+                org_role="org_admin",
+                added_by=admin_user,
+                is_active=True,
+            )
+            created_admin_uname = oa_u.username
+
+    return {"organization": _serialize_org(org), "org_admin_created": created_admin_uname}
+
+
+@lab_admin_router.get("/org/overview")
+def org_portal_overview(request, organization_id: Optional[int] = None):
+    """
+    Scoped multi-tenant Organization Portal data:
+      - Platform Admin sees all Organizations (or filtered organization_id).
+      - Org Admin sees strictly their own Organizations, members (teachers/students/analysts), and classrooms.
+      - Teacher sees strictly their own Classrooms & enrolled students.
+    """
+    require_feature("FR-24")
+    user, profile = require_roles(request, ["org_admin", "teacher"])
+    is_platform_admin = user.is_superuser or profile.role == "admin"
+
+    if is_platform_admin:
+        orgs_qs = Organization.objects.filter(is_active=True)
+    else:
+        org_ids = list(
+            OrganizationMembership.objects.filter(user=user, is_active=True)
+            .values_list("organization_id", flat=True)
+        )
+        orgs_qs = Organization.objects.filter(id__in=org_ids, is_active=True)
+
+    orgs = list(orgs_qs)
+    selected_org = None
+    if organization_id:
+        selected_org = next((o for o in orgs if o.id == organization_id), None)
+        if not selected_org:
+            raise HttpError(403, "You do not have access to the requested organization.")
+    elif orgs:
+        selected_org = orgs[0]
+
+    members_out = []
+    classrooms_out = []
+    if selected_org:
+        can_manage = _actor_manages_org(user, profile, selected_org.id)
+        if can_manage:
+            mems = OrganizationMembership.objects.filter(organization=selected_org, is_active=True).select_related("user", "added_by")
+            for m in mems:
+                m_prof = get_or_create_profile(m.user)
+                members_out.append({
+                    "membership_id": m.id,
+                    "user_id": m.user_id,
+                    "username": m.user.username,
+                    "full_name": (m.user.get_full_name() or m.user.username).strip(),
+                    "email": m.user.email,
+                    "org_role": m.org_role,
+                    "email_verified": m_prof.email_verified,
+                    "added_by": m.added_by.username if m.added_by else "system",
+                    "joined_at": m.joined_at.isoformat(),
+                })
+        cls_qs = Classroom.objects.filter(organization=selected_org, is_active=True).select_related("teacher").prefetch_related("enrollments__student")
+        if not can_manage:
+            cls_qs = cls_qs.filter(teacher=user)
+        for cl in cls_qs:
+            classrooms_out.append({
+                "id": cl.id,
+                "code": cl.code,
+                "title": cl.title,
+                "organization_id": cl.organization_id,
+                "teacher_id": cl.teacher_id,
+                "teacher_name": (cl.teacher.get_full_name() or cl.teacher.username).strip() if cl.teacher else "Unassigned",
+                "students": [
+                    {
+                        "user_id": enr.student_id,
+                        "username": enr.student.username,
+                        "full_name": (enr.student.get_full_name() or enr.student.username).strip(),
+                        "email": enr.student.email,
+                        "enrolled_at": enr.enrolled_at.isoformat(),
+                    }
+                    for enr in cl.enrollments.all()
+                ],
+            })
+
+    return {
+        "actor_role": "admin" if is_platform_admin else profile.role,
+        "can_manage_selected": bool(selected_org and _actor_manages_org(user, profile, selected_org.id)),
+        "organizations": [_serialize_org(o) for o in orgs],
+        "selected_organization": _serialize_org(selected_org) if selected_org else None,
+        "members": members_out,
+        "classrooms": classrooms_out,
+    }
+
+
+@lab_admin_router.post("/org/provision-user")
+def org_provision_user(request, payload: ProvisionUserIn):
+    """
+    Strictly authorized user provisioning:
+      - Platform Admin can add org_admin, teacher, student, or analyst into any Organization.
+      - Organization Admin can add teacher, student, or analyst strictly within their own Organization.
+      - Students & Teachers can NEVER self-register; they enter ATLAS exclusively through this endpoint.
+    """
+    require_feature("FR-24")
+    actor, actor_prof = require_roles(request, ["org_admin"])
+    is_platform_admin = actor.is_superuser or actor_prof.role == "admin"
+
+    org = Organization.objects.filter(id=payload.organization_id, is_active=True).first()
+    if not org:
+        raise HttpError(404, "Organization not found.")
+    if not _actor_manages_org(actor, actor_prof, org.id):
+        raise HttpError(403, "You can only provision members inside your own Organization.")
+
+    target_role = (payload.role or "").strip().lower()
+    allowed_roles = ("org_admin", "teacher", "student", "analyst") if is_platform_admin else ("teacher", "student", "analyst")
+    if target_role not in allowed_roles:
+        raise HttpError(403, f"Your role cannot provision '{target_role}'. Allowed: {', '.join(allowed_roles)}.")
+
+    uname = payload.username.strip()
+    email = payload.email.strip().lower()
+    if len(uname) < 3:
+        raise HttpError(400, "Username must be at least 3 characters.")
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HttpError(400, "Valid email address is required.")
+    if len(payload.password) < 6:
+        raise HttpError(400, "Temporary password must be at least 6 characters.")
+    if User.objects.filter(username__iexact=uname).exists():
+        raise HttpError(400, f"Username '{uname}' is already in use.")
+    if User.objects.filter(email__iexact=email).exists():
+        raise HttpError(400, f"Email '{email}' is already registered.")
+
+    classroom = None
+    if payload.classroom_id:
+        classroom = Classroom.objects.filter(id=payload.classroom_id, organization=org, is_active=True).first()
+        if not classroom:
+            raise HttpError(404, "Selected classroom does not belong to this Organization.")
+
+    iso = (payload.country_iso3 or org.country_iso3 or "EGY").upper()[:3]
+    cur = COUNTRY_CURRENCY_MAP.get(iso, ("USD", 1.0, "Cairo"))[0]
+    fn, *rest = (payload.full_name.strip() or uname).split(" ", 1)
+
+    with transaction.atomic():
+        new_user = User.objects.create_user(
+            username=uname,
+            email=email,
+            password=payload.password,
+            first_name=fn,
+            last_name=rest[0] if rest else "",
+        )
+        prof = UserProfile.objects.create(
+            user=new_user,
+            role=target_role,
+            country_iso3=iso,
+            currency=cur,
+            is_guest=False,
+            email_verified=True,
+            auth_provider="admin_provisioned",
+            provisioned_by=actor,
+            classroom_code=classroom.code if classroom else "",
+        )
+        UserHousehold.objects.get_or_create(
+            user=new_user,
+            defaults={"city": prof.city, "monthly_salary": prof.income_midpoint(), "currency": cur, "monthly_rent": prof.monthly_rent, "family_size": prof.family_size},
+        )
+        OrganizationMembership.objects.create(
+            organization=org,
+            user=new_user,
+            org_role=target_role,
+            added_by=actor,
+            is_active=True,
+        )
+        if classroom and target_role == "student":
+            ClassroomEnrollment.objects.get_or_create(
+                classroom=classroom,
+                student=new_user,
+                defaults={"enrolled_by": actor},
+            )
+        elif classroom and target_role == "teacher" and not classroom.teacher_id:
+            classroom.teacher = new_user
+            classroom.save(update_fields=["teacher"])
+
+    return {
+        "status": "provisioned",
+        "user_id": new_user.id,
+        "username": new_user.username,
+        "email": new_user.email,
+        "role": target_role,
+        "organization": org.name,
+        "classroom_code": classroom.code if classroom else "",
+    }
+
+
+@lab_admin_router.post("/org/classrooms")
+def org_create_classroom(request, payload: CreateClassroomIn):
+    """Creates a normalized Classroom under an Organization and optionally assigns a Teacher."""
+    require_feature("FR-24")
+    actor, actor_prof = require_roles(request, ["org_admin"])
+    org = Organization.objects.filter(id=payload.organization_id, is_active=True).first()
+    if not org:
+        raise HttpError(404, "Organization not found.")
+    if not _actor_manages_org(actor, actor_prof, org.id):
+        raise HttpError(403, "You can only create classrooms inside your own Organization.")
+
+    code = re.sub(r"[^A-Z0-9_-]", "", payload.code.strip().upper())[:32]
+    title = payload.title.strip()
+    if len(code) < 3 or len(title) < 3:
+        raise HttpError(400, "Classroom code and title must be at least 3 characters.")
+    if Classroom.objects.filter(code__iexact=code).exists():
+        raise HttpError(400, f"Classroom code '{code}' already exists.")
+
+    teacher_u = None
+    if payload.teacher_user_id:
+        mem = OrganizationMembership.objects.filter(
+            organization=org, user_id=payload.teacher_user_id, org_role__in=["teacher", "org_admin"], is_active=True
+        ).select_related("user").first()
+        if not mem:
+            raise HttpError(400, "Selected teacher is not an active teacher in this Organization.")
+        teacher_u = mem.user
+
+    cl = Classroom.objects.create(
+        organization=org,
+        teacher=teacher_u,
+        code=code,
+        title=title,
+        created_by=actor,
+        is_active=True,
+    )
+    return {"id": cl.id, "code": cl.code, "title": cl.title, "organization": org.name}
+
+
+@lab_admin_router.post("/org/classrooms/{classroom_id}/enroll")
+def org_enroll_student(request, classroom_id: int, payload: EnrollStudentIn):
+    """Enrolls an existing provisioned Student into a Classroom inside the same Organization."""
+    require_feature("FR-24")
+    actor, actor_prof = require_roles(request, ["org_admin"])
+    cl = Classroom.objects.filter(id=classroom_id, is_active=True).select_related("organization").first()
+    if not cl:
+        raise HttpError(404, "Classroom not found.")
+    if not _actor_manages_org(actor, actor_prof, cl.organization_id):
+        raise HttpError(403, "You can only enroll students in your own Organization's classrooms.")
+
+    mem = OrganizationMembership.objects.filter(
+        organization=cl.organization, user_id=payload.student_user_id, org_role="student", is_active=True
+    ).select_related("user").first()
+    if not mem:
+        raise HttpError(400, "User must be a provisioned Student in this Organization before enrolling.")
+
+    enr, created = ClassroomEnrollment.objects.get_or_create(
+        classroom=cl,
+        student=mem.user,
+        defaults={"enrolled_by": actor},
+    )
+    UserProfile.objects.filter(user=mem.user).update(classroom_code=cl.code)
+    return {"status": "enrolled" if created else "already_enrolled", "classroom_code": cl.code, "student": mem.user.username}
+
+
+@lab_admin_router.post("/admin/impersonate")
+def admin_impersonate_role(request, payload: ImpersonateRoleIn):
+    """
+    Strictly Admin-Only Presentation Role Preview:
+      Allows a logged-in Platform Admin to preview Citizen/Student/Teacher/OrgAdmin/Analyst
+      for graduation walkthroughs and return to Admin with a signed HttpOnly cookie.
+    """
+    from apps.api.routers_auth import IMPERSONATION_COOKIE, _IMP_SIGNER, _serialize_session
+
+    actor = get_authenticated_user(request)
+    actor_prof = get_or_create_profile(actor) if actor else None
+    is_admin = bool(actor and (actor.is_superuser or (actor_prof and actor_prof.role == "admin")))
+    real_admin_id = actor.id if is_admin else None
+
+    if not real_admin_id:
+        sig = request.COOKIES.get(IMPERSONATION_COOKIE)
+        if sig:
+            try:
+                real_admin_id = int(_IMP_SIGNER.unsign(sig, max_age=7200))
+            except Exception:
+                real_admin_id = None
+    if not real_admin_id:
+        raise HttpError(403, "Only Platform Administrators can preview other roles.")
+
+    role_map = {
+        "citizen": "citizen_demo",
+        "analyst": "analyst_demo",
+        "teacher": "teacher_demo",
+        "student": "student_demo",
+        "org_admin": "org_admin_demo",
+        "admin": "admin_demo",
+    }
+    uname = role_map.get((payload.role or "").lower())
+    if not uname:
+        raise HttpError(400, "Invalid preview role.")
+    target = User.objects.filter(username=uname).first()
+    if not target:
+        raise HttpError(404, f"Preview account '{uname}' not seeded.")
+
+    prof = get_or_create_profile(target)
+    tok = AuthToken.issue_for(target)
+    django_login(request, target)
+    data = _serialize_session(target, prof, token=tok.key, request=request)
+    data["admin_preview_active"] = (target.id != real_admin_id)
+    resp = JsonResponse(data)
+    if target.id == real_admin_id:
+        resp.delete_cookie(IMPERSONATION_COOKIE)
+    else:
+        resp.set_cookie(
+            IMPERSONATION_COOKIE,
+            _IMP_SIGNER.sign(str(real_admin_id)),
+            max_age=7200,
+            httponly=True,
+            samesite="Lax",
+        )
+    return resp
+
+
+@lab_admin_router.post("/admin/impersonate/return")
+def admin_return_from_impersonation(request):
+    """Restores the original Platform Admin session after previewing another role."""
+    from apps.api.routers_auth import IMPERSONATION_COOKIE, _IMP_SIGNER, _serialize_session
+
+    sig = request.COOKIES.get(IMPERSONATION_COOKIE)
+    if not sig:
+        raise HttpError(403, "No active administrator preview session.")
+    try:
+        admin_uid = int(_IMP_SIGNER.unsign(sig, max_age=7200))
+    except Exception:
+        raise HttpError(403, "Administrator preview session expired. Please sign in as Admin.")
+
+    admin_user = User.objects.filter(id=admin_uid, is_active=True).first()
+    if not admin_user:
+        raise HttpError(404, "Administrator account not found.")
+    prof = get_or_create_profile(admin_user)
+    tok = AuthToken.issue_for(admin_user)
+    django_login(request, admin_user)
+    data = _serialize_session(admin_user, prof, token=tok.key, request=request)
+    data["admin_preview_active"] = False
+    resp = JsonResponse(data)
+    resp.delete_cookie(IMPERSONATION_COOKIE)
+    return resp

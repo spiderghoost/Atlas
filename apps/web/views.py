@@ -20,12 +20,14 @@ from src.nowcasting.inference import get_country_forecast
 
 
 def _base_context(active_page: str) -> dict:
+    from django.conf import settings as dj_settings
     ms = get_milestone_summary()
     return {
         "milestone_json": json.dumps(ms),
         "active_milestone": ms["active_milestone"],
         "enabled_count": ms["enabled_count"],
         "active_page": active_page,
+        "google_client_id": getattr(dj_settings, "GOOGLE_CLIENT_ID", ""),
     }
 
 
@@ -91,8 +93,14 @@ def wallet_seasonal_view(request):
 
 @ensure_csrf_cookie
 def lab_view(request):
-    """University Teaching & Simulation Lab (FR-24)."""
+    """University Teaching & Simulation Lab (FR-24 — Strictly Student/Teacher/OrgAdmin/Admin)."""
     return render(request, "web/lab.html", _base_context("lab"))
+
+
+@ensure_csrf_cookie
+def org_portal_view(request):
+    """Multi-Tenant Organization Portal (Manage Teachers, Students & Classrooms — OrgAdmin/Admin)."""
+    return render(request, "web/org_portal.html", _base_context("org"))
 
 
 @ensure_csrf_cookie

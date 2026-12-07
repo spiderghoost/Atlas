@@ -16,7 +16,8 @@ class UserProfile(models.Model):
         ("analyst", "Analyst / Policymaker"),
         ("teacher", "Teacher / Professor"),
         ("student", "Student"),
-        ("admin", "Admin"),
+        ("org_admin", "Organization Admin"),
+        ("admin", "Platform Admin"),
     ]
     LANG_CHOICES = [
         ("ar", "Arabic"),
@@ -54,7 +55,16 @@ class UserProfile(models.Model):
     daily_brief_time = models.CharField(max_length=10, default="08:00")
     daily_brief_enabled = models.BooleanField(default=True)
     is_guest = models.BooleanField(default=False, db_index=True)
-    classroom_code = models.CharField(max_length=32, blank=True, default="ECON-401")
+    email_verified = models.BooleanField(default=False, db_index=True)
+    auth_provider = models.CharField(max_length=24, default="password")
+    provisioned_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="provisioned_profiles",
+    )
+    classroom_code = models.CharField(max_length=32, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -211,13 +221,154 @@ class CommunityPriceReport(models.Model):
         return f"{self.item_code} @ {self.reported_price} {self.currency} ({self.area}, {self.moderation_status})"
 
 
+class Organization(models.Model):
+    """Normalized 3NF tenant table: Universities, Institutes, or Enterprises created by Platform Admin."""
+    ORG_TYPES = [
+        ("university", "University / College"),
+        ("school", "School"),
+        ("research", "Research Institute / Think Tank"),
+        ("government", "Public Institution / Ministry"),
+        ("enterprise", "Organization / Enterprise"),
+    ]
+
+    name = models.CharField(max_length=160, unique=True)
+    slug = models.SlugField(max_length=80, unique=True, db_index=True)
+    org_type = models.CharField(max_length=24, choices=ORG_TYPES, default="university")
+    country_iso3 = models.CharField(max_length=3, default="EGY", db_index=True)
+    contact_email = models.EmailField(blank=True, default="")
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_organizations")
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.org_type})"
+
+
+class OrganizationMembership(models.Model):
+    """Normalized M:N membership joining a User to an Organization with explicit role and audit trail."""
+    ORG_ROLE_CHOICES = [
+        ("org_admin", "Organization Admin"),
+        ("teacher", "Teacher / Professor"),
+        ("analyst", "Analyst"),
+        ("student", "Student"),
+    ]
+
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="org_memberships")
+    org_role = models.CharField(max_length=20, choices=ORG_ROLE_CHOICES, db_index=True)
+    added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="provisioned_memberships")
+    is_active = models.BooleanField(default=True, db_index=True)
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["organization__name", "org_role", "user__username"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "user"], name="unique_org_user_membership"),
+        ]
+        indexes = [
+            models.Index(fields=["organization", "org_role", "is_active"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} @ {self.organization.name} [{self.org_role}]"
+
+
+class Classroom(models.Model):
+    """Normalized classroom owned by an Organization and led by a Teacher."""
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="classrooms")
+    teacher = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="taught_classrooms")
+    code = models.CharField(max_length=32, unique=True, db_index=True)
+    title = models.CharField(max_length=160)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_classrooms")
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["organization__name", "code"]
+
+    def __str__(self):
+        return f"[{self.code}] {self.title} ({self.organization.name})"
+
+
+class ClassroomEnrollment(models.Model):
+    """Normalized M:N enrollment assigning provisioned Students into Classrooms."""
+    classroom = models.ForeignKey(Classroom, on_delete=models.CASCADE, related_name="enrollments")
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="classroom_enrollments")
+    enrolled_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="enrolled_students_audit")
+    enrolled_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-enrolled_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["classroom", "student"], name="unique_classroom_student_enrollment"),
+        ]
+
+    def __str__(self):
+        return f"{self.student.username} -> {self.classroom.code}"
+
+
+class SocialAuthIdentity(models.Model):
+    """Normalized external OAuth identity (e.g., Google Sign-In) linked 1:N to a Django User."""
+    PROVIDER_CHOICES = [
+        ("google", "Google"),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="social_identities")
+    provider = models.CharField(max_length=24, choices=PROVIDER_CHOICES, default="google", db_index=True)
+    provider_uid = models.CharField(max_length=128, db_index=True)
+    email = models.EmailField(db_index=True)
+    picture_url = models.URLField(max_length=500, blank=True, default="")
+    linked_at = models.DateTimeField(auto_now_add=True)
+    last_login_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["provider", "provider_uid"], name="unique_social_provider_uid"),
+        ]
+
+    def __str__(self):
+        return f"{self.provider}:{self.email} -> {self.user.username}"
+
+
+class EmailVerificationCode(models.Model):
+    """Cryptographically hashed 6-digit email verification / OTP code with expiry and attempt cap."""
+    PURPOSE_CHOICES = [
+        ("signup", "Email Confirmation"),
+        ("login", "Email Code Sign-In"),
+        ("invite", "Provisioned Account Activation"),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="email_codes")
+    email = models.EmailField(db_index=True)
+    code_hash = models.CharField(max_length=64)
+    purpose = models.CharField(max_length=20, choices=PURPOSE_CHOICES, default="signup", db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    max_attempts = models.PositiveSmallIntegerField(default=5)
+    expires_at = models.DateTimeField(db_index=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["email", "purpose", "-created_at"]),
+        ]
+
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+
 class TeachingChallenge(models.Model):
-    """FR-24 Teaching & Simulation Lab: Teacher-authored crisis challenges for university classes."""
+    """FR-24 Teaching & Simulation Lab: Teacher-authored crisis challenges scoped to Organization & Classroom."""
     title = models.CharField(max_length=200)
     title_ar = models.CharField(max_length=200, blank=True)
     description = models.TextField()
     description_ar = models.TextField(blank=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_challenges")
+    organization = models.ForeignKey(Organization, on_delete=models.SET_NULL, null=True, blank=True, related_name="challenges")
+    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="challenges")
     classroom_code = models.CharField(max_length=32, default="ECON-401", db_index=True)
     country_iso3 = models.CharField(max_length=3, default="EGY")
     is_synthetic = models.BooleanField(default=False)

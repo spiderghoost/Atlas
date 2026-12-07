@@ -34,8 +34,20 @@ def _load_token() -> str:
 class Command(BaseCommand):
     help = "Run the ATLAS Telegram Wallet Bot long-polling listener with real account linking & LLM replies (FR-11)."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--watch",
+            action="store_true",
+            help="Stay alive and check .env every 30s until TELEGRAM_BOT_TOKEN is configured (ideal for systemd).",
+        )
+
     def handle(self, *args, **options):
         token = _load_token()
+        if not token and options.get("watch"):
+            self.stdout.write("Waiting for TELEGRAM_BOT_TOKEN to be saved via /wallet/telegram/ or .env...")
+            while not token:
+                time.sleep(30)
+                token = _load_token()
         if not token:
             self.stdout.write(self.style.WARNING(
                 "TELEGRAM_BOT_TOKEN is not set in env or .env. Paste your @BotFather token inside the "

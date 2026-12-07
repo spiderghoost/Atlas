@@ -82,13 +82,17 @@
         </a>
 
         <div class="nav-section-label">Governance</div>
-        <a href="/lab/" class="side-link {% if active_page == 'lab' %}active{% endif %}" data-min-ms="100">
-          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
-          <span>Teaching Lab</span>
-        </a>
         <a href="/trust/" class="side-link {% if active_page == 'trust' %}active{% endif %}" data-min-ms="100">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
           <span>Track Record</span>
+        </a>
+        <a href="/lab/" id="side-link-lab" class="side-link {% if active_page == 'lab' %}active{% endif %}" data-min-ms="100" style="display:none;">
+          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+          <span>Teaching Lab</span>
+        </a>
+        <a href="/org/" id="side-link-org" class="side-link {% if active_page == 'org' %}active{% endif %}" data-min-ms="80" style="display:none;">
+          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+          <span>Organization Portal</span>
         </a>
         <a href="/admin-panel/" id="side-link-admin" class="side-link {% if active_page == 'admin' %}active{% endif %}" data-min-ms="80" style="display:none;">
           <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
@@ -104,8 +108,9 @@
             <div id="side-user-role" style="font-size:0.68rem;color:#8A99A8;letter-spacing:0.06em;">NOT SIGNED IN</div>
           </div>
         </div>
+        <button id="btn-return-admin" class="btn-glass-on-dark btn-sm" style="display:none;width:100%;margin-bottom:6px;color:#7DD3FC;border-color:rgba(125,211,252,0.45);" onclick="ATLAS_CORE.returnToAdmin()">Return to Admin</button>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-glass-on-dark btn-sm" style="flex:1;" onclick="ATLAS_CORE.openModal('modal-roles')">Switch Role</button>
+          <button class="btn-glass-on-dark btn-sm" style="flex:1;" id="btn-open-auth-modal" onclick="ATLAS_CORE.openAuthModal()">Sign In / Account</button>
           <button class="btn-glass-on-dark btn-sm" onclick="ATLAS_CORE.logout()" title="Sign Out">Exit</button>
         </div>
         <button class="btn-glass-on-dark btn-sm" style="width:100%;margin-top:6px;color:#FCA5A5;border-color:rgba(248,113,113,0.28);" onclick="ATLAS_CORE.deleteMyData()">Delete My Data</button>
@@ -128,7 +133,7 @@
         <div style="display:flex;align-items:center;gap:8px;">
           <button class="btn-glass btn-sm" onclick="ATLAS_CORE.toggleLang()" id="lang-label">العربية</button>
           <button class="btn-glass btn-sm" onclick="ATLAS_CORE.toggleLargeText()" title="Large Text Accessibility">A+</button>
-          <a href="/api/docs" target="_blank" class="btn-glass btn-sm">API</a>
+          <a href="/api/docs" target="_blank" id="hdr-api-docs-link" class="btn-glass btn-sm" style="display:none;">API</a>
         </div>
       </header>
 
@@ -136,24 +141,42 @@
     </div>
   </div>
 
-  <!-- ROLE SWITCHER & QUICK AUTH MODAL -->
+  <!-- REAL AUTHENTICATION MODAL (Google Sign-In + Email/Password + 6-Digit Email Confirmation Code) -->
   <div class="modal-backdrop" id="modal-roles">
-    <div class="modal-glass">
+    <div class="modal-glass" style="max-width:460px;">
       <div class="studio-card-head">
-        <h3 class="studio-card-title">Account &amp; Role Access</h3>
+        <h3 class="studio-card-title">Sign In to ATLAS</h3>
         <button class="btn-glass btn-sm" onclick="ATLAS_CORE.closeModal('modal-roles')">Close</button>
       </div>
-        <p class="muted" style="margin-top:0;">Try different demo views (Citizen, Analyst, Teacher, Student) or sign in with your account.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-        <button class="btn-glass btn-sm" onclick="ATLAS_CORE.demoLogin('citizen', location.pathname)">Citizen</button>
-        <button class="btn-glass btn-sm" onclick="ATLAS_CORE.demoLogin('analyst', location.pathname)">Analyst</button>
-        <button class="btn-glass btn-sm" onclick="ATLAS_CORE.demoLogin('teacher', location.pathname)">Teacher</button>
-        <button class="btn-glass btn-sm" onclick="ATLAS_CORE.demoLogin('student', location.pathname)">Student</button>
-        <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.demoLogin('admin', '/admin-panel/')">Admin</button>
+      <p class="muted" style="margin-top:0;font-size:0.83rem;">Sign in with Google, Email Confirmation Code, or your account credentials. Public registration creates Citizen accounts; Teachers &amp; Students are added by their Organization or Platform Admin.</p>
+
+      <div id="modal-google-slot" style="margin-bottom:12px;"></div>
+
+      <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <button type="button" class="btn-glass-dark btn-sm" id="mauth-tab-pass" onclick="ATLAS_CORE.switchModalAuth('pass')">Password</button>
+        <button type="button" class="btn-glass btn-sm" id="mauth-tab-otp" onclick="ATLAS_CORE.switchModalAuth('otp')">Email Code</button>
+        <button type="button" class="btn-glass btn-sm" id="mauth-tab-reg" onclick="ATLAS_CORE.switchModalAuth('reg')">New Citizen</button>
       </div>
-      <div class="form-group"><label class="field-label">Username</label><input id="m-user" value="citizen_demo" /></div>
-      <div class="form-group"><label class="field-label">Password</label><input id="m-pass" type="password" value="AtlasCitizen2026!" /></div>
-      <button class="btn-glass-dark" style="width:100%;" onclick="ATLAS_CORE.login(document.getElementById('m-user').value, document.getElementById('m-pass').value, location.pathname)">Sign In</button>
+
+      <div id="mauth-pane-pass">
+        <div class="form-group"><label class="field-label">Username or Email</label><input id="m-user" placeholder="email@example.com or username" /></div>
+        <div class="form-group"><label class="field-label">Password</label><input id="m-pass" type="password" placeholder="Enter password" /></div>
+        <button class="btn-glass-dark" style="width:100%;" onclick="ATLAS_CORE.login(document.getElementById('m-user').value, document.getElementById('m-pass').value, location.pathname)">Sign In</button>
+      </div>
+
+      <div id="mauth-pane-otp" style="display:none;">
+        <div class="form-group"><label class="field-label">Your Email Address</label><input id="m-otp-email" type="email" placeholder="you@example.com" /></div>
+        <button type="button" class="btn-glass btn-sm" style="width:100%;margin-bottom:12px;" onclick="ATLAS_CORE.requestEmailCode(document.getElementById('m-otp-email').value, 'login')">Send 6-Digit Code to Email</button>
+        <div class="form-group"><label class="field-label">6-Digit Confirmation Code</label><input id="m-otp-code" maxlength="6" placeholder="123456" /></div>
+        <button type="button" class="btn-glass-dark" style="width:100%;" onclick="ATLAS_CORE.verifyEmailCode(document.getElementById('m-otp-email').value, document.getElementById('m-otp-code').value, 'login', location.pathname)">Verify &amp; Sign In</button>
+      </div>
+
+      <div id="mauth-pane-reg" style="display:none;">
+        <div class="form-group"><label class="field-label">Username</label><input id="mr-user" placeholder="mona_cairo" /></div>
+        <div class="form-group"><label class="field-label">Email Address (Verification Required)</label><input id="mr-email" type="email" placeholder="mona@example.com" /></div>
+        <div class="form-group"><label class="field-label">Password (6+ chars)</label><input id="mr-pass" type="password" placeholder="Choose a password" /></div>
+        <button type="button" class="btn-glass-dark" style="width:100%;" onclick="ATLAS_CORE.modalRegisterCitizen()">Create Citizen Account &amp; Send Code</button>
+      </div>
     </div>
   </div>
 
@@ -161,7 +184,7 @@
 
   <script src="{% static 'web/vendor/chart.umd.min.js' %}"></script>
   <script src="{% static 'web/js/i18n_full.js' %}"></script>
-  <script src="{% static 'web/js/core.js' %}?v=2"></script>
+  <script src="{% static 'web/js/core.js' %}?v=3"></script>
   <script>document.addEventListener("DOMContentLoaded", () => ATLAS_CORE.bootShared());</script>
   {% block extra_scripts %}{% endblock %}
 </body>

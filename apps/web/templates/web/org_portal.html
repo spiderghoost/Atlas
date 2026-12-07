@@ -1,0 +1,200 @@
+{% extends "web/base_app.html" %}
+{% block title %}ATLAS — Organization Portal{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Organization Portal</h1>
+      <p class="page-sub">Manage your Organization's Teachers, provisioned Students, and Classroom enrollments with strict multi-tenant access control.</p>
+    </div>
+    <select id="org-switcher" style="width:260px;display:none;" onchange="ORG.load(this.value)"></select>
+  </div>
+
+  <div id="org-guard" class="studio-card" style="display:none;margin-bottom:18px;">
+    <h3 class="studio-card-title">Organization Admin or Platform Admin Access Required</h3>
+    <p class="muted">Only Organization Admins (appointed by Platform Admin) and Platform Administrators can manage institutional rosters, teachers, students, and classrooms.</p>
+    <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.openAuthModal()">Sign In with Organization Account</button>
+  </div>
+
+  <div id="org-body" style="display:none;">
+    <div class="grid-4" id="org-kpis" style="margin-bottom:20px;"></div>
+
+    <div class="grid-2" id="org-manage-grid" style="margin-bottom:20px;">
+      <div class="studio-card">
+        <div class="studio-card-head">
+          <h3 class="studio-card-title">Provision Teacher, Student, or Analyst</h3>
+          <span class="pill pill-blue">Verified Account</span>
+        </div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="form-group"><label class="field-label">Role</label>
+            <select id="op-role">
+              <option value="teacher">Teacher / Professor</option>
+              <option value="student">Student</option>
+              <option value="analyst">Analyst</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="field-label">Full Name</label><input id="op-name" placeholder="Dr. Layla Mansour" /></div>
+          <div class="form-group"><label class="field-label">Username</label><input id="op-user" placeholder="layla_prof" /></div>
+          <div class="form-group"><label class="field-label">Email Address</label><input id="op-email" type="email" placeholder="layla@university.edu" /></div>
+          <div class="form-group"><label class="field-label">Temporary Password</label><input id="op-pass" type="password" placeholder="Min 6 characters" /></div>
+          <div class="form-group"><label class="field-label">Assign Classroom (Optional)</label><select id="op-class"><option value="">None</option></select></div>
+        </div>
+        <button class="btn-glass-dark" style="width:100%;" onclick="ORG.provisionUser()">Add Member to Organization</button>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head">
+          <h3 class="studio-card-title">Create Classroom &amp; Enroll Students</h3>
+        </div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="form-group"><label class="field-label">Classroom Code</label><input id="oc-code" placeholder="ECON-402" /></div>
+          <div class="form-group"><label class="field-label">Classroom Title</label><input id="oc-title" placeholder="Applied Macroeconomics" /></div>
+        </div>
+        <div class="form-group"><label class="field-label">Assigned Teacher</label><select id="oc-teacher"><option value="">Unassigned</option></select></div>
+        <button class="btn-glass-dark btn-sm" style="width:100%;margin-bottom:14px;" onclick="ORG.createClassroom()">Create Classroom</button>
+
+        <div style="border-top:1px solid var(--hairline);padding-top:12px;">
+          <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;">Enroll Provisioned Student into Classroom</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="oe-class" style="flex:1;"></select>
+            <select id="oe-student" style="flex:1;"></select>
+            <button class="btn-glass btn-sm" onclick="ORG.enrollStudent()">Enroll</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Organization Members</h3></div>
+        <div class="table-wrap" style="max-height:320px;overflow-y:auto;">
+          <table class="studio-table">
+            <thead><tr><th>User</th><th>Email</th><th>Org Role</th><th>Added By</th></tr></thead>
+            <tbody id="org-members-tb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head"><h3 class="studio-card-title">Classrooms &amp; Enrolled Students</h3></div>
+        <div id="org-classes-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const ORG = {
+  selectedOrgId: null,
+  data: null,
+  async load(orgId = null) {
+    await ATLAS_CORE.bootShared();
+    try {
+      const q = orgId ? `?organization_id=${encodeURIComponent(orgId)}` : "";
+      const d = await ATLAS_CORE.api(`/org/overview${q}`);
+      this.data = d;
+      document.getElementById("org-guard").style.display = "none";
+      document.getElementById("org-body").style.display = "block";
+      const sw = document.getElementById("org-switcher");
+      if ((d.organizations || []).length > 1) {
+        sw.style.display = "block";
+        sw.innerHTML = d.organizations.map((o) => `<option value="${o.id}" ${d.selected_organization?.id === o.id ? "selected" : ""}>${o.name} (${o.org_type})</option>`).join("");
+      } else {
+        sw.style.display = "none";
+      }
+      const org = d.selected_organization;
+      this.selectedOrgId = org ? org.id : null;
+      const c = org?.counts || { org_admin: 0, teacher: 0, student: 0, classrooms: 0 };
+      document.getElementById("org-kpis").innerHTML = `
+        <div class="metric-tile"><div class="metric-tile-label">Organization</div><div class="metric-tile-val" style="font-size:1.15rem;">${org ? org.name : "None"}</div><span class="pill pill-blue" style="width:fit-content;">${org ? org.org_type : "--"}</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Teachers</div><div class="metric-tile-val">${c.teacher}</div><span class="muted">Active faculty</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Provisioned Students</div><div class="metric-tile-val">${c.student}</div><span class="muted">Added by Admin/Org</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Classrooms</div><div class="metric-tile-val">${c.classrooms}</div><span class="muted">Teaching Lab rooms</span></div>`;
+
+      document.getElementById("org-manage-grid").style.display = d.can_manage_selected ? "grid" : "none";
+      if (d.actor_role === "admin") {
+        const roleSel = document.getElementById("op-role");
+        if (roleSel && !roleSel.querySelector('option[value="org_admin"]')) {
+          roleSel.innerHTML += '<option value="org_admin">Organization Admin</option>';
+        }
+      }
+
+      const teachers = (d.members || []).filter((m) => m.org_role === "teacher" || m.org_role === "org_admin");
+      const students = (d.members || []).filter((m) => m.org_role === "student");
+      const classes = d.classrooms || [];
+
+      document.getElementById("op-class").innerHTML = '<option value="">None</option>' + classes.map((cl) => `<option value="${cl.id}">${cl.code} — ${cl.title}</option>`).join("");
+      document.getElementById("oc-teacher").innerHTML = '<option value="">Unassigned</option>' + teachers.map((t) => `<option value="${t.user_id}">${t.full_name} (${t.username})</option>`).join("");
+      document.getElementById("oe-class").innerHTML = classes.map((cl) => `<option value="${cl.id}">${cl.code} — ${cl.title}</option>`).join("") || '<option value="">No Classrooms</option>';
+      document.getElementById("oe-student").innerHTML = students.map((s) => `<option value="${s.user_id}">${s.full_name} (${s.username})</option>`).join("") || '<option value="">No Students Yet</option>';
+
+      document.getElementById("org-members-tb").innerHTML = (d.members || []).map((m) => `<tr>
+        <td><strong>${m.full_name}</strong><div class="muted" style="font-size:0.74rem;">@${m.username}</div></td>
+        <td>${m.email}</td>
+        <td><span class="pill pill-blue">${m.org_role}</span></td>
+        <td class="muted">${m.added_by}</td>
+      </tr>`).join("") || `<tr><td colspan="4" class="muted">No members provisioned yet.</td></tr>`;
+
+      document.getElementById("org-classes-list").innerHTML = classes.map((cl) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${cl.code} — ${cl.title}</strong><span class="pill pill-neutral">${cl.students.length} students</span></div>
+        <div class="muted" style="font-size:0.78rem;margin:4px 0 8px;">Teacher: ${cl.teacher_name}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">${cl.students.map((s) => `<span class="pill pill-green" style="font-size:0.72rem;">${s.full_name} (@${s.username})</span>`).join("") || '<span class="muted" style="font-size:0.78rem;">No students enrolled yet.</span>'}</div>
+      </div>`).join("") || `<p class="muted">No classrooms created yet.</p>`;
+    } catch (e) {
+      document.getElementById("org-guard").style.display = "block";
+      document.getElementById("org-body").style.display = "none";
+    }
+  },
+  async provisionUser() {
+    if (!this.selectedOrgId) return;
+    const clVal = document.getElementById("op-class").value;
+    await ATLAS_CORE.api("/org/provision-user", {
+      method: "POST",
+      body: JSON.stringify({
+        organization_id: this.selectedOrgId,
+        role: document.getElementById("op-role").value,
+        full_name: document.getElementById("op-name").value.trim(),
+        username: document.getElementById("op-user").value.trim(),
+        email: document.getElementById("op-email").value.trim(),
+        password: document.getElementById("op-pass").value,
+        classroom_id: clVal ? parseInt(clVal, 10) : null,
+      }),
+    });
+    ATLAS_CORE.toast("Member provisioned and added to Organization.");
+    ["op-name", "op-user", "op-email", "op-pass"].forEach((id) => { document.getElementById(id).value = ""; });
+    this.load(this.selectedOrgId);
+  },
+  async createClassroom() {
+    if (!this.selectedOrgId) return;
+    const tVal = document.getElementById("oc-teacher").value;
+    await ATLAS_CORE.api("/org/classrooms", {
+      method: "POST",
+      body: JSON.stringify({
+        organization_id: this.selectedOrgId,
+        code: document.getElementById("oc-code").value.trim(),
+        title: document.getElementById("oc-title").value.trim(),
+        teacher_user_id: tVal ? parseInt(tVal, 10) : null,
+      }),
+    });
+    ATLAS_CORE.toast("Classroom created.");
+    document.getElementById("oc-code").value = "";
+    document.getElementById("oc-title").value = "";
+    this.load(this.selectedOrgId);
+  },
+  async enrollStudent() {
+    const cid = document.getElementById("oe-class").value;
+    const sid = document.getElementById("oe-student").value;
+    if (!cid || !sid) return;
+    await ATLAS_CORE.api(`/org/classrooms/${cid}/enroll`, {
+      method: "POST",
+      body: JSON.stringify({ student_user_id: parseInt(sid, 10) }),
+    });
+    ATLAS_CORE.toast("Student enrolled in classroom.");
+    this.load(this.selectedOrgId);
+  },
+};
+document.addEventListener("DOMContentLoaded", () => ORG.load());
+</script>
+{% endblock %}

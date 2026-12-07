@@ -158,5 +158,24 @@ DATA_DIR = BASE_DIR / 'data'
 RAW_DATA_DIR = DATA_DIR / 'raw'
 PROCESSED_DATA_DIR = DATA_DIR / 'processed'
 
+# Google Identity Services (OAuth 2.0 ID Token verification) & Email OTP SMTP
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com').strip()
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'no-reply@atlas-econ.org').strip()
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Strict production RBAC: demo-login is allowed publicly ONLY in DEBUG/test mode unless explicitly opted in
+ATLAS_ALLOW_PUBLIC_DEMO_LOGIN = os.getenv(
+    'ATLAS_ALLOW_PUBLIC_DEMO_LOGIN',
+    'True' if DEBUG else 'False',
+).lower() in ('true', '1', 'yes')
+
 for p in [DATA_DIR, RAW_DATA_DIR, PROCESSED_DATA_DIR]:
     p.mkdir(parents=True, exist_ok=True)
