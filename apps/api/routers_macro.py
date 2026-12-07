@@ -6,7 +6,7 @@ Covers: FR-15 (3D World Globe), FR-16 (GDP/CPI 90% Fan Chart), FR-17 (Local SHAP
 """
 import csv
 import io
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from django.http import HttpResponse
 from django.utils import timezone as dj_tz
 from ninja import Router, Schema
@@ -94,6 +94,222 @@ def submit_country_story_endpoint(request, country_iso3: str, payload: CitizenSt
         raise HttpError(400, str(exc))
 
 
+class ExplainChartIn(Schema):
+    lang: str = "en"
+
+
+def _compute_macro_household_gap(
+    iso: str,
+    country_name: str,
+    cur_yr: int,
+    next_yr: int,
+    yr_after: int,
+    cur_gdp: Optional[float],
+    pred_gdp: Optional[float],
+    pred_gdp_y2: Optional[float],
+    cur_cpi: Optional[float],
+    pred_cpi: Optional[float],
+    pred_cpi_y2: Optional[float],
+    imf_all: Dict[str, Any],
+    chronic: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Computes an honest, zero-faking Macro-vs.-Household Reality Gap for ANY of the 222 economies.
+    Explains why official GDP growth can look positive even when families feel squeezed by
+    cumulative 5-year price jumps, weaker dollar income per person, or high youth unemployment.
+    """
+    imf_latest = chronic.get("imf_latest") or {}
+    human = chronic.get("human_indicators") or {}
+    gdp_pc_series = imf_all.get("gdp_pc", {}).get(iso, {}) or {}
+
+    # Find current (<= cur_yr) and 10-year peak (2015..cur_yr) USD GDP per person
+    recent_pc = []
+    for y in range(2015, cur_yr + 1):
+        val = gdp_pc_series.get(str(y))
+        if val is not None:
+            try:
+                fv = float(val)
+                if fv > 0:
+                    recent_pc.append((y, fv))
+            except (TypeError, ValueError):
+                pass
+
+    gdp_pc_cur = None
+    gdp_pc_cur_yr = None
+    gdp_pc_peak = None
+    gdp_pc_peak_yr = None
+    gdp_pc_vs_peak_pct = None
+    if recent_pc:
+        gdp_pc_cur_yr, gdp_pc_cur = recent_pc[-1]
+        gdp_pc_peak_yr, gdp_pc_peak = max(recent_pc, key=lambda kv: kv[1])
+        if gdp_pc_peak > 0:
+            gdp_pc_vs_peak_pct = round(((gdp_pc_cur - gdp_pc_peak) / gdp_pc_peak) * 100.0, 1)
+
+    cum_5y_inf = imf_latest.get("cum_5y_inflation_pct")
+    price_mult = imf_latest.get("price_5y_multiplier")
+    youth_unemp = human.get("youth_unemployment_pct")
+    poverty_685 = human.get("poverty_685_pct")
+    cpi_minus_gdp = round(float(cur_cpi) - float(cur_gdp), 1) if (cur_cpi is not None and cur_gdp is not None) else None
+
+    is_wide = bool(
+        (cpi_minus_gdp is not None and cpi_minus_gdp >= 5.0)
+        or (price_mult is not None and float(price_mult) >= 1.50)
+        or (gdp_pc_vs_peak_pct is not None and gdp_pc_vs_peak_pct <= -10.0 and (cur_gdp or 0) >= 2.0)
+        or ((cur_gdp or 0) >= 2.5 and (youth_unemp or 0) >= 16.0 and (cur_cpi or 0) >= 8.0)
+    )
+    is_moderate = (not is_wide) and bool(
+        (cpi_minus_gdp is not None and cpi_minus_gdp >= 2.5)
+        or (price_mult is not None and float(price_mult) >= 1.25)
+        or (gdp_pc_vs_peak_pct is not None and gdp_pc_vs_peak_pct <= -5.0)
+        or (youth_unemp is not None and float(youth_unemp) >= 15.0)
+    )
+    severity = "wide" if is_wide else ("moderate" if is_moderate else "aligned")
+    has_gap = severity in ("wide", "moderate")
+
+    # Dynamic card subtitles so top KPI cards NEVER contradict lived reality
+    if gdp_pc_vs_peak_pct is not None and gdp_pc_vs_peak_pct <= -5.0 and gdp_pc_peak_yr:
+        gdp_sub_en = f"National output · $/person {abs(gdp_pc_vs_peak_pct):.0f}% below {gdp_pc_peak_yr}"
+        gdp_sub_ar = f"الناتج الكلي · دخل الفرد بالدولار أقل {abs(gdp_pc_vs_peak_pct):.0f}% عن {gdp_pc_peak_yr}"
+    elif has_gap and (cur_gdp or 0) > 0:
+        gdp_sub_en = f"Total national output in {cur_yr} (not household wages)"
+        gdp_sub_ar = f"إجمالي الإنتاج الوطني في {cur_yr} (وليس رواتب الأسر)"
+    else:
+        gdp_sub_en = f"Official {cur_yr} pace"
+        gdp_sub_ar = f"الوتيرة الرسمية لعام {cur_yr}"
+
+    if price_mult is not None and float(price_mult) >= 1.35:
+        cpi_sub_en = f"Still rising on top of {float(price_mult):.1f}x 5-yr prices (+{round(float(cum_5y_inf or 0))}%)"
+        cpi_sub_ar = f"تواصل الصعود فوق قفزة {float(price_mult):.1f} ضعف خلال ٥ سنوات"
+    else:
+        cpi_sub_en = f"Annual {cur_yr} price rise"
+        cpi_sub_ar = f"ارتفاع الأسعار السنوي في {cur_yr}"
+
+    # Clear plain-English & Arabic gap notice directly below the chart
+    if severity == "wide":
+        badge_en = "Gap: Prices vs. Economy"
+        badge_ar = "فجوة بين الأسعار والنمو"
+        title_en = "Why the Chart Shows a Gap Between Official GDP and Everyday Life"
+        title_ar = "لماذا يوضح الرسم فجوة بين أرقام النمو وحياة الناس اليومية؟"
+        bits_en = []
+        bits_ar = []
+        if cur_gdp is not None and cur_gdp < 0 and cur_cpi is not None:
+            bits_en.append(
+                f"Look at the shaded gap between the blue Inflation line ({cur_cpi:.1f}%) and the dark GDP line ({cur_gdp:+.1f}%): the economy actually shrank while prices kept rising — a squeeze where business slows down at the same time bills go up."
+            )
+            bits_ar.append(
+                f"لاحظ الفجوة المظللة بين خط التضخم الأزرق ({cur_cpi:.1f}%) وخط النمو الداكن ({cur_gdp:+.1f}%): الاقتصاد انكمش بينما استمرت الأسعار في الارتفاع، مما يضغط على الدخل والوظائف معاً."
+            )
+        else:
+            if cur_cpi is not None and cur_gdp is not None and cur_cpi > cur_gdp:
+                bits_en.append(
+                    f"Look at the shaded gap between the blue Inflation line ({cur_cpi:.1f}%) and the dark GDP line ({cur_gdp:+.1f}%): prices are still climbing faster than the economy is growing."
+                )
+                bits_ar.append(
+                    f"لاحظ الفجوة المظللة بين خط التضخم الأزرق ({cur_cpi:.1f}%) وخط النمو الداكن ({cur_gdp:+.1f}%): الأسعار لا تزال تصعد أسرع من نمو الاقتصاد."
+                )
+            bits_en.append(
+                "GDP counts total national activity (construction, tourism, big projects) — not family paychecks."
+            )
+            bits_ar.append(
+                "الناتج المحلي يقيس إجمالي النشاط الوطني (البناء والسياحة والمشروعات الكبرى) وليس رواتب الأسر."
+            )
+        if price_mult is not None and float(price_mult) >= 1.35:
+            bits_en.append(
+                f"Even when inflation slows down, prices do not drop — everyday bills are still about {float(price_mult):.1f}x higher than 5 years ago (+{round(float(cum_5y_inf or 0))}%)."
+            )
+            bits_ar.append(
+                f"حتى عندما يتباطأ التضخم، فالأسعار لا تنخفض بل تواصل الارتفاع فوق مستوى أعلى بـ {float(price_mult):.1f} ضعف عن ٥ سنوات (+{round(float(cum_5y_inf or 0))}%)."
+            )
+        if gdp_pc_vs_peak_pct is not None and gdp_pc_vs_peak_pct <= -5.0 and gdp_pc_peak_yr and gdp_pc_cur and gdp_pc_peak:
+            bits_en.append(
+                f"In dollar terms, average income per person (${round(gdp_pc_cur):,}) is still {abs(gdp_pc_vs_peak_pct):.0f}% below its {gdp_pc_peak_yr} peak (${round(gdp_pc_peak):,})."
+            )
+            bits_ar.append(
+                f"وبالدولار، لا يزال متوسط دخل الفرد (${round(gdp_pc_cur):,}) أقل بنسبة {abs(gdp_pc_vs_peak_pct):.0f}% من ذروته في {gdp_pc_peak_yr} (${round(gdp_pc_peak):,})."
+            )
+        if youth_unemp is not None and float(youth_unemp) >= 15.0:
+            bits_en.append(f"Youth unemployment also remains high near {float(youth_unemp):.1f}%.")
+            bits_ar.append(f"كما تظل بطالة الشباب مرتفعة قرب {float(youth_unemp):.1f}%.")
+        summary_en = " ".join(bits_en)
+        summary_ar = " ".join(bits_ar)
+    elif severity == "moderate":
+        badge_en = "Moderate Cost Gap"
+        badge_ar = "فجوة تكاليف متوسطة"
+        title_en = "Notice the Gap Between Headline Growth and Household Costs"
+        title_ar = "انتبه للفجوة بين النمو العام وتكاليف المعيشة"
+        bits_en = [
+            f"In {cur_yr}, everyday inflation ({cur_cpi:.1f}%) and household costs still weigh on families even where headline GDP looks positive."
+            if cur_cpi is not None else
+            "Headline national output does not tell the whole story for everyday household bills."
+        ]
+        bits_ar = [
+            f"في {cur_yr}، ما زالت تكاليف المعيشة والتضخم ({cur_cpi:.1f}%) تضغط على الأسر حتى عندما تبدو أرقام النمو الكلي إيجابية."
+            if cur_cpi is not None else
+            "النمو الكلي للدولة لا يعكس وحده ضغوط المعيشة اليومية للأسر."
+        ]
+        if price_mult is not None and float(price_mult) >= 1.25:
+            bits_en.append(f"Cumulative 5-year prices are about {float(price_mult):.1f}x higher (+{round(float(cum_5y_inf or 0))}%).")
+            bits_ar.append(f"ارتفعت الأسعار التراكمية بنحو {float(price_mult):.1f} ضعف خلال ٥ سنوات (+{round(float(cum_5y_inf or 0))}%).")
+        if gdp_pc_vs_peak_pct is not None and gdp_pc_vs_peak_pct <= -5.0 and gdp_pc_peak_yr:
+            bits_en.append(f"Dollar income per person is still {abs(gdp_pc_vs_peak_pct):.0f}% below {gdp_pc_peak_yr}.")
+            bits_ar.append(f"دخل الفرد بالدولار لا يزال أقل بـ {abs(gdp_pc_vs_peak_pct):.0f}% عن {gdp_pc_peak_yr}.")
+        if youth_unemp is not None and float(youth_unemp) >= 15.0:
+            bits_en.append(f"Youth unemployment sits near {float(youth_unemp):.1f}%.")
+            bits_ar.append(f"بطالة الشباب قرب {float(youth_unemp):.1f}%.")
+        summary_en = " ".join(bits_en)
+        summary_ar = " ".join(bits_ar)
+    else:
+        badge_en = "Growth & Prices Aligned"
+        badge_ar = "توازن بين النمو والأسعار"
+        title_en = "How to Read This Chart"
+        title_ar = "كيف تقرأ هذا الرسم البياني؟"
+        if cur_gdp is not None and cur_gdp < 0:
+            summary_en = (
+                f"In {cur_yr}, {country_name}'s national output contracted ({cur_gdp:+.1f}%) while inflation sits near {cur_cpi:.1f}%. "
+                f"The dashed lines show our {next_yr}–{yr_after} recovery outlook and expected range."
+                if cur_cpi is not None else
+                f"In {cur_yr}, {country_name}'s national output contracted ({cur_gdp:+.1f}%). The dashed lines show our {next_yr}–{yr_after} outlook."
+            )
+            summary_ar = (
+                f"في {cur_yr}، انكمش الناتج الاقتصادي في {country_name} ({cur_gdp:+.1f}%) مع تضخم قرب {cur_cpi:.1f}%. وتوضح الخطوط المتقطعة توقعات {next_yr}–{yr_after}."
+                if cur_cpi is not None else
+                f"في {cur_yr}، انكمش الناتج الاقتصادي في {country_name} ({cur_gdp:+.1f}%). وتوضح الخطوط المتقطعة توقعات {next_yr}–{yr_after}."
+            )
+        else:
+            summary_en = (
+                f"In {country_name}, the blue Inflation line and dark GDP Growth line move relatively close together, without a severe 5-year price jump or dollar-income collapse. "
+                f"Solid lines show history through {cur_yr}; dashed lines show our {next_yr}–{yr_after} forecast."
+            )
+            summary_ar = (
+                f"في {country_name}، يتحرك خط التضخم وخط النمو الاقتصادي بشكل متقارب نسبياً دون فجوة تضخم حادة. الخطوط المتصلة تعرض التاريخ حتى {cur_yr} والمتقطعة تعرض توقعات {next_yr}–{yr_after}."
+            )
+
+    return {
+        "has_gap": has_gap,
+        "gap_severity": severity,
+        "cpi_minus_gdp_pp": cpi_minus_gdp,
+        "gdp_pc_cur_usd": round(gdp_pc_cur, 0) if gdp_pc_cur is not None else None,
+        "gdp_pc_cur_year": gdp_pc_cur_yr,
+        "gdp_pc_peak_usd": round(gdp_pc_peak, 0) if gdp_pc_peak is not None else None,
+        "gdp_pc_peak_year": gdp_pc_peak_yr,
+        "gdp_pc_vs_peak_pct": gdp_pc_vs_peak_pct,
+        "cum_5y_inflation_pct": round(float(cum_5y_inf), 1) if cum_5y_inf is not None else None,
+        "price_5y_multiplier": round(float(price_mult), 2) if price_mult is not None else None,
+        "youth_unemployment_pct": round(float(youth_unemp), 1) if youth_unemp is not None else None,
+        "poverty_685_pct": round(float(poverty_685), 1) if poverty_685 is not None else None,
+        "badge_en": badge_en,
+        "badge_ar": badge_ar,
+        "title_en": title_en,
+        "title_ar": title_ar,
+        "summary_en": summary_en,
+        "summary_ar": summary_ar,
+        "gdp_sub_en": gdp_sub_en,
+        "gdp_sub_ar": gdp_sub_ar,
+        "cpi_sub_en": cpi_sub_en,
+        "cpi_sub_ar": cpi_sub_ar,
+    }
+
+
 # ── FR-16: Historical Series (through 2026 Now) + Recursive 2027 & 2028 90% Fan Chart ──
 @macro_router.get("/nowcast/history/{country_iso3}")
 def get_nowcast_history(request, country_iso3: str):
@@ -153,6 +369,22 @@ def get_nowcast_history(request, country_iso3: str):
     pred_gdp_y2 = round(float(gdp_fc_y2["forecast"]), 1) if (gdp_fc_y2 and gdp_fc_y2.get("forecast") is not None) else (round(float(imf["gdp_growth_2028"]), 1) if imf.get("gdp_growth_2028") is not None else None)
     pred_cpi_y2 = round(float(cpi_fc_y2["forecast"]), 1) if (cpi_fc_y2 and cpi_fc_y2.get("forecast") is not None) else (round(float(imf["cpi_2028"]), 1) if imf.get("cpi_2028") is not None else None)
 
+    gap = _compute_macro_household_gap(
+        iso=iso,
+        country_name=c.name if c else iso,
+        cur_yr=cur_yr,
+        next_yr=next_yr,
+        yr_after=yr_after,
+        cur_gdp=round(float(cur_gdp), 1) if cur_gdp is not None else None,
+        pred_gdp=pred_gdp,
+        pred_gdp_y2=pred_gdp_y2,
+        cur_cpi=round(float(cur_cpi), 1) if cur_cpi is not None else None,
+        pred_cpi=pred_cpi,
+        pred_cpi_y2=pred_cpi_y2,
+        imf_all=imf_all,
+        chronic=chronic,
+    )
+
     return {
         "country_iso3": iso,
         "country_name": c.name if c else iso,
@@ -166,6 +398,7 @@ def get_nowcast_history(request, country_iso3: str):
         "current_cpi_pct": round(float(cur_cpi), 1) if cur_cpi is not None else None,
         "predicted_cpi_pct": pred_cpi,
         "predicted_cpi_2028_pct": pred_cpi_y2,
+        "macro_household_gap": gap,
         "gdp_history": gdp_hist_out,
         "cpi_history": cpi_hist_out,
         "gdp_forecast": gdp_fc,
@@ -174,6 +407,48 @@ def get_nowcast_history(request, country_iso3: str):
         "cpi_forecasts_multi": cpi_multi,
         "gdp_model_card": get_model_card("gdp"),
         "cpi_model_card": get_model_card("cpi"),
+    }
+
+
+@macro_router.post("/nowcast/explain-chart/{country_iso3}")
+def explain_nowcast_chart(request, country_iso3: str, payload: Optional[ExplainChartIn] = None):
+    """Grounded AI plain-language explanation of a country's Growth vs. Inflation chart & Macro-vs-Household gap."""
+    require_feature("FR-16")
+    hist = get_nowcast_history(request, country_iso3)
+    gap = hist.get("macro_household_gap") or {}
+    lang = (payload.lang if payload and payload.lang else "en").lower()
+    chart_ctx = {
+        "country_iso3": hist["country_iso3"],
+        "country_name": hist["country_name"],
+        "current_year": hist["current_year"],
+        "forecast_year": hist["forecast_year"],
+        "forecast_year_2": hist["forecast_year_2"],
+        "current_gdp_pct": hist["current_gdp_pct"],
+        "predicted_gdp_pct": hist["predicted_gdp_pct"],
+        "predicted_gdp_2028_pct": hist["predicted_gdp_2028_pct"],
+        "current_cpi_pct": hist["current_cpi_pct"],
+        "predicted_cpi_pct": hist["predicted_cpi_pct"],
+        "predicted_cpi_2028_pct": hist["predicted_cpi_2028_pct"],
+        "gap_severity": gap.get("gap_severity"),
+        "cpi_minus_gdp_pp": gap.get("cpi_minus_gdp_pp"),
+        "price_5y_multiplier": gap.get("price_5y_multiplier"),
+        "cum_5y_inflation_pct": gap.get("cum_5y_inflation_pct"),
+        "gdp_pc_cur_usd": gap.get("gdp_pc_cur_usd"),
+        "gdp_pc_peak_usd": gap.get("gdp_pc_peak_usd"),
+        "gdp_pc_peak_year": gap.get("gdp_pc_peak_year"),
+        "gdp_pc_vs_peak_pct": gap.get("gdp_pc_vs_peak_pct"),
+        "youth_unemployment_pct": gap.get("youth_unemployment_pct"),
+        "poverty_685_pct": gap.get("poverty_685_pct"),
+    }
+    from src.llm.real_llm_engine import explain_country_chart_with_llm
+    res = explain_country_chart_with_llm(chart_ctx, preferred_lang=lang)
+    return {
+        "country_iso3": hist["country_iso3"],
+        "country_name": hist["country_name"],
+        "gap_severity": gap.get("gap_severity"),
+        "explanation": res["explanation"],
+        "provider": res["provider"],
+        "lang": res["lang"],
     }
 
 

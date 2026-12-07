@@ -107,6 +107,20 @@
         <a href="/analytics/" class="btn-glass btn-sm">Full Analytics</a>
       </div>
       <div style="height:270px;"><canvas id="ov-bar-chart"></canvas></div>
+      <div id="ov-gap-strip" style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:210px;">
+          <div id="ov-gap-title" style="font-size:0.74rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#92400E;margin-bottom:3px;">Reading This Chart</div>
+          <p id="ov-gap-summary" style="margin:0;font-size:0.81rem;line-height:1.52;color:#451A03;"></p>
+        </div>
+        <button type="button" class="btn-glass btn-sm" id="ov-explain-chart-btn" onclick="OV.explainChart()" style="flex-shrink:0;white-space:nowrap;">Ask AI: What does this chart mean?</button>
+      </div>
+      <div id="ov-chart-ai-box" style="display:none;margin-top:10px;padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid #CBD5E1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <span id="ov-chart-ai-head" style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0369A1;">ATLAS AI · Plain-Language Chart Guide</span>
+          <button type="button" onclick="document.getElementById('ov-chart-ai-box').style.display='none'" style="background:none;border:none;color:#64748B;font-size:1.05rem;cursor:pointer;line-height:1;padding:0 4px;" aria-label="Close explanation">&times;</button>
+        </div>
+        <p id="ov-chart-ai-text" style="margin:0;font-size:0.83rem;line-height:1.6;color:#0F172A;"></p>
+      </div>
     </div>
 
     <div class="studio-card">
@@ -270,6 +284,29 @@ const OV = {
       },
     });
 
+    // Plain-Language Macro vs. Household Gap Strip under Overview Chart
+    const gap = hist.macro_household_gap || {};
+    const ovStrip = document.getElementById("ov-gap-strip");
+    const ovTitle = document.getElementById("ov-gap-title");
+    const ovSum = document.getElementById("ov-gap-summary");
+    const ovBtn = document.getElementById("ov-explain-chart-btn");
+    if (ovStrip && ovTitle && ovSum) {
+      if (gap.has_gap) {
+        ovStrip.style.background = "#FFFBEB";
+        ovStrip.style.borderColor = "#FDE68A";
+        ovTitle.style.color = "#92400E";
+        ovSum.style.color = "#451A03";
+      } else {
+        ovStrip.style.background = "#F8FAFC";
+        ovStrip.style.borderColor = "#E2E8F0";
+        ovTitle.style.color = "#334155";
+        ovSum.style.color = "#334155";
+      }
+      ovTitle.textContent = ar ? (gap.title_ar || "كيف تقرأ هذا الرسم؟") : (gap.title_en || "How to Read This Chart");
+      ovSum.textContent = ar ? (gap.summary_ar || "") : (gap.summary_en || "");
+      if (ovBtn) ovBtn.textContent = ar ? "اسأل الذكاء الاصطناعي: ما معنى هذا الرسم؟" : "Ask AI: What does this chart mean?";
+    }
+
     // Clean Savings Split Donut Chart
     if (this.donutChart) this.donutChart.destroy();
     this.donutChart = new Chart(document.getElementById("ov-donut-chart"), {
@@ -292,6 +329,30 @@ const OV = {
       <div style="display:flex;justify-content:space-between;"><span>${ar ? "مدخرات ذهب" : "Gold Savings"}</span><strong>25% · ${Math.round(wealth.gold_amount).toLocaleString()} ${curLbl}</strong></div>
       <div style="display:flex;justify-content:space-between;"><span>${ar ? "مخزون سلع (حد شهر)" : "Pantry Buffer (Max 1m)"}</span><strong>25% · ${Math.round(wealth.bulk_buying_buffer_amount).toLocaleString()} ${curLbl}</strong></div>`;
     if (ar && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+  async explainChart() {
+    if (!this.cache) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const box = document.getElementById("ov-chart-ai-box");
+    const head = document.getElementById("ov-chart-ai-head");
+    const txt = document.getElementById("ov-chart-ai-text");
+    const btn = document.getElementById("ov-explain-chart-btn");
+    if (!box || !txt) return;
+    box.style.display = "block";
+    if (head) head.textContent = ar ? "أطلس الذكي · شرح مبسّط للرسم البياني" : "ATLAS AI · Plain-Language Chart Guide";
+    txt.textContent = ar ? "جاري قراءة الأرقام وتبسيطها لك..." : "Reading your country's numbers and explaining what this chart means...";
+    if (btn) btn.disabled = true;
+    try {
+      const r = await ATLAS_CORE.api(`/nowcast/explain-chart/${this.cache.iso}`, {
+        method: "POST",
+        body: JSON.stringify({ lang: ar ? "ar" : "en" }),
+      });
+      txt.textContent = r.explanation || (ar ? "تعذر توليد الشرح حالياً." : "Unable to generate chart explanation right now.");
+    } catch (e) {
+      txt.textContent = ar ? "تعذر الاتصال بالمساعد الذكي حالياً." : "Could not reach the AI guide right now.";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   },
 };
 document.addEventListener("DOMContentLoaded", () => OV.init());

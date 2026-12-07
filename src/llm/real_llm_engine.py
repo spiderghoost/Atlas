@@ -757,3 +757,130 @@ def explain_wallet_metrics_with_llm(
             "Your Personal Inflation reflects how fast the things your own household buys (especially food and transport) are rising compared to the national average, while Survival Runway shows how many months your savings can carry your family during an income or price shock."
         )
     return {"explanation": reply_txt, "provider": provider}
+
+
+# ── 6. Plain-Language AI Explainer for Country Economy & Inflation Chart ──────
+def explain_country_chart_with_llm(
+    chart_ctx: Dict[str, Any],
+    preferred_lang: str = "en",
+) -> Dict[str, Any]:
+    """
+    Explains a country's Growth vs. Inflation trend chart and any Macro-vs-Household gap
+    in plain everyday language strictly grounded in verified IMF/WDI/ML numbers (NFR-02).
+    Zero emojis, zero textbook jargon.
+    """
+    is_ar = (preferred_lang or "en").lower().startswith("ar")
+    lang_rule = (
+        "Write in simple, friendly everyday Arabic for a normal citizen who is not an economist."
+        if is_ar else
+        "Write in simple, friendly everyday English for a normal citizen who is not an economist."
+    )
+    system_prompt = (
+        f"You are ATLAS Plain-Language Economic Guide. {lang_rule} "
+        "NEVER use emojis, bullet numbers, markdown bold headers, or labels like 'Sentence 1:'. "
+        "NEVER invent or change any number — use ONLY the verified numbers given in the JSON. "
+        "Write 3 to 4 short, easy-to-read sentences explaining: "
+        "(1) what the blue Inflation line vs. the dark GDP Growth line on this chart means in everyday life, "
+        "(2) if there is a gap where GDP is positive while prices rose sharply or dollar income per person is below its peak, "
+        "clearly explain why national output can grow while families still feel squeezed (big construction/tourism projects vs. household bills and jobs), and "
+        "(3) what the dashed 2027-2028 forecast lines suggest to expect next."
+    )
+    reply_txt, provider = generate_llm_reply(
+        system_prompt,
+        [{"role": "user", "content": json.dumps(chart_ctx, ensure_ascii=False)}],
+        max_tokens=260,
+        temperature=0.25,
+    )
+    cleaned = _clean_plain_prose(reply_txt) if reply_txt else ""
+    if len(cleaned) < 40:
+        cname = chart_ctx.get("country_name") or chart_ctx.get("country_iso3") or "this country"
+        cur_yr = chart_ctx.get("current_year", 2026)
+        fc1 = chart_ctx.get("forecast_year", 2027)
+        fc2 = chart_ctx.get("forecast_year_2", 2028)
+        cur_gdp = chart_ctx.get("current_gdp_pct")
+        pred_gdp = chart_ctx.get("predicted_gdp_pct")
+        cur_cpi = chart_ctx.get("current_cpi_pct")
+        pred_cpi = chart_ctx.get("predicted_cpi_pct")
+        pred_cpi2 = chart_ctx.get("predicted_cpi_2028_pct")
+        mult = chart_ctx.get("price_5y_multiplier")
+        vs_peak = chart_ctx.get("gdp_pc_vs_peak_pct")
+        peak_yr = chart_ctx.get("gdp_pc_peak_year")
+        youth_u = chart_ctx.get("youth_unemployment_pct")
+        sev = chart_ctx.get("gap_severity", "aligned")
+
+        if is_ar:
+            parts = []
+            if cur_cpi is not None and cur_gdp is not None:
+                parts.append(
+                    f"في {cname} عام {cur_yr}، يظهر الرسم البياني التضخم (الخط الأزرق) عند {cur_cpi}% مقابل نمو الاقتصاد الإجمالي (الخط الداكن) عند {cur_gdp:+.1f}%."
+                )
+            if sev in ("wide", "moderate"):
+                if cur_gdp is not None and cur_gdp < 0:
+                    gap_bits = [
+                        "هذا الفارق يعني أن النشاط الاقتصادي انكمش في نفس الوقت الذي استمرت فيه الأسعار بالارتفاع، وهو ما يضغط على الوظائف ودخل الأسر معاً."
+                    ]
+                else:
+                    gap_bits = [
+                        "هذا الفارق مهم لأن الناتج المحلي يقيس إجمالي النشاط الوطني مثل البناء والسياحة والمشروعات الكبرى، وليس ما يبقى في جيب الأسرة آخر الشهر."
+                    ]
+                if mult and mult >= 1.35:
+                    gap_bits.append(f"حتى مع تباطؤ نسبة التضخم، فالأسعار لم تنخفض بل لا تزال ترتفع فوق مستوى زاد بنحو {mult:.1f} ضعف خلال ٥ سنوات.")
+                if vs_peak is not None and vs_peak <= -8 and peak_yr:
+                    gap_bits.append(f"كما أن متوسط نصيب الفرد بالدولار لا يزال أقل بنحو {abs(vs_peak):.0f}% مقارنة بذروته في {peak_yr}.")
+                if youth_u is not None and youth_u >= 15:
+                    gap_bits.append(f"وتبقى فرص عمل الشباب محدودة مع بطالة شباب قريبة من {youth_u:.1f}%.")
+                parts.append(" ".join(gap_bits))
+            else:
+                parts.append("يتحرك خط الأسعار وخط النمو الاقتصادي بشكل متقارب نسبياً في هذا الرسم، ما يعني ضغطاً أقل على القوة الشرائية مقارنة بالدول ذات التضخم المرتفع.")
+            if pred_cpi is not None and pred_gdp is not None:
+                c2_txt = f" ثم {pred_cpi2:.1f}% في {fc2}" if pred_cpi2 is not None else ""
+                parts.append(
+                    f"الخطوط المتقطعة تتوقع لعام {fc1} تضخماً قرب {pred_cpi:.1f}%{c2_txt} ونمواً اقتصادياً قرب {pred_gdp:+.1f}%، مع بقاء نطاق التوقع أوسع كلما ابتعدنا في الزمن."
+                )
+            cleaned = " ".join(parts)
+            provider = "deterministic-grounded"
+        else:
+            parts = []
+            if cur_cpi is not None and cur_gdp is not None:
+                parts.append(
+                    f"For {cname} in {cur_yr}, the blue Inflation line sits at {cur_cpi}% while the dark GDP Growth line sits at {cur_gdp:+.1f}%."
+                )
+            if sev in ("wide", "moderate"):
+                if cur_gdp is not None and cur_gdp < 0:
+                    gap_bits = [
+                        "That shaded gap shows a double squeeze: overall business activity shrank while everyday prices still climbed, putting pressure on both jobs and family budgets."
+                    ]
+                else:
+                    gap_bits = [
+                        "That visible gap matters because GDP only counts total national output (like construction, real estate, tourism, and big projects) — not how easy it is for an ordinary family to pay monthly bills."
+                    ]
+                if mult and mult >= 1.35:
+                    gap_bits.append(
+                        f"Even when the annual inflation percentage cools down, prices do not drop back — they keep rising on top of groceries and bills that already climbed about {mult:.1f}x over the past 5 years."
+                    )
+                if vs_peak is not None and vs_peak <= -8 and peak_yr:
+                    gap_bits.append(
+                        f"In dollar terms, average income per person is still {abs(vs_peak):.0f}% below its {peak_yr} peak, which makes imported food, fuel, and everyday goods feel much heavier."
+                    )
+                if youth_u is not None and youth_u >= 15:
+                    gap_bits.append(
+                        f"Job growth has also lagged behind a young population, keeping youth unemployment around {youth_u:.1f}%."
+                    )
+                parts.append(" ".join(gap_bits))
+            else:
+                parts.append(
+                    "The Inflation line and GDP Growth line move relatively close together here, meaning everyday prices are not racing far ahead of overall economic activity."
+                )
+            if pred_cpi is not None and pred_gdp is not None:
+                c2_txt = f" and {pred_cpi2:.1f}% in {fc2}" if pred_cpi2 is not None else ""
+                parts.append(
+                    f"Looking ahead, the dashed forecast lines project {fc1} inflation around {pred_cpi:.1f}%{c2_txt} alongside GDP growth near {pred_gdp:+.1f}%, with wider high/low markers showing normal uncertainty further into the future."
+                )
+            cleaned = " ".join(parts)
+            provider = "deterministic-grounded"
+
+    return {
+        "explanation": cleaned,
+        "provider": provider,
+        "lang": "ar" if is_ar else "en",
+    }

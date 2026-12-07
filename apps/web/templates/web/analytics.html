@@ -66,9 +66,29 @@
           <h3 class="studio-card-title" id="an-chart-title">Economy Growth &amp; Prices — History Through 2026 &amp; 2027–2028 Forecast</h3>
           <div class="muted" id="an-chart-sub">Solid lines show official history through today; dashed lines show our 2027–2028 forecast and expected range</div>
         </div>
-        <span class="pill pill-blue" id="an-cpi-pill">Expected Range</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="pill pill-amber" id="an-gap-pill" style="display:none;">Gap: Prices vs. Economy</span>
+          <span class="pill pill-blue" id="an-cpi-pill">Expected Range</span>
+        </div>
       </div>
       <div style="height:290px;"><canvas id="an-area-chart"></canvas></div>
+
+      <!-- Plain-Language Macro vs. Household Gap Strip + Ask AI Chart Explainer -->
+      <div id="an-gap-strip" style="margin-top:16px;padding:14px 16px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:240px;">
+          <div id="an-gap-title" style="font-size:0.78rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#92400E;margin-bottom:4px;">Why the Chart Shows a Gap Between Official GDP and Everyday Life</div>
+          <p id="an-gap-summary" style="margin:0;font-size:0.84rem;line-height:1.58;color:#451A03;">Loading plain-language chart reading...</p>
+        </div>
+        <button type="button" class="btn-glass btn-sm" id="an-explain-chart-btn" onclick="AN.explainChart()" style="flex-shrink:0;white-space:nowrap;">Ask AI: What does this chart mean?</button>
+      </div>
+
+      <div id="an-chart-ai-box" style="display:none;margin-top:12px;padding:14px 16px;border-radius:12px;background:#F8FAFC;border:1px solid #CBD5E1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+          <span id="an-chart-ai-head" style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0369A1;">ATLAS AI · Plain-Language Chart Guide</span>
+          <button type="button" onclick="document.getElementById('an-chart-ai-box').style.display='none'" style="background:none;border:none;color:#64748B;font-size:1.1rem;cursor:pointer;line-height:1;padding:0 4px;" aria-label="Close explanation">&times;</button>
+        </div>
+        <p id="an-chart-ai-text" style="margin:0;font-size:0.86rem;line-height:1.65;color:#0F172A;"></p>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -242,11 +262,44 @@ const AN = {
     ].filter(Boolean).join(" · ");
 
     // Row 1: Crystal-Clear Current (2026) vs. Next-Year (2027) & 2-Year (2028) Outlook
+    const gap = hist.macro_household_gap || {};
+    const gdpHasSqueeze = Boolean(gap.has_gap) || (curCpi || 0) >= 10 || (curGdp != null && curGdp < 2);
+    const gdpPillCls = gdpHasSqueeze ? "pill-amber" : "pill-green";
+    const gdpCurSub = ar ? (gap.gdp_sub_ar || `أحدث وتيرة رسمية لعام ${curYr}`) : (gap.gdp_sub_en || `Official ${curYr} pace`);
+    const cpiCurSub = ar ? (gap.cpi_sub_ar || `ارتفاع الأسعار السنوي في ${curYr}`) : (gap.cpi_sub_en || `Annual ${curYr} price rise`);
+
     document.getElementById("an-kpi-row1").innerHTML =
-      this.tile(ar ? `النمو الاقتصادي (${curYr})` : `Current GDP Growth (${curYr})`, curGdp != null ? `${curGdp >= 0 ? "+" : ""}${Number(curGdp).toFixed(1)}%` : "--", ar ? `الحالي ${curYr}` : `${curYr} Now`, curGdp != null && curGdp >= 2 ? "pill-green" : "pill-amber", ar ? `أحدث وتيرة رسمية لعام ${curYr}` : `Official ${curYr} pace`, [12, 14, 15, 17, 18]) +
+      this.tile(ar ? `النمو الاقتصادي (${curYr})` : `Current GDP Growth (${curYr})`, curGdp != null ? `${curGdp >= 0 ? "+" : ""}${Number(curGdp).toFixed(1)}%` : "--", ar ? `الحالي ${curYr}` : `${curYr} Now`, gdpPillCls, gdpCurSub, [12, 14, 15, 17, 18]) +
       this.tile(ar ? `النمو المتوقع (${fcY1})` : `Predicted GDP Growth (${fcY1})`, predGdp != null ? `${predGdp >= 0 ? "+" : ""}${Number(predGdp).toFixed(1)}%` : "--", `${fcY1}`, "pill-blue", gdpSub, [13, 15, 16, 18, 21]) +
-      this.tile(ar ? `التضخم الحالي (${curYr})` : `Current Inflation (${curYr})`, curCpi != null ? `${Number(curCpi).toFixed(1)}%` : "--", (curCpi || 0) > 10 ? (ar ? `${curYr} مرتفع` : `${curYr} High`) : (ar ? `${curYr} هادئ` : `${curYr} Calm`), (curCpi || 0) > 10 ? "pill-red" : "pill-green", ar ? `ارتفاع الأسعار السنوي في ${curYr}` : `Annual ${curYr} price rise`, [22, 24, 21, 18, 16]) +
+      this.tile(ar ? `التضخم الحالي (${curYr})` : `Current Inflation (${curYr})`, curCpi != null ? `${Number(curCpi).toFixed(1)}%` : "--", (curCpi || 0) > 10 ? (ar ? `${curYr} مرتفع` : `${curYr} High`) : (ar ? `${curYr} هادئ` : `${curYr} Calm`), (curCpi || 0) > 10 ? "pill-red" : "pill-green", cpiCurSub, [22, 24, 21, 18, 16]) +
       this.tile(ar ? `التضخم المتوقع (${fcY1})` : `Predicted Inflation (${fcY1})`, predCpi != null ? `${Number(predCpi).toFixed(1)}%` : "--", `${fcY1}`, (predCpi || 0) > 12 ? "pill-red" : "pill-blue", cpiSub, [20, 22, 19, 16, 14]);
+
+    // Update Gap Pill, Plain-Language Gap Explanation Strip & Reset Inline AI Drawer
+    const gapPill = document.getElementById("an-gap-pill");
+    const gapStrip = document.getElementById("an-gap-strip");
+    const gapTitleEl = document.getElementById("an-gap-title");
+    const gapSumEl = document.getElementById("an-gap-summary");
+    const aiBtn = document.getElementById("an-explain-chart-btn");
+    const aiBox = document.getElementById("an-chart-ai-box");
+    if (aiBox) aiBox.style.display = "none";
+    if (aiBtn) aiBtn.textContent = ar ? "اسأل الذكاء الاصطناعي: ما معنى هذا الرسم؟" : "Ask AI: What does this chart mean?";
+    if (gap.has_gap) {
+      gapPill.style.display = "inline-flex";
+      gapPill.className = gap.gap_severity === "wide" ? "pill pill-red" : "pill pill-amber";
+      gapPill.textContent = ar ? (gap.badge_ar || "فجوة بين الأسعار والنمو") : (gap.badge_en || "Gap: Prices vs. Economy");
+      gapStrip.style.background = "#FFFBEB";
+      gapStrip.style.borderColor = "#FDE68A";
+      gapTitleEl.style.color = "#92400E";
+      gapSumEl.style.color = "#451A03";
+    } else {
+      gapPill.style.display = "none";
+      gapStrip.style.background = "#F8FAFC";
+      gapStrip.style.borderColor = "#E2E8F0";
+      gapTitleEl.style.color = "#334155";
+      gapSumEl.style.color = "#334155";
+    }
+    gapTitleEl.textContent = ar ? (gap.title_ar || "كيف تقرأ هذا الرسم البياني؟") : (gap.title_en || "How to Read This Chart");
+    gapSumEl.textContent = ar ? (gap.summary_ar || "") : (gap.summary_en || "");
 
     // Plain-Language Country Story & What To Do Card
     document.getElementById("an-story-badge").textContent = ar ? (grec.status_badge_ar || grec.status_badge_en || "") : (grec.status_badge_en || "Plain-language summary since 2000");
@@ -310,7 +363,7 @@ const AN = {
             data: cpiSeries,
             borderColor: "#0095D9",
             backgroundColor: grad,
-            fill: true,
+            fill: { target: 1, above: "rgba(228, 99, 74, 0.16)", below: "rgba(0, 149, 217, 0.08)" },
             tension: 0.34,
             borderWidth: 2.5,
             pointRadius: (c) => (c.dataIndex >= histCount ? 5 : 3),
@@ -386,6 +439,29 @@ const AN = {
         </tbody>
       </table>`;
     if (ar && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+  async explainChart() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const box = document.getElementById("an-chart-ai-box");
+    const head = document.getElementById("an-chart-ai-head");
+    const txt = document.getElementById("an-chart-ai-text");
+    const btn = document.getElementById("an-explain-chart-btn");
+    if (!box || !txt) return;
+    box.style.display = "block";
+    if (head) head.textContent = ar ? "أطلس الذكي · شرح مبسّط للرسم البياني" : "ATLAS AI · Plain-Language Chart Guide";
+    txt.textContent = ar ? "جاري قراءة أرقام الرسم وتبسيطها لك..." : "Reading this country's numbers and breaking down what the chart means...";
+    if (btn) btn.disabled = true;
+    try {
+      const r = await ATLAS_CORE.api(`/nowcast/explain-chart/${this.iso}`, {
+        method: "POST",
+        body: JSON.stringify({ lang: ar ? "ar" : "en" }),
+      });
+      txt.textContent = r.explanation || (ar ? "تعذر توليد الشرح حالياً." : "Unable to generate chart explanation right now.");
+    } catch (e) {
+      txt.textContent = ar ? "تعذر الاتصال بالمساعد الذكي حالياً، حاول مرة أخرى." : "Could not reach the AI guide right now. Please try again.";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   },
   async loadWhatIfBase() {
     const b = await ATLAS_CORE.api(`/what-if/baseline/${this.iso}`);
