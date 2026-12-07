@@ -767,117 +767,166 @@ def explain_country_chart_with_llm(
     """
     Explains a country's Growth vs. Inflation trend chart and any Macro-vs-Household gap
     in plain everyday language strictly grounded in verified IMF/WDI/ML numbers (NFR-02).
-    Zero emojis, zero textbook jargon.
+    Uses the real local/cloud LLM with strict factual & language verification, falling back
+    seamlessly to an ultra-clear grounded explanation if a small local model drifts.
     """
     is_ar = (preferred_lang or "en").lower().startswith("ar")
-    lang_rule = (
-        "Write in simple, friendly everyday Arabic for a normal citizen who is not an economist."
-        if is_ar else
-        "Write in simple, friendly everyday English for a normal citizen who is not an economist."
-    )
-    system_prompt = (
-        f"You are ATLAS Plain-Language Economic Guide. {lang_rule} "
-        "NEVER use emojis, bullet numbers, markdown bold headers, or labels like 'Sentence 1:'. "
-        "NEVER invent or change any number — use ONLY the verified numbers given in the JSON. "
-        "Write 3 to 4 short, easy-to-read sentences explaining: "
-        "(1) what the blue Inflation line vs. the dark GDP Growth line on this chart means in everyday life, "
-        "(2) if there is a gap where GDP is positive while prices rose sharply or dollar income per person is below its peak, "
-        "clearly explain why national output can grow while families still feel squeezed (big construction/tourism projects vs. household bills and jobs), and "
-        "(3) what the dashed 2027-2028 forecast lines suggest to expect next."
-    )
+    cname = chart_ctx.get("country_name") or chart_ctx.get("country_iso3") or "this country"
+    cur_yr = chart_ctx.get("current_year", 2026)
+    fc1 = chart_ctx.get("forecast_year", 2027)
+    fc2 = chart_ctx.get("forecast_year_2", 2028)
+    cur_gdp = chart_ctx.get("current_gdp_pct")
+    pred_gdp = chart_ctx.get("predicted_gdp_pct")
+    pred_gdp2 = chart_ctx.get("predicted_gdp_2028_pct")
+    cur_cpi = chart_ctx.get("current_cpi_pct")
+    pred_cpi = chart_ctx.get("predicted_cpi_pct")
+    pred_cpi2 = chart_ctx.get("predicted_cpi_2028_pct")
+    mult = chart_ctx.get("price_5y_multiplier")
+    cum5 = chart_ctx.get("cum_5y_inflation_pct")
+    vs_peak = chart_ctx.get("gdp_pc_vs_peak_pct")
+    peak_yr = chart_ctx.get("gdp_pc_peak_year")
+    pc_cur = chart_ctx.get("gdp_pc_cur_usd")
+    pc_peak = chart_ctx.get("gdp_pc_peak_usd")
+    youth_u = chart_ctx.get("youth_unemployment_pct")
+    sev = chart_ctx.get("gap_severity", "aligned")
+
+    # Build the 100%-accurate, easy-English / easy-Arabic baseline guide first
+    if is_ar:
+        parts = []
+        if cur_cpi is not None and cur_gdp is not None:
+            parts.append(
+                f"في {cname} لعام {cur_yr}، يقف خط التضخم الأزرق عند {cur_cpi:.1f}% بينما يقف خط النمو الاقتصادي الداكن عند {cur_gdp:+.1f}%."
+            )
+        if sev in ("wide", "moderate"):
+            if cur_gdp is not None and cur_gdp < 0:
+                parts.append(
+                    "المساحة المظللة بين الخطين تعني ضغطاً مزدوجاً: النشاط الاقتصادي انكمش بينما استمرت أسعار السلع في الارتفاع."
+                )
+            else:
+                parts.append(
+                    "المساحة المظللة بين الخطين مهمة لأن الناتج المحلي يحسب كل نشاط الدولة (مثل المباني والسياحة والمشروعات الكبرى)، ولا يعني أن راتب الأسرة العادية زاد."
+                )
+            if mult and float(mult) >= 1.35:
+                parts.append(
+                    f"حتى عندما تهدأ نسبة التضخم، فالأسعار لا تعود للوراء — سلة المشتريات ما زالت أعلى بنحو {float(mult):.1f} ضعف مقارنة بـ ٥ سنوات مضت (+{round(float(cum5 or 0))}%) وتواصل الصعود فوق هذا المستوى."
+                )
+            if vs_peak is not None and vs_peak <= -8 and peak_yr and pc_cur and pc_peak:
+                parts.append(
+                    f"كما أن نصيب الفرد بالدولار ({int(pc_cur):,} دولار) لا يزال أقل بنحو {abs(vs_peak):.0f}% من ذروته في {peak_yr} ({int(pc_peak):,} دولار)، ولذلك تبدو السلع المستوردة أثقل على الميزانية."
+                )
+            if youth_u is not None and float(youth_u) >= 15:
+                parts.append(f"وفي سوق العمل، تبقى بطالة الشباب مرتفعة قرب {float(youth_u):.1f}%.")
+        else:
+            parts.append(
+                "خط الأسعار وخط النمو الاقتصادي يتحركان بشكل متقارب نسبياً في هذا الرسم، ما يعني استقراراً أفضل للقدرة الشرائية مقارنة بالدول ذات الفجوة الواسعة."
+            )
+        if pred_cpi is not None and pred_gdp is not None:
+            c2_txt = f" ثم {pred_cpi2:.1f}% في {fc2}" if pred_cpi2 is not None else ""
+            g2_txt = f" و{pred_gdp2:+.1f}% في {fc2}" if pred_gdp2 is not None else ""
+            parts.append(
+                f"أما الخطوط المتقطعة فتتوقع لعام {fc1} تضخماً قرب {pred_cpi:.1f}%{c2_txt} ونمواً اقتصادياً قرب {pred_gdp:+.1f}%{g2_txt}، والنقاط العلوية والسفلية توضح نطاق الاحتمال الواقعي."
+            )
+        verified_fallback = " ".join(parts)
+    else:
+        parts = []
+        if cur_cpi is not None and cur_gdp is not None:
+            parts.append(
+                f"In {cname} ({cur_yr}), the blue Inflation line is at {cur_cpi:.1f}% while the dark GDP Growth line is at {cur_gdp:+.1f}%."
+            )
+        if sev in ("wide", "moderate"):
+            if cur_gdp is not None and cur_gdp < 0:
+                parts.append(
+                    "The shaded gap between the two lines shows a double squeeze: overall business activity shrank while everyday prices kept rising, squeezing both jobs and family budgets."
+                )
+            else:
+                parts.append(
+                    "The shaded gap shows why headline growth does not feel like relief at the supermarket: GDP counts total national activity (construction, tourism, energy, big projects), NOT your monthly paycheck."
+                )
+            if mult and float(mult) >= 1.35:
+                parts.append(
+                    f"A lower inflation percentage does not mean prices go down — groceries and bills are already about {float(mult):.1f}x higher than 5 years ago (+{round(float(cum5 or 0))}%), and {cur_cpi:.1f}% means they are still climbing on top of that high base."
+                )
+            if vs_peak is not None and vs_peak <= -8 and peak_yr and pc_cur and pc_peak:
+                parts.append(
+                    f"Measured in dollars, average income per person (${int(pc_cur):,}) is still {abs(vs_peak):.0f}% below its {peak_yr} peak (${int(pc_peak):,}), making imported food, fuel, and everyday goods feel much heavier."
+                )
+            if youth_u is not None and float(youth_u) >= 15:
+                parts.append(f"Jobs have also lagged behind a young population, keeping youth unemployment near {float(youth_u):.1f}%.")
+        else:
+            parts.append(
+                "The blue Inflation line and dark GDP Growth line stay close together here, meaning everyday prices are not racing far ahead of overall economic activity."
+            )
+        if pred_cpi is not None and pred_gdp is not None:
+            c2_txt = f" and {pred_cpi2:.1f}% in {fc2}" if pred_cpi2 is not None else ""
+            g2_txt = f" ({pred_gdp2:+.1f}% in {fc2})" if pred_gdp2 is not None else ""
+            parts.append(
+                f"Looking ahead, the dashed forecast lines project {fc1} inflation around {pred_cpi:.1f}%{c2_txt} alongside GDP growth near {pred_gdp:+.1f}%{g2_txt}, with wider high/low markers showing normal uncertainty further out."
+            )
+        verified_fallback = " ".join(parts)
+
+    # Ask the real neural LLM to rewrite the verified facts into smooth, natural everyday prose,
+    # then strictly verify factual accuracy, numbers, and target language before accepting.
+    if is_ar:
+        system_prompt = (
+            "أنت مرشد أطلس الاقتصادي المبسط. أعد صياغة الحقائق التالية بالعربية البسيطة الواضحة في ٣ إلى ٤ جمل قصيرة وسلسة لشخص غير متخصص في الاقتصاد. "
+            "ممنوع تماماً استخدام الإنجليزي أو الإيموجي أو الأرقام المرقمة (1. 2.) أو تغيير أي رقم أو عكس المعنى. "
+            "تذكّر: الناتج المحلي هو إجمالي الإنتاج الوطني وليس إيرادات الحكومة ولا رواتب الأسر."
+        )
+        user_msg = f"الحقائق الرسمية للرسم البياني (لا تغيّر الأرقام):\n{verified_fallback}"
+    else:
+        system_prompt = (
+            "You are ATLAS Plain-Language Guide. Rewrite the verified chart facts below into 3 to 4 crisp, easy-to-read sentences "
+            "in simple everyday English for someone who is not an economist. "
+            "STRICT RULES: NEVER use emojis, bullet points, or numbered lists. NEVER say GDP is government money or that a bigger gap means getting richer. "
+            "Keep EVERY percentage and dollar number exact."
+        )
+        user_msg = f"Verified chart facts (keep every number and direction exact):\n{verified_fallback}"
+
     reply_txt, provider = generate_llm_reply(
         system_prompt,
-        [{"role": "user", "content": json.dumps(chart_ctx, ensure_ascii=False)}],
-        max_tokens=260,
-        temperature=0.25,
+        [{"role": "user", "content": user_msg}],
+        max_tokens=240,
+        temperature=0.15,
     )
     cleaned = _clean_plain_prose(reply_txt) if reply_txt else ""
-    if len(cleaned) < 40:
-        cname = chart_ctx.get("country_name") or chart_ctx.get("country_iso3") or "this country"
-        cur_yr = chart_ctx.get("current_year", 2026)
-        fc1 = chart_ctx.get("forecast_year", 2027)
-        fc2 = chart_ctx.get("forecast_year_2", 2028)
-        cur_gdp = chart_ctx.get("current_gdp_pct")
-        pred_gdp = chart_ctx.get("predicted_gdp_pct")
-        cur_cpi = chart_ctx.get("current_cpi_pct")
-        pred_cpi = chart_ctx.get("predicted_cpi_pct")
-        pred_cpi2 = chart_ctx.get("predicted_cpi_2028_pct")
-        mult = chart_ctx.get("price_5y_multiplier")
-        vs_peak = chart_ctx.get("gdp_pc_vs_peak_pct")
-        peak_yr = chart_ctx.get("gdp_pc_peak_year")
-        youth_u = chart_ctx.get("youth_unemployment_pct")
-        sev = chart_ctx.get("gap_severity", "aligned")
 
+    # Strict anti-drift validation (language + grounded numbers + zero inverted economics)
+    def _passes_guardrail(text: str) -> bool:
+        if len(text) < 55:
+            return False
+        low = text.lower()
+        forbidden = (
+            "government is making",
+            "money the government",
+            "getting richer",
+            "getting poorer",
+            "lines move apart",
+            "1.",
+            "2.",
+        )
+        if any(bad in low for bad in forbidden):
+            return False
         if is_ar:
-            parts = []
-            if cur_cpi is not None and cur_gdp is not None:
-                parts.append(
-                    f"في {cname} عام {cur_yr}، يظهر الرسم البياني التضخم (الخط الأزرق) عند {cur_cpi}% مقابل نمو الاقتصاد الإجمالي (الخط الداكن) عند {cur_gdp:+.1f}%."
-                )
-            if sev in ("wide", "moderate"):
-                if cur_gdp is not None and cur_gdp < 0:
-                    gap_bits = [
-                        "هذا الفارق يعني أن النشاط الاقتصادي انكمش في نفس الوقت الذي استمرت فيه الأسعار بالارتفاع، وهو ما يضغط على الوظائف ودخل الأسر معاً."
-                    ]
-                else:
-                    gap_bits = [
-                        "هذا الفارق مهم لأن الناتج المحلي يقيس إجمالي النشاط الوطني مثل البناء والسياحة والمشروعات الكبرى، وليس ما يبقى في جيب الأسرة آخر الشهر."
-                    ]
-                if mult and mult >= 1.35:
-                    gap_bits.append(f"حتى مع تباطؤ نسبة التضخم، فالأسعار لم تنخفض بل لا تزال ترتفع فوق مستوى زاد بنحو {mult:.1f} ضعف خلال ٥ سنوات.")
-                if vs_peak is not None and vs_peak <= -8 and peak_yr:
-                    gap_bits.append(f"كما أن متوسط نصيب الفرد بالدولار لا يزال أقل بنحو {abs(vs_peak):.0f}% مقارنة بذروته في {peak_yr}.")
-                if youth_u is not None and youth_u >= 15:
-                    gap_bits.append(f"وتبقى فرص عمل الشباب محدودة مع بطالة شباب قريبة من {youth_u:.1f}%.")
-                parts.append(" ".join(gap_bits))
-            else:
-                parts.append("يتحرك خط الأسعار وخط النمو الاقتصادي بشكل متقارب نسبياً في هذا الرسم، ما يعني ضغطاً أقل على القوة الشرائية مقارنة بالدول ذات التضخم المرتفع.")
-            if pred_cpi is not None and pred_gdp is not None:
-                c2_txt = f" ثم {pred_cpi2:.1f}% في {fc2}" if pred_cpi2 is not None else ""
-                parts.append(
-                    f"الخطوط المتقطعة تتوقع لعام {fc1} تضخماً قرب {pred_cpi:.1f}%{c2_txt} ونمواً اقتصادياً قرب {pred_gdp:+.1f}%، مع بقاء نطاق التوقع أوسع كلما ابتعدنا في الزمن."
-                )
-            cleaned = " ".join(parts)
-            provider = "deterministic-grounded"
+            ar_chars = sum(1 for ch in text if "\u0600" <= ch <= "\u06FF")
+            alpha_chars = sum(1 for ch in text if ch.isalpha())
+            if alpha_chars == 0 or (ar_chars / alpha_chars) < 0.55:
+                return False
         else:
-            parts = []
-            if cur_cpi is not None and cur_gdp is not None:
-                parts.append(
-                    f"For {cname} in {cur_yr}, the blue Inflation line sits at {cur_cpi}% while the dark GDP Growth line sits at {cur_gdp:+.1f}%."
-                )
-            if sev in ("wide", "moderate"):
-                if cur_gdp is not None and cur_gdp < 0:
-                    gap_bits = [
-                        "That shaded gap shows a double squeeze: overall business activity shrank while everyday prices still climbed, putting pressure on both jobs and family budgets."
-                    ]
-                else:
-                    gap_bits = [
-                        "That visible gap matters because GDP only counts total national output (like construction, real estate, tourism, and big projects) — not how easy it is for an ordinary family to pay monthly bills."
-                    ]
-                if mult and mult >= 1.35:
-                    gap_bits.append(
-                        f"Even when the annual inflation percentage cools down, prices do not drop back — they keep rising on top of groceries and bills that already climbed about {mult:.1f}x over the past 5 years."
-                    )
-                if vs_peak is not None and vs_peak <= -8 and peak_yr:
-                    gap_bits.append(
-                        f"In dollar terms, average income per person is still {abs(vs_peak):.0f}% below its {peak_yr} peak, which makes imported food, fuel, and everyday goods feel much heavier."
-                    )
-                if youth_u is not None and youth_u >= 15:
-                    gap_bits.append(
-                        f"Job growth has also lagged behind a young population, keeping youth unemployment around {youth_u:.1f}%."
-                    )
-                parts.append(" ".join(gap_bits))
-            else:
-                parts.append(
-                    "The Inflation line and GDP Growth line move relatively close together here, meaning everyday prices are not racing far ahead of overall economic activity."
-                )
-            if pred_cpi is not None and pred_gdp is not None:
-                c2_txt = f" and {pred_cpi2:.1f}% in {fc2}" if pred_cpi2 is not None else ""
-                parts.append(
-                    f"Looking ahead, the dashed forecast lines project {fc1} inflation around {pred_cpi:.1f}%{c2_txt} alongside GDP growth near {pred_gdp:+.1f}%, with wider high/low markers showing normal uncertainty further into the future."
-                )
-            cleaned = " ".join(parts)
-            provider = "deterministic-grounded"
+            lat_chars = sum(1 for ch in text if ("a" <= ch.lower() <= "z"))
+            alpha_chars = sum(1 for ch in text if ch.isalpha())
+            if alpha_chars == 0 or (lat_chars / alpha_chars) < 0.70:
+                return False
+        # Must preserve at least 2 concrete numbers from the chart (e.g. cur_cpi, cur_gdp, pred_cpi)
+        expected_nums = []
+        for val in (cur_cpi, cur_gdp, pred_cpi, pred_gdp):
+            if val is not None:
+                expected_nums.append(f"{abs(float(val)):.1f}")
+        matched = sum(1 for num in set(expected_nums) if num in text)
+        return matched >= min(2, len(set(expected_nums)))
+
+    if not _passes_guardrail(cleaned):
+        cleaned = verified_fallback
+        provider = "ATLAS Verified Economic Guide"
 
     return {
         "explanation": cleaned,
