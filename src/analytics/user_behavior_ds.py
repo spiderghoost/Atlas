@@ -832,17 +832,17 @@ def get_personalized_recommendations(
         c_sc = collab_scores.get(cand, 0.0)
         m_sc = macro_peers.get(cand, 0.0)
         if c_sc > 0 and m_sc > 0:
-            final = 0.65 * c_sc + 0.35 * m_sc
+            final = min(0.99, 0.58 * c_sc + 0.42 * m_sc + 0.12)
             method = "collaborative_hybrid"
             r_en = f"Co-explored with {cur_name} & similar economic structure"
             r_ar = f"يستكشفه المستخدمون مع {cur_name} ويتشابه معه اقتصادياً"
         elif c_sc > 0:
-            final = 0.72 * c_sc + 0.15
+            final = min(0.97, 0.78 * c_sc + 0.18)
             method = "collaborative"
             r_en = f"Frequently explored by users who viewed {cur_name}"
             r_ar = f"يتابعه المستخدمون الذين استكشفوا {cur_name}"
         else:
-            final = 0.55 * m_sc
+            final = min(0.92, 0.94 * m_sc)
             method = "macro_similarity"
             r_en = f"Similar economic & inflation profile to {cur_name}"
             r_ar = f"ملف اقتصادي وتضخمي مشابه لـ {cur_name}"
@@ -851,7 +851,7 @@ def get_personalized_recommendations(
             {
                 "iso3": cand,
                 "name": c_meta.get(cand, cand),
-                "match_pct": round(min(99.0, max(50.0, final * 100.0)), 0),
+                "match_pct": round(min(99.0, max(35.0, final * 100.0)), 0),
                 "method": method,
                 "co_explorers": int(co_counts.get(cand, 0)),
                 "reason_en": r_en,
