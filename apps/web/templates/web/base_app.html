@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}" />
+  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=5" />
+  <link rel="stylesheet" href="{% static 'web/css/galaxy_card.css' %}?v=1" />
   <link rel="stylesheet" href="{% static 'web/css/atlas_loader.css' %}?v=2" />
   {% block extra_head %}{% endblock %}
   <script>window.ATLAS_CONFIG = {{ milestone_json|safe }};</script>
@@ -29,17 +30,23 @@
       </filter>
     </defs>
   </svg>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="ATLAS_CORE.toggleSidebar(false)"></div>
   <div class="app-shell">
-    <!-- CLEAN DARK OBSIDIAN SIDEBAR (Handsell + Monarch aesthetic, zero emojis, real ATLAS logo) -->
+    <!-- CLEAN DARK OBSIDIAN SIDEBAR (Collapsible Desktop + Mobile Drawer, Zero Emojis) -->
     <aside class="sidebar" id="app-sidebar">
       <div>
-        <a href="/" class="sidebar-brand">
-          <img src="{% static 'web/img/atlas_logo_light.png' %}" alt="ATLAS" />
-          <div>
-            <div class="sidebar-brand-title">ATLAS</div>
-            <div class="sidebar-brand-sub">Economic Intelligence</div>
-          </div>
-        </a>
+        <div class="sidebar-brand">
+          <a href="/" style="display:flex;align-items:center;gap:11px;min-width:0;">
+            <img src="{% static 'web/img/atlas_logo_light.png' %}" alt="ATLAS" />
+            <div>
+              <div class="sidebar-brand-title">ATLAS</div>
+              <div class="sidebar-brand-sub">Economic Intelligence</div>
+            </div>
+          </a>
+          <button type="button" class="sidebar-close-btn" onclick="ATLAS_CORE.toggleSidebar(false)" title="Close Sidebar" aria-label="Close Sidebar">
+            <svg class="svg-ic" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
 
         <div class="nav-section-label">Explore</div>
         <a href="/app/" class="side-link {% if active_page == 'overview' %}active{% endif %}">
@@ -121,7 +128,9 @@
     <div class="workspace">
       <header class="workspace-header">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button class="btn-glass btn-sm mobile-menu-btn" onclick="document.getElementById('app-sidebar').classList.toggle('open')">Menu</button>
+          <button type="button" class="btn-glass sidebar-toggle-btn" id="btn-sidebar-toggle" onclick="ATLAS_CORE.toggleSidebar()" title="Open / Close Sidebar" aria-label="Toggle Sidebar">
+            <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+          </button>
           <div class="live-ticker-strip">
             <span class="ticker-pill"><strong id="lb-country">EGY · Cairo</strong></span>
             <span class="ticker-pill"><strong id="lb-fx">USD/EGP --</strong></span>
@@ -182,9 +191,63 @@
 
   <div class="toast" id="atlas-toast"></div>
 
+  {% if active_page != 'wallet_ask' %}
+  <!-- Floating Robot-Logo-Only Ask AI Chatbot -->
+  <button type="button" class="atlas-bot-fab" id="atlas-bot-fab" onclick="ATLAS_CORE.bot.toggle()" title="Ask ATLAS AI" aria-label="Ask ATLAS AI">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="3" x2="12" y2="7" />
+      <circle cx="12" cy="2.5" r="1.2" fill="currentColor" stroke="none" />
+      <rect x="4" y="7" width="16" height="12" rx="4" />
+      <line x1="2" y1="12" x2="4" y2="12" />
+      <line x1="20" y1="12" x2="22" y2="12" />
+      <circle cx="9.2" cy="12.5" r="1.25" fill="currentColor" stroke="none" />
+      <circle cx="14.8" cy="12.5" r="1.25" fill="currentColor" stroke="none" />
+      <path d="M9.5 16h5" />
+    </svg>
+  </button>
+
+  <section class="atlas-bot-drawer" id="atlas-bot-drawer" aria-label="ATLAS AI Chat">
+    <header class="atlas-bot-head">
+      <div class="atlas-bot-head-id">
+        <div class="atlas-bot-avatar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="3" x2="12" y2="7" /><circle cx="12" cy="2.5" r="1.2" fill="currentColor" stroke="none" />
+            <rect x="4" y="7" width="16" height="12" rx="4" />
+            <circle cx="9.2" cy="12.5" r="1.2" fill="currentColor" stroke="none" /><circle cx="14.8" cy="12.5" r="1.2" fill="currentColor" stroke="none" />
+            <path d="M9.5 16h5" />
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;line-height:1.2;">ATLAS AI</div>
+          <div style="font-size:0.7rem;color:#9CA3AF;" id="atlas-bot-sub">Live Economy &amp; Wallet Guide</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" onclick="ATLAS_CORE.bot.clear()" style="background:rgba(255,255,255,0.1);border:none;color:#E5E7EB;border-radius:8px;padding:4px 8px;font-size:0.72rem;cursor:pointer;">Clear</button>
+        <button type="button" onclick="ATLAS_CORE.bot.toggle(false)" style="background:none;border:none;color:#9CA3AF;font-size:1.2rem;cursor:pointer;line-height:1;padding:0 4px;" aria-label="Close">&times;</button>
+      </div>
+    </header>
+    <div class="atlas-bot-msgs" id="atlas-bot-msgs">
+      <div class="atlas-bot-msg bot" id="atlas-bot-welcome">Hi! Ask me anything about your country's prices, gold, FX, or monthly budget — in English or Arabic.</div>
+    </div>
+    <div class="atlas-bot-chips">
+      <button type="button" class="atlas-bot-chip" onclick="ATLAS_CORE.bot.quick('Why are prices still rising if inflation slowed?')">Why prices rise?</button>
+      <button type="button" class="atlas-bot-chip" onclick="ATLAS_CORE.bot.quick('How should I protect my monthly savings safely?')">Protect savings</button>
+      <button type="button" class="atlas-bot-chip" onclick="ATLAS_CORE.bot.quick('What is today gold and USD rate?')">Gold &amp; USD</button>
+    </div>
+    <div class="atlas-bot-foot">
+      <input id="atlas-bot-in" placeholder="Ask ATLAS AI..." onkeydown="if(event.key==='Enter')ATLAS_CORE.bot.send()" />
+      <button type="button" class="atlas-bot-send" id="atlas-bot-send" onclick="ATLAS_CORE.bot.send()" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </section>
+  {% endif %}
+
   <script src="{% static 'web/vendor/chart.umd.min.js' %}"></script>
   <script src="{% static 'web/js/i18n_full.js' %}"></script>
-  <script src="{% static 'web/js/core.js' %}?v=5"></script>
+  <script src="{% static 'web/js/core.js' %}?v=6"></script>
+  <script src="{% static 'web/js/galaxy_card.js' %}?v=1"></script>
   <script>document.addEventListener("DOMContentLoaded", () => ATLAS_CORE.bootShared());</script>
   {% block extra_scripts %}{% endblock %}
 </body>

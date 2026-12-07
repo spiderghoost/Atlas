@@ -2,13 +2,9 @@
 {% block title %}ATLAS — Admin Control Panel{% endblock %}
 {% block extra_head %}
 <style>
-  .director-hero {
-    background: linear-gradient(135deg, #0D1117 0%, #151C28 65%, #1E293B 100%);
-    color: #F8FAFC; border-radius: 20px; padding: 22px 24px; margin-bottom: 20px;
-    border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 44px rgba(13,17,23,0.16);
-  }
   .director-meta-bar {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    position: relative; transform: translateZ(20px);
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
   }
   .director-chip {
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
@@ -245,21 +241,23 @@
       </div>
     </section>
 
-    <!-- 24/7 Multi-Agent Site Coordinator Mission Control -->
-    <section class="director-hero" id="director-hero">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
-        <div style="max-width:680px;">
-          <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#7DD3FC;font-weight:700;" id="dir-kicker">24/7 AUTONOMOUS SITE COORDINATOR · TIER 1 -> TIER 2 -> TIER 3</div>
-          <h2 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.55rem;letter-spacing:-0.02em;" id="dir-heading">ATLAS-Director Mission Control</h2>
-          <p id="dir-summary" style="margin:8px 0 0;color:#CBD5E1;font-size:0.89rem;line-height:1.55;">Loading latest 24/7 coordinator sweep...</p>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="btn-glass-on-dark btn-sm" id="btn-run-light" onclick="ADM.runAgents('light')">Quick Watch</button>
-          <span id="btn-run-deep-wrap"></span>
-        </div>
-      </div>
-      <div class="director-meta-bar" id="dir-meta-bar"></div>
-    </section>
+    <!-- 24/7 Multi-Agent Site Coordinator Mission Control (Monochrome Black Galaxy & Liquid Chrome) -->
+    <div class="atlas-3d-stage" id="director-hero">
+      <section class="atlas-3d-card">
+        <header class="card-head" style="margin-bottom:0;">
+          <div class="head-copy" style="max-width:680px;">
+            <span class="kicker" id="dir-kicker"><span class="kicker-dot"></span>24/7 AUTONOMOUS SITE COORDINATOR · TIER 1 -> TIER 2 -> TIER 3</span>
+            <h2 id="dir-heading">ATLAS-Director Mission Control</h2>
+            <p id="dir-summary" class="subtitle">Loading latest 24/7 coordinator sweep...</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;transform:translateZ(20px);">
+            <button type="button" class="dock-btn" style="border:1px solid rgba(255,255,255,0.22);color:#fff;" id="btn-run-light" onclick="ADM.runAgents('light')">Quick Watch</button>
+            <span id="btn-run-deep-wrap"></span>
+          </div>
+        </header>
+        <div class="director-meta-bar" id="dir-meta-bar"></div>
+      </section>
+    </div>
 
     <!-- Tier 2 Sub-Agents & Tier 3 Sub-Sub-Agents Live Hierarchy -->
     <div class="studio-card" style="margin-bottom:22px;">

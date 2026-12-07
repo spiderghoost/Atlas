@@ -2,23 +2,12 @@
 {% block title %}ATLAS — Telegram Wallet Bot Hub{% endblock %}
 {% block extra_head %}
 <style>
-  .tg-hero {
-    background: linear-gradient(135deg, #0A2540 0%, #10426D 60%, #1B6CA8 100%);
-    color: #F0F9FF; border-radius: 22px; padding: 24px 28px; margin-bottom: 22px;
-    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 20px 44px rgba(10,37,64,0.16);
-  }
-  .tg-connect-strip {
-    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px;
-    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 16px; padding: 16px; margin-top: 16px; backdrop-filter: blur(14px);
-  }
-  @media (max-width: 900px) { .tg-connect-strip { grid-template-columns: 1fr; } }
   .chat-stream {
     height: 360px; overflow-y: auto; background: #F1F5F9; border: 1px solid var(--hairline);
     border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
   }
   .bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 0.87rem; white-space: pre-line; line-height: 1.5; }
-  .bubble.user { align-self: flex-end; background: #10426D; color: #FFFFFF; border-bottom-right-radius: 4px; }
+  .bubble.user { align-self: flex-end; background: #0D1117; color: #FFFFFF; border-bottom-right-radius: 4px; }
   .bubble.bot { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--hairline); color: var(--ink); border-bottom-left-radius: 4px; }
   .bubble-meta { font-size: 0.68rem; color: var(--ink-muted); margin-top: 4px; }
 </style>
@@ -26,53 +15,57 @@
 
 {% block content %}
 <div class="page-wrap">
-  <!-- Distinct Telegram Messaging Hub Hero + Real Telegram Account Linking -->
-  <section class="tg-hero">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
-      <div>
-        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#7DD3FC;font-weight:700;">TELEGRAM WALLET ASSISTANT</div>
-        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.9rem;letter-spacing:-0.03em;">Telegram Wallet Bot &amp; Live Expense Tracker</h1>
-        <p style="margin:6px 0 0;color:#BAE6FD;max-width:680px;font-size:0.9rem;">
-          Connect your Telegram account to chat with ATLAS, log everyday spending in Arabic or English naturally, and track your family budget in real time.
-        </p>
-      </div>
-      <span class="pill" id="tg-llm-badge" style="background:rgba(255,255,255,0.14);color:#FFFFFF;">ATLAS AI Active</span>
-    </div>
+  <!-- Monochrome Black Galaxy & Liquid Chrome Telegram Hub Card -->
+  <div class="atlas-3d-stage">
+    <section class="atlas-3d-card">
+      <header class="card-head">
+        <div class="head-copy">
+          <span class="kicker">
+            <span class="kicker-dot"></span>
+            Telegram Wallet Assistant
+          </span>
+          <h1>Telegram Wallet Bot &amp; Live Expense Tracker</h1>
+          <p class="subtitle">
+            Connect your Telegram account to chat with ATLAS, log everyday spending in Arabic or English naturally, and track your family budget in real time.
+          </p>
+        </div>
+        <span class="metric-tag metric-tag--bright" id="tg-llm-badge">ATLAS AI Active</span>
+      </header>
 
-    <!-- Real Telegram Account Linking Panel -->
-    <div class="tg-connect-strip">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <strong style="font-size:0.9rem;">1. Link Your Telegram Account</strong>
-          <span class="pill pill-amber" id="tg-link-status">Not Linked Yet</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input id="tg-username-in" placeholder="@your_telegram_username" style="flex:1;min-width:180px;background:rgba(255,255,255,0.92);color:#0E1116;" />
-          <button class="btn-glass-on-dark btn-sm" onclick="TG.saveUsername()">Save Account</button>
-          <a id="tg-open-app-btn" href="https://t.me/BotFather" target="_blank" class="btn-glass btn-sm" style="color:#0A2540;font-weight:700;">Setup via @BotFather</a>
-        </div>
-        <div id="tg-link-hint" style="font-size:0.76rem;color:#BAE6FD;margin-top:8px;">
-          Link code: <code id="tg-start-cmd" style="background:rgba(0,0,0,0.28);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — live web chat below works immediately; to connect Telegram Desktop/Mobile, an Admin must paste a real <strong>@BotFather</strong> token.
-        </div>
-      </div>
+      <div class="plaque-grid">
+        <article class="plaque">
+          <div class="plaque-top">
+            <h3>1. Link Your Telegram Account</h3>
+            <span class="metric-tag" id="tg-link-status">Not Linked Yet</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input id="tg-username-in" placeholder="@your_telegram_username" style="flex:1;min-width:170px;background:rgba(255,255,255,0.94);color:#0E1116;" />
+            <button class="dock-btn" style="border:1px solid rgba(255,255,255,0.22);color:#fff;" onclick="TG.saveUsername()">Save Account</button>
+            <a id="tg-open-app-btn" href="https://t.me/BotFather" target="_blank" class="dock-btn dock-btn--accent">Setup via @BotFather</a>
+          </div>
+          <div id="tg-link-hint" style="font-size:0.76rem;color:rgba(226,228,234,0.74);line-height:1.5;">
+            Link code: <code id="tg-start-cmd" style="background:rgba(255,255,255,0.12);padding:2px 7px;border-radius:6px;color:#FFFFFF;">/start ATLAS-CODE</code> — live web chat below works immediately; connect your Telegram account to sync live alerts.
+          </div>
+        </article>
 
-      <div>
-        <details id="tg-admin-bot-details">
-          <summary style="cursor:pointer;font-size:0.86rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;list-style:none;">
-            <span>Connect Real Telegram Bot (Admin · 30s)</span>
-            <span class="pill" id="tg-bot-cfg-pill" style="background:rgba(251,191,36,0.24);color:#FEF3C7;font-size:0.7rem;">Bot Token Needed</span>
-          </summary>
-          <div style="display:flex;gap:6px;margin-top:10px;">
-            <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token (123456:ABC...)" style="flex:1;background:rgba(255,255,255,0.92);color:#0E1116;font-size:0.8rem;" />
-            <button class="btn-glass-on-dark btn-sm" onclick="TG.saveBotToken()">Connect Bot</button>
-          </div>
-          <div style="font-size:0.73rem;color:#BAE6FD;margin-top:6px;">
-            1. Open <a href="https://t.me/BotFather" target="_blank" style="color:#FFFFFF;text-decoration:underline;">@BotFather</a> in Telegram &rarr; send <code>/newbot</code>. 2. Copy the HTTP token &rarr; paste above (Admin only). ATLAS automatically verifies your real <code>@username</code>.
-          </div>
-        </details>
+        <article class="plaque">
+          <details id="tg-admin-bot-details">
+            <summary style="cursor:pointer;font-size:0.9rem;font-weight:650;display:flex;align-items:center;justify-content:space-between;list-style:none;color:#FFFFFF;">
+              <span>Connect Real Telegram Bot (Admin · 30s)</span>
+              <span class="metric-tag" id="tg-bot-cfg-pill">Bot Token Needed</span>
+            </summary>
+            <div style="display:flex;gap:6px;margin-top:12px;">
+              <input id="tg-bot-token" type="password" placeholder="Paste @BotFather token (123456:ABC...)" style="flex:1;background:rgba(255,255,255,0.94);color:#0E1116;font-size:0.8rem;" />
+              <button class="dock-btn dock-btn--accent" onclick="TG.saveBotToken()">Connect Bot</button>
+            </div>
+            <div style="font-size:0.74rem;color:rgba(226,228,234,0.72);margin-top:8px;line-height:1.5;">
+              1. Open <a href="https://t.me/BotFather" target="_blank" style="color:#FFFFFF;text-decoration:underline;">@BotFather</a> in Telegram &rarr; send <code>/newbot</code>. 2. Paste the HTTP token above (Admin only). ATLAS verifies your real <code>@username</code> automatically.
+            </div>
+          </details>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <div class="grid-2">
     <div class="studio-card">

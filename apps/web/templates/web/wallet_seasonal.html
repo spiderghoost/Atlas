@@ -2,11 +2,6 @@
 {% block title %}ATLAS — Seasonal Buffer Planner{% endblock %}
 {% block extra_head %}
 <style>
-  .season-hero {
-    background: linear-gradient(135deg, #432818 0%, #6F3D1E 58%, #99582A 100%);
-    color: #FFFBF5; border-radius: 22px; padding: 26px 28px; margin-bottom: 22px;
-    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 20px 44px rgba(67,40,24,0.16);
-  }
   .season-card {
     background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 18px;
     padding: 20px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; justify-content: space-between;
@@ -16,22 +11,27 @@
 
 {% block content %}
 <div class="page-wrap">
-  <!-- Distinct Warm Sand/Amber Seasonal Readiness Studio Hero -->
-  <section class="season-hero">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
-      <div>
-        <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#FDE68A;font-weight:700;">SEASONAL BUDGET PLANNER</div>
-        <h1 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.95rem;letter-spacing:-0.03em;">Plan Ahead for Busy Seasons</h1>
-        <p style="margin:6px 0 0;color:#FEF3C7;max-width:700px;font-size:0.92rem;">
-          Ramadan groceries, Eid clothing &amp; travel, peak summer electricity bills, and Back-to-School tuition happen every single year — yet they surprise family budgets when planned at the last minute. This calendar breaks each seasonal spike into calm weekly savings tailored to your disposable budget.
-        </p>
-      </div>
-      <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:12px 16px;">
-        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:#FDE68A;">Base Monthly Budget</div>
-        <div style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;" id="sea-base-val">-- EGP</div>
-      </div>
-    </div>
-  </section>
+  <!-- Monochrome Black Galaxy & Liquid Chrome Seasonal Card -->
+  <div class="atlas-3d-stage">
+    <section class="atlas-3d-card">
+      <header class="card-head" style="margin-bottom:0;">
+        <div class="head-copy">
+          <span class="kicker">
+            <span class="kicker-dot"></span>
+            Seasonal Budget Planner
+          </span>
+          <h1>Plan Ahead for Busy Seasons</h1>
+          <p class="subtitle">
+            Ramadan groceries, Eid clothing &amp; travel, peak summer electricity bills, and Back-to-School tuition happen every year — break each seasonal spike into calm weekly savings tailored to your disposable budget.
+          </p>
+        </div>
+        <div class="plaque" style="padding:14px 18px;min-width:190px;flex-shrink:0;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(226,228,234,0.68);font-weight:700;">Base Monthly Budget</div>
+          <div style="font-family:var(--font-display);font-size:1.45rem;font-weight:700;color:#FFFFFF;margin-top:4px;" id="sea-base-val">-- EGP</div>
+        </div>
+      </header>
+    </section>
+  </div>
 
   <div class="grid-3" id="season-grid" style="gap:16px;"></div>
 </div>

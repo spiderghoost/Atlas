@@ -14,15 +14,24 @@
     </div>
   </div>
 
-  <!-- Morning Story Banner + 4 Clean Shortcut Tiles -->
-  <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:22px;">
-    <div style="background:linear-gradient(135deg,#0D1F2D 0%,#143B4E 100%);color:#fff;border-radius:18px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:var(--shadow-card);">
-      <div>
-        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#7DD3FC;font-weight:700;">Today's Morning Brief</div>
-        <h2 style="font-family:var(--font-display);margin:6px 0 8px;font-size:1.35rem;">Daily Economy &amp; Wallet Summary</h2>
-        <p id="ov-brief-snippet" style="margin:0;color:#CBD5E1;font-size:0.86rem;line-height:1.55;max-width:460px;">Loading today's top story, live gold price, and budget check...</p>
-      </div>
-      <span class="neon-glass-btn neon-green neon-sm"><a href="/news/">Open Reels</a></span>
+  <!-- Morning Story Banner (Monochrome Black Galaxy & Liquid Chrome) + 4 Clean Shortcut Tiles -->
+  <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:22px;">
+    <div class="atlas-3d-stage atlas-3d-stage--compact" style="margin-bottom:58px;">
+      <section class="atlas-3d-card">
+        <header class="card-head" style="margin-bottom:0;align-items:center;">
+          <div class="head-copy">
+            <span class="kicker">
+              <span class="kicker-dot"></span>
+              Today's Morning Brief
+            </span>
+            <h2 style="font-size:1.38rem;">Daily Economy &amp; Wallet Summary</h2>
+            <p id="ov-brief-snippet" class="subtitle" style="max-width:440px;">Loading today's top story, live gold price, and budget check...</p>
+          </div>
+          <nav class="tool-dock" aria-label="Quick reels">
+            <a href="/news/" class="dock-btn dock-btn--accent">Open Reels</a>
+          </nav>
+        </header>
+      </section>
     </div>
 
     <div class="grid-2" style="gap:12px;">

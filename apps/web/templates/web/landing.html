@@ -398,8 +398,7 @@
     <div class="ed-col auth-panel">
       <!-- SIGNED-IN VIEW (Shown automatically when user session is remembered) -->
       <div id="landing-member-panel" style="display:none;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <img src="{% static 'web/img/atlas_logo.png' %}" alt="ATLAS" style="height:24px;filter:grayscale(100%) contrast(1.25);" />
+        <div style="display:flex;align-items:center;justify-content:flex-end;">
           <span class="pill pill-green" id="lm-role-pill">CITIZEN</span>
         </div>
         <div>
@@ -438,8 +437,7 @@
 
       <!-- SIGNED-OUT CALM EDITORIAL AUTH PANEL -->
       <div id="landing-auth-card" style="display:flex;flex-direction:column;gap:18px;">
-        <div class="auth-topbar">
-          <img src="{% static 'web/img/atlas_logo.png' %}" alt="ATLAS" style="height:24px;filter:grayscale(100%) contrast(1.1);" />
+        <div class="auth-topbar" style="justify-content:flex-end;">
           <span class="badge-soft">Free AI Assistant</span>
         </div>
 

@@ -510,9 +510,104 @@
       }, 45000);
     },
 
+    toggleSidebar(forceOpen) {
+      const side = document.getElementById("app-sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      const isMobile = window.innerWidth <= 960;
+      if (isMobile) {
+        const nextOpen = typeof forceOpen === "boolean" ? forceOpen : !side?.classList.contains("open");
+        side?.classList.toggle("open", nextOpen);
+        bd?.classList.toggle("open", nextOpen);
+      } else {
+        const nextCollapsed = typeof forceOpen === "boolean" ? !forceOpen : !document.body.classList.contains("sidebar-collapsed");
+        document.body.classList.toggle("sidebar-collapsed", nextCollapsed);
+        localStorage.setItem("atlas_sidebar_collapsed", nextCollapsed ? "1" : "0");
+      }
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+    },
+
+    restoreSidebarState() {
+      if (window.innerWidth > 960 && localStorage.getItem("atlas_sidebar_collapsed") === "1") {
+        document.body.classList.add("sidebar-collapsed");
+      }
+    },
+
+    bot: {
+      history: [],
+      toggle(forceOpen) {
+        const dr = document.getElementById("atlas-bot-drawer");
+        if (!dr) return;
+        const open = typeof forceOpen === "boolean" ? forceOpen : !dr.classList.contains("open");
+        dr.classList.toggle("open", open);
+        if (open) {
+          const ar = CORE.lang === "ar";
+          const sub = document.getElementById("atlas-bot-sub");
+          const inp = document.getElementById("atlas-bot-in");
+          if (sub) sub.textContent = ar ? "دليل الاقتصاد والميزانية الذكي" : "Live Economy & Wallet Guide";
+          if (inp) { inp.placeholder = ar ? "اسأل أطلس بالعربي أو الإنجليزي..." : "Ask ATLAS AI..."; inp.focus(); }
+        }
+      },
+      clear() {
+        this.history = [];
+        const box = document.getElementById("atlas-bot-msgs");
+        if (!box) return;
+        const ar = CORE.lang === "ar";
+        box.innerHTML = `<div class="atlas-bot-msg bot">${ar ? "أهلاً! اسألني عن الأسعار أو الذهب أو الدولار أو ميزانية بيتك." : "Hi! Ask me anything about your country's prices, gold, FX, or monthly budget — in English or Arabic."}</div>`;
+      },
+      quick(q) {
+        const inp = document.getElementById("atlas-bot-in");
+        if (inp) inp.value = q;
+        this.send();
+      },
+      async send() {
+        const inp = document.getElementById("atlas-bot-in");
+        const btn = document.getElementById("atlas-bot-send");
+        const box = document.getElementById("atlas-bot-msgs");
+        if (!inp || !box) return;
+        const q = inp.value.trim();
+        if (!q) return;
+        const ar = CORE.lang === "ar";
+        const uEl = document.createElement("div");
+        uEl.className = "atlas-bot-msg user";
+        uEl.textContent = q;
+        box.appendChild(uEl);
+        inp.value = "";
+        const wEl = document.createElement("div");
+        wEl.className = "atlas-bot-msg bot";
+        wEl.style.opacity = "0.7";
+        wEl.textContent = ar ? "جاري التفكير..." : "Thinking...";
+        box.appendChild(wEl);
+        box.scrollTop = box.scrollHeight;
+        if (btn) btn.disabled = true;
+        CORE.trackEvent("ask_ai", CORE.session?.profile?.country_iso3 || "EGY");
+        try {
+          const r = await CORE.api("/ask-atlas/chat", {
+            method: "POST",
+            body: JSON.stringify({
+              question: q,
+              country_iso3: CORE.session?.profile?.country_iso3 || "EGY",
+              lang: CORE.lang,
+              history: this.history.slice(-6),
+            }),
+          });
+          const ans = r.answer || (ar ? r.answer_ar : r.answer_en) || (ar ? "تعذر الحصول على إجابة الآن." : "Could not generate an answer right now.");
+          wEl.style.opacity = "1";
+          wEl.textContent = ans;
+          this.history.push({ role: "user", content: q }, { role: "assistant", content: ans });
+        } catch (e) {
+          wEl.style.opacity = "1";
+          wEl.textContent = ar ? "تعذر الاتصال بذكاء أطلس حالياً." : "Could not reach ATLAS AI right now. Please retry.";
+        } finally {
+          if (btn) btn.disabled = false;
+          box.scrollTop = box.scrollHeight;
+        }
+      },
+    },
+
     async bootShared() {
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
       if (localStorage.getItem("atlas_large_text") === "1") document.body.classList.add("large-text");
+      this.restoreSidebarState();
       const urlLang = new URLSearchParams(location.search).get("lang");
       if (urlLang === "ar" || urlLang === "en") this.lang = urlLang;
       this.applyLang(this.lang);

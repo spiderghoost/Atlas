@@ -1,0 +1,341 @@
+/* ==========================================================================
+   ATLAS Monochrome Black Galaxy & Liquid Chrome 3D Card System
+   Reusable across Hero Cards (Wallet, Overview, Admin Mission Control)
+   ========================================================================== */
+
+.atlas-3d-stage {
+  --mx: 50%;
+  --my: 50%;
+  perspective: 1400px;
+  padding: 6px 2px 0;
+  margin-bottom: 108px;
+  position: relative;
+  z-index: 2;
+}
+
+.atlas-3d-stage--compact {
+  margin-bottom: 68px;
+}
+
+.atlas-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 30px 32px 34px;
+  border-radius: 26px;
+  color: #f4f4f6;
+}
+
+.atlas-3d-stage--compact .atlas-3d-card {
+  padding: 24px 26px 28px;
+  border-radius: 22px;
+}
+
+/* Z = 0: Pure Black Galaxy Base (Monochrome Cosmic Dust + Deep Void) */
+.card-chassis {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  transform: translateZ(0px);
+  background:
+    radial-gradient(ellipse 80% 60% at 18% 14%, rgba(255, 255, 255, 0.065) 0%, transparent 58%),
+    radial-gradient(ellipse 75% 65% at 84% 72%, rgba(210, 216, 228, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 45% at 52% 38%, rgba(255, 255, 255, 0.035) 0%, transparent 65%),
+    linear-gradient(180deg, #050608 0%, #030406 72%, #020305 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-color: transparent;
+  box-shadow:
+    0 34px 66px -14px rgba(0, 0, 0, 0.42),
+    0 14px 28px -10px rgba(0, 0, 0, 0.24);
+}
+
+/* Monochrome starfield painted once on load */
+.galaxy-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Subtle silver-white specular light on hover */
+.card-sheen {
+  position: absolute;
+  inset: -1px;
+  background: radial-gradient(
+    480px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0.03) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Brushed chrome rim highlight */
+.card-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.65),
+    rgba(255, 255, 255, 0.16) 45%,
+    transparent 78%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Z = 4px: Monochrome Liquid Mercury / Black Latex Drips */
+.liquid-skirt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 22px);
+  width: 100%;
+  height: 128px;
+  transform: translateZ(4px);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.atlas-3d-stage--compact .liquid-skirt {
+  top: calc(100% - 16px);
+  height: 82px;
+}
+
+/* Z = 22px: Header */
+.atlas-3d-card .card-head {
+  position: relative;
+  transform: translateZ(22px);
+  transform-style: preserve-3d;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.atlas-3d-card .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d4d7de;
+  margin-bottom: 8px;
+}
+
+.atlas-3d-card .kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+}
+
+.atlas-3d-card .head-copy h1,
+.atlas-3d-card .head-copy h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.35vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.atlas-3d-card .subtitle {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.56;
+  color: rgba(235, 237, 242, 0.74);
+}
+
+/* Floating Monochrome Tool Dock */
+.tool-dock {
+  transform: translateZ(20px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(24, 26, 30, 0.9), rgba(6, 7, 9, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #b8bcc4;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.dock-btn--accent {
+  background: linear-gradient(180deg, #ffffff 0%, #dedfe3 100%);
+  color: #08090c !important;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dock-btn--accent:hover {
+  background: #ffffff;
+  color: #000000 !important;
+}
+
+/* Z = 28px: Smoked Liquid-Obsidian Plaques */
+.plaque-grid {
+  position: relative;
+  transform: translateZ(28px);
+  transform-style: preserve-3d;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.plaque {
+  position: relative;
+  background: linear-gradient(165deg, rgba(28, 30, 36, 0.72) 0%, rgba(8, 9, 12, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.3);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.plaque:hover {
+  transform: translateZ(10px) translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.plaque-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.plaque h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  color: #ffffff;
+}
+
+.metric-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
+}
+
+.metric-tag--bright {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.plaque p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(226, 228, 234, 0.76);
+}
+
+/* Monochrome Visualizations */
+.micro-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: rgba(226, 228, 234, 0.72);
+}
+
+.micro-meter .track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.micro-meter .fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.micro-meter .fill--muted { background: rgba(255, 255, 255, 0.34); }
+.micro-meter .fill--chrome { background: linear-gradient(90deg, #8b919c, #ffffff); }
+
+.split-bar {
+  display: flex;
+  gap: 4px;
+  height: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.split-bar .seg { display: grid; place-items: center; }
+.split-bar .seg-a { width: 50%; background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+.split-bar .seg-b { width: 25%; background: rgba(255, 255, 255, 0.13); color: #e2e4e9; }
+.split-bar .seg-c { width: 25%; background: rgba(255, 255, 255, 0.06); color: #b8bcc4; }
+
+.galaxy-body {
+  position: relative;
+  transform: translateZ(20px);
+}
+
+@media (max-width: 860px) {
+  .atlas-3d-card { padding: 22px 20px 26px; }
+  .atlas-3d-card .card-head { flex-direction: column; gap: 14px; }
+  .plaque-grid { grid-template-columns: 1fr; }
+  .atlas-3d-stage { margin-bottom: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-3d-card { transform: none !important; transition: none; }
+}
