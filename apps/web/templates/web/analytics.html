@@ -209,6 +209,7 @@ const AN = {
   },
   async loadCountry(iso) {
     this.iso = iso.toUpperCase();
+    if (window.ATLAS_CORE && ATLAS_CORE.trackEvent) ATLAS_CORE.trackEvent("country_view", this.iso);
     document.getElementById("an-pdf").href = `/brief/${this.iso}/`;
     document.getElementById("an-brief-inline").href = `/brief/${this.iso}/`;
 

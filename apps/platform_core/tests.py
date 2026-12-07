@@ -507,3 +507,113 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertNotIn("ATLAS_WalletBot", tg_html)
         land_html = c.get("/").content.decode("utf-8")
         self.assertNotIn("Quick Demo Accounts", land_html)
+
+    def test_admin_behavioral_analytics_telemetry_wilson_and_kmeans(self):
+        """Verifies user event telemetry, role dwell segmentation, Wilson-ranked reel likes, K-Means clustering, RBAC & CSV."""
+        from apps.realtime.models import NewsHeadline
+        from apps.platform_core.models import UserActivityEvent
+
+        c = Client()
+        admin_hdr = self._auth_headers("admin")
+        stu_hdr = self._auth_headers("student")
+        tch_hdr = self._auth_headers("teacher")
+        ana_hdr = self._auth_headers("analyst")
+        cit_hdr = self._auth_headers("citizen")
+
+        # 1. RBAC: Non-admin roles strictly blocked from Behavioral Data Science endpoints
+        self.assertEqual(c.get("/api/admin/behavior-analytics", **cit_hdr).status_code, 403)
+        self.assertEqual(c.get("/api/admin/behavior-analytics", **stu_hdr).status_code, 403)
+        self.assertEqual(c.get("/api/admin/behavior-analytics/export.csv", **ana_hdr).status_code, 403)
+
+        # 2. Record realistic multi-role events via POST /api/telemetry/event (verifying server-resolved roles)
+        ev_r = c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "page_view", "page_path": "/lab/", "lang": "en", "device_type": "desktop"}),
+            content_type="application/json",
+            **stu_hdr,
+        )
+        self.assertEqual(ev_r.status_code, 200)
+        self.assertEqual(ev_r.json()["role"], "student")
+        c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "page_dwell", "page_path": "/lab/", "duration_sec": 180.0}),
+            content_type="application/json",
+            **stu_hdr,
+        )
+        c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "page_view", "page_path": "/analytics/?country=EGY", "target_id": "EGY"}),
+            content_type="application/json",
+            **ana_hdr,
+        )
+        c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "page_dwell", "page_path": "/analytics/?country=EGY", "duration_sec": 240.0, "target_id": "EGY"}),
+            content_type="application/json",
+            **ana_hdr,
+        )
+        c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "ai_chart_explain", "page_path": "/analytics/", "target_id": "EGY"}),
+            content_type="application/json",
+            **ana_hdr,
+        )
+        c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "page_dwell", "page_path": "/lab/", "duration_sec": 95.0}),
+            content_type="application/json",
+            **tch_hdr,
+        )
+        c.post(
+            "/api/telemetry/event",
+            data=json.dumps({"event_type": "page_dwell", "page_path": "/news/", "duration_sec": 110.0, "lang": "ar", "device_type": "mobile"}),
+            content_type="application/json",
+            **cit_hdr,
+        )
+        # Add 3 distinct guest sessions so K-Means clustering runs on >= 6 diverse behavioral vectors
+        for g_idx, (pk, dur) in enumerate([("/globe/", 15.0), ("/market/", 85.0), ("/app/", 5.0)]):
+            c.post(
+                "/api/telemetry/event",
+                data=json.dumps({"event_type": "page_view", "page_path": pk, "session_key": f"guest_ds_{g_idx}"}),
+                content_type="application/json",
+            )
+            c.post(
+                "/api/telemetry/event",
+                data=json.dumps({"event_type": "page_dwell", "page_path": pk, "duration_sec": dur, "session_key": f"guest_ds_{g_idx}"}),
+                content_type="application/json",
+            )
+
+        # 3. Create 2 headlines and cast shared community likes/dislikes
+        from django.utils import timezone as dj_tz
+        h1 = NewsHeadline.objects.create(title="Red Sea Freight Rates Surge", source="Reuters", url="https://example.com/rs1", location="Egypt (EGY)", published_at=dj_tz.now(), topic_cluster="Shipping", is_relevant=True)
+        h2 = NewsHeadline.objects.create(title="Global Wheat Harvest Update", source="BBC", url="https://example.com/wh2", location="Egypt (EGY)", published_at=dj_tz.now(), topic_cluster="Food & Grain", is_relevant=True)
+        c.post(f"/api/realtime/reel/{h1.id}/vote", data=json.dumps({"is_useful": True}), content_type="application/json", **cit_hdr)
+        c.post(f"/api/realtime/reel/{h1.id}/vote", data=json.dumps({"is_useful": True}), content_type="application/json", **stu_hdr)
+        c.post(f"/api/realtime/reel/{h2.id}/vote", data=json.dumps({"is_useful": False}), content_type="application/json", **ana_hdr)
+
+        # 4. Admin fetches full behavioral analytics payload
+        res = c.get("/api/admin/behavior-analytics?days=30&role=all", **admin_hdr)
+        self.assertEqual(res.status_code, 200)
+        ds = res.json()
+        self.assertGreaterEqual(ds["kpis"]["total_events"], 10)
+        self.assertEqual(ds["kpis"]["total_reel_likes"], 2)
+        self.assertEqual(ds["top_posts"][0]["headline_id"], h1.id)
+        self.assertEqual(ds["top_posts"][0]["likes"], 2)
+        self.assertGreater(ds["top_posts"][0]["wilson_score_pct"], 0)
+
+        roles_map = {r["role"]: r for r in ds["role_summary"]}
+        self.assertEqual(roles_map["student"]["top_page_key"], "lab")
+        self.assertEqual(roles_map["analyst"]["top_page_key"], "analytics")
+        self.assertEqual(roles_map["teacher"]["top_page_key"], "lab")
+
+        # K-Means clustering activates cleanly with Silhouette Score
+        self.assertEqual(ds["clustering"]["status"], "ready")
+        self.assertIsNotNone(ds["clustering"]["silhouette_score"])
+        self.assertGreaterEqual(len(ds["clustering"]["clusters"]), 2)
+
+        # 5. CSV export works for Admin
+        csv_res = c.get("/api/admin/behavior-analytics/export.csv?days=30", **admin_hdr)
+        self.assertEqual(csv_res.status_code, 200)
+        self.assertIn("text/csv", csv_res["Content-Type"])
+        self.assertIn("event_type,page_key,duration_sec", csv_res.content.decode("utf-8"))
+        self.assertGreater(UserActivityEvent.objects.count(), 0)

@@ -489,6 +489,9 @@ const G_PAGE = {
     const rec = this.data?.countries?.find((c) => c.iso3 === iso);
     if (!rec) return;
     const ar = ATLAS_CORE.lang === "ar";
+    if (this.activeIso !== iso && window.ATLAS_CORE && ATLAS_CORE.trackEvent) {
+      ATLAS_CORE.trackEvent("country_view", iso);
+    }
     this.activeIso = iso;
 
     document.getElementById("gd-name").textContent = `${rec.name} (${rec.iso3})`;

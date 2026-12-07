@@ -607,3 +607,57 @@ class AdminAgentProposal(models.Model):
 
     def __str__(self):
         return f"[{self.severity.upper()}/{self.status}] {self.title_en[:70]}"
+
+
+class UserActivityEvent(models.Model):
+    """
+    Privacy-safe product analytics & behavioral data science event log.
+    Records page views, active foreground dwell time, role segmentation (student/teacher/analyst/citizen/etc.),
+    country explorations, AI feature clicks, and reel engagement for the Admin Data Science Studio.
+    """
+    EVENT_CHOICES = [
+        ("page_view", "Page View"),
+        ("page_dwell", "Active Time on Page"),
+        ("country_view", "Country Explored"),
+        ("ai_chart_explain", "AI Chart Explanation"),
+        ("reel_vote", "News Reel Like/Dislike"),
+        ("reel_explain", "News Reel AI Explanation"),
+        ("whatif_sim", "What-If Simulation"),
+        ("shock_sim", "Global Shock Simulation"),
+        ("ask_ai", "Ask ATLAS AI"),
+        ("market_plan", "Smart Basket Action"),
+        ("lab_submit", "Teaching Lab Submission"),
+    ]
+    ROLE_CHOICES = [
+        ("citizen", "Citizen"),
+        ("student", "Student"),
+        ("teacher", "Teacher"),
+        ("analyst", "Analyst"),
+        ("org_admin", "Organization Admin"),
+        ("admin", "Platform Admin"),
+        ("guest", "Guest"),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="activity_events")
+    session_key = models.CharField(max_length=64, db_index=True, default="anon")
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="guest", db_index=True)
+    event_type = models.CharField(max_length=32, choices=EVENT_CHOICES, default="page_view", db_index=True)
+    page_key = models.CharField(max_length=48, db_index=True, default="overview")
+    page_path = models.CharField(max_length=200, blank=True, default="")
+    duration_sec = models.FloatField(default=0.0)
+    target_id = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    lang = models.CharField(max_length=8, default="en")
+    device_type = models.CharField(max_length=16, default="desktop")
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["role", "page_key", "-created_at"]),
+            models.Index(fields=["event_type", "page_key", "-created_at"]),
+            models.Index(fields=["session_key", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"[{self.role}] {self.event_type} @ {self.page_key} ({self.duration_sec:.1f}s)"

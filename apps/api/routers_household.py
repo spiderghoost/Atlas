@@ -412,6 +412,20 @@ def vote_pocketripple_reel(request, headline_id: int, payload: ReelVoteIn):
         )
         my_vote = "up" if payload.is_useful else "down"
 
+    # Log telemetry event for Admin Behavioral Data Science Studio
+    try:
+        from apps.api.routers_admin_lab import _record_activity_event_safe
+        _record_activity_event_safe(
+            request=request,
+            event_type="reel_vote",
+            page_key="news",
+            page_path="/news/",
+            target_id=tid,
+            metadata={"vote": my_vote or "cleared"},
+        )
+    except Exception:
+        pass
+
     return {
         "headline_id": headline_id,
         "useful": UserFeedback.objects.filter(target_type="headline", target_id=tid, is_useful=True).count(),
@@ -428,6 +442,18 @@ def explain_pocketripple_reel(request, headline_id: int, payload: ReelExplainIn)
     if not h:
         raise HttpError(404, "News headline not found.")
     user, prof, hh, iso, city = _resolve_user_context(request)
+    try:
+        from apps.api.routers_admin_lab import _record_activity_event_safe
+        _record_activity_event_safe(
+            request=request,
+            event_type="reel_explain",
+            page_key="news",
+            page_path="/news/",
+            target_id=str(headline_id),
+            lang=payload.lang or "en",
+        )
+    except Exception:
+        pass
     salary, rent, extra_list, extra_total, disposable = _compute_disposable_and_obligations(prof, hh)
     cur = prof.currency if prof else "EGP"
     scale_factor = max(0.5, min(2.5, disposable / 10000.0))
@@ -922,6 +948,18 @@ def ai_recommend_grocery_basket(request, payload: AIBasketIn):
     """Real LLM Recommended Monthly Grocery Basket tailored to family size, rent, additional obligations, and live area prices."""
     require_feature("FR-07")
     user, prof, hh, iso, city = _resolve_user_context(request)
+    try:
+        from apps.api.routers_admin_lab import _record_activity_event_safe
+        _record_activity_event_safe(
+            request=request,
+            event_type="market_plan",
+            page_key="market",
+            page_path="/market/",
+            target_id=iso,
+            lang=payload.lang or "en",
+        )
+    except Exception:
+        pass
     salary, rent, extra_list, extra_total, disposable = _compute_disposable_and_obligations(prof, hh)
     if payload.monthly_salary is not None:
         salary = max(500.0, float(payload.monthly_salary))

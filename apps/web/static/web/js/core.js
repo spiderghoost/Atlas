@@ -435,6 +435,81 @@
       setTimeout(() => { window.location.href = "/"; }, 900);
     },
 
+    _telemetryInit: false,
+    _dwellStart: null,
+    _dwellAccumSec: 0,
+
+    trackEvent(eventType, targetId = "", metadata = {}, durationSec = 0, useBeacon = false) {
+      try {
+        const body = JSON.stringify({
+          event_type: eventType || "page_view",
+          page_path: location.pathname + location.search,
+          target_id: targetId || "",
+          duration_sec: Math.max(0, Math.min(1800, Number(durationSec) || 0)),
+          lang: this.lang || "en",
+          device_type: window.innerWidth <= 768 ? "mobile" : "desktop",
+          session_key: this.getVoterId(),
+          token: this.token || "",
+          metadata: metadata || {},
+        });
+        if (useBeacon && navigator.sendBeacon) {
+          const blob = new Blob([body], { type: "application/json" });
+          navigator.sendBeacon("/api/telemetry/event", blob);
+          return;
+        }
+        const headers = { "Content-Type": "application/json", "X-Atlas-Voter": this.getVoterId() };
+        if (this.token) headers["Authorization"] = "Bearer " + this.token;
+        fetch("/api/telemetry/event", {
+          method: "POST",
+          credentials: "same-origin",
+          keepalive: true,
+          headers,
+          body,
+        }).catch(() => {});
+      } catch (e) {}
+    },
+
+    initTelemetry() {
+      if (this._telemetryInit) return;
+      this._telemetryInit = true;
+      const countryParam = (new URLSearchParams(location.search).get("country") || new URLSearchParams(location.search).get("focus") || "").toUpperCase();
+      this.trackEvent("page_view", countryParam, { referrer: document.referrer ? document.referrer.slice(0, 120) : "" }, 0, false);
+
+      this._dwellStart = document.visibilityState === "visible" ? Date.now() : null;
+      this._dwellAccumSec = 0;
+
+      const captureElapsed = () => {
+        if (this._dwellStart != null) {
+          const delta = (Date.now() - this._dwellStart) / 1000.0;
+          if (delta > 0 && delta < 1800) this._dwellAccumSec += delta;
+          this._dwellStart = document.visibilityState === "visible" ? Date.now() : null;
+        }
+      };
+
+      const flushDwell = (useBeacon) => {
+        captureElapsed();
+        const sec = Math.round(this._dwellAccumSec * 10) / 10;
+        if (sec >= 1.5) {
+          this._dwellAccumSec = 0;
+          this.trackEvent("page_dwell", countryParam, {}, sec, useBeacon);
+        }
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          flushDwell(true);
+          this._dwellStart = null;
+        } else {
+          this._dwellStart = Date.now();
+        }
+      });
+      window.addEventListener("pagehide", () => flushDwell(true));
+      // Heartbeat every 45s while visible so long research sessions record accurately
+      setInterval(() => {
+        if (document.visibilityState === "visible") flushDwell(false);
+      }, 45000);
+    },
+
     async bootShared() {
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
       if (localStorage.getItem("atlas_large_text") === "1") document.body.classList.add("large-text");
@@ -443,6 +518,7 @@
       this.applyLang(this.lang);
       this.applyMilestoneGating();
       await this.refreshSession();
+      this.initTelemetry();
       this.loadLiveBar();
     },
   };

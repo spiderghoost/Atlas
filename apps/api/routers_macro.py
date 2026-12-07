@@ -442,6 +442,18 @@ def explain_nowcast_chart(request, country_iso3: str, payload: Optional[ExplainC
     }
     from src.llm.real_llm_engine import explain_country_chart_with_llm
     res = explain_country_chart_with_llm(chart_ctx, preferred_lang=lang)
+    try:
+        from apps.api.routers_admin_lab import _record_activity_event_safe
+        _record_activity_event_safe(
+            request=request,
+            event_type="ai_chart_explain",
+            page_key="analytics",
+            page_path=f"/analytics/?country={hist['country_iso3']}",
+            target_id=hist["country_iso3"],
+            lang=lang,
+        )
+    except Exception:
+        pass
     return {
         "country_iso3": hist["country_iso3"],
         "country_name": hist["country_name"],

@@ -91,6 +91,125 @@
       </div>
     </div>
 
+    <!-- User Behavior & Data Science Studio (Admin-Only Product Analytics) -->
+    <section class="studio-card" id="adm-ds-section" style="margin-bottom:22px;">
+      <div class="studio-card-head" style="flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ocean);font-weight:700;" id="ds-kicker">PRODUCT ANALYTICS · BEHAVIORAL DATA SCIENCE</div>
+          <h3 class="studio-card-title" id="ds-title" style="margin-top:2px;">User Behavior, Role Time-on-Page &amp; Most Liked Posts</h3>
+          <div class="muted" id="ds-sub" style="font-size:0.8rem;">Live telemetry across Students, Teachers, Analysts, Citizens &amp; Guests — active foreground dwell time, Wilson-ranked post likes, and K-Means user personas.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="ds-days" style="width:130px;padding:6px 10px;font-size:0.8rem;" onchange="ADM.loadBehavior()">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="0">All Time</option>
+          </select>
+          <select id="ds-role" style="width:140px;padding:6px 10px;font-size:0.8rem;" onchange="ADM.loadBehavior()">
+            <option value="all">All Roles</option>
+            <option value="student">Students</option>
+            <option value="teacher">Teachers</option>
+            <option value="analyst">Analysts</option>
+            <option value="citizen">Citizens</option>
+            <option value="org_admin">Org Admins</option>
+            <option value="admin">Admins</option>
+            <option value="guest">Guests</option>
+          </select>
+          <button type="button" class="btn-glass btn-sm" onclick="ADM.loadBehavior()">Refresh</button>
+          <button type="button" class="btn-glass-dark btn-sm" onclick="ADM.exportBehaviorCsv()">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- 4 Behavioral KPI Tiles -->
+      <div class="grid-4" id="ds-kpis" style="margin-bottom:18px;"></div>
+
+      <!-- Row 1 Charts: Top Pages by Time/Visits + Role x Page Comparison -->
+      <div class="grid-2" style="gap:16px;margin-bottom:16px;">
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:0.9rem;" id="ds-pages-title">Most Engaging Pages</strong>
+              <div class="muted" style="font-size:0.76rem;" id="ds-pages-sub">Active foreground time &amp; visit depth</div>
+            </div>
+            <div class="prop-tabs" style="margin-bottom:0;">
+              <button type="button" class="prop-tab active" id="dsm-dwell" onclick="ADM.setPageMetric('dwell')">Active Min</button>
+              <button type="button" class="prop-tab" id="dsm-avg" onclick="ADM.setPageMetric('avg')">Avg Sec</button>
+              <button type="button" class="prop-tab" id="dsm-visits" onclick="ADM.setPageMetric('visits')">Visits</button>
+            </div>
+          </div>
+          <div style="height:250px;"><canvas id="ds-pages-chart"></canvas></div>
+        </div>
+
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:0.9rem;" id="ds-role-chart-title">Time Spent by Role Across Pages</strong>
+              <div class="muted" style="font-size:0.76rem;">Student vs. Teacher vs. Analyst vs. Citizen vs. Guest (active minutes)</div>
+            </div>
+          </div>
+          <div style="height:250px;"><canvas id="ds-role-chart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Row 2: 14-Day Trend + Role Summary Table -->
+      <div class="grid-2" style="gap:16px;margin-bottom:16px;">
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:0.9rem;">Daily Activity Trend &amp; Peak Rhythm</strong>
+              <div class="muted" style="font-size:0.76rem;" id="ds-meta-strip">Device, language &amp; most explored countries</div>
+            </div>
+          </div>
+          <div style="height:200px;"><canvas id="ds-trend-chart"></canvas></div>
+          <div id="ds-countries-strip" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"></div>
+        </div>
+
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <strong style="font-size:0.9rem;display:block;margin-bottom:4px;">Role Engagement Breakdown</strong>
+          <div class="muted" style="font-size:0.76rem;margin-bottom:10px;">Which page each user group stays on longest</div>
+          <div class="table-wrap" style="max-height:245px;overflow-y:auto;">
+            <table class="studio-table">
+              <thead><tr><th>Role</th><th>Sessions</th><th>Active Time</th><th>Avg Dwell</th><th>Top Page</th><th>AI Uses</th></tr></thead>
+              <tbody id="ds-role-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Most Liked Posts Leaderboard + K-Means Behavioral Clusters & Insights -->
+      <div class="grid-2" style="gap:16px;">
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.9rem;">Most Liked News Reels &amp; Posts</strong>
+              <div class="muted" style="font-size:0.76rem;">Ranked by likes &amp; Wilson 95% statistical quality score</div>
+            </div>
+            <span class="pill pill-blue" id="ds-likes-pill">0 Likes</span>
+          </div>
+          <div id="ds-topics-strip" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+            <table class="studio-table">
+              <thead><tr><th>Post / Headline</th><th>Likes</th><th>Dislikes</th><th>Wilson Score</th></tr></thead>
+              <tbody id="ds-posts-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#F8FAFC;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.9rem;">Data Science Insights &amp; K-Means Personas</strong>
+              <div class="muted" style="font-size:0.76rem;">Automated findings, behavioral clusters &amp; adoption funnel</div>
+            </div>
+            <span class="pill pill-neutral" id="ds-sil-pill">K-Means</span>
+          </div>
+          <div id="ds-insights-list" style="margin-bottom:12px;"></div>
+          <div id="ds-clusters-box" style="margin-bottom:12px;"></div>
+          <div id="ds-funnel-box"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 24/7 Multi-Agent Site Coordinator Mission Control -->
     <section class="director-hero" id="director-hero">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
@@ -211,6 +330,9 @@
 <script>
 const ADM = {
   agentData: null,
+  dsData: null,
+  dsPageMetric: "dwell",
+  dsCharts: { pages: null, roles: null, trend: null },
   propTab: "pending",
   mountDeepBtn() {
     const wrap = document.getElementById("btn-run-deep-wrap");
@@ -228,15 +350,18 @@ const ADM = {
   async load() {
     this.mountDeepBtn();
     try {
-      const [d, ag, orgRes] = await Promise.all([
+      const [d, ag, orgRes, dsRes] = await Promise.all([
         ATLAS_CORE.api("/admin/overview"),
         ATLAS_CORE.api("/admin/agents/status"),
         ATLAS_CORE.api("/admin/organizations"),
+        ATLAS_CORE.api("/admin/behavior-analytics?days=30&role=all").catch(() => null),
       ]);
       this.agentData = ag;
+      this.dsData = dsRes;
       this.renderOrgs(orgRes?.organizations || []);
       document.getElementById("adm-guard").style.display = "none";
       document.getElementById("adm-body").style.display = "block";
+      if (dsRes) this.renderBehavior();
       const k = d.kpis;
       const pendingProps = ag?.counts?.pending ?? 0;
       document.getElementById("adm-kpis").innerHTML = `
@@ -469,6 +594,246 @@ const ADM = {
     ["ao-name", "ao-email", "ao-au", "ao-ae", "ao-ap"].forEach((id) => { document.getElementById(id).value = ""; });
     this.load();
   },
+  async loadBehavior() {
+    const days = document.getElementById("ds-days")?.value || "30";
+    const role = document.getElementById("ds-role")?.value || "all";
+    try {
+      this.dsData = await ATLAS_CORE.api(`/admin/behavior-analytics?days=${encodeURIComponent(days)}&role=${encodeURIComponent(role)}`);
+      this.renderBehavior();
+    } catch (e) {
+      ATLAS_CORE.toast("Could not refresh behavioral analytics.");
+    }
+  },
+  setPageMetric(m) {
+    this.dsPageMetric = m;
+    ["dwell", "avg", "visits"].forEach((k) => {
+      document.getElementById("dsm-" + k)?.classList.toggle("active", k === m);
+    });
+    this.renderPagesChart();
+  },
+  renderBehavior() {
+    const ds = this.dsData;
+    if (!ds) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const k = ds.kpis || {};
+
+    document.getElementById("ds-kpis").innerHTML = `
+      <div class="metric-tile">
+        <div class="metric-tile-label">${ar ? "الأحداث المسجلة" : "Recorded Events"}</div>
+        <div class="metric-tile-val">${k.total_events || 0}</div>
+        <span class="muted" style="font-size:0.75rem;">${k.total_page_views || 0} ${ar ? "زيارة" : "page views"} · ${ar ? "الذروة" : "Peak"} ${k.peak_hour_utc || "--"} UTC</span>
+      </div>
+      <div class="metric-tile">
+        <div class="metric-tile-label">${ar ? "الوقت النشط على المنصة" : "Total Active Time"}</div>
+        <div class="metric-tile-val" style="color:var(--ocean);">${k.total_active_minutes || 0} <span style="font-size:0.85rem;">min</span></div>
+        <span class="muted" style="font-size:0.75rem;">${ar ? "متوسط" : "Avg"} ${k.avg_session_dwell_sec || 0}s · ${ar ? "وسيط" : "Median"} ${k.median_session_dwell_sec || 0}s</span>
+      </div>
+      <div class="metric-tile">
+        <div class="metric-tile-label">${ar ? "الجلسات والعودة" : "Sessions &amp; Retention"}</div>
+        <div class="metric-tile-val">${k.active_sessions || 0}</div>
+        <span class="muted" style="font-size:0.75rem;">${ar ? "عودة" : "Return"} ${k.return_rate_pct || 0}% · ${ar ? "ارتداد" : "Bounce"} ${k.bounce_rate_pct || 0}%</span>
+      </div>
+      <div class="metric-tile">
+        <div class="metric-tile-label">${ar ? "أكثر صفحة وإعجابات" : "Top Page &amp; Post Likes"}</div>
+        <div class="metric-tile-val" style="font-size:1.15rem;color:var(--emerald);">${ar ? (k.top_page_ar || "--") : (k.top_page_en || "--")}</div>
+        <span class="muted" style="font-size:0.75rem;">${k.total_reel_likes || 0} ${ar ? "إعجاب على الأخبار" : "reel likes"} · ${k.total_reel_dislikes || 0} ${ar ? "عدم إعجاب" : "dislikes"}</span>
+      </div>`;
+
+    this.renderPagesChart();
+    this.renderRoleChart();
+    this.renderTrendChart();
+
+    // Role Breakdown Table
+    const roles = ds.role_summary || [];
+    document.getElementById("ds-role-table").innerHTML = roles.map((r) => `
+      <tr>
+        <td><span class="pill pill-blue">${ar ? r.label_ar : r.label_en}</span></td>
+        <td>${r.unique_sessions}</td>
+        <td><strong>${r.total_dwell_min} min</strong></td>
+        <td>${r.avg_dwell_per_session_sec}s</td>
+        <td>${ar ? r.top_page_ar : r.top_page_en}</td>
+        <td>${r.ai_actions}</td>
+      </tr>`).join("") || `<tr><td colspan="6" class="muted">${ar ? "لا توجد جلسات مسجلة بعد في هذه الفترة." : "No role sessions recorded yet in this window."}</td></tr>`;
+
+    // Most Liked Posts Leaderboard
+    document.getElementById("ds-likes-pill").textContent = `${k.total_reel_likes || 0} ${ar ? "إعجاب" : "Likes"}`;
+    const topics = ds.topic_engagement || [];
+    document.getElementById("ds-topics-strip").innerHTML = topics.map((t) =>
+      `<span class="pill pill-neutral" style="font-size:0.71rem;">${t.topic}: ${t.likes} ${ar ? "إعجاب" : "likes"}</span>`
+    ).join("");
+    const posts = ds.top_posts || [];
+    document.getElementById("ds-posts-table").innerHTML = posts.map((p) => `
+      <tr>
+        <td>
+          <div style="font-weight:600;font-size:0.81rem;line-height:1.35;">${p.title}</div>
+          <div class="muted" style="font-size:0.71rem;">${p.source} · ${p.topic_cluster}${p.country_iso3 ? ` · ${p.country_iso3}` : ""}</div>
+        </td>
+        <td><strong style="color:var(--emerald);">${p.likes}</strong></td>
+        <td style="color:#C93B3B;">${p.dislikes}</td>
+        <td><span class="pill ${p.wilson_score_pct >= 50 ? "pill-green" : "pill-neutral"}">${p.wilson_score_pct}%</span></td>
+      </tr>`).join("") || `<tr><td colspan="4" class="muted">${ar ? "لم يتم تسجيل إعجابات على المنشورات بعد." : "No post likes recorded yet — votes on /news/ appear here live."}</td></tr>`;
+
+    // Device / Language / Top Explored Countries
+    const dev = ds.device_split || {};
+    const lng = ds.lang_split || {};
+    document.getElementById("ds-meta-strip").textContent =
+      `Desktop ${dev.desktop || 0} · Mobile ${dev.mobile || 0}  |  EN ${lng.en || 0} · AR ${lng.ar || 0}`;
+    document.getElementById("ds-countries-strip").innerHTML = (ds.top_countries || []).map((c) =>
+      `<span class="pill pill-blue" style="font-size:0.71rem;">${c.name} (${c.iso3}): ${c.interactions}</span>`
+    ).join("") || `<span class="muted" style="font-size:0.75rem;">Country selections on Globe &amp; Analytics will appear here.</span>`;
+
+    // Automated Insights + K-Means Clusters + Funnel
+    const ins = ar ? (ds.insights_ar || []) : (ds.insights_en || []);
+    document.getElementById("ds-insights-list").innerHTML = ins.map((txt) =>
+      `<div style="padding:8px 11px;border-radius:10px;background:#FFFFFF;border:1px solid var(--hairline);font-size:0.8rem;line-height:1.5;margin-bottom:6px;">${txt}</div>`
+    ).join("");
+
+    const cl = ds.clustering || {};
+    const silPill = document.getElementById("ds-sil-pill");
+    if (silPill) {
+      silPill.className = `pill ${cl.status === "ready" ? "pill-green" : "pill-neutral"}`;
+      silPill.textContent = cl.status === "ready" ? `K=${cl.k} · Sil ${cl.silhouette_score}` : "K-Means Collecting";
+    }
+    if (cl.status === "ready" && (cl.clusters || []).length) {
+      document.getElementById("ds-clusters-box").innerHTML = cl.clusters.map((c) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:#FFFFFF;border:1px solid var(--hairline);margin-bottom:5px;font-size:0.78rem;">
+          <div><strong>${ar ? c.name_ar : c.name_en}</strong> <span class="muted">(${c.sessions} sessions · ${c.avg_dwell_sec}s avg · ${c.avg_pages} pages)</span></div>
+          <span class="pill pill-blue">${c.share_pct}%</span>
+        </div>`).join("");
+    } else {
+      document.getElementById("ds-clusters-box").innerHTML = `<div class="muted" style="font-size:0.77rem;">${ar ? (cl.note_ar || "") : (cl.note_en || "")}</div>`;
+    }
+
+    const fun = ds.funnel || [];
+    const maxF = Math.max(1, ...fun.map((f) => f.count || 0));
+    document.getElementById("ds-funnel-box").innerHTML = `
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:6px;">${ar ? "مسار التفاعل" : "Engagement Funnel"}</div>` +
+      fun.map((f) => {
+        const pct = Math.round(((f.count || 0) / maxF) * 100);
+        return `<div style="margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:2px;"><span>${ar ? f.stage_ar : f.stage_en}</span><strong>${f.count}</strong></div>
+          <div class="bar-track" style="height:6px;"><div class="bar-fill" style="width:${pct}%;background:#0095D9;"></div></div>
+        </div>`;
+      }).join("");
+  },
+  renderPagesChart() {
+    const ds = this.dsData;
+    if (!ds) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const rows = (ds.pages || []).slice(0, 8);
+    const m = this.dsPageMetric;
+    const labels = rows.map((r) => (ar ? r.label_ar : r.label_en));
+    const vals = rows.map((r) => (m === "dwell" ? r.total_dwell_min : (m === "avg" ? r.avg_dwell_sec : r.visits)));
+    const dsLbl = m === "dwell" ? (ar ? "دقائق نشطة" : "Active Minutes") : (m === "avg" ? (ar ? "متوسط الثواني" : "Avg Dwell (sec)") : (ar ? "الزيارات" : "Page Visits"));
+    if (this.dsCharts.pages) this.dsCharts.pages.destroy();
+    const ctx = document.getElementById("ds-pages-chart")?.getContext("2d");
+    if (!ctx) return;
+    this.dsCharts.pages = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels.length ? labels : ["No data yet"],
+        datasets: [{ label: dsLbl, data: vals.length ? vals : [0], backgroundColor: "#1B6B85", borderRadius: 6, maxBarThickness: 22 }],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, grid: { color: "rgba(15,20,25,0.06)" } }, y: { grid: { display: false } } },
+      },
+    });
+  },
+  renderRoleChart() {
+    const ds = this.dsData;
+    if (!ds) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const matrixPages = ds.role_matrix_pages || [];
+    const roles = (ds.role_summary || []).slice(0, 6);
+    const palette = {
+      student: "#0095D9",
+      teacher: "#138A63",
+      analyst: "#0D1117",
+      citizen: "#E4634A",
+      org_admin: "#D97706",
+      admin: "#6366F1",
+      guest: "#94A3B8",
+    };
+    if (this.dsCharts.roles) this.dsCharts.roles.destroy();
+    const ctx = document.getElementById("ds-role-chart")?.getContext("2d");
+    if (!ctx) return;
+    this.dsCharts.roles = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: matrixPages.map((p) => (ar ? p.label_ar : p.label_en)),
+        datasets: roles.length
+          ? roles.map((r) => ({
+              label: ar ? r.label_ar : r.label_en,
+              data: matrixPages.map((p) => r.page_dwell_min?.[p.page_key] || 0),
+              backgroundColor: palette[r.role] || "#475569",
+              borderRadius: 4,
+            }))
+          : [{ label: "Active Min", data: matrixPages.map(() => 0), backgroundColor: "#CBD5E1" }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grid: { color: "rgba(15,20,25,0.06)" } },
+        },
+      },
+    });
+  },
+  renderTrendChart() {
+    const ds = this.dsData;
+    if (!ds) return;
+    const trend = ds.daily_trend || [];
+    if (this.dsCharts.trend) this.dsCharts.trend.destroy();
+    const ctx = document.getElementById("ds-trend-chart")?.getContext("2d");
+    if (!ctx) return;
+    this.dsCharts.trend = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: trend.map((d) => d.label),
+        datasets: [
+          { label: "Events", data: trend.map((d) => d.events), borderColor: "#0095D9", backgroundColor: "rgba(0,149,217,0.12)", fill: true, tension: 0.3, borderWidth: 2 },
+          { label: "Active Min", data: trend.map((d) => d.dwell_min), borderColor: "#E4634A", tension: 0.3, borderWidth: 2 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "rgba(15,20,25,0.06)" } } },
+      },
+    });
+  },
+  async exportBehaviorCsv() {
+    const days = document.getElementById("ds-days")?.value || "30";
+    const role = document.getElementById("ds-role")?.value || "all";
+    try {
+      const headers = {};
+      if (ATLAS_CORE.token) headers["Authorization"] = "Bearer " + ATLAS_CORE.token;
+      const res = await fetch(`/api/admin/behavior-analytics/export.csv?days=${encodeURIComponent(days)}&role=${encodeURIComponent(role)}`, {
+        credentials: "same-origin",
+        headers,
+      });
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `atlas_user_behavior_${days}d_${role}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      ATLAS_CORE.toast("Exported anonymized behavior dataset (CSV).");
+    } catch (e) {
+      ATLAS_CORE.toast("Could not export CSV.");
+    }
+  },
   async mod(id, st) { await ATLAS_CORE.api(`/admin/price-reports/${id}`, { method: "PATCH", body: JSON.stringify({ moderation_status: st }) }); ATLAS_CORE.toast(`Report #${id} ${st}.`); this.load(); },
   async addSrc() { await ATLAS_CORE.api("/admin/sources", { method: "POST", body: JSON.stringify({ name: document.getElementById("src-nm").value, rss_url: document.getElementById("src-url").value, trust_tier: document.getElementById("src-tier").value }) }); ATLAS_CORE.toast("Source added."); this.load(); },
   async delSrc(id) { await ATLAS_CORE.api(`/admin/sources/${id}`, { method: "DELETE" }); ATLAS_CORE.toast("Source removed."); this.load(); },
@@ -476,6 +841,6 @@ const ADM = {
   async syncLive() { const r = await ATLAS_CORE.api("/admin/sync-live", { method: "POST" }); ATLAS_CORE.toast(r.message); },
 };
 document.addEventListener("DOMContentLoaded", () => ADM.load());
-window.addEventListener("atlas:lang", () => ADM.renderAgents());
+window.addEventListener("atlas:lang", () => { ADM.renderAgents(); ADM.renderBehavior(); });
 </script>
 {% endblock %}

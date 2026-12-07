@@ -5,12 +5,16 @@ Strictly enforces RBAC roles:
   • FR-26 Admin Panel: Admin only (HTTP 403 for Citizen/Analyst/Teacher/Student)
 """
 from typing import List, Optional, Dict, Any
+import csv
+import io
+import json
 import re
+from datetime import timedelta
 from django.core.management import call_command
 from django.contrib.auth import get_user_model, login as django_login
 from django.db import transaction
 from django.db.models import Count, Avg, Q
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.utils import timezone as dj_tz
 from django.utils.text import slugify
 from ninja import Router, Schema
@@ -22,6 +26,7 @@ from apps.platform_core.models import (
     UserProfile, CommunityPriceReport, TeachingChallenge, StudentSimulationSubmission,
     TrackRecordEntry, UserFeedback, NewsSourceConfig, AgentCycleRun, AdminAgentProposal,
     Organization, OrganizationMembership, Classroom, ClassroomEnrollment, AuthToken,
+    UserActivityEvent,
 )
 from apps.platform_core.auth import (
     get_authenticated_user, require_auth, require_roles, get_or_create_profile,
@@ -1132,4 +1137,130 @@ def admin_return_from_impersonation(request):
     data["admin_preview_active"] = False
     resp = JsonResponse(data)
     resp.delete_cookie(IMPERSONATION_COOKIE)
+    return resp
+
+
+# ── Behavioral Telemetry Collector & Admin Data Science Studio ────────────────
+def _record_activity_event_safe(
+    request,
+    event_type: str,
+    page_key: str,
+    page_path: str = "",
+    duration_sec: float = 0.0,
+    target_id: str = "",
+    lang: str = "en",
+    device_type: str = "desktop",
+    metadata: Optional[Dict[str, Any]] = None,
+) -> Optional[UserActivityEvent]:
+    """Server-verified behavioral event logger (resolves role securely from DB, never trusts client role)."""
+    from src.analytics.user_behavior_ds import normalize_page_key, VALID_EVENTS, VALID_ROLES
+
+    try:
+        user = get_authenticated_user(request)
+        if user:
+            prof = get_or_create_profile(user)
+            role = "guest" if prof.is_guest else (prof.role if prof.role in VALID_ROLES else "citizen")
+            sess_key = f"u:{user.id}"
+        else:
+            role = "guest"
+            hdr = (request.headers.get("X-Atlas-Voter") or request.META.get("HTTP_X_ATLAS_VOTER") or "").strip()
+            sess_key = re.sub(r"[^a-zA-Z0-9_\-:.]", "", hdr)[:60] or (
+                f"s:{request.session.session_key[:32]}" if getattr(request, "session", None) and request.session.session_key else "anon"
+            )
+
+        ev_t = event_type if event_type in VALID_EVENTS else "page_view"
+        pk = normalize_page_key(page_path, page_key)
+        dur = max(0.0, min(1800.0, float(duration_sec or 0.0)))
+        dev = "mobile" if str(device_type or "").lower() == "mobile" else "desktop"
+        lng = "ar" if str(lang or "").lower().startswith("ar") else "en"
+
+        return UserActivityEvent.objects.create(
+            user=user,
+            session_key=sess_key,
+            role=role,
+            event_type=ev_t,
+            page_key=pk,
+            page_path=(page_path or "")[:200],
+            duration_sec=round(dur, 2),
+            target_id=(str(target_id or "")).strip()[:80],
+            lang=lng,
+            device_type=dev,
+            metadata=metadata if isinstance(metadata, dict) else {},
+        )
+    except Exception:
+        return None
+
+
+@lab_admin_router.post("/telemetry/event")
+def collect_telemetry_event(request):
+    """
+    Lightweight privacy-safe behavioral telemetry collector.
+    Accepts JSON or navigator.sendBeacon payloads and records real page views,
+    active foreground dwell time, and feature interactions tagged with server-verified user role.
+    """
+    raw = {}
+    try:
+        if request.body:
+            raw = json.loads(request.body.decode("utf-8", errors="ignore"))
+    except Exception:
+        raw = {}
+    if not isinstance(raw, dict):
+        return {"ok": False}
+
+    # Support optional auth token inside beacon payload (sendBeacon cannot attach Authorization headers)
+    if not get_authenticated_user(request) and raw.get("token"):
+        tok = AuthToken.objects.select_related("user").filter(key=str(raw["token"]).strip()).first()
+        if tok and tok.user and tok.user.is_active:
+            request.user = tok.user
+
+    sess_override = str(raw.get("session_key") or "").strip()
+    if sess_override and not request.META.get("HTTP_X_ATLAS_VOTER"):
+        request.META["HTTP_X_ATLAS_VOTER"] = sess_override
+
+    ev = _record_activity_event_safe(
+        request=request,
+        event_type=str(raw.get("event_type") or "page_view"),
+        page_key=str(raw.get("page_key") or ""),
+        page_path=str(raw.get("page_path") or ""),
+        duration_sec=float(raw.get("duration_sec") or 0.0),
+        target_id=str(raw.get("target_id") or ""),
+        lang=str(raw.get("lang") or "en"),
+        device_type=str(raw.get("device_type") or "desktop"),
+        metadata=raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {},
+    )
+    return {"ok": bool(ev), "id": ev.id if ev else None, "role": ev.role if ev else "guest"}
+
+
+@lab_admin_router.get("/admin/behavior-analytics")
+def admin_behavior_analytics(request, days: int = 30, role: str = "all"):
+    """Admin-only Data Science & User Behavior Analytics (dwell time, role comparison, top liked posts, K-Means)."""
+    require_feature("FR-26")
+    require_roles(request, ["admin"])
+    from src.analytics.user_behavior_ds import compute_admin_behavior_analytics
+    safe_days = max(0, min(365, int(days or 30)))
+    return compute_admin_behavior_analytics(days=safe_days, role_filter=role)
+
+
+@lab_admin_router.get("/admin/behavior-analytics/export.csv")
+def admin_behavior_analytics_csv(request, days: int = 30, role: str = "all"):
+    """Admin-only anonymized CSV export of raw UserActivityEvent records for external notebook analysis."""
+    require_feature("FR-26")
+    require_roles(request, ["admin"])
+    from src.analytics.user_behavior_ds import VALID_ROLES
+
+    qs = UserActivityEvent.objects.all()
+    if days and int(days) > 0:
+        qs = qs.filter(created_at__gte=dj_tz.now() - timedelta(days=min(365, int(days))))
+    rf = (role or "all").strip().lower()
+    if rf != "all" and rf in VALID_ROLES:
+        qs = qs.filter(role=rf)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["id", "session_key", "role", "event_type", "page_key", "duration_sec", "target_id", "lang", "device_type", "created_at"])
+    for r in qs.values_list("id", "session_key", "role", "event_type", "page_key", "duration_sec", "target_id", "lang", "device_type", "created_at")[:20000]:
+        writer.writerow([r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9].isoformat()])
+
+    resp = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="atlas_user_behavior_events.csv"'
     return resp

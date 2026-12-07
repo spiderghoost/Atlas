@@ -823,6 +823,8 @@ def delete_my_data(request):
         WalletExpenseLog.objects.filter(user=user).delete()
         households.delete()
         UserFeedback.objects.filter(user=user).delete()
+        from apps.platform_core.models import UserActivityEvent
+        UserActivityEvent.objects.filter(user=user).delete()
         AuthToken.objects.filter(user=user).delete()
         if is_guest:
             profile.delete()
