@@ -106,18 +106,132 @@
       font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; color: #0B0E13;
     }
 
-    /* Glass Login Panel (Right Editorial Column) */
+    /* Calm Editorial Auth Panel (Right Column — Soft Warm Palette, Matte Charcoal, Zero Visual Clutter) */
     .auth-panel {
-      padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 16px;
-      background: rgba(255, 253, 248, 0.62);
-      backdrop-filter: blur(26px) saturate(160%); -webkit-backdrop-filter: blur(26px) saturate(160%);
+      --ap-bg: #F4F1EA;
+      --ap-surface: #FCFBF8;
+      --ap-muted: #E8E3D9;
+      --ap-ink: #232426;
+      --ap-sub: #6C6A64;
+      --ap-border: rgba(35, 36, 38, 0.12);
+      --ap-ring: rgba(35, 36, 38, 0.16);
+      padding: 28px 26px;
+      display: flex; flex-direction: column; justify-content: center; gap: 18px;
+      background: var(--ap-bg);
+      color: var(--ap-ink);
     }
-    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: rgba(14,17,22,0.06); border-radius: 999px; }
+    .auth-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .badge-soft {
+      background: var(--ap-muted); color: var(--ap-ink);
+      font-size: 0.74rem; font-weight: 500; padding: 6px 12px; border-radius: 999px;
+    }
+    .auth-header h3 {
+      margin: 0 0 5px; font-family: var(--font-display); font-size: 1.38rem;
+      font-weight: 700; letter-spacing: -0.025em; color: var(--ap-ink);
+    }
+    .auth-header p {
+      margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--ap-sub);
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+      background: var(--ap-muted); border-radius: 999px;
+    }
     .auth-tab {
-      border: none; background: transparent; padding: 7px 8px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 600; color: var(--ink-secondary); cursor: pointer;
+      border: none; background: transparent; padding: 9px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; color: var(--ap-sub); cursor: pointer;
+      white-space: nowrap; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
-    .auth-tab.active { background: #FFFFFF; color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .auth-tab.active {
+      background: var(--ap-surface); color: var(--ap-ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+    }
+    .auth-panel .form-group { margin-bottom: 13px; }
+    .auth-panel .field-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;
+    }
+    .auth-panel .field-label {
+      font-size: 0.78rem; font-weight: 500; color: var(--ap-ink); margin-bottom: 5px;
+      display: block; text-transform: none; letter-spacing: 0;
+    }
+    .auth-panel .field-row .field-label { margin-bottom: 0; }
+    .auth-panel input,
+    .auth-panel select {
+      width: 100%; box-sizing: border-box;
+      background: var(--ap-surface); border: 1px solid var(--ap-border);
+      border-radius: 12px; padding: 10px 13px; font-size: 0.87rem; color: var(--ap-ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .auth-panel input::placeholder { color: #9B9890; }
+    .auth-panel input:focus,
+    .auth-panel select:focus {
+      outline: none; border-color: rgba(35, 36, 38, 0.38);
+      box-shadow: 0 0 0 3px var(--ap-ring);
+    }
+    .ap-input-wrap { position: relative; }
+    .ap-input-wrap input { padding-inline-end: 58px; }
+    .ap-toggle-pass {
+      position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
+      border: none; background: none; font-size: 0.74rem; font-weight: 500;
+      color: var(--ap-sub); cursor: pointer; padding: 2px 4px;
+    }
+    .ap-toggle-pass:hover { color: var(--ap-ink); }
+    .ap-btn-primary {
+      width: 100%; margin-top: 4px; border: none;
+      background: #232426; color: #FAF8F4;
+      font-size: 0.88rem; font-weight: 600; padding: 12px 18px;
+      border-radius: 999px; cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .ap-btn-primary:hover { background: #35373B; }
+    .ap-btn-primary:active { transform: scale(0.99); }
+    .ap-divider {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--ap-sub); font-size: 0.76rem;
+    }
+    .ap-divider::before,
+    .ap-divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--ap-border);
+    }
+    .ap-secondary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .ap-btn-secondary {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--ap-surface); border: 1px solid var(--ap-border);
+      color: var(--ap-ink); font-size: 0.82rem; font-weight: 500;
+      padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .ap-btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF; border-color: rgba(35, 36, 38, 0.25);
+    }
+    .ap-btn-secondary:disabled {
+      opacity: 0.52; cursor: not-allowed;
+    }
+    .ap-guest-row {
+      text-align: center; font-size: 0.82rem; color: var(--ap-sub);
+    }
+    .ap-link-action,
+    .ap-link-muted {
+      background: none; border: none; padding: 0; font-size: inherit;
+      cursor: pointer; text-decoration: none;
+    }
+    .ap-link-action { color: var(--ap-ink); font-weight: 600; margin-inline-start: 4px; }
+    .ap-link-muted { font-size: 0.75rem; color: var(--ap-sub); font-weight: 500; }
+    .ap-link-action:hover,
+    .ap-link-muted:hover { text-decoration: underline; }
+    .ap-footnote {
+      margin: 0; font-size: 0.72rem; line-height: 1.5;
+      color: var(--ap-sub); text-align: center;
+    }
+    .ap-subview-back {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-bottom: 10px; font-size: 0.78rem; font-weight: 600;
+      color: var(--ap-sub); background: none; border: none; padding: 0; cursor: pointer;
+    }
+    .ap-subview-back:hover { color: var(--ap-ink); text-decoration: underline; }
 
     /* MONOCHROME BLACK & WHITE ORBITAL GLOBE SECTION (Matches studio cream/black top!) */
     .mono-orbital-band {
@@ -322,42 +436,88 @@
         </div>
       </div>
 
-      <!-- SIGNED-OUT AUTH & FULL HOUSEHOLD ONBOARDING VIEW -->
-      <div id="landing-auth-card" style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <img src="{% static 'web/img/atlas_logo.png' %}" alt="ATLAS" style="height:26px;filter:grayscale(100%) contrast(1.25);" />
-          <span class="pill pill-dark">Free AI Assistant</span>
-        </div>
-        <div>
-          <h3 style="margin:0;font-family:var(--font-display);font-size:1.3rem;">Access ATLAS</h3>
-          <p class="muted" style="margin:4px 0 0;">Sign in, create an account with your household budget &amp; obligations, or try 60s Guest Mode.</p>
+      <!-- SIGNED-OUT CALM EDITORIAL AUTH PANEL -->
+      <div id="landing-auth-card" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="auth-topbar">
+          <img src="{% static 'web/img/atlas_logo.png' %}" alt="ATLAS" style="height:24px;filter:grayscale(100%) contrast(1.1);" />
+          <span class="badge-soft">Free AI Assistant</span>
         </div>
 
-        <div class="auth-tabs">
-          <button class="auth-tab active" onclick="switchAuthTab('login', this)">Sign In</button>
-          <button class="auth-tab" onclick="switchAuthTab('otp', this)">Email Code</button>
-          <button class="auth-tab" onclick="switchAuthTab('register', this)">Citizen Sign Up</button>
-          <button class="auth-tab" onclick="switchAuthTab('guest', this)">60s Guest</button>
+        <div class="auth-header">
+          <h3>Access ATLAS</h3>
+          <p>Sign in to your household workspace or start a new plan.</p>
         </div>
 
-        <div id="landing-google-slot"></div>
+        <!-- Clean 2-Option Segmented Pill (Single Row, Never Wraps) -->
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="atab-login" role="tab" aria-selected="true" onclick="switchAuthTab('login')">Sign In</button>
+          <button type="button" class="auth-tab" id="atab-register" role="tab" aria-selected="false" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
 
+        <!-- Pane 1: Primary Sign In -->
         <div id="auth-pane-login">
-          <div class="form-group"><label class="field-label">Username or Email</label><input id="l-user" placeholder="you@example.com or username" /></div>
-          <div class="form-group"><label class="field-label">Password</label><input id="l-pass" type="password" placeholder="Enter password" /></div>
-          <button class="btn-90 btn-90-black btn-block" onclick="doLogin()"><span class="liquid"></span><span class="button_text">Sign In to Workspace</span></button>
-          <p class="muted" style="font-size:0.74rem;margin:8px 0 0;">Teachers, Students &amp; Organization staff sign in with their provisioned credentials, Email Code, or Google.</p>
+          <div class="form-group">
+            <label class="field-label" for="l-user">Email or Username</label>
+            <input id="l-user" type="text" placeholder="you@example.com" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <div class="field-row">
+              <label class="field-label" for="l-pass">Password</label>
+              <button type="button" class="ap-link-muted" onclick="switchAuthTab('otp')">Forgot password?</button>
+            </div>
+            <div class="ap-input-wrap">
+              <input id="l-pass" type="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+              <button type="button" class="ap-toggle-pass" onclick="toggleLandingPass('l-pass', this)">Show</button>
+            </div>
+          </div>
+          <button type="button" class="ap-btn-primary" onclick="doLogin()">Sign In</button>
         </div>
 
+        <!-- Pane 2: Create Citizen Account -->
+        <div id="auth-pane-register" style="display:none;max-height:390px;overflow-y:auto;padding-inline-end:4px;">
+          <div class="grid-2" style="gap:10px;">
+            <div class="form-group"><label class="field-label">Username</label><input id="r-user" placeholder="mona_cairo" /></div>
+            <div class="form-group"><label class="field-label">Full Name</label><input id="r-name" placeholder="Mona Hassan" /></div>
+            <div class="form-group"><label class="field-label">Email Address</label><input id="r-email" type="email" placeholder="mona@example.com" /></div>
+            <div class="form-group"><label class="field-label">Password (6+ chars)</label><input id="r-pass" type="password" placeholder="Choose password" /></div>
+            <div class="form-group"><label class="field-label">Family Size</label><input id="r-fam" type="number" value="4" min="1" max="12" /></div>
+            <div class="form-group"><label class="field-label">Income Range</label>
+              <select id="r-inc"><option value="5000-10000">5,000 – 10,000</option><option value="10000-15000" selected>10,000 – 15,000</option><option value="15000-25000">15,000 – 25,000</option><option value="25000-45000">25,000 – 45,000</option><option value="45000+">45,000+</option></select>
+            </div>
+            <div class="form-group"><label class="field-label">Monthly Rent</label><input id="r-rent" type="number" value="3500" min="0" /></div>
+            <div class="form-group"><label class="field-label">Telegram @handle (Optional)</label><input id="r-tg" placeholder="@username" /></div>
+          </div>
+          <div style="border-top:1px solid var(--ap-border);padding-top:10px;margin:4px 0 12px;">
+            <label class="field-label">Additional Monthly Bills (Optional)</label>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input id="r-exp-name" placeholder="e.g. Tuition or Loan" style="flex:1;padding:7px 10px;font-size:0.8rem;" />
+              <input id="r-exp-amt" type="number" placeholder="2000" style="width:86px;padding:7px 10px;font-size:0.8rem;" />
+              <button type="button" class="ap-btn-secondary" style="width:auto;padding:7px 12px;" onclick="addOnboardExp('r')">+ Add</button>
+            </div>
+            <div id="r-exp-list" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+          <button type="button" class="ap-btn-primary" onclick="doRegister()">Create Citizen Account</button>
+        </div>
+
+        <!-- Pane 3: Passwordless Email Code (Opened from Email Code button or after Register) -->
         <div id="auth-pane-otp" style="display:none;">
-          <div class="form-group"><label class="field-label">Your Email Address</label><input id="lo-email" type="email" placeholder="you@example.com" /></div>
-          <button type="button" class="btn-glass btn-sm" style="width:100%;margin-bottom:10px;" onclick="doRequestOtp()">Send 6-Digit Confirmation Code</button>
-          <div class="form-group"><label class="field-label">6-Digit Confirmation Code</label><input id="lo-code" maxlength="6" placeholder="123456" /></div>
-          <button type="button" class="btn-90 btn-90-black btn-block" onclick="doVerifyOtp()"><span class="liquid"></span><span class="button_text">Verify Email &amp; Sign In</span></button>
+          <button type="button" class="ap-subview-back" onclick="switchAuthTab('login')">&larr; Back to Password Sign In</button>
+          <div class="form-group">
+            <label class="field-label" for="lo-email">Email Address</label>
+            <input id="lo-email" type="email" placeholder="you@example.com" />
+          </div>
+          <button type="button" class="ap-btn-secondary" style="margin-bottom:12px;" onclick="doRequestOtp()">Send 6-Digit Confirmation Code</button>
+          <div class="form-group">
+            <label class="field-label" for="lo-code">6-Digit Confirmation Code</label>
+            <input id="lo-code" maxlength="6" placeholder="123456" onkeydown="if(event.key==='Enter')doVerifyOtp()" />
+          </div>
+          <button type="button" class="ap-btn-primary" onclick="doVerifyOtp()">Verify &amp; Sign In</button>
         </div>
 
-        <div id="auth-pane-guest" style="display:none;max-height:430px;overflow-y:auto;padding-inline-end:4px;">
-          <div class="grid-2" style="gap:8px;">
+        <!-- Pane 4: 60s Guest Mode (Opened from quiet bottom link) -->
+        <div id="auth-pane-guest" style="display:none;max-height:390px;overflow-y:auto;padding-inline-end:4px;">
+          <button type="button" class="ap-subview-back" onclick="switchAuthTab('login')">&larr; Back to Sign In</button>
+          <div class="grid-2" style="gap:10px;">
             <div class="form-group"><label class="field-label">Country</label>
               <select id="g-iso"><option value="EGY">Egypt (EGY)</option><option value="SAU">Saudi Arabia</option><option value="ARE">UAE</option><option value="OMN">Oman</option><option value="TUR">Turkiye</option><option value="USA">United States</option></select>
             </div>
@@ -369,43 +529,39 @@
             <div class="form-group"><label class="field-label">Monthly Rent</label><input id="g-rent" type="number" value="3500" min="0" /></div>
             <div class="form-group"><label class="field-label">Telegram @handle (Optional)</label><input id="g-tg" placeholder="@username" /></div>
           </div>
-          <div style="border-top:1px solid var(--hairline);padding-top:10px;margin:6px 0 10px;">
-            <label class="field-label">Additional Monthly Spending (Tuition, Loans, Bills...)</label>
-            <div style="display:flex;gap:5px;margin-bottom:6px;">
-              <input id="g-exp-name" placeholder="e.g. School Fees" style="flex:1;padding:6px 8px;font-size:0.78rem;" />
-              <input id="g-exp-amt" type="number" placeholder="1500" style="width:82px;padding:6px 8px;font-size:0.78rem;" />
-              <button type="button" class="btn-glass btn-sm" onclick="addOnboardExp('g')">+ Add</button>
+          <div style="border-top:1px solid var(--ap-border);padding-top:10px;margin:4px 0 12px;">
+            <label class="field-label">Additional Monthly Bills (Optional)</label>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input id="g-exp-name" placeholder="e.g. School Fees" style="flex:1;padding:7px 10px;font-size:0.8rem;" />
+              <input id="g-exp-amt" type="number" placeholder="1500" style="width:86px;padding:7px 10px;font-size:0.8rem;" />
+              <button type="button" class="ap-btn-secondary" style="width:auto;padding:7px 12px;" onclick="addOnboardExp('g')">+ Add</button>
             </div>
             <div id="g-exp-list" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
           </div>
-          <button class="btn-90 btn-block" onclick="doGuestStart()"><span class="liquid"></span><span class="button_text">Start Instantly as Guest</span></button>
+          <button type="button" class="ap-btn-primary" onclick="doGuestStart()">Start 60s Guest Mode</button>
         </div>
 
-        <div id="auth-pane-register" style="display:none;max-height:430px;overflow-y:auto;padding-inline-end:4px;">
-          <div class="grid-2" style="gap:8px;">
-            <div class="form-group"><label class="field-label">Username</label><input id="r-user" placeholder="mona_cairo" /></div>
-            <div class="form-group"><label class="field-label">Full Name</label><input id="r-name" placeholder="Mona Hassan" /></div>
-            <div class="form-group"><label class="field-label">Email Address (Required)</label><input id="r-email" type="email" placeholder="mona@example.com" /></div>
-            <div class="form-group"><label class="field-label">Password (6+ chars)</label><input id="r-pass" type="password" placeholder="Enter password" /></div>
-            <div class="form-group"><label class="field-label">Family Size</label><input id="r-fam" type="number" value="4" min="1" max="12" /></div>
-            <div class="form-group"><label class="field-label">Income Range</label>
-              <select id="r-inc"><option value="5000-10000">5,000 – 10,000</option><option value="10000-15000" selected>10,000 – 15,000</option><option value="15000-25000">15,000 – 25,000</option><option value="25000-45000">25,000 – 45,000</option><option value="45000+">45,000+</option></select>
-            </div>
-            <div class="form-group"><label class="field-label">Monthly Rent</label><input id="r-rent" type="number" value="3500" min="0" /></div>
-            <div class="form-group"><label class="field-label">Telegram @handle (Optional)</label><input id="r-tg" placeholder="@username" /></div>
+        <!-- Calm Secondary Options -->
+        <div class="ap-divider"><span>or continue with</span></div>
+        <div class="ap-secondary-grid">
+          <div id="landing-google-slot" style="display:flex;align-items:center;justify-content:center;">
+            <button type="button" class="ap-btn-secondary" disabled title="Google Sign-In activates once connected">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+              <span>Google</span>
+            </button>
           </div>
-          <div style="border-top:1px solid var(--hairline);padding-top:10px;margin:6px 0 10px;">
-            <label class="field-label">Additional Monthly Spending (Tuition, Loans, Bills...)</label>
-            <div style="display:flex;gap:5px;margin-bottom:6px;">
-              <input id="r-exp-name" placeholder="e.g. Car Loan / Bills" style="flex:1;padding:6px 8px;font-size:0.78rem;" />
-              <input id="r-exp-amt" type="number" placeholder="2000" style="width:82px;padding:6px 8px;font-size:0.78rem;" />
-              <button type="button" class="btn-glass btn-sm" onclick="addOnboardExp('r')">+ Add</button>
-            </div>
-            <div id="r-exp-list" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
-          </div>
-          <p class="muted" style="font-size:0.73rem;margin:0 0 8px;">Self-registration creates a verified <strong>Citizen</strong> account via a 6-digit email code. Students &amp; Teachers are added by their Organization or Admin.</p>
-          <button class="btn-90 btn-90-black btn-block" onclick="doRegister()"><span class="liquid"></span><span class="button_text">Sign Up &amp; Send Email Code</span></button>
+          <button type="button" class="ap-btn-secondary" onclick="switchAuthTab('otp')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            <span>Email Code</span>
+          </button>
         </div>
+
+        <div class="ap-guest-row">
+          <span>Just exploring?</span>
+          <button type="button" class="ap-link-action" onclick="switchAuthTab('guest')">Try 60s Guest Mode &rarr;</button>
+        </div>
+
+        <p class="ap-footnote">Provisioned access supported for schools, teachers &amp; organizations.</p>
       </div>
     </div>
   </section>
@@ -550,7 +706,7 @@
 
   <div class="toast" id="atlas-toast"></div>
   <script src="{% static 'web/js/i18n_full.js' %}"></script>
-  <script src="{% static 'web/js/core.js' %}?v=3"></script>
+  <script src="{% static 'web/js/core.js' %}?v=4"></script>
   <script type="module">
     import { mountAtlasOilSculpture } from "{% static 'web/js/atlas_oil_sculpture.js' %}";
     const bootOil = () => mountAtlasOilSculpture("atlas-oil-3d-stage");
@@ -580,9 +736,26 @@
         `<span class="pill pill-neutral" style="font-size:0.72rem;cursor:pointer;" onclick="removeOnboardExp('${prefix}', ${i})" title="Remove">${e.name}: ${e.amount} ×</span>`
       ).join("");
     }
-    function switchAuthTab(tab, btn) {
-      document.querySelectorAll(".auth-tab").forEach((b) => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+    function toggleLandingPass(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) btn.textContent = show ? "Hide" : "Show";
+    }
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById("atab-login");
+      const regTab = document.getElementById("atab-register");
+      if (loginTab) {
+        const active = tab !== "register";
+        loginTab.classList.toggle("active", active);
+        loginTab.setAttribute("aria-selected", active ? "true" : "false");
+      }
+      if (regTab) {
+        const active = tab === "register";
+        regTab.classList.toggle("active", active);
+        regTab.setAttribute("aria-selected", active ? "true" : "false");
+      }
       ["login", "otp", "guest", "register"].forEach((t) => {
         const el = document.getElementById("auth-pane-" + t);
         if (el) el.style.display = t === tab ? "block" : "none";
@@ -596,7 +769,7 @@
         if (msg.startsWith("EMAIL_NOT_VERIFIED:")) {
           const em = msg.split(":")[1] || "";
           document.getElementById("lo-email").value = em;
-          switchAuthTab("otp", document.querySelectorAll(".auth-tab")[1]);
+          switchAuthTab("otp");
           ATLAS_CORE.toast("Please enter the 6-digit code sent to " + em);
         }
       }
@@ -633,7 +806,7 @@
       });
       ATLAS_CORE.toast(res.delivery_note || "6-digit confirmation code sent to your email.");
       document.getElementById("lo-email").value = email;
-      switchAuthTab("otp", document.querySelectorAll(".auth-tab")[1]);
+      switchAuthTab("otp");
     }
     async function doGuestStart() {
       await ATLAS_CORE.startGuest({

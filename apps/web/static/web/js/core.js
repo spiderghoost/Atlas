@@ -215,11 +215,13 @@
       if (!el) return;
       const cfg = await this.getAuthConfig();
       if (!cfg.google_enabled || !cfg.google_client_id) {
-        el.innerHTML = `<div style="padding:9px 12px;border:1px dashed var(--hairline);border-radius:12px;font-size:0.78rem;color:var(--ink-muted);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span><strong>Google Sign-In</strong> ready once <code>GOOGLE_CLIENT_ID</code> is set on server.</span>
-        </div>`;
+        // Keep clean subtle button if already present (landing); otherwise stay quietly hidden (no developer box!)
+        if (!el.querySelector("button")) {
+          el.style.display = "none";
+        }
         return;
       }
+      el.style.display = "";
       const renderGsi = () => {
         if (!window.google?.accounts?.id) return;
         window.google.accounts.id.initialize({
@@ -246,10 +248,10 @@
         el.innerHTML = "";
         window.google.accounts.id.renderButton(el, {
           theme: "outline",
-          size: "large",
-          width: Math.min(360, el.clientWidth || 320),
-          text: "continue_with",
-          shape: "pill",
+          size: "medium",
+          width: Math.max(150, Math.min(340, el.clientWidth || 180)),
+          text: "signin",
+          shape: "rectangular",
         });
       };
       if (window.google?.accounts?.id) {
