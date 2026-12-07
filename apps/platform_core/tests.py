@@ -617,3 +617,60 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertIn("text/csv", csv_res["Content-Type"])
         self.assertIn("event_type,page_key,duration_sec", csv_res.content.decode("utf-8"))
         self.assertGreater(UserActivityEvent.objects.count(), 0)
+
+    def test_markov_flow_collaborative_recommender_and_anomaly_agent_loop(self):
+        """Verifies Markov transition/drop-off matrix, hybrid recommender, and behavioral anomaly -> 24/7 Agent loop."""
+        from django.utils import timezone as dj_tz
+        from apps.realtime.models import NewsHeadline
+        from apps.platform_core.models import UserActivityEvent
+        from src.analytics.user_behavior_ds import detect_behavioral_anomalies
+        from src.agents.coordinator import run_coordinator_cycle
+
+        c = Client()
+        admin_hdr = self._auth_headers("admin")
+        cit_hdr = self._auth_headers("citizen")
+        stu_hdr = self._auth_headers("student")
+
+        # 1. Simulate chronological session paths: overview -> globe -> analytics (Markov transition & drop-off)
+        for path in ["/app/", "/globe/", "/analytics/?country=EGY"]:
+            c.post("/api/telemetry/event", data=json.dumps({"event_type": "page_view", "page_path": path}), content_type="application/json", **cit_hdr)
+        for path in ["/app/", "/globe/"]:
+            c.post("/api/telemetry/event", data=json.dumps({"event_type": "page_view", "page_path": path}), content_type="application/json", **stu_hdr)
+
+        # 2. Simulate co-exploration (EGY + TUR) across multiple sessions + sudden 24h surge on TUR (>= 5 views)
+        for idx in range(5):
+            sk = f"surge_sess_{idx}"
+            c.post("/api/telemetry/event", data=json.dumps({"event_type": "country_view", "page_path": "/analytics/", "target_id": "EGY", "session_key": sk}), content_type="application/json")
+            c.post("/api/telemetry/event", data=json.dumps({"event_type": "country_view", "page_path": "/analytics/", "target_id": "TUR", "session_key": sk}), content_type="application/json")
+
+        # 3. Verify Markov transitions + drop-off inside Admin Behavior Analytics
+        ds = c.get("/api/admin/behavior-analytics?days=30&role=all", **admin_hdr).json()
+        mk = ds["markov_flow"]
+        self.assertGreaterEqual(mk["total_transitions"], 3)
+        pairs = {(t["from_page"], t["to_page"]): t["probability_pct"] for t in mk["top_transitions"]}
+        self.assertIn(("overview", "globe"), pairs)
+        self.assertGreater(pairs[("overview", "globe")], 0)
+        self.assertTrue(len(mk["page_dropoff"]) >= 2)
+
+        # 4. Verify Hybrid Collaborative Recommender ranks TUR as recommended next after EGY
+        rec_res = c.get("/api/recommendations/for-me?country=EGY&limit=4", **cit_hdr)
+        self.assertEqual(rec_res.status_code, 200)
+        rec_data = rec_res.json()
+        rec_isos = [x["iso3"] for x in rec_data["recommended_countries"]]
+        self.assertIn("TUR", rec_isos)
+        self.assertGreater(rec_data["collaborative_signals_used"], 0)
+
+        # 5. Verify liked reel topic sets preferred_topics and personalizes /api/realtime/feed
+        h_ship = NewsHeadline.objects.create(title="Suez Shipping Insurance Jumps", source="Reuters", url="https://example.com/suez_for_you", location="Egypt (EGY)", published_at=dj_tz.now(), topic_cluster="Shipping", is_relevant=True)
+        c.post(f"/api/realtime/reel/{h_ship.id}/vote", data=json.dumps({"is_useful": True}), content_type="application/json", **cit_hdr)
+        feed = c.get("/api/realtime/feed?limit=10", **cit_hdr).json()
+        matched_card = next((x for x in feed.get("cards", []) if x["id"] == h_ship.id), None)
+        self.assertIsNotNone(matched_card)
+        self.assertTrue(matched_card["personalized_for_you"])
+
+        # 6. Verify Behavioral Anomaly Detector flags TUR surge & feeds straight into 24/7 ATLAS-Director
+        anoms = detect_behavioral_anomalies(days_baseline=14)
+        self.assertIn("TUR", anoms["surging_countries"])
+        run = run_coordinator_cycle(mode="light", allow_auto_fix=False, use_llm=False, send_telegram=False)
+        self.assertEqual(run.status, "completed")
+        self.assertTrue(run.proposals.filter(dedup_key__startswith="behavior_surge:TUR").exists())

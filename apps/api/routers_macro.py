@@ -464,6 +464,21 @@ def explain_nowcast_chart(request, country_iso3: str, payload: Optional[ExplainC
     }
 
 
+@macro_router.get("/recommendations/for-me")
+def get_my_recommendations(request, country: str = "EGY", limit: int = 4):
+    """Hybrid Item-Based Collaborative Filtering + Macro Structural Peer recommendations for the active user."""
+    require_feature("FR-16")
+    user = get_authenticated_user(request)
+    hdr = (request.headers.get("X-Atlas-Voter") or request.META.get("HTTP_X_ATLAS_VOTER") or "").strip()
+    from src.analytics.user_behavior_ds import get_personalized_recommendations
+    return get_personalized_recommendations(
+        user=user,
+        session_key=hdr,
+        current_country=country,
+        limit=max(1, min(8, int(limit or 4))),
+    )
+
+
 # ── FR-17: "Why This Number?" Local SHAP + Full Model Report Cards ────────────
 @macro_router.get("/shap/{country_iso3}")
 def get_country_shap_bundle(request, country_iso3: str):

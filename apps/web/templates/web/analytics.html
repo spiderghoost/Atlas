@@ -29,6 +29,12 @@
     <span class="muted" id="an-window">2000–2026 History &amp; 2027–2028 Forecast</span>
   </div>
 
+  <!-- Personalized Next-Country Recommender Strip (Collaborative Filtering + Macro Peers) -->
+  <div id="an-rec-strip" style="display:none;margin:-10px 0 18px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.72);border:1px solid var(--hairline);align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <span id="an-rec-label" style="font-size:0.76rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-muted);">Recommended Next to Explore</span>
+    <div id="an-rec-pills" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+  </div>
+
   <!-- SECTION 1: CURRENT VS. PREDICTED ECONOMY + STORY + CHART + DRIVERS -->
   <div class="an-section" id="an-sec-overview">
     <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:10px;">CURRENT VS. PREDICTED ECONOMY</div>
@@ -213,12 +219,14 @@ const AN = {
     document.getElementById("an-pdf").href = `/brief/${this.iso}/`;
     document.getElementById("an-brief-inline").href = `/brief/${this.iso}/`;
 
-    const [hist, shap, fe] = await Promise.all([
+    const [hist, shap, fe, rec] = await Promise.all([
       ATLAS_CORE.api(`/nowcast/history/${this.iso}`),
       ATLAS_CORE.api(`/shap/${this.iso}`),
       ATLAS_CORE.ms >= 80 ? ATLAS_CORE.api(`/macro/food-energy/${this.iso}`).catch(() => null) : Promise.resolve(null),
+      ATLAS_CORE.api(`/recommendations/for-me?country=${this.iso}&limit=4`).catch(() => null),
     ]);
     const ar = ATLAS_CORE.lang === "ar";
+    this.renderRecs(rec, ar);
     const grec = this.globeMap[this.iso] || {};
     const r = shap.crisis_risk || {};
     const curYr = hist.current_year || grec.current_year || 2026;
@@ -440,6 +448,24 @@ const AN = {
         </tbody>
       </table>`;
     if (ar && window.ATLAS_I18N_ENGINE) window.ATLAS_I18N_ENGINE.translateDOM("ar");
+  },
+  renderRecs(rec, ar) {
+    const strip = document.getElementById("an-rec-strip");
+    const pills = document.getElementById("an-rec-pills");
+    const lbl = document.getElementById("an-rec-label");
+    const list = rec?.recommended_countries || [];
+    if (!strip || !pills || !list.length) {
+      if (strip) strip.style.display = "none";
+      return;
+    }
+    strip.style.display = "flex";
+    if (lbl) lbl.textContent = ar ? "دول مقترحة للاستكشاف تالياً" : "Recommended Next to Explore";
+    pills.innerHTML = list.map((c) => `
+      <button type="button" class="btn-glass btn-sm" title="${ar ? c.reason_ar : c.reason_en}"
+        onclick="document.getElementById('an-country').value='${c.iso3}'; AN.loadCountry('${c.iso3}')"
+        style="padding:5px 11px;font-size:0.78rem;">
+        ${c.name} (${c.iso3}) · <span style="opacity:0.75;">${c.match_pct}%</span>
+      </button>`).join("");
   },
   async explainChart() {
     const ar = ATLAS_CORE.lang === "ar";

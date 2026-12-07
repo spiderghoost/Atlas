@@ -208,6 +208,41 @@
           <div id="ds-funnel-box"></div>
         </div>
       </div>
+
+      <!-- Row 4: Markov Page Transition Flow & Drop-Off Rate + Closed-Loop Behavioral Anomalies -->
+      <div class="grid-2" style="gap:16px;margin-top:16px;">
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.9rem;">Page Transition Flow &amp; Drop-Off (Markov Matrix)</strong>
+              <div class="muted" style="font-size:0.76rem;">Where users navigate next &amp; which pages see the highest exit rates</div>
+            </div>
+            <span class="pill pill-neutral" id="ds-markov-pill">0 Transitions</span>
+          </div>
+          <div style="height:175px;margin-bottom:12px;"><canvas id="ds-dropoff-chart"></canvas></div>
+          <div class="table-wrap" style="max-height:175px;overflow-y:auto;">
+            <table class="studio-table">
+              <thead><tr><th>Navigation Path (From → To)</th><th>Moves</th><th>Transition Prob.</th></tr></thead>
+              <tbody id="ds-markov-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--hairline);border-radius:14px;padding:16px;background:#FFFFFF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.9rem;">Behavioral Anomalies → 24/7 Agent Feedback Loop</strong>
+              <div class="muted" style="font-size:0.76rem;">Z-score country interest surges &amp; UX drop-off alerts synced automatically with ATLAS-Director</div>
+            </div>
+            <span class="pill pill-neutral" id="ds-anom-pill">Normal</span>
+          </div>
+          <div id="ds-anom-list" style="margin-bottom:12px;"></div>
+          <div style="padding:11px 13px;border-radius:10px;background:#F8FAFC;border:1px solid var(--hairline);font-size:0.78rem;line-height:1.55;color:var(--ink-muted);">
+            <strong style="color:var(--ink);display:block;margin-bottom:2px;">Closed-Loop Recommender &amp; Autonomous Priority Active</strong>
+            User country explorations power the hybrid Collaborative Filtering recommender on <code>/analytics/</code>, liked reel topics personalize <code>/news/</code>, and 24h Z-score surges trigger automatic news refreshes inside <strong>ATLAS-Director</strong>.
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 24/7 Multi-Agent Site Coordinator Mission Control -->
@@ -332,7 +367,7 @@ const ADM = {
   agentData: null,
   dsData: null,
   dsPageMetric: "dwell",
-  dsCharts: { pages: null, roles: null, trend: null },
+  dsCharts: { pages: null, roles: null, trend: null, dropoff: null },
   propTab: "pending",
   mountDeepBtn() {
     const wrap = document.getElementById("btn-run-deep-wrap");
@@ -642,6 +677,7 @@ const ADM = {
     this.renderPagesChart();
     this.renderRoleChart();
     this.renderTrendChart();
+    this.renderMarkovAndAnomalies();
 
     // Role Breakdown Table
     const roles = ds.role_summary || [];
@@ -808,6 +844,67 @@ const ADM = {
         scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "rgba(15,20,25,0.06)" } } },
       },
     });
+  },
+  renderMarkovAndAnomalies() {
+    const ds = this.dsData;
+    if (!ds) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const mk = ds.markov_flow || {};
+    const trans = mk.top_transitions || [];
+    const drops = (mk.page_dropoff || []).slice(0, 7);
+
+    const mp = document.getElementById("ds-markov-pill");
+    if (mp) mp.textContent = `${mk.total_transitions || 0} ${ar ? "انتقال" : "Transitions"}`;
+
+    if (this.dsCharts.dropoff) this.dsCharts.dropoff.destroy();
+    const ctx = document.getElementById("ds-dropoff-chart")?.getContext("2d");
+    if (ctx) {
+      this.dsCharts.dropoff = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: drops.length ? drops.map((r) => (ar ? r.label_ar : r.label_en)) : ["No sessions yet"],
+          datasets: [{
+            label: ar ? "معدل الخروج (%)" : "Drop-Off / Exit Rate (%)",
+            data: drops.length ? drops.map((r) => r.drop_off_rate_pct) : [0],
+            backgroundColor: drops.length
+              ? drops.map((r) => (r.tier === "high" ? "#C93B3B" : (r.tier === "moderate" ? "#D97706" : "#138A63")))
+              : ["#CBD5E1"],
+            borderRadius: 6,
+            maxBarThickness: 20,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, max: 100, grid: { color: "rgba(15,20,25,0.06)" } }, y: { grid: { display: false } } },
+        },
+      });
+    }
+
+    document.getElementById("ds-markov-table").innerHTML = trans.map((t) => `
+      <tr>
+        <td><strong>${ar ? t.from_label_ar : t.from_label_en}</strong> &rarr; ${ar ? t.to_label_ar : t.to_label_en}</td>
+        <td>${t.count}</td>
+        <td><span class="pill pill-blue">${t.probability_pct}%</span></td>
+      </tr>`).join("") || `<tr><td colspan="3" class="muted">${ar ? "ستظهر مسارات التنقل فور انتقال المستخدمين بين الصفحات." : "Navigation paths appear as soon as users move between pages."}</td></tr>`;
+
+    const ab = ds.anomalies || {};
+    const anoms = ab.anomalies || [];
+    const ap = document.getElementById("ds-anom-pill");
+    if (ap) {
+      ap.className = `pill ${anoms.length ? "pill-amber" : "pill-green"}`;
+      ap.textContent = anoms.length ? `${anoms.length} ${ar ? "تنبيه سلوكي" : "Active Alert(s)"}` : (ar ? "مستقر" : "Baseline Normal");
+    }
+    document.getElementById("ds-anom-list").innerHTML = anoms.map((a) => `
+      <div class="prop-card sev-${a.severity || "medium"}" style="padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <strong style="font-size:0.81rem;">${ar ? a.title_ar : a.title_en}</strong>
+          <span class="pill sev-pill-${a.severity || "medium"}" style="font-size:0.68rem;">${a.type === "country_interest_surge" ? (ar ? "قفزة اهتمام" : "Surge") : (ar ? "خروج مرتفع" : "Drop-Off")}</span>
+        </div>
+        <div class="muted" style="font-size:0.76rem;">${ar ? a.action_ar : a.action_en}</div>
+      </div>`).join("") || `<div style="padding:12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:0.8rem;">${ar ? "لا توجد قفزات سلوكية غير معتادة أو معدلات خروج حرجة خلال آخر ٢٤ ساعة." : "No abnormal country interest surges or critical page drop-off spikes detected in the last 24 hours."}</div>`;
   },
   async exportBehaviorCsv() {
     const days = document.getElementById("ds-days")?.value || "30";

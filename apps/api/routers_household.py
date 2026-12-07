@@ -223,6 +223,16 @@ def get_pocketripple_feed(
     voter_key = _resolve_voter_key(request, user)
     raw_candidates = [h for h in qs[: max(80, min(limit * 5, 180))] if _is_economic_household_headline(h)]
 
+    # Personalized topic affinity boost from this user's liked/explained reels (hybrid recommender)
+    pref_topic_map: Dict[str, float] = {}
+    try:
+        from src.analytics.user_behavior_ds import get_personalized_recommendations
+        rec_meta = get_personalized_recommendations(user=user, session_key=voter_key.replace("voter:g:", "").replace("voter:u:", ""), current_country=iso, limit=2)
+        for pt in rec_meta.get("preferred_topics", []):
+            pref_topic_map[str(pt["topic"]).lower()] = float(pt["affinity"])
+    except Exception:
+        pass
+
     # Pre-classify & rank by real relevance to user's country (Direct -> Regional Corridor -> Global Benchmark -> Distant)
     # while skipping distant editorial/opinion fluff (e.g. Sun Sentinel Cuba opinion pieces)
     priority_rank = {"direct_domestic": 0, "regional_corridor": 1, "global_benchmark": 2, "unrelated_local": 3}
@@ -234,13 +244,16 @@ def get_pocketripple_feed(
         link = res[8]
         if link["is_opinion"] and link["link_type"] == "unrelated_local":
             continue
-        ranked_rows.append((priority_rank.get(link["link_type"], 3), pos, h, res))
+        t_low = (h.topic_cluster or "").lower()
+        aff_boost = max((val for tk, val in pref_topic_map.items() if tk and tk in t_low), default=0.0)
+        # Keep country-relevance tier intact, while gently surfacing preferred topics higher inside each tier
+        ranked_rows.append((priority_rank.get(link["link_type"], 3), -1 if aff_boost > 0 else 0, pos, h, res, aff_boost > 0))
 
-    ranked_rows.sort(key=lambda item: (item[0], item[1]))
+    ranked_rows.sort(key=lambda item: (item[0], item[1], item[2]))
     chosen_rows = ranked_rows[: max(1, min(limit, 50))]
 
     # Batch-fetch shared community Likes/Dislikes + this user's active vote in ONE fast query
-    chosen_ids = [str(row[2].id) for row in chosen_rows]
+    chosen_ids = [str(row[3].id) for row in chosen_rows]
     vote_counts: Dict[str, Dict[str, Any]] = {tid: {"useful": 0, "not_useful": 0, "my_vote": None} for tid in chosen_ids}
     if chosen_ids:
         for fb in UserFeedback.objects.filter(target_type="headline", target_id__in=chosen_ids).only("target_id", "is_useful", "comment", "user_id"):
@@ -255,7 +268,7 @@ def get_pocketripple_feed(
                 st["my_vote"] = "up" if fb.is_useful else "down"
 
     cards = []
-    for _, _, h, res in chosen_rows:
+    for _, _, _, h, res, is_personalized in chosen_rows:
         cache: Optional[AnalysisCache] = getattr(h, "analysis", None)
         src_low = (h.source or "").lower()
         is_confirmed = any(co in src_low for co in confirmed_outlets) or tier_map.get(src_low) == "confirmed"
@@ -309,6 +322,7 @@ def get_pocketripple_feed(
             "category": h.topic_cluster or "Macro & Supply Chain",
             "transmission_channel": chan,
             "link_type": link["link_type"],
+            "personalized_for_you": is_personalized,
             "published_at": h.published_at.isoformat(),
             "impact_level": impact_level,
             "action_badge": raw_badge,

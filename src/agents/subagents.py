@@ -468,9 +468,10 @@ def _sub_freshness_auditor(mode: str, allow_auto_fix: bool) -> Dict[str, Any]:
     }
 
 
-def _sub_user_pulse_analyst(mode: str) -> Dict[str, Any]:
+def _sub_user_pulse_analyst(mode: str, allow_auto_fix: bool = False) -> Dict[str, Any]:
     findings: List[Dict[str, Any]] = []
-    sources_checked = ["UserFeedback (Shared Reel Votes)", "CommunityPriceReport", "CitizenGroundReport"]
+    auto_actions: List[Dict[str, Any]] = []
+    sources_checked = ["UserFeedback (Shared Reel Votes)", "CommunityPriceReport", "CitizenGroundReport", "UserActivityEvent Behavioral Anomaly Detector"]
 
     # 1. Detect heavily disliked News Reels from shared user votes
     fb_rows = (
@@ -564,6 +565,83 @@ def _sub_user_pulse_analyst(mode: str) -> Dict[str, Any]:
             "evidence_urls": [],
         })
 
+    # 4. Closed-Loop Behavioral Anomaly Detector (User Interest Surges & High Page Drop-Offs)
+    anomalies_detected = 0
+    try:
+        from src.analytics.user_behavior_ds import detect_behavioral_anomalies
+        anom_res = detect_behavioral_anomalies(days_baseline=14)
+        anoms = anom_res.get("anomalies") or []
+        anomalies_detected = len(anoms)
+        surging_isos = anom_res.get("surging_countries") or []
+
+        for an in anoms[:3]:
+            if an["type"] == "country_interest_surge":
+                iso_s = an["target"]
+                findings.append({
+                    "dedup_key": f"behavior_surge:{iso_s}:{timezone.now().date().isoformat()}",
+                    "agent_name": "StatsAudit-Agent",
+                    "sub_agent_name": "UserPulse-Analyst",
+                    "category": "country_alert",
+                    "severity": an.get("severity", "medium"),
+                    "title_en": an["title_en"],
+                    "title_ar": an["title_ar"],
+                    "rationale_en": f"Users showed a {an['surge_ratio']}x surge in exploring {an['country_name']} ({an['count_24h']} interactions in 24h vs {an['baseline_daily_avg']}/day baseline, Z={an['z_score']}).",
+                    "rationale_ar": f"سجل المستخدمون ارتفاعاً بـ {an['surge_ratio']} ضعف في استكشاف {an['country_name']} خلال ٢٤ ساعة.",
+                    "suggested_action_en": an["action_en"],
+                    "suggested_action_ar": an["action_ar"],
+                    "action_type": "refresh_country_news",
+                    "action_payload": {"iso3_list": [iso_s]},
+                    "evidence_urls": [],
+                })
+            elif an["type"] == "high_page_dropoff":
+                findings.append({
+                    "dedup_key": f"behavior_dropoff:{an['target']}:{timezone.now().date().isoformat()}",
+                    "agent_name": "StatsAudit-Agent",
+                    "sub_agent_name": "UserPulse-Analyst",
+                    "category": "feature_idea",
+                    "severity": "medium",
+                    "title_en": an["title_en"],
+                    "title_ar": an["title_ar"],
+                    "rationale_en": f"Markov session analysis flagged a {an['drop_off_rate_pct']}% exit rate on {an['target']} across {an['departures']} sessions.",
+                    "rationale_ar": f"رصد تحليل مسارات التنقل معدل خروج {an['drop_off_rate_pct']}% في صفحة {an['target']}.",
+                    "suggested_action_en": an["action_en"],
+                    "suggested_action_ar": an["action_ar"],
+                    "action_type": "advisory_feature",
+                    "action_payload": {"page_key": an["target"], "drop_off_rate_pct": an["drop_off_rate_pct"]},
+                    "evidence_urls": [],
+                })
+
+        # Safe Hybrid Auto-Fix: auto-prioritize fresh news ingestion for top 2 surging countries
+        if allow_auto_fix and surging_isos:
+            top_surge = surging_isos[:2]
+            try:
+                from apps.realtime.services.rss_ingest import ingest_global_country_news
+                from apps.api.services.v2_engines import invalidate_globe_cache
+                st = ingest_global_country_news(iso_subset=top_surge, max_per_country=2, max_workers=2)
+                invalidate_globe_cache()
+                created = int(st.get("headlines_created") or 0)
+                auto_actions.append({
+                    "dedup_key": f"auto:behavior_surge_news:{','.join(top_surge)}:{timezone.now().date().isoformat()}",
+                    "agent_name": "StatsAudit-Agent",
+                    "sub_agent_name": "UserPulse-Analyst",
+                    "category": "country_alert",
+                    "severity": "low",
+                    "title_en": f"Auto-prioritized live news for user-surging countries ({', '.join(top_surge)})",
+                    "title_ar": f"تحديث تلقائي لأخبار الدول الأكثر بحثاً من المستخدمين ({', '.join(top_surge)})",
+                    "rationale_en": f"Behavioral anomaly detector spotted sudden user interest in {', '.join(top_surge)}; automatically pulled {created} fresh headlines.",
+                    "rationale_ar": f"رصد كاشف السلوك زيادة مفاجئة في اهتمام المستخدمين بـ {', '.join(top_surge)} فتم جلب {created} خبراً جديداً تلقائياً.",
+                    "suggested_action_en": "Completed automatically under closed-loop behavioral MLOps.",
+                    "suggested_action_ar": "تم التنفيذ تلقائياً ضمن حلقة التغذية السلوكية الذكية.",
+                    "action_type": "refresh_country_news",
+                    "action_payload": {"iso3_list": top_surge},
+                    "evidence_urls": [],
+                    "execution_result": f"Auto-fetched {created} headlines for surging countries {top_surge}",
+                })
+            except Exception:
+                pass
+    except Exception:
+        pass
+
     return {
         "name": "UserPulse-Analyst",
         "tier": 3,
@@ -573,16 +651,17 @@ def _sub_user_pulse_analyst(mode: str) -> Dict[str, Any]:
             "reels_with_votes": len(vote_map),
             "disliked_reels_flagged": len(disliked_ids),
             "flagged_community_prices": flagged_cnt,
+            "behavioral_anomalies_detected": anomalies_detected,
         },
         "findings": findings,
-        "auto_actions": [],
+        "auto_actions": auto_actions,
     }
 
 
 def run_stats_audit_agent(mode: str, allow_auto_fix: bool) -> Dict[str, Any]:
     s1, ms1 = _timed(_sub_freshness_auditor, mode, allow_auto_fix)
     s1["duration_ms"] = ms1
-    s2, ms2 = _timed(_sub_user_pulse_analyst, mode)
+    s2, ms2 = _timed(_sub_user_pulse_analyst, mode, allow_auto_fix)
     s2["duration_ms"] = ms2
     return {
         "name": "StatsAudit-Agent",
