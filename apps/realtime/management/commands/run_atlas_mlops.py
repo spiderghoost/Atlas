@@ -65,6 +65,11 @@ class Command(BaseCommand):
             action="store_true",
             help="Force refresh official IMF WEO API cache during daily run.",
         )
+        parser.add_argument(
+            "--retrain-nowcast",
+            action="store_true",
+            help="Retrain multi-year GDP/CPI recursive LightGBM + MAPIE nowcasters for next 2 calendar years.",
+        )
 
     def handle(self, *args, **options):
         mode = options["mode"]
@@ -120,10 +125,19 @@ class Command(BaseCommand):
         from src.early_warning.geopolitical_overlay import fit_and_save_learned_geopolitical_model
         from src.early_warning.chronic_hardship import compute_all_chronic_hardship
 
-        # Weekly (Sundays) also refresh official IMF WEO API automatically
+        # Weekly (Sundays) also refresh official IMF WEO API & multi-year recursive nowcaster automatically
         force_imf = bool(options["refresh_imf"] or now_utc.weekday() == 6)
         geo_audit = fit_and_save_learned_geopolitical_model()
         chronic_report = compute_all_chronic_hardship(force_imf_refresh=force_imf)
+
+        nowcast_retrained = False
+        if bool(options.get("retrain_nowcast")) or force_imf:
+            try:
+                from src.nowcasting.train import train_and_forecast_all
+                train_and_forecast_all()
+                nowcast_retrained = True
+            except Exception as exc:
+                self.stdout.write(f"  [warn] Multi-year nowcaster retrain skipped: {exc}")
 
         try:
             from apps.api.services.v2_engines import invalidate_globe_cache
@@ -138,6 +152,7 @@ class Command(BaseCommand):
             "economies_scored": chronic_report["economies_scored"],
             "canonical_crises_detected": chronic_report["canonical_crises_detected"],
             "imf_weo_refreshed": force_imf,
+            "multi_year_nowcast_retrained": nowcast_retrained,
             "total_relevant_headlines_db": NewsHeadline.objects.filter(is_relevant=True).count(),
         }
         _save_status(status)

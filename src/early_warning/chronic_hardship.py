@@ -187,14 +187,14 @@ def fetch_or_load_imf_weo(force_refresh: bool = False) -> Dict[str, Dict[str, Di
                 for yr_s, val in yr_map.items():
                     try:
                         yr_i = int(yr_s)
-                        if 2000 <= yr_i <= 2026 and val is not None:
+                        if 2000 <= yr_i <= 2030 and val is not None:
                             sub[str(yr_i)] = round(float(val), 3)
                     except (TypeError, ValueError):
                         continue
                 if sub:
                     cleaned[iso.upper()] = sub
             data[key] = cleaned
-            print(f"[IMF WEO] Fetched {code} ({key}): {len(cleaned)} economies (2000-2026)")
+            print(f"[IMF WEO] Fetched {code} ({key}): {len(cleaned)} economies (2000-2030)")
         except Exception as exc:
             print(f"[IMF WEO] Warning: could not fetch {code}: {exc}")
             data[key] = {}
@@ -677,10 +677,14 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
             "imf_latest": {
                 "cpi_2025": s25["cpi"],
                 "cpi_2026": s26["cpi"],
+                "cpi_2027": _safe_float(imf.get("cpi", {}).get(iso, {}).get("2027")),
+                "cpi_2028": _safe_float(imf.get("cpi", {}).get(iso, {}).get("2028")),
                 "cum_5y_inflation_pct": c26["cum_5y_inflation_pct"],
                 "price_5y_multiplier": c26["price_5y_multiplier"],
                 "gdp_growth_2025": s25["gdp_growth"],
                 "gdp_growth_2026": s26["gdp_growth"],
+                "gdp_growth_2027": _safe_float(imf.get("gdp_growth", {}).get(iso, {}).get("2027")),
+                "gdp_growth_2028": _safe_float(imf.get("gdp_growth", {}).get(iso, {}).get("2028")),
                 "debt_gdp_2026": s26["debt_gdp"] if s26["debt_gdp"] is not None else s25["debt_gdp"],
                 "unemp_latest": s26["unemp"] if s26["unemp"] is not None else s25["unemp"],
                 "gdp_pc_drawdown_pct": s25["drawdown_pct"],

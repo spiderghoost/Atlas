@@ -26,9 +26,15 @@ from apps.api.services.v2_engines import (
     compute_debt_health_check,
     run_shock_studio,
 )
-from src.early_warning.chronic_hardship import load_globe_history_2000_2026, load_chronic_dossiers
+from src.early_warning.chronic_hardship import load_globe_history_2000_2026, load_chronic_dossiers, fetch_or_load_imf_weo
 from src.early_warning.inference import get_country_crisis_risk, get_crisis_shap_explanation, get_early_warning_model_card
-from src.nowcasting.inference import get_country_forecast, get_shap_explanation, get_model_card
+from src.nowcasting.inference import (
+    get_active_calendar_years,
+    get_country_forecast,
+    get_country_multi_year_forecast,
+    get_shap_explanation,
+    get_model_card,
+)
 
 macro_router = Router(tags=["Country Intelligence & 3D Globe (FR-15..FR-23)"])
 
@@ -88,45 +94,84 @@ def submit_country_story_endpoint(request, country_iso3: str, payload: CitizenSt
         raise HttpError(400, str(exc))
 
 
-# ── FR-16: Historical Series + 90% Conformal Forecast Fan Chart ───────────────
+# ── FR-16: Historical Series (through 2026 Now) + Recursive 2027 & 2028 90% Fan Chart ──
 @macro_router.get("/nowcast/history/{country_iso3}")
 def get_nowcast_history(request, country_iso3: str):
     require_feature("FR-16")
     iso = country_iso3.upper()
+    yrs = get_active_calendar_years()
+    cur_yr, next_yr, yr_after = yrs["current_year"], yrs["next_year"], yrs["year_after"]
+
     c = Country.objects.filter(iso3=iso).first()
-    gdp_hist = list(
+    gdp_wdi = list(
         MacroObservation.objects.filter(country_id=iso, indicator_id="NY.GDP.MKTP.KD.ZG", value__isnull=False)
         .order_by("year")
         .values("year", "value")
     )
-    cpi_hist = list(
+    cpi_wdi = list(
         MacroObservation.objects.filter(country_id=iso, indicator_id="FP.CPI.TOTL.ZG", value__isnull=False)
         .order_by("year")
         .values("year", "value")
     )
-    gdp_fc = get_country_forecast(iso, "gdp")
-    cpi_fc = get_country_forecast(iso, "cpi")
+
+    # Merge official IMF WEO observed/current-year values up to CURRENT_YEAR (2026) so history never stops at 2024!
+    imf_all = fetch_or_load_imf_weo(force_refresh=False)
+    imf_gdp_iso = imf_all.get("gdp_growth", {}).get(iso, {})
+    imf_cpi_iso = imf_all.get("cpi", {}).get(iso, {})
+
+    gdp_by_year = {int(r["year"]): round(float(r["value"]), 2) for r in gdp_wdi if int(r["year"]) <= cur_yr}
+    cpi_by_year = {int(r["year"]): round(float(r["value"]), 2) for r in cpi_wdi if int(r["year"]) <= cur_yr}
+    for yr_i in range(2000, cur_yr + 1):
+        ys = str(yr_i)
+        if yr_i not in gdp_by_year and imf_gdp_iso.get(ys) is not None:
+            gdp_by_year[yr_i] = round(float(imf_gdp_iso[ys]), 2)
+        if yr_i not in cpi_by_year and imf_cpi_iso.get(ys) is not None:
+            cpi_by_year[yr_i] = round(float(imf_cpi_iso[ys]), 2)
+
+    gdp_hist_out = [{"year": y, "value": gdp_by_year[y], "is_current_year": (y == cur_yr)} for y in sorted(gdp_by_year)]
+    cpi_hist_out = [{"year": y, "value": cpi_by_year[y], "is_current_year": (y == cur_yr)} for y in sorted(cpi_by_year)]
+
+    gdp_multi = get_country_multi_year_forecast(iso, "gdp")
+    cpi_multi = get_country_multi_year_forecast(iso, "cpi")
+    gdp_fc = gdp_multi[0] if gdp_multi else get_country_forecast(iso, "gdp")
+    cpi_fc = cpi_multi[0] if cpi_multi else get_country_forecast(iso, "cpi")
+    gdp_fc_y2 = gdp_multi[1] if len(gdp_multi) > 1 else None
+    cpi_fc_y2 = cpi_multi[1] if len(cpi_multi) > 1 else None
+
     chronic = load_chronic_dossiers().get("countries", {}).get(iso, {})
     imf = chronic.get("imf_latest") or {}
-    cur_gdp = imf.get("gdp_growth_2025")
-    if cur_gdp is None and gdp_hist:
-        cur_gdp = float(gdp_hist[-1]["value"])
-    cur_cpi = imf.get("cpi_2025")
-    if cur_cpi is None and cpi_hist:
-        cur_cpi = float(cpi_hist[-1]["value"])
-    pred_gdp = round(float(gdp_fc["forecast"]), 1) if (gdp_fc and gdp_fc.get("forecast") is not None) else (round(float(imf["gdp_growth_2026"]), 1) if imf.get("gdp_growth_2026") is not None else None)
-    pred_cpi = round(float(cpi_fc["forecast"]), 1) if (cpi_fc and cpi_fc.get("forecast") is not None) else (round(float(imf["cpi_2026"]), 1) if imf.get("cpi_2026") is not None else None)
+
+    cur_gdp = gdp_by_year.get(cur_yr, imf.get("gdp_growth_2026", imf.get("gdp_growth_2025")))
+    if cur_gdp is None and gdp_hist_out:
+        cur_gdp = gdp_hist_out[-1]["value"]
+    cur_cpi = cpi_by_year.get(cur_yr, imf.get("cpi_2026", imf.get("cpi_2025")))
+    if cur_cpi is None and cpi_hist_out:
+        cur_cpi = cpi_hist_out[-1]["value"]
+
+    pred_gdp = round(float(gdp_fc["forecast"]), 1) if (gdp_fc and gdp_fc.get("forecast") is not None) else (round(float(imf["gdp_growth_2027"]), 1) if imf.get("gdp_growth_2027") is not None else None)
+    pred_cpi = round(float(cpi_fc["forecast"]), 1) if (cpi_fc and cpi_fc.get("forecast") is not None) else (round(float(imf["cpi_2027"]), 1) if imf.get("cpi_2027") is not None else None)
+    pred_gdp_y2 = round(float(gdp_fc_y2["forecast"]), 1) if (gdp_fc_y2 and gdp_fc_y2.get("forecast") is not None) else (round(float(imf["gdp_growth_2028"]), 1) if imf.get("gdp_growth_2028") is not None else None)
+    pred_cpi_y2 = round(float(cpi_fc_y2["forecast"]), 1) if (cpi_fc_y2 and cpi_fc_y2.get("forecast") is not None) else (round(float(imf["cpi_2028"]), 1) if imf.get("cpi_2028") is not None else None)
+
     return {
         "country_iso3": iso,
         "country_name": c.name if c else iso,
+        "current_year": cur_yr,
+        "forecast_year": next_yr,
+        "forecast_year_2": yr_after,
+        "forecast_years": [next_yr, yr_after],
         "current_gdp_pct": round(float(cur_gdp), 1) if cur_gdp is not None else None,
         "predicted_gdp_pct": pred_gdp,
+        "predicted_gdp_2028_pct": pred_gdp_y2,
         "current_cpi_pct": round(float(cur_cpi), 1) if cur_cpi is not None else None,
         "predicted_cpi_pct": pred_cpi,
-        "gdp_history": [{"year": r["year"], "value": round(float(r["value"]), 2)} for r in gdp_hist],
-        "cpi_history": [{"year": r["year"], "value": round(float(r["value"]), 2)} for r in cpi_hist],
+        "predicted_cpi_2028_pct": pred_cpi_y2,
+        "gdp_history": gdp_hist_out,
+        "cpi_history": cpi_hist_out,
         "gdp_forecast": gdp_fc,
         "cpi_forecast": cpi_fc,
+        "gdp_forecasts_multi": gdp_multi,
+        "cpi_forecasts_multi": cpi_multi,
         "gdp_model_card": get_model_card("gdp"),
         "cpi_model_card": get_model_card("cpi"),
     }

@@ -26,7 +26,7 @@
         <button class="segment-btn" data-min-ms="80" onclick="AN.switchSection('watch', this)">Watchlists &amp; Compare</button>
       </div>
     </div>
-    <span class="muted" id="an-window">2000–2026 Data &amp; Next-Year Outlook</span>
+    <span class="muted" id="an-window">2000–2026 History &amp; 2027–2028 Forecast</span>
   </div>
 
   <!-- SECTION 1: CURRENT VS. PREDICTED ECONOMY + STORY + CHART + DRIVERS -->
@@ -63,8 +63,8 @@
     <div class="studio-card" style="margin-bottom:22px;">
       <div class="studio-card-head">
         <div>
-          <h3 class="studio-card-title">Economy Growth &amp; Prices — Past Trend vs. Next-Year Prediction</h3>
-          <div class="muted">Shows how growth and everyday inflation moved over time, plus the expected next-year range</div>
+          <h3 class="studio-card-title" id="an-chart-title">Economy Growth &amp; Prices — History Through 2026 &amp; 2027–2028 Forecast</h3>
+          <div class="muted" id="an-chart-sub">Solid lines show official history through today; dashed lines show our 2027–2028 forecast and expected range</div>
         </div>
         <span class="pill pill-blue" id="an-cpi-pill">Expected Range</span>
       </div>
@@ -200,22 +200,53 @@ const AN = {
     const ar = ATLAS_CORE.lang === "ar";
     const grec = this.globeMap[this.iso] || {};
     const r = shap.crisis_risk || {};
-    const gfc = hist.gdp_forecast;
-    const cfc = hist.cpi_forecast;
+    const curYr = hist.current_year || grec.current_year || 2026;
+    const fcY1 = hist.forecast_year || grec.forecast_year || (curYr + 1);
+    const fcY2 = hist.forecast_year_2 || grec.forecast_year_2 || (curYr + 2);
+    const gdpMulti = hist.gdp_forecasts_multi || [];
+    const cpiMulti = hist.cpi_forecasts_multi || [];
+    const gfc = gdpMulti.find((x) => x.target_year === fcY1) || hist.gdp_forecast;
+    const cfc = cpiMulti.find((x) => x.target_year === fcY1) || hist.cpi_forecast;
+    const gfc2 = gdpMulti.find((x) => x.target_year === fcY2) || null;
+    const cfc2 = cpiMulti.find((x) => x.target_year === fcY2) || null;
 
     const curGdp = grec.current_gdp_pct ?? hist.current_gdp_pct;
     const predGdp = grec.predicted_gdp_pct ?? hist.predicted_gdp_pct ?? (gfc ? Number(gfc.forecast.toFixed(1)) : null);
+    const predGdp2 = grec.predicted_gdp_2028_pct ?? hist.predicted_gdp_2028_pct ?? (gfc2 ? Number(gfc2.forecast.toFixed(1)) : null);
     const curCpi = grec.current_cpi_pct ?? hist.current_cpi_pct;
     const predCpi = grec.predicted_cpi_pct ?? hist.predicted_cpi_pct ?? (cfc ? Number(cfc.forecast.toFixed(1)) : null);
-    const gdpRng = grec.predicted_gdp_range || (gfc ? [gfc.lower_90.toFixed(1), gfc.upper_90.toFixed(1)] : null);
-    const cpiRng = grec.predicted_cpi_range || (cfc ? [cfc.lower_90.toFixed(1), cfc.upper_90.toFixed(1)] : null);
+    const predCpi2 = grec.predicted_cpi_2028_pct ?? hist.predicted_cpi_2028_pct ?? (cfc2 ? Number(cfc2.forecast.toFixed(1)) : null);
+    const gdpRng = grec.predicted_gdp_range || (gfc ? [Number(gfc.lower_90).toFixed(1), Number(gfc.upper_90).toFixed(1)] : null);
+    const cpiRng = grec.predicted_cpi_range || (cfc ? [Number(cfc.lower_90).toFixed(1), Number(cfc.upper_90).toFixed(1)] : null);
 
-    // Row 1: Crystal-Clear Current vs. Predicted Economy (Zero IMF vs WDI Duplication!)
+    document.getElementById("an-window").textContent = ar
+      ? `بيانات ٢٠٠٠–${curYr} وتوقعات ${fcY1}–${fcY2}`
+      : `2000–${curYr} History & ${fcY1}–${fcY2} Forecast`;
+    document.getElementById("an-chart-title").textContent = ar
+      ? `نمو الاقتصاد والأسعار — من الماضي حتى ${curYr} وتوقعات ${fcY1}–${fcY2}`
+      : `Economy Growth & Prices — History Through ${curYr} & ${fcY1}–${fcY2} Forecast`;
+    document.getElementById("an-chart-sub").textContent = ar
+      ? `الخط المتصل يعرض التاريخ الرسمي حتى ${curYr}؛ الخط المتقطع يعرض توقعات ${fcY1} و${fcY2} والنطاق المتوقع`
+      : `Solid lines show official history through ${curYr}; dashed lines show ${fcY1}–${fcY2} ML forecasts and 90% range`;
+    document.getElementById("an-cpi-pill").textContent = ar
+      ? `نطاق ${fcY1}–${fcY2} المتوقع`
+      : `${fcY1}–${fcY2} Expected Range`;
+
+    const gdpSub = [
+      gdpRng ? `${ar ? `نطاق ${fcY1}` : `${fcY1} range`}: ${gdpRng[0]}% to ${gdpRng[1]}%` : (ar ? `توقع ${fcY1}` : `${fcY1} outlook`),
+      predGdp2 != null ? `${fcY2}: ${predGdp2 >= 0 ? "+" : ""}${Number(predGdp2).toFixed(1)}%` : null,
+    ].filter(Boolean).join(" · ");
+    const cpiSub = [
+      cpiRng ? `${ar ? `نطاق ${fcY1}` : `${fcY1} range`}: ${cpiRng[0]}% to ${cpiRng[1]}%` : (ar ? `توقع ${fcY1}` : `${fcY1} outlook`),
+      predCpi2 != null ? `${fcY2}: ${Number(predCpi2).toFixed(1)}%` : null,
+    ].filter(Boolean).join(" · ");
+
+    // Row 1: Crystal-Clear Current (2026) vs. Next-Year (2027) & 2-Year (2028) Outlook
     document.getElementById("an-kpi-row1").innerHTML =
-      this.tile(ar ? "النمو الاقتصادي الحالي" : "Current GDP Growth", curGdp != null ? `${curGdp >= 0 ? "+" : ""}${Number(curGdp).toFixed(1)}%` : "--", ar ? "الحالي" : "Current", curGdp != null && curGdp >= 2 ? "pill-green" : "pill-amber", ar ? "أحدث معدل رسمي" : "Latest official pace", [12, 14, 15, 17, 18]) +
-      this.tile(ar ? "النمو الاقتصادي المتوقع" : "Predicted GDP Growth", predGdp != null ? `${predGdp >= 0 ? "+" : ""}${Number(predGdp).toFixed(1)}%` : "--", ar ? "العام القادم" : "Next Year", "pill-blue", gdpRng ? `${ar ? "النطاق" : "Range"}: ${gdpRng[0]}% to ${gdpRng[1]}%` : (ar ? "توقع العام القادم" : "Next-year outlook"), [13, 15, 16, 18, 21]) +
-      this.tile(ar ? "التضخم الحالي" : "Current Inflation", curCpi != null ? `${Number(curCpi).toFixed(1)}%` : "--", (curCpi || 0) > 10 ? (ar ? "مرتفع" : "High") : (ar ? "هادئ" : "Calm"), (curCpi || 0) > 10 ? "pill-red" : "pill-green", ar ? "ارتفاع الأسعار السنوي" : "Annual price rise", [22, 24, 21, 18, 16]) +
-      this.tile(ar ? "التضخم المتوقع" : "Predicted Inflation", predCpi != null ? `${Number(predCpi).toFixed(1)}%` : "--", ar ? "العام القادم" : "Next Year", (predCpi || 0) > 12 ? "pill-red" : "pill-blue", cpiRng ? `${ar ? "النطاق" : "Range"}: ${cpiRng[0]}% to ${cpiRng[1]}%` : (ar ? "توقع العام القادم" : "Next-year outlook"), [20, 22, 19, 16, 14]);
+      this.tile(ar ? `النمو الاقتصادي (${curYr})` : `Current GDP Growth (${curYr})`, curGdp != null ? `${curGdp >= 0 ? "+" : ""}${Number(curGdp).toFixed(1)}%` : "--", ar ? `الحالي ${curYr}` : `${curYr} Now`, curGdp != null && curGdp >= 2 ? "pill-green" : "pill-amber", ar ? `أحدث وتيرة رسمية لعام ${curYr}` : `Official ${curYr} pace`, [12, 14, 15, 17, 18]) +
+      this.tile(ar ? `النمو المتوقع (${fcY1})` : `Predicted GDP Growth (${fcY1})`, predGdp != null ? `${predGdp >= 0 ? "+" : ""}${Number(predGdp).toFixed(1)}%` : "--", `${fcY1}`, "pill-blue", gdpSub, [13, 15, 16, 18, 21]) +
+      this.tile(ar ? `التضخم الحالي (${curYr})` : `Current Inflation (${curYr})`, curCpi != null ? `${Number(curCpi).toFixed(1)}%` : "--", (curCpi || 0) > 10 ? (ar ? `${curYr} مرتفع` : `${curYr} High`) : (ar ? `${curYr} هادئ` : `${curYr} Calm`), (curCpi || 0) > 10 ? "pill-red" : "pill-green", ar ? `ارتفاع الأسعار السنوي في ${curYr}` : `Annual ${curYr} price rise`, [22, 24, 21, 18, 16]) +
+      this.tile(ar ? `التضخم المتوقع (${fcY1})` : `Predicted Inflation (${fcY1})`, predCpi != null ? `${Number(predCpi).toFixed(1)}%` : "--", `${fcY1}`, (predCpi || 0) > 12 ? "pill-red" : "pill-blue", cpiSub, [20, 22, 19, 16, 14]);
 
     // Plain-Language Country Story & What To Do Card
     document.getElementById("an-story-badge").textContent = ar ? (grec.status_badge_ar || grec.status_badge_en || "") : (grec.status_badge_en || "Plain-language summary since 2000");
@@ -238,12 +269,30 @@ const AN = {
       this.tile(ar ? "ضغط الغذاء والطاقة" : "Food & Energy Pressure", fe ? `${fe.stress_index_0_100}/100` : "--", fe ? fe.stress_tier : "--", "pill-amber", fe ? `Oil $${fe.metrics.brent_crude_usd_bbl} · Wheat $${fe.metrics.wheat_futures_usd_bu}` : "", [10, 14, 19, 21, 23]) +
       this.tile(ar ? "حساسية الشحن البحري" : "Shipping Route Exposure", fe ? `${fe.metrics.chokepoint_import_exposure_pct}%` : "--", ar ? "ممرات التجارة" : "Trade Routes", "pill-neutral", ar ? "السويس والبحر الأحمر وهرمز" : "Suez, Red Sea & Hormuz", [8, 11, 15, 20, 24]);
 
-    // Smooth Growth & Inflation Trend Chart
-    const years = Array.from(new Set([...(hist.gdp_history || []).map((x) => x.year), ...(hist.cpi_history || []).map((x) => x.year)])).sort().slice(-15);
-    const nextYr = (years[years.length - 1] || 2024) + 1;
-    const labels = [...years, ar ? `توقع ${nextYr}` : `${nextYr} Predicted`];
-    const gm = Object.fromEntries((hist.gdp_history || []).map((x) => [x.year, x.value]));
-    const cm = Object.fromEntries((hist.cpi_history || []).map((x) => [x.year, x.value]));
+    // Smooth Growth & Inflation Trend Chart: History through 2026 (Now) + Recursive 2027 & 2028 Forecast
+    const rawYears = Array.from(new Set([
+      ...(hist.gdp_history || []).map((x) => Number(x.year)),
+      ...(hist.cpi_history || []).map((x) => Number(x.year)),
+    ])).filter((y) => y <= curYr).sort((a, b) => a - b).slice(-14);
+    const gm = Object.fromEntries((hist.gdp_history || []).map((x) => [Number(x.year), x.value]));
+    const cm = Object.fromEntries((hist.cpi_history || []).map((x) => [Number(x.year), x.value]));
+    if (!rawYears.includes(curYr) && (curGdp != null || curCpi != null)) {
+      rawYears.push(curYr);
+      if (curGdp != null) gm[curYr] = Number(curGdp);
+      if (curCpi != null) cm[curYr] = Number(curCpi);
+    }
+    const histCount = rawYears.length;
+    const histLabels = rawYears.map((y) => (y === curYr ? (ar ? `${y} (الآن)` : `${y} (Now)`) : String(y)));
+    const labels = [
+      ...histLabels,
+      ar ? `توقع ${fcY1}` : `${fcY1} Forecast`,
+      ar ? `توقع ${fcY2}` : `${fcY2} Forecast`,
+    ];
+    const cpiSeries = [...rawYears.map((y) => cm[y] ?? null), predCpi, predCpi2];
+    const gdpSeries = [...rawYears.map((y) => gm[y] ?? null), predGdp, predGdp2];
+    const cpiHighSeries = [...rawYears.map(() => null), cfc ? Number(cfc.upper_90) : null, cfc2 ? Number(cfc2.upper_90) : null];
+    const cpiLowSeries = [...rawYears.map(() => null), cfc ? Number(cfc.lower_90) : null, cfc2 ? Number(cfc2.lower_90) : null];
+    const forecastDash = { borderDash: (ctx) => (ctx.p1DataIndex >= histCount ? [6, 4] : undefined) };
 
     if (this.chart) this.chart.destroy();
     const ctx = document.getElementById("an-area-chart").getContext("2d");
@@ -256,10 +305,50 @@ const AN = {
       data: {
         labels,
         datasets: [
-          { label: ar ? "معدل التضخم (%)" : "Inflation (%)", data: [...years.map((y) => cm[y] ?? null), predCpi], borderColor: "#0095D9", backgroundColor: grad, fill: true, tension: 0.34, borderWidth: 2.5, pointRadius: 3 },
-          { label: ar ? "نمو الاقتصاد (%)" : "GDP Growth (%)", data: [...years.map((y) => gm[y] ?? null), predGdp], borderColor: "#0D1117", tension: 0.34, borderWidth: 2, pointRadius: 2.5 },
-          { label: ar ? "أعلى توقع للتضخم" : "Inflation High Estimate", data: [...years.map(() => null), cfc ? cfc.upper_90 : null], borderColor: "#C93B3B", pointRadius: 5, showLine: false },
-          { label: ar ? "أقل توقع للتضخم" : "Inflation Low Estimate", data: [...years.map(() => null), cfc ? cfc.lower_90 : null], borderColor: "#138A63", pointRadius: 5, showLine: false },
+          {
+            label: ar ? "معدل التضخم (%)" : "Inflation (%)",
+            data: cpiSeries,
+            borderColor: "#0095D9",
+            backgroundColor: grad,
+            fill: true,
+            tension: 0.34,
+            borderWidth: 2.5,
+            pointRadius: (c) => (c.dataIndex >= histCount ? 5 : 3),
+            pointBackgroundColor: (c) => (c.dataIndex >= histCount ? "#FFFFFF" : "#0095D9"),
+            pointBorderWidth: 2,
+            segment: forecastDash,
+            spanGaps: true,
+          },
+          {
+            label: ar ? "نمو الاقتصاد (%)" : "GDP Growth (%)",
+            data: gdpSeries,
+            borderColor: "#0D1117",
+            tension: 0.34,
+            borderWidth: 2,
+            pointRadius: (c) => (c.dataIndex >= histCount ? 4.5 : 2.5),
+            pointBackgroundColor: (c) => (c.dataIndex >= histCount ? "#FFFFFF" : "#0D1117"),
+            pointBorderWidth: 2,
+            segment: forecastDash,
+            spanGaps: true,
+          },
+          {
+            label: ar ? "أعلى نطاق متوقع للتضخم" : "Inflation High Bound (90%)",
+            data: cpiHighSeries,
+            borderColor: "#C93B3B",
+            borderDash: [3, 3],
+            borderWidth: 1.5,
+            pointRadius: 5,
+            spanGaps: true,
+          },
+          {
+            label: ar ? "أقل نطاق متوقع للتضخم" : "Inflation Low Bound (90%)",
+            data: cpiLowSeries,
+            borderColor: "#138A63",
+            borderDash: [3, 3],
+            borderWidth: 1.5,
+            pointRadius: 5,
+            spanGaps: true,
+          },
         ],
       },
       options: {
@@ -287,7 +376,7 @@ const AN = {
     const mc = shap.early_warning_model_card?.performance_comparison || {};
     const toPct = (v) => (v != null && !Number.isNaN(Number(v)) ? `${Math.round(Number(v) * 100)}%` : "--");
     document.getElementById("an-model-card").innerHTML = `
-      <p class="muted" style="margin-top:0;font-size:0.82rem;">${ar ? "تم اختبار نماذج التنبؤ على بيانات حقيقية من ٢٠٢٠ إلى ٢٠٢٤ لقياس مدى دقتها في اكتشاف الأزمات مسبقاً:" : "Tested on real 2020–2024 country outcomes to measure how reliably ATLAS spots trouble ahead of time:"}</p>
+      <p class="muted" style="margin-top:0;font-size:0.82rem;">${ar ? `تم اختبار نماذج التنبؤ على بيانات حقيقية من ٢٠٢٠ إلى ${curYr - 1} لقياس مدى دقتها قبل التنبؤ بعامي ${fcY1} و${fcY2}:` : `Tested out-of-sample on real 2020–${curYr - 1} country outcomes before generating ${fcY1}–${fcY2} forecasts:`}</p>
       <table class="studio-table">
         <thead><tr><th>${ar ? "نموذج التنبؤ" : "Forecasting Method"}</th><th>${ar ? "دقة التمييز" : "Detection Accuracy"}</th></tr></thead>
         <tbody>

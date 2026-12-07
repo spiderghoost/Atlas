@@ -285,51 +285,90 @@ def humanize_driver_label(raw: str) -> Tuple[str, str]:
     return (raw or "Economic Pressure", raw or "ضغط اقتصادي")
 
 
-def _build_unified_gdp_cpi(c_dos: Dict[str, Any], g_fc: Optional[Dict[str, Any]], c_fc: Optional[Dict[str, Any]], wdi_macro: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+def _build_unified_gdp_cpi(
+    c_dos: Dict[str, Any],
+    g_fc: Optional[Dict[str, Any]],
+    c_fc: Optional[Dict[str, Any]],
+    wdi_macro: Optional[Dict[str, float]] = None,
+    g_fc_y2: Optional[Dict[str, Any]] = None,
+    c_fc_y2: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """
-    Produces ONE clean Current vs. Predicted pair for GDP Growth and Inflation (no confusing
-    duplicate 'IMF GDP' vs 'World Bank GDP' labels!).
+    Produces ONE clean Current (2026) vs. Next-Year (2027) & 2-Year (2028) forecast pair
+    for GDP Growth and Inflation across all 222 economies — dynamically anchored to today's calendar year.
     """
+    from src.nowcasting.inference import get_active_calendar_years
+
+    yrs = get_active_calendar_years()
+    cur_yr, next_yr, yr_after = yrs["current_year"], yrs["next_year"], yrs["year_after"]
     imf = c_dos.get("imf_latest") or {}
     m = wdi_macro or {}
 
-    # Current GDP & Inflation: latest observed figure (2025 IMF/WDI actual, falling back to latest WDI)
-    cur_gdp = imf.get("gdp_growth_2025")
+    # Current GDP & Inflation: CURRENT YEAR (2026 actual/YTD estimate -> 2025 -> latest WDI)
+    cur_gdp = imf.get(f"gdp_growth_{cur_yr}")
+    if cur_gdp is None:
+        cur_gdp = imf.get("gdp_growth_2026")
+    if cur_gdp is None:
+        cur_gdp = imf.get("gdp_growth_2025")
     if cur_gdp is None:
         cur_gdp = m.get("gdp_growth")
-    cur_cpi = imf.get("cpi_2025")
+
+    cur_cpi = imf.get(f"cpi_{cur_yr}")
+    if cur_cpi is None:
+        cur_cpi = imf.get("cpi_2026")
+    if cur_cpi is None:
+        cur_cpi = imf.get("cpi_2025")
     if cur_cpi is None:
         cur_cpi = m.get("inflation")
 
-    # Predicted GDP & Inflation: unified next-year forecast + honest low-high range
+    # Predicted GDP (Next Year = 2027) + 90% Conformal Range
     if g_fc and g_fc.get("forecast") is not None:
         pred_gdp = round(float(g_fc["forecast"]), 1)
         pred_gdp_range = [round(float(g_fc["lower_90"]), 1), round(float(g_fc["upper_90"]), 1)]
-    elif imf.get("gdp_growth_2026") is not None:
-        pred_gdp = round(float(imf["gdp_growth_2026"]), 1)
-        pred_gdp_range = [round(pred_gdp - 1.2, 1), round(pred_gdp + 1.2, 1)]
+    elif imf.get(f"gdp_growth_{next_yr}") is not None:
+        pred_gdp = round(float(imf[f"gdp_growth_{next_yr}"]), 1)
+        pred_gdp_range = [round(pred_gdp - 1.4, 1), round(pred_gdp + 1.4, 1)]
     else:
         pred_gdp = round(float(cur_gdp), 1) if cur_gdp is not None else None
         pred_gdp_range = None
 
+    # Predicted CPI (Next Year = 2027) + 90% Conformal Range
     if c_fc and c_fc.get("forecast") is not None:
         pred_cpi = round(float(c_fc["forecast"]), 1)
         pred_cpi_range = [round(float(c_fc["lower_90"]), 1), round(float(c_fc["upper_90"]), 1)]
-    elif imf.get("cpi_2026") is not None:
-        pred_cpi = round(float(imf["cpi_2026"]), 1)
-        spread = max(1.0, round(abs(pred_cpi) * 0.15, 1))
+    elif imf.get(f"cpi_{next_yr}") is not None:
+        pred_cpi = round(float(imf[f"cpi_{next_yr}"]), 1)
+        spread = max(1.2, round(abs(pred_cpi) * 0.18, 1))
         pred_cpi_range = [round(max(0.0, pred_cpi - spread), 1), round(pred_cpi + spread, 1)]
     else:
         pred_cpi = round(float(cur_cpi), 1) if cur_cpi is not None else None
         pred_cpi_range = None
 
+    # 2-Year Outlook (2028)
+    pred_gdp_y2 = round(float(g_fc_y2["forecast"]), 1) if (g_fc_y2 and g_fc_y2.get("forecast") is not None) else (
+        round(float(imf[f"gdp_growth_{yr_after}"]), 1) if imf.get(f"gdp_growth_{yr_after}") is not None else None
+    )
+    pred_gdp_y2_range = [round(float(g_fc_y2["lower_90"]), 1), round(float(g_fc_y2["upper_90"]), 1)] if (g_fc_y2 and g_fc_y2.get("lower_90") is not None) else None
+
+    pred_cpi_y2 = round(float(c_fc_y2["forecast"]), 1) if (c_fc_y2 and c_fc_y2.get("forecast") is not None) else (
+        round(float(imf[f"cpi_{yr_after}"]), 1) if imf.get(f"cpi_{yr_after}") is not None else None
+    )
+    pred_cpi_y2_range = [round(float(c_fc_y2["lower_90"]), 1), round(float(c_fc_y2["upper_90"]), 1)] if (c_fc_y2 and c_fc_y2.get("lower_90") is not None) else None
+
     return {
+        "current_year": cur_yr,
+        "forecast_year": next_yr,
+        "forecast_year_2": yr_after,
         "current_gdp_pct": round(float(cur_gdp), 1) if cur_gdp is not None else None,
         "predicted_gdp_pct": pred_gdp,
         "predicted_gdp_range": pred_gdp_range,
+        "predicted_gdp_2028_pct": pred_gdp_y2,
+        "predicted_gdp_2028_range": pred_gdp_y2_range,
         "current_cpi_pct": round(float(cur_cpi), 1) if cur_cpi is not None else None,
         "predicted_cpi_pct": pred_cpi,
         "predicted_cpi_range": pred_cpi_range,
+        "predicted_cpi_2028_pct": pred_cpi_y2,
+        "predicted_cpi_2028_range": pred_cpi_y2_range,
         "unemployment_pct": round(float(imf["unemp_latest"]), 1) if imf.get("unemp_latest") is not None else None,
         "public_debt_pct": round(float(imf["debt_gdp_2026"]), 1) if imf.get("debt_gdp_2026") is not None else None,
     }
@@ -523,17 +562,21 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
         if iso not in latest_ew or yr > latest_ew[iso].get("base_data_year", latest_ew[iso].get("year", 0)):
             latest_ew[iso] = r
 
-    latest_gdp: Dict[str, Dict[str, Any]] = {}
-    for r in gdp_raw:
-        iso = r["country"]
-        if iso not in latest_gdp or r["year"] > latest_gdp[iso]["year"]:
-            latest_gdp[iso] = r
+    from src.nowcasting.inference import get_active_calendar_years
+    cal_yrs = get_active_calendar_years()
+    fc_y1, fc_y2 = cal_yrs["next_year"], cal_yrs["year_after"]
 
-    latest_cpi: Dict[str, Dict[str, Any]] = {}
+    gdp_by_yr: Dict[str, Dict[int, Dict[str, Any]]] = {}
+    for r in gdp_raw:
+        iso_k = str(r["country"]).upper()
+        yr_k = int(r.get("target_year", r.get("year", 0)))
+        gdp_by_yr.setdefault(iso_k, {})[yr_k] = r
+
+    cpi_by_yr: Dict[str, Dict[int, Dict[str, Any]]] = {}
     for r in cpi_raw:
-        iso = r["country"]
-        if iso not in latest_cpi or r["year"] > latest_cpi[iso]["year"]:
-            latest_cpi[iso] = r
+        iso_k = str(r["country"]).upper()
+        yr_k = int(r.get("target_year", r.get("year", 0)))
+        cpi_by_yr.setdefault(iso_k, {})[yr_k] = r
 
     countries_meta = {
         c.iso3: c for c in Country.objects.all()
@@ -610,9 +653,13 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
                 "plain_effect_en": "Raises pressure" if val >= 0 else "Helps keep things steady",
                 "plain_effect_ar": "يرفع الضغط" if val >= 0 else "يساعد في الاستقرار",
             })
-        g_fc = latest_gdp.get(iso)
-        c_fc = latest_cpi.get(iso)
-        unified = _build_unified_gdp_cpi(c_dos, g_fc, c_fc)
+        g_map_iso = gdp_by_yr.get(iso, {})
+        c_map_iso = cpi_by_yr.get(iso, {})
+        g_fc = g_map_iso.get(fc_y1) or (g_map_iso[max(g_map_iso)] if g_map_iso else None)
+        c_fc = c_map_iso.get(fc_y1) or (c_map_iso[max(c_map_iso)] if c_map_iso else None)
+        g_fc_y2 = g_map_iso.get(fc_y2)
+        c_fc_y2 = c_map_iso.get(fc_y2)
+        unified = _build_unified_gdp_cpi(c_dos, g_fc, c_fc, g_fc_y2=g_fc_y2, c_fc_y2=c_fc_y2)
 
         recent_news = [
             {
@@ -639,8 +686,9 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "capital": c.capital if c else (fb[3] if fb else ""),
             "lat": float(c.latitude) if (c and c.latitude is not None) else (fb[4] if fb else 0.0),
             "lng": float(c.longitude) if (c and c.longitude is not None) else (fb[5] if fb else 0.0),
-            "base_data_year": r.get("base_data_year", r.get("year", 2024)),
-            "forecast_window": "2000 - 2026",
+            "base_data_year": unified["current_year"],
+            "history_window": f"2000 - {unified['current_year']}",
+            "forecast_window": f"{unified['forecast_year']} - {unified['forecast_year_2']}",
             "structural_macro_probability_pct": struct_pct,
             "live_geopolitical_boost_pct": geo_pct,
             "onset_effective_risk_pct": onset_eff_pct,
@@ -664,12 +712,19 @@ def get_globe_risk_dataset(force_refresh: bool = False) -> Dict[str, Any]:
             "key_watch_ar": hpc_dos.get("key_watch_ar", ""),
             "timeline_2000_2026": c_dos.get("timeline_2000_2026", []),
             "imf_latest": c_dos.get("imf_latest", {}),
+            "current_year": unified["current_year"],
+            "forecast_year": unified["forecast_year"],
+            "forecast_year_2": unified["forecast_year_2"],
             "current_gdp_pct": unified["current_gdp_pct"],
             "predicted_gdp_pct": unified["predicted_gdp_pct"],
             "predicted_gdp_range": unified["predicted_gdp_range"],
+            "predicted_gdp_2028_pct": unified["predicted_gdp_2028_pct"],
+            "predicted_gdp_2028_range": unified["predicted_gdp_2028_range"],
             "current_cpi_pct": unified["current_cpi_pct"],
             "predicted_cpi_pct": unified["predicted_cpi_pct"],
             "predicted_cpi_range": unified["predicted_cpi_range"],
+            "predicted_cpi_2028_pct": unified["predicted_cpi_2028_pct"],
+            "predicted_cpi_2028_range": unified["predicted_cpi_2028_range"],
             "cum_5y_inflation_pct": (c_dos.get("imf_latest") or {}).get("cum_5y_inflation_pct", 0.0),
             "price_5y_multiplier": (c_dos.get("imf_latest") or {}).get("price_5y_multiplier", 1.0),
             "unemployment_pct": unified["unemployment_pct"],

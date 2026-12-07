@@ -189,15 +189,15 @@
         <div id="gd-eff" style="font-size:1.55rem;font-weight:700;flex-shrink:0;">--%</div>
       </div>
 
-      <!-- Clean Current vs. Predicted GDP & Inflation (Zero Duplicate IMF/WDI Confusion!) -->
+      <!-- Clean Current (2026) vs. Predicted (2027 & 2028) GDP & Inflation -->
       <div class="grid-2" style="gap:8px;margin-bottom:10px;">
         <div class="dark-kpi">
-          <div style="font-size:0.65rem;color:#94A3B8;text-transform:uppercase;">Current GDP Growth</div>
+          <div id="gd-gdp-cur-lbl" style="font-size:0.65rem;color:#94A3B8;text-transform:uppercase;">Current GDP (2026)</div>
           <div id="gd-gdp-cur" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
-          <div style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Latest official pace</div>
+          <div id="gd-gdp-cur-sub" style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Official 2026 pace</div>
         </div>
         <div class="dark-kpi">
-          <div style="font-size:0.65rem;color:#7DD3FC;text-transform:uppercase;">Predicted GDP Growth</div>
+          <div id="gd-gdp-pred-lbl" style="font-size:0.65rem;color:#7DD3FC;text-transform:uppercase;">Predicted GDP (2027)</div>
           <div id="gd-gdp-pred" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
           <div id="gd-gdp-range" style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Expected range</div>
         </div>
@@ -205,12 +205,12 @@
 
       <div class="grid-2" style="gap:8px;margin-bottom:10px;">
         <div class="dark-kpi">
-          <div style="font-size:0.65rem;color:#94A3B8;text-transform:uppercase;">Current Inflation</div>
+          <div id="gd-cpi-cur-lbl" style="font-size:0.65rem;color:#94A3B8;text-transform:uppercase;">Current Inflation (2026)</div>
           <div id="gd-cpi-cur" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
-          <div style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Annual price rise</div>
+          <div id="gd-cpi-cur-sub" style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Annual 2026 price rise</div>
         </div>
         <div class="dark-kpi">
-          <div style="font-size:0.65rem;color:#FDE68A;text-transform:uppercase;">Predicted Inflation</div>
+          <div id="gd-cpi-pred-lbl" style="font-size:0.65rem;color:#FDE68A;text-transform:uppercase;">Predicted Inflation (2027)</div>
           <div id="gd-cpi-pred" style="font-size:1.08rem;font-weight:700;margin-top:3px;">--</div>
           <div id="gd-cpi-range" style="font-size:0.68rem;color:#94A3B8;margin-top:2px;">Expected range</div>
         </div>
@@ -513,27 +513,39 @@ const G_PAGE = {
     const hf = document.getElementById("gd-hidden-flag");
     hf.style.display = rec.hidden_stress_flag ? "inline-flex" : "none";
 
-    // Unified Current vs. Predicted GDP & Inflation (Zero Duplicate IMF/WDI Boxes!)
+    // Unified Current (2026) vs. Predicted (2027 & 2028) GDP & Inflation
+    const curYr = rec.current_year || 2026;
+    const fcY1 = rec.forecast_year || (curYr + 1);
+    const fcY2 = rec.forecast_year_2 || (curYr + 2);
     const fmtSigned = (v) => (v != null ? `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}%` : "N/A");
     const fmtPct = (v) => (v != null ? `${Number(v).toFixed(1)}%` : "N/A");
+    document.getElementById("gd-gdp-cur-lbl").textContent = ar ? `النمو الحالي (${curYr})` : `Current GDP (${curYr})`;
+    document.getElementById("gd-gdp-cur-sub").textContent = ar ? `الوتيرة الرسمية لعام ${curYr}` : `Official ${curYr} pace`;
+    document.getElementById("gd-gdp-pred-lbl").textContent = ar ? `النمو المتوقع (${fcY1})` : `Predicted GDP (${fcY1})`;
+    document.getElementById("gd-cpi-cur-lbl").textContent = ar ? `التضخم الحالي (${curYr})` : `Current Inflation (${curYr})`;
+    document.getElementById("gd-cpi-cur-sub").textContent = ar ? `ارتفاع الأسعار في ${curYr}` : `Annual ${curYr} price rise`;
+    document.getElementById("gd-cpi-pred-lbl").textContent = ar ? `التضخم المتوقع (${fcY1})` : `Predicted Inflation (${fcY1})`;
+
     document.getElementById("gd-gdp-cur").textContent = fmtSigned(rec.current_gdp_pct);
     document.getElementById("gd-gdp-pred").textContent = fmtSigned(rec.predicted_gdp_pct);
+    const gdp28Bit = rec.predicted_gdp_2028_pct != null ? ` · ${fcY2}: ${fmtSigned(rec.predicted_gdp_2028_pct)}` : "";
     document.getElementById("gd-gdp-range").textContent = rec.predicted_gdp_range
-      ? (ar ? `النطاق المتوقع: ${rec.predicted_gdp_range[0]}% إلى ${rec.predicted_gdp_range[1]}%` : `Range: ${rec.predicted_gdp_range[0]}% to ${rec.predicted_gdp_range[1]}%`)
-      : (ar ? "توقع العام القادم" : "Next-year outlook");
+      ? (ar ? `نطاق ${fcY1}: ${rec.predicted_gdp_range[0]}%–${rec.predicted_gdp_range[1]}%${gdp28Bit}` : `Range: ${rec.predicted_gdp_range[0]}% to ${rec.predicted_gdp_range[1]}%${gdp28Bit}`)
+      : (ar ? `توقع ${fcY1}${gdp28Bit}` : `${fcY1} outlook${gdp28Bit}`);
 
     document.getElementById("gd-cpi-cur").textContent = fmtPct(rec.current_cpi_pct);
     document.getElementById("gd-cpi-pred").textContent = fmtPct(rec.predicted_cpi_pct);
+    const cpi28Bit = rec.predicted_cpi_2028_pct != null ? ` · ${fcY2}: ${fmtPct(rec.predicted_cpi_2028_pct)}` : "";
     const cpi5y = Number(rec.cum_5y_inflation_pct || 0);
     const mult5y = Number(rec.price_5y_multiplier || 1);
     if (cpi5y >= 30) {
       document.getElementById("gd-cpi-range").innerHTML = ar
-        ? `<span style="color:#FDE68A;font-weight:600;">الأسعار أعلى ${mult5y.toFixed(1)} ضعف عن ٥ سنوات (+${Math.round(cpi5y)}%)</span>`
-        : `<span style="color:#FDE68A;font-weight:600;">5-yr price level: ${mult5y.toFixed(1)}x higher (+${Math.round(cpi5y)}%)</span>`;
+        ? `<span style="color:#FDE68A;font-weight:600;">الأسعار أعلى ${mult5y.toFixed(1)} ضعف (+${Math.round(cpi5y)}%)</span>${cpi28Bit}`
+        : `<span style="color:#FDE68A;font-weight:600;">5-yr prices: ${mult5y.toFixed(1)}x (+${Math.round(cpi5y)}%)</span>${cpi28Bit}`;
     } else {
       document.getElementById("gd-cpi-range").textContent = rec.predicted_cpi_range
-        ? (ar ? `النطاق المتوقع: ${rec.predicted_cpi_range[0]}% إلى ${rec.predicted_cpi_range[1]}%` : `Range: ${rec.predicted_cpi_range[0]}% to ${rec.predicted_cpi_range[1]}%`)
-        : (ar ? "توقع العام القادم" : "Next-year outlook");
+        ? (ar ? `نطاق ${fcY1}: ${rec.predicted_cpi_range[0]}%–${rec.predicted_cpi_range[1]}%${cpi28Bit}` : `Range: ${rec.predicted_cpi_range[0]}% to ${rec.predicted_cpi_range[1]}%${cpi28Bit}`)
+        : (ar ? `توقع ${fcY1}${cpi28Bit}` : `${fcY1} outlook${cpi28Bit}`);
     }
 
     const extraBits = [];

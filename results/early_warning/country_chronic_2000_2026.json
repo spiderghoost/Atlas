@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-05T11:28:57.395476+00:00",
+    "generated_at": "2026-12-07T18:39:06.152594+00:00",
     "economies_scored": 222,
     "years_covered": "2000-2026",
     "hidden_stress_countries_flagged": 31,
@@ -101,10 +101,14 @@
       "imf_latest": {
         "cpi_2025": 0.1,
         "cpi_2026": 1.8,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 13.1,
         "price_5y_multiplier": 1.13,
         "gdp_growth_2025": 6.3,
         "gdp_growth_2026": 3.7,
+        "gdp_growth_2027": 2.7,
+        "gdp_growth_2028": 2.0,
         "debt_gdp_2026": 59.6,
         "unemp_latest": 3.9,
         "gdp_pc_drawdown_pct": 0.0
@@ -208,10 +212,14 @@
       "imf_latest": {
         "cpi_2025": 3.6,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 1.2,
         "price_5y_multiplier": 1.01,
         "gdp_growth_2025": 1.5,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": 7.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 32.5
@@ -337,10 +345,14 @@
       "imf_latest": {
         "cpi_2025": 20.2,
         "cpi_2026": 10.6,
+        "cpi_2027": 10.2,
+        "cpi_2028": 11.8,
         "cum_5y_inflation_pct": 135.0,
         "price_5y_multiplier": 2.35,
         "gdp_growth_2025": 3.1,
         "gdp_growth_2026": 4.4,
+        "gdp_growth_2027": 3.3,
+        "gdp_growth_2028": 3.2,
         "debt_gdp_2026": 51.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 40.7
@@ -482,10 +494,14 @@
       "imf_latest": {
         "cpi_2025": 2.2,
         "cpi_2026": 3.2,
+        "cpi_2027": 3.2,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 20.5,
         "price_5y_multiplier": 1.21,
         "gdp_growth_2025": 3.7,
         "gdp_growth_2026": 3.5,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 3.2,
         "debt_gdp_2026": 49.7,
         "unemp_latest": 8.7,
         "gdp_pc_drawdown_pct": 0.0
@@ -583,10 +599,14 @@
       "imf_latest": {
         "cpi_2025": 2.4,
         "cpi_2026": 4.0,
+        "cpi_2027": 3.2,
+        "cpi_2028": 2.4,
         "cum_5y_inflation_pct": 23.1,
         "price_5y_multiplier": 1.23,
         "gdp_growth_2025": 3.9,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 1.7,
+        "gdp_growth_2028": 1.7,
         "debt_gdp_2026": 27.8,
         "unemp_latest": 1.5,
         "gdp_pc_drawdown_pct": 2.9
@@ -690,10 +710,14 @@
       "imf_latest": {
         "cpi_2025": 1.3,
         "cpi_2026": 4.5,
+        "cpi_2027": 2.5,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 14.6,
         "price_5y_multiplier": 1.15,
         "gdp_growth_2025": 6.2,
         "gdp_growth_2026": -3.9,
+        "gdp_growth_2027": 7.7,
+        "gdp_growth_2028": 7.0,
         "debt_gdp_2026": 32.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -821,10 +845,14 @@
       "imf_latest": {
         "cpi_2025": 41.9,
         "cpi_2026": 32.5,
+        "cpi_2027": 21.2,
+        "cpi_2028": 14.8,
         "cum_5y_inflation_pct": 2321.2,
         "price_5y_multiplier": 24.21,
         "gdp_growth_2025": 4.5,
         "gdp_growth_2026": 2.1,
+        "gdp_growth_2027": 3.5,
+        "gdp_growth_2028": 4.2,
         "debt_gdp_2026": 69.3,
         "unemp_latest": 7.6,
         "gdp_pc_drawdown_pct": 3.3
@@ -972,10 +1000,14 @@
       "imf_latest": {
         "cpi_2025": 3.3,
         "cpi_2026": 4.6,
+        "cpi_2027": 3.6,
+        "cpi_2028": 3.2,
         "cum_5y_inflation_pct": 20.1,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 7.1,
         "gdp_growth_2026": 5.5,
+        "gdp_growth_2027": 5.5,
+        "gdp_growth_2028": 5.3,
         "debt_gdp_2026": 48.1,
         "unemp_latest": 12.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -1081,10 +1113,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -1180,10 +1216,14 @@
       "imf_latest": {
         "cpi_2025": 1.4,
         "cpi_2026": 3.6,
+        "cpi_2027": 3.1,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 26.0,
         "price_5y_multiplier": 1.26,
         "gdp_growth_2025": 3.0,
         "gdp_growth_2026": 2.4,
+        "gdp_growth_2027": 2.5,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 66.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -1287,10 +1327,14 @@
       "imf_latest": {
         "cpi_2025": 2.8,
         "cpi_2026": 3.9,
+        "cpi_2027": 3.1,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 24.1,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 2.0,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 1.6,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 52.6,
         "unemp_latest": 4.4,
         "gdp_pc_drawdown_pct": 3.4
@@ -1386,10 +1430,14 @@
       "imf_latest": {
         "cpi_2025": 3.6,
         "cpi_2026": 3.1,
+        "cpi_2027": 3.3,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 28.6,
         "price_5y_multiplier": 1.29,
         "gdp_growth_2025": 0.8,
         "gdp_growth_2026": 0.6,
+        "gdp_growth_2027": 0.9,
+        "gdp_growth_2028": 1.2,
         "debt_gdp_2026": 82.4,
         "unemp_latest": 5.7,
         "gdp_pc_drawdown_pct": 0.0
@@ -1501,10 +1549,14 @@
       "imf_latest": {
         "cpi_2025": 5.6,
         "cpi_2026": 5.8,
+        "cpi_2027": 5.6,
+        "cpi_2028": 4.8,
         "cum_5y_inflation_pct": 41.5,
         "price_5y_multiplier": 1.41,
         "gdp_growth_2025": 1.4,
         "gdp_growth_2026": 1.7,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 16.5,
         "unemp_latest": 5.3,
         "gdp_pc_drawdown_pct": 7.8
@@ -1618,10 +1670,14 @@
       "imf_latest": {
         "cpi_2025": 34.0,
         "cpi_2026": 10.5,
+        "cpi_2027": 12.2,
+        "cpi_2028": 13.1,
         "cum_5y_inflation_pct": 169.2,
         "price_5y_multiplier": 2.69,
         "gdp_growth_2025": 4.2,
         "gdp_growth_2026": 3.6,
+        "gdp_growth_2027": 4.7,
+        "gdp_growth_2028": 3.9,
         "debt_gdp_2026": 40.4,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -1751,10 +1807,14 @@
       "imf_latest": {
         "cpi_2025": 3.0,
         "cpi_2026": 3.8,
+        "cpi_2027": 2.9,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 25.8,
         "price_5y_multiplier": 1.26,
         "gdp_growth_2025": 1.0,
         "gdp_growth_2026": 0.7,
+        "gdp_growth_2027": 1.1,
+        "gdp_growth_2028": 1.2,
         "debt_gdp_2026": 109.8,
         "unemp_latest": 6.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -1866,10 +1926,14 @@
       "imf_latest": {
         "cpi_2025": 1.1,
         "cpi_2026": 0.8,
+        "cpi_2027": 2.0,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 7.4,
         "price_5y_multiplier": 1.07,
         "gdp_growth_2025": 8.1,
         "gdp_growth_2026": 7.0,
+        "gdp_growth_2027": 6.8,
+        "gdp_growth_2028": 6.8,
         "debt_gdp_2026": 58.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -1965,10 +2029,14 @@
       "imf_latest": {
         "cpi_2025": -0.5,
         "cpi_2026": 2.1,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 21.5,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 5.3,
         "gdp_growth_2026": 4.4,
+        "gdp_growth_2027": 4.8,
+        "gdp_growth_2028": 4.8,
         "debt_gdp_2026": 51.0,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -2098,10 +2166,14 @@
       "imf_latest": {
         "cpi_2025": 10.0,
         "cpi_2026": 8.7,
+        "cpi_2027": 10.9,
+        "cpi_2028": 10.1,
         "cum_5y_inflation_pct": 51.7,
         "price_5y_multiplier": 1.52,
         "gdp_growth_2025": 3.5,
         "gdp_growth_2026": 3.6,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 2.2,
         "debt_gdp_2026": 40.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 3.5
@@ -2217,10 +2289,14 @@
       "imf_latest": {
         "cpi_2025": 3.5,
         "cpi_2026": 4.9,
+        "cpi_2027": 4.8,
+        "cpi_2028": 3.4,
         "cum_5y_inflation_pct": 36.7,
         "price_5y_multiplier": 1.37,
         "gdp_growth_2025": 3.1,
         "gdp_growth_2026": 2.6,
+        "gdp_growth_2027": 2.7,
+        "gdp_growth_2028": 2.6,
         "debt_gdp_2026": 32.9,
         "unemp_latest": 3.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -2332,10 +2408,14 @@
       "imf_latest": {
         "cpi_2025": -0.1,
         "cpi_2026": 2.2,
+        "cpi_2027": 1.5,
+        "cpi_2028": 1.6,
         "cum_5y_inflation_pct": 6.8,
         "price_5y_multiplier": 1.07,
         "gdp_growth_2025": 3.5,
         "gdp_growth_2026": -11.3,
+        "gdp_growth_2027": 13.9,
+        "gdp_growth_2028": 5.2,
         "debt_gdp_2026": 162.8,
         "unemp_latest": 5.6,
         "gdp_pc_drawdown_pct": 0.0
@@ -2457,10 +2537,14 @@
       "imf_latest": {
         "cpi_2025": 1.1,
         "cpi_2026": 3.8,
+        "cpi_2027": 4.2,
+        "cpi_2028": 2.7,
         "cum_5y_inflation_pct": 14.7,
         "price_5y_multiplier": 1.15,
         "gdp_growth_2025": 3.8,
         "gdp_growth_2026": 2.5,
+        "gdp_growth_2027": 1.9,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 70.2,
         "unemp_latest": 9.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -2566,10 +2650,14 @@
       "imf_latest": {
         "cpi_2025": 4.0,
         "cpi_2026": 5.0,
+        "cpi_2027": 3.3,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 34.3,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": 2.4,
         "gdp_growth_2026": 2.3,
+        "gdp_growth_2027": 2.6,
+        "gdp_growth_2028": 3.0,
         "debt_gdp_2026": 31.4,
         "unemp_latest": 12.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -2683,10 +2771,14 @@
       "imf_latest": {
         "cpi_2025": 6.6,
         "cpi_2026": 5.1,
+        "cpi_2027": 5.1,
+        "cpi_2028": 5.1,
         "cum_5y_inflation_pct": 43.2,
         "price_5y_multiplier": 1.43,
         "gdp_growth_2025": 1.3,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 1.2,
+        "gdp_growth_2028": 1.1,
         "debt_gdp_2026": 31.1,
         "unemp_latest": 2.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -2816,10 +2908,14 @@
       "imf_latest": {
         "cpi_2025": 1.1,
         "cpi_2026": 3.5,
+        "cpi_2027": 2.4,
+        "cpi_2028": 1.3,
         "cum_5y_inflation_pct": 20.0,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 2.6,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 2.0,
+        "gdp_growth_2028": 2.0,
         "debt_gdp_2026": 64.6,
         "unemp_latest": 2.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -2947,10 +3043,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -3046,10 +3146,14 @@
       "imf_latest": {
         "cpi_2025": 19.5,
         "cpi_2026": 12.7,
+        "cpi_2027": 15.8,
+        "cpi_2028": 8.2,
         "cum_5y_inflation_pct": 47.7,
         "price_5y_multiplier": 1.48,
         "gdp_growth_2025": -1.6,
         "gdp_growth_2026": -3.0,
+        "gdp_growth_2027": -1.5,
+        "gdp_growth_2028": 0.5,
         "debt_gdp_2026": 100.2,
         "unemp_latest": 4.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -3175,10 +3279,14 @@
       "imf_latest": {
         "cpi_2025": 5.0,
         "cpi_2026": 4.4,
+        "cpi_2027": 4.1,
+        "cpi_2028": 3.1,
         "cum_5y_inflation_pct": 30.8,
         "price_5y_multiplier": 1.31,
         "gdp_growth_2025": 2.3,
         "gdp_growth_2026": 2.2,
+        "gdp_growth_2027": 1.9,
+        "gdp_growth_2028": 2.4,
         "debt_gdp_2026": 97.0,
         "unemp_latest": 6.2,
         "gdp_pc_drawdown_pct": 19.8
@@ -3292,10 +3400,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 2.6,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.3,
         "cum_5y_inflation_pct": 13.2,
         "price_5y_multiplier": 1.13,
         "gdp_growth_2025": 2.7,
         "gdp_growth_2026": 1.8,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 93.8,
         "unemp_latest": 7.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -3401,10 +3513,14 @@
       "imf_latest": {
         "cpi_2025": -0.3,
         "cpi_2026": 0.8,
+        "cpi_2027": 0.9,
+        "cpi_2028": 1.0,
         "cum_5y_inflation_pct": 4.2,
         "price_5y_multiplier": 1.04,
         "gdp_growth_2025": 1.0,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 1.3,
+        "gdp_growth_2028": 2.7,
         "debt_gdp_2026": 1.3,
         "unemp_latest": 4.7,
         "gdp_pc_drawdown_pct": 31.7
@@ -3510,10 +3626,14 @@
       "imf_latest": {
         "cpi_2025": 2.6,
         "cpi_2026": 5.6,
+        "cpi_2027": 6.5,
+        "cpi_2028": 4.8,
         "cum_5y_inflation_pct": 25.1,
         "price_5y_multiplier": 1.25,
         "gdp_growth_2025": 8.2,
         "gdp_growth_2026": 7.0,
+        "gdp_growth_2027": 6.9,
+        "gdp_growth_2028": 6.1,
         "debt_gdp_2026": 116.2,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -3621,10 +3741,14 @@
       "imf_latest": {
         "cpi_2025": 2.8,
         "cpi_2026": 7.2,
+        "cpi_2027": 7.4,
+        "cpi_2028": 4.4,
         "cum_5y_inflation_pct": 33.6,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": -0.7,
         "gdp_growth_2026": 4.4,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 3.0,
         "debt_gdp_2026": 40.3,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 6.3
@@ -3738,10 +3862,14 @@
       "imf_latest": {
         "cpi_2025": 1.0,
         "cpi_2026": 3.5,
+        "cpi_2027": 3.0,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 15.4,
         "price_5y_multiplier": 1.15,
         "gdp_growth_2025": 5.8,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 3.3,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 43.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -3861,10 +3989,14 @@
       "imf_latest": {
         "cpi_2025": 2.1,
         "cpi_2026": 2.8,
+        "cpi_2027": 2.4,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 19.3,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": 1.9,
         "gdp_growth_2026": 1.1,
+        "gdp_growth_2027": 1.7,
+        "gdp_growth_2028": 1.7,
         "debt_gdp_2026": 115.6,
         "unemp_latest": 6.5,
         "gdp_pc_drawdown_pct": 1.4
@@ -3968,10 +4100,14 @@
       "imf_latest": {
         "cpi_2025": 0.2,
         "cpi_2026": 0.7,
+        "cpi_2027": 0.8,
+        "cpi_2028": 0.8,
         "cum_5y_inflation_pct": 7.1,
         "price_5y_multiplier": 1.07,
         "gdp_growth_2025": 1.6,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 1.2,
+        "gdp_growth_2028": 1.9,
         "debt_gdp_2026": 38.3,
         "unemp_latest": 3.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -4067,10 +4203,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -4166,10 +4306,14 @@
       "imf_latest": {
         "cpi_2025": 4.2,
         "cpi_2026": 3.7,
+        "cpi_2027": 3.5,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 34.8,
         "price_5y_multiplier": 1.35,
         "gdp_growth_2025": 2.5,
         "gdp_growth_2026": 0.6,
+        "gdp_growth_2027": 2.6,
+        "gdp_growth_2028": 2.4,
         "debt_gdp_2026": 42.8,
         "unemp_latest": 9.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -4273,10 +4417,14 @@
       "imf_latest": {
         "cpi_2025": 0.0,
         "cpi_2026": 1.0,
+        "cpi_2027": 1.4,
+        "cpi_2028": 1.6,
         "cum_5y_inflation_pct": 3.4,
         "price_5y_multiplier": 1.03,
         "gdp_growth_2025": 5.0,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 4.0,
         "debt_gdp_2026": 104.4,
         "unemp_latest": 5.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -4382,10 +4530,14 @@
       "imf_latest": {
         "cpi_2025": 0.1,
         "cpi_2026": 2.2,
+        "cpi_2027": 2.5,
+        "cpi_2028": 1.6,
         "cum_5y_inflation_pct": 16.2,
         "price_5y_multiplier": 1.16,
         "gdp_growth_2025": 6.5,
         "gdp_growth_2026": 6.0,
+        "gdp_growth_2027": 6.1,
+        "gdp_growth_2028": 6.6,
         "debt_gdp_2026": 57.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -4497,10 +4649,14 @@
       "imf_latest": {
         "cpi_2025": 3.5,
         "cpi_2026": 3.4,
+        "cpi_2027": 4.3,
+        "cpi_2028": 3.3,
         "cum_5y_inflation_pct": 27.7,
         "price_5y_multiplier": 1.28,
         "gdp_growth_2025": 3.5,
         "gdp_growth_2026": 3.2,
+        "gdp_growth_2027": 3.6,
+        "gdp_growth_2028": 4.1,
         "debt_gdp_2026": 40.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -4604,10 +4760,14 @@
       "imf_latest": {
         "cpi_2025": 7.4,
         "cpi_2026": 4.3,
+        "cpi_2027": 7.4,
+        "cpi_2028": 7.0,
         "cum_5y_inflation_pct": 72.8,
         "price_5y_multiplier": 1.73,
         "gdp_growth_2025": 5.7,
         "gdp_growth_2026": 5.2,
+        "gdp_growth_2027": 5.7,
+        "gdp_growth_2028": 5.5,
         "debt_gdp_2026": 23.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -4731,10 +4891,14 @@
       "imf_latest": {
         "cpi_2025": 2.6,
         "cpi_2026": 4.0,
+        "cpi_2027": 3.4,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 18.2,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 2.4,
         "gdp_growth_2026": 3.5,
+        "gdp_growth_2027": 3.6,
+        "gdp_growth_2028": 3.7,
         "debt_gdp_2026": 80.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 36.7
@@ -4844,10 +5008,14 @@
       "imf_latest": {
         "cpi_2025": 5.1,
         "cpi_2026": 6.0,
+        "cpi_2027": 5.7,
+        "cpi_2028": 3.9,
         "cum_5y_inflation_pct": 46.2,
         "price_5y_multiplier": 1.46,
         "gdp_growth_2025": 2.6,
         "gdp_growth_2026": 2.2,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.4,
         "debt_gdp_2026": 59.5,
         "unemp_latest": 9.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -4971,10 +5139,14 @@
       "imf_latest": {
         "cpi_2025": 3.2,
         "cpi_2026": 4.0,
+        "cpi_2027": 3.2,
+        "cpi_2028": 2.8,
         "cum_5y_inflation_pct": 37.4,
         "price_5y_multiplier": 1.37,
         "gdp_growth_2025": 3.8,
         "gdp_growth_2026": 2.9,
+        "gdp_growth_2027": 3.1,
+        "gdp_growth_2028": 3.8,
         "debt_gdp_2026": 34.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -5088,10 +5260,14 @@
       "imf_latest": {
         "cpi_2025": 2.3,
         "cpi_2026": 1.2,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 17.1,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": 6.3,
         "gdp_growth_2026": 5.0,
+        "gdp_growth_2027": 5.0,
+        "gdp_growth_2028": 5.1,
         "debt_gdp_2026": 109.9,
         "unemp_latest": 8.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -5199,10 +5375,14 @@
       "imf_latest": {
         "cpi_2025": -0.1,
         "cpi_2026": -0.8,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.3,
         "cum_5y_inflation_pct": 7.4,
         "price_5y_multiplier": 1.07,
         "gdp_growth_2025": 4.6,
         "gdp_growth_2026": 3.3,
+        "gdp_growth_2027": 3.5,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 61.8,
         "unemp_latest": 7.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -5314,10 +5494,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -5421,10 +5605,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -5520,10 +5708,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -5619,10 +5811,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -5709,10 +5905,14 @@
       "imf_latest": {
         "cpi_2025": 0.8,
         "cpi_2026": 3.7,
+        "cpi_2027": 1.9,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 20.1,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 3.8,
         "gdp_growth_2026": 2.9,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 3.1,
         "debt_gdp_2026": 51.4,
         "unemp_latest": 4.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -5824,10 +6024,14 @@
       "imf_latest": {
         "cpi_2025": 2.5,
         "cpi_2026": 2.1,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.7,
         "cum_5y_inflation_pct": 36.5,
         "price_5y_multiplier": 1.37,
         "gdp_growth_2025": 2.6,
         "gdp_growth_2026": 1.8,
+        "gdp_growth_2027": 1.9,
+        "gdp_growth_2028": 2.2,
         "debt_gdp_2026": 45.8,
         "unemp_latest": 3.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -5939,10 +6143,14 @@
       "imf_latest": {
         "cpi_2025": 2.3,
         "cpi_2026": 2.7,
+        "cpi_2027": 3.1,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 24.1,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 0.2,
         "gdp_growth_2026": 1.3,
+        "gdp_growth_2027": 1.1,
+        "gdp_growth_2028": 1.1,
         "debt_gdp_2026": 64.6,
         "unemp_latest": 4.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -6054,10 +6262,14 @@
       "imf_latest": {
         "cpi_2025": -0.3,
         "cpi_2026": 2.3,
+        "cpi_2027": 2.7,
+        "cpi_2028": 1.7,
         "cum_5y_inflation_pct": 11.1,
         "price_5y_multiplier": 1.11,
         "gdp_growth_2025": 4.9,
         "gdp_growth_2026": 5.6,
+        "gdp_growth_2027": 5.0,
+        "gdp_growth_2028": 5.2,
         "debt_gdp_2026": 28.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -6155,10 +6367,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 2.7,
+        "cpi_2027": 1.1,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 19.9,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 4.5,
         "gdp_growth_2026": 3.1,
+        "gdp_growth_2027": 2.8,
+        "gdp_growth_2028": 2.7,
         "debt_gdp_2026": 99.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -6262,10 +6478,14 @@
       "imf_latest": {
         "cpi_2025": 1.8,
         "cpi_2026": 1.8,
+        "cpi_2027": 2.5,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 17.9,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 3.5,
         "gdp_growth_2026": 3.7,
+        "gdp_growth_2027": 2.0,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 26.4,
         "unemp_latest": 3.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -6377,10 +6597,14 @@
       "imf_latest": {
         "cpi_2025": 3.9,
         "cpi_2026": 5.1,
+        "cpi_2027": 5.3,
+        "cpi_2028": 4.4,
         "cum_5y_inflation_pct": 28.6,
         "price_5y_multiplier": 1.29,
         "gdp_growth_2025": 2.1,
         "gdp_growth_2026": 4.6,
+        "gdp_growth_2027": 4.4,
+        "gdp_growth_2028": 4.6,
         "debt_gdp_2026": 57.2,
         "unemp_latest": 5.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -6492,10 +6716,14 @@
       "imf_latest": {
         "cpi_2025": 1.4,
         "cpi_2026": 6.2,
+        "cpi_2027": 3.9,
+        "cpi_2028": 3.9,
         "cum_5y_inflation_pct": 33.8,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": 3.9,
         "gdp_growth_2026": 3.8,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 3.1,
         "debt_gdp_2026": 51.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 1.8
@@ -6617,10 +6845,14 @@
       "imf_latest": {
         "cpi_2025": 0.7,
         "cpi_2026": 2.0,
+        "cpi_2027": 2.1,
+        "cpi_2028": 1.5,
         "cum_5y_inflation_pct": 10.3,
         "price_5y_multiplier": 1.1,
         "gdp_growth_2025": 3.7,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 2.5,
+        "gdp_growth_2028": 2.7,
         "debt_gdp_2026": 54.5,
         "unemp_latest": 3.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -6750,10 +6982,14 @@
       "imf_latest": {
         "cpi_2025": 20.4,
         "cpi_2026": 13.3,
+        "cpi_2027": 14.8,
+        "cpi_2028": 8.9,
         "cum_5y_inflation_pct": 145.4,
         "price_5y_multiplier": 2.45,
         "gdp_growth_2025": 4.4,
         "gdp_growth_2026": 5.1,
+        "gdp_growth_2027": 4.7,
+        "gdp_growth_2028": 5.0,
         "debt_gdp_2026": 84.0,
         "unemp_latest": 7.3,
         "gdp_pc_drawdown_pct": 26.3
@@ -6895,10 +7131,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -7012,10 +7252,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -7102,10 +7346,14 @@
       "imf_latest": {
         "cpi_2025": 2.7,
         "cpi_2026": 3.7,
+        "cpi_2027": 2.7,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 22.7,
         "price_5y_multiplier": 1.23,
         "gdp_growth_2025": 2.6,
         "gdp_growth_2026": 2.5,
+        "gdp_growth_2027": 1.8,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 97.6,
         "unemp_latest": 9.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -7221,10 +7469,14 @@
       "imf_latest": {
         "cpi_2025": 4.8,
         "cpi_2026": 3.0,
+        "cpi_2027": 3.3,
+        "cpi_2028": 2.4,
         "cum_5y_inflation_pct": 45.8,
         "price_5y_multiplier": 1.46,
         "gdp_growth_2025": 1.3,
         "gdp_growth_2026": 2.1,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 1.9,
         "debt_gdp_2026": 27.5,
         "unemp_latest": 6.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -7338,10 +7590,14 @@
       "imf_latest": {
         "cpi_2025": 16.0,
         "cpi_2026": 11.7,
+        "cpi_2027": 12.3,
+        "cpi_2028": 9.2,
         "cum_5y_inflation_pct": 191.0,
         "price_5y_multiplier": 2.91,
         "gdp_growth_2025": 9.2,
         "gdp_growth_2026": 9.2,
+        "gdp_growth_2027": 7.8,
+        "gdp_growth_2028": 8.2,
         "debt_gdp_2026": 40.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 41.0
@@ -7475,10 +7731,14 @@
       "imf_latest": {
         "cpi_2025": 1.8,
         "cpi_2026": 2.4,
+        "cpi_2027": 1.6,
+        "cpi_2028": 1.8,
         "cum_5y_inflation_pct": 17.7,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 0.8,
         "gdp_growth_2026": 1.7,
+        "gdp_growth_2027": 1.4,
+        "gdp_growth_2028": 1.2,
         "debt_gdp_2026": 90.6,
         "unemp_latest": 10.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -7582,10 +7842,14 @@
       "imf_latest": {
         "cpi_2025": -1.4,
         "cpi_2026": 4.2,
+        "cpi_2027": 3.0,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 16.7,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": 2.5,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.8,
         "debt_gdp_2026": 78.9,
         "unemp_latest": 5.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -7691,10 +7955,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -7781,10 +8049,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 2.4,
+        "cpi_2027": 2.2,
+        "cpi_2028": 1.9,
         "cum_5y_inflation_pct": 18.3,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 0.9,
         "gdp_growth_2026": 0.4,
+        "gdp_growth_2027": 0.7,
+        "gdp_growth_2028": 1.2,
         "debt_gdp_2026": 118.5,
         "unemp_latest": 8.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -7898,10 +8170,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -7997,10 +8273,14 @@
       "imf_latest": {
         "cpi_2025": 2.8,
         "cpi_2026": 3.2,
+        "cpi_2027": 4.5,
+        "cpi_2028": 1.0,
         "cum_5y_inflation_pct": 24.7,
         "price_5y_multiplier": 1.25,
         "gdp_growth_2025": 2.1,
         "gdp_growth_2026": 1.4,
+        "gdp_growth_2027": 1.7,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 7.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -8104,10 +8384,14 @@
       "imf_latest": {
         "cpi_2025": 1.8,
         "cpi_2026": 0.8,
+        "cpi_2027": 1.9,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 12.2,
         "price_5y_multiplier": 1.12,
         "gdp_growth_2025": 3.2,
         "gdp_growth_2026": 3.0,
+        "gdp_growth_2027": 2.9,
+        "gdp_growth_2028": 2.8,
         "debt_gdp_2026": 83.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 12.9
@@ -8213,10 +8497,14 @@
       "imf_latest": {
         "cpi_2025": 3.4,
         "cpi_2026": 3.3,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 28.2,
         "price_5y_multiplier": 1.28,
         "gdp_growth_2025": 1.2,
         "gdp_growth_2026": 1.3,
+        "gdp_growth_2027": 1.2,
+        "gdp_growth_2028": 1.6,
         "debt_gdp_2026": 102.0,
         "unemp_latest": 5.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -8328,10 +8616,14 @@
       "imf_latest": {
         "cpi_2025": 3.9,
         "cpi_2026": 5.4,
+        "cpi_2027": 3.6,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 27.0,
         "price_5y_multiplier": 1.27,
         "gdp_growth_2025": 7.5,
         "gdp_growth_2026": 7.2,
+        "gdp_growth_2027": 5.7,
+        "gdp_growth_2028": 5.0,
         "debt_gdp_2026": 33.1,
         "unemp_latest": 13.9,
         "gdp_pc_drawdown_pct": 0.0
@@ -8445,10 +8737,14 @@
       "imf_latest": {
         "cpi_2025": 14.2,
         "cpi_2026": 4.8,
+        "cpi_2027": 7.8,
+        "cpi_2028": 8.0,
         "cum_5y_inflation_pct": 170.1,
         "price_5y_multiplier": 2.7,
         "gdp_growth_2025": 6.0,
         "gdp_growth_2026": 5.7,
+        "gdp_growth_2027": 5.2,
+        "gdp_growth_2028": 5.0,
         "debt_gdp_2026": 51.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -8564,10 +8860,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -8654,10 +8954,14 @@
       "imf_latest": {
         "cpi_2025": 3.1,
         "cpi_2026": 6.3,
+        "cpi_2027": 5.8,
+        "cpi_2028": 4.9,
         "cum_5y_inflation_pct": 33.4,
         "price_5y_multiplier": 1.33,
         "gdp_growth_2025": 6.9,
         "gdp_growth_2026": 7.2,
+        "gdp_growth_2027": 7.8,
+        "gdp_growth_2028": 10.1,
         "debt_gdp_2026": 34.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -8777,10 +9081,14 @@
       "imf_latest": {
         "cpi_2025": 7.9,
         "cpi_2026": 7.0,
+        "cpi_2027": 5.7,
+        "cpi_2028": 5.3,
         "cum_5y_inflation_pct": 68.1,
         "price_5y_multiplier": 1.68,
         "gdp_growth_2025": 5.7,
         "gdp_growth_2026": 5.1,
+        "gdp_growth_2027": 5.1,
+        "gdp_growth_2028": 5.1,
         "debt_gdp_2026": 67.4,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -8894,10 +9202,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 2.5,
+        "cpi_2027": 2.1,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 24.1,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 5.8,
         "gdp_growth_2026": 4.7,
+        "gdp_growth_2027": 4.9,
+        "gdp_growth_2028": 4.5,
         "debt_gdp_2026": 73.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -8995,10 +9307,14 @@
       "imf_latest": {
         "cpi_2025": 2.3,
         "cpi_2026": 3.3,
+        "cpi_2027": 2.9,
+        "cpi_2028": 2.6,
         "cum_5y_inflation_pct": 17.4,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": -5.8,
         "gdp_growth_2026": -1.7,
+        "gdp_growth_2027": -1.0,
+        "gdp_growth_2028": 1.6,
         "debt_gdp_2026": 32.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 65.6
@@ -9104,10 +9420,14 @@
       "imf_latest": {
         "cpi_2025": 2.9,
         "cpi_2026": 4.2,
+        "cpi_2027": 3.6,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 25.8,
         "price_5y_multiplier": 1.26,
         "gdp_growth_2025": 2.1,
         "gdp_growth_2026": 1.8,
+        "gdp_growth_2027": 1.8,
+        "gdp_growth_2028": 1.7,
         "debt_gdp_2026": 136.0,
         "unemp_latest": 8.0,
         "gdp_pc_drawdown_pct": 14.8
@@ -9229,10 +9549,14 @@
       "imf_latest": {
         "cpi_2025": 0.6,
         "cpi_2026": 1.7,
+        "cpi_2027": 1.8,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 9.0,
         "price_5y_multiplier": 1.09,
         "gdp_growth_2025": 4.8,
         "gdp_growth_2026": 3.9,
+        "gdp_growth_2027": 3.0,
+        "gdp_growth_2028": 2.9,
         "debt_gdp_2026": 66.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -9336,10 +9660,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -9426,10 +9754,14 @@
       "imf_latest": {
         "cpi_2025": 1.6,
         "cpi_2026": 3.0,
+        "cpi_2027": 4.1,
+        "cpi_2028": 3.7,
         "cum_5y_inflation_pct": 22.2,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 4.3,
         "gdp_growth_2026": 4.0,
+        "gdp_growth_2027": 3.8,
+        "gdp_growth_2028": 3.9,
         "debt_gdp_2026": 27.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -9525,10 +9857,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -9624,10 +9960,14 @@
       "imf_latest": {
         "cpi_2025": 3.3,
         "cpi_2026": 4.1,
+        "cpi_2027": 5.1,
+        "cpi_2028": 5.2,
         "cum_5y_inflation_pct": 21.6,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 19.3,
         "gdp_growth_2026": 22.3,
+        "gdp_growth_2027": 16.8,
+        "gdp_growth_2028": 9.2,
         "debt_gdp_2026": 25.3,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -9731,10 +10071,14 @@
       "imf_latest": {
         "cpi_2025": 1.4,
         "cpi_2026": 1.9,
+        "cpi_2027": 1.9,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 9.3,
         "price_5y_multiplier": 1.09,
         "gdp_growth_2025": 3.6,
         "gdp_growth_2026": 3.8,
+        "gdp_growth_2027": 2.8,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 14.1,
         "unemp_latest": 3.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -9838,10 +10182,14 @@
       "imf_latest": {
         "cpi_2025": 4.6,
         "cpi_2026": 5.6,
+        "cpi_2027": 5.3,
+        "cpi_2028": 4.1,
         "cum_5y_inflation_pct": 34.5,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": 3.8,
         "gdp_growth_2026": 3.3,
+        "gdp_growth_2027": 3.4,
+        "gdp_growth_2028": 4.1,
         "debt_gdp_2026": 44.0,
         "unemp_latest": 7.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -9945,10 +10293,14 @@
       "imf_latest": {
         "cpi_2025": 4.4,
         "cpi_2026": 4.5,
+        "cpi_2027": 3.3,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 36.2,
         "price_5y_multiplier": 1.36,
         "gdp_growth_2025": 3.4,
         "gdp_growth_2026": 2.2,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.4,
         "debt_gdp_2026": 56.3,
         "unemp_latest": 4.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -10054,10 +10406,14 @@
       "imf_latest": {
         "cpi_2025": 28.3,
         "cpi_2026": 21.5,
+        "cpi_2027": 15.7,
+        "cpi_2028": 12.7,
         "cum_5y_inflation_pct": 260.6,
         "price_5y_multiplier": 3.61,
         "gdp_growth_2025": -2.7,
         "gdp_growth_2026": -1.7,
+        "gdp_growth_2027": -0.5,
+        "gdp_growth_2028": 0.7,
         "debt_gdp_2026": 10.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -10183,10 +10539,14 @@
       "imf_latest": {
         "cpi_2025": 4.4,
         "cpi_2026": 1.9,
+        "cpi_2027": 2.8,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 48.0,
         "price_5y_multiplier": 1.48,
         "gdp_growth_2025": 0.5,
         "gdp_growth_2026": 1.9,
+        "gdp_growth_2027": 2.1,
+        "gdp_growth_2028": 2.3,
         "debt_gdp_2026": 78.7,
         "unemp_latest": 4.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -10308,10 +10668,14 @@
       "imf_latest": {
         "cpi_2025": 1.9,
         "cpi_2026": 3.3,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 16.2,
         "price_5y_multiplier": 1.16,
         "gdp_growth_2025": 5.1,
         "gdp_growth_2026": 5.1,
+        "gdp_growth_2027": 5.1,
+        "gdp_growth_2028": 5.2,
         "debt_gdp_2026": 41.7,
         "unemp_latest": 4.7,
         "gdp_pc_drawdown_pct": 0.0
@@ -10423,10 +10787,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -10522,10 +10890,14 @@
       "imf_latest": {
         "cpi_2025": 2.0,
         "cpi_2026": 5.0,
+        "cpi_2027": 4.4,
+        "cpi_2028": 3.9,
         "cum_5y_inflation_pct": 25.9,
         "price_5y_multiplier": 1.26,
         "gdp_growth_2025": 7.8,
         "gdp_growth_2026": 7.0,
+        "gdp_growth_2027": 7.0,
+        "gdp_growth_2028": 6.9,
         "debt_gdp_2026": 83.1,
         "unemp_latest": 5.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -10651,10 +11023,14 @@
       "imf_latest": {
         "cpi_2025": 2.1,
         "cpi_2026": 3.4,
+        "cpi_2027": 2.8,
+        "cpi_2028": 1.9,
         "cum_5y_inflation_pct": 21.6,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 8.0,
         "gdp_growth_2026": -1.0,
+        "gdp_growth_2027": 3.7,
+        "gdp_growth_2028": 2.9,
         "debt_gdp_2026": 33.5,
         "unemp_latest": 5.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -10766,10 +11142,14 @@
       "imf_latest": {
         "cpi_2025": 50.6,
         "cpi_2026": 78.6,
+        "cpi_2027": 42.0,
+        "cpi_2028": 38.0,
         "cum_5y_inflation_pct": 631.1,
         "price_5y_multiplier": 7.31,
         "gdp_growth_2025": -0.9,
         "gdp_growth_2026": -7.6,
+        "gdp_growth_2027": 3.6,
+        "gdp_growth_2028": 1.5,
         "debt_gdp_2026": 39.1,
         "unemp_latest": 9.2,
         "gdp_pc_drawdown_pct": 55.6
@@ -10903,10 +11283,14 @@
       "imf_latest": {
         "cpi_2025": 0.3,
         "cpi_2026": 3.5,
+        "cpi_2027": 3.0,
+        "cpi_2028": 2.7,
         "cum_5y_inflation_pct": 16.8,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": -0.4,
         "gdp_growth_2026": -16.0,
+        "gdp_growth_2027": 19.0,
+        "gdp_growth_2028": 6.6,
         "debt_gdp_2026": 71.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 17.3
@@ -11040,10 +11424,14 @@
       "imf_latest": {
         "cpi_2025": 4.1,
         "cpi_2026": 5.6,
+        "cpi_2027": 3.6,
+        "cpi_2028": 2.4,
         "cum_5y_inflation_pct": 37.0,
         "price_5y_multiplier": 1.37,
         "gdp_growth_2025": 1.1,
         "gdp_growth_2026": 1.4,
+        "gdp_growth_2027": 1.8,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 54.6,
         "unemp_latest": 4.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -11155,10 +11543,14 @@
       "imf_latest": {
         "cpi_2025": 3.0,
         "cpi_2026": 1.8,
+        "cpi_2027": 2.0,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 17.6,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 3.5,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.4,
+        "gdp_growth_2028": 3.6,
         "debt_gdp_2026": 68.8,
         "unemp_latest": 3.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -11262,10 +11654,14 @@
       "imf_latest": {
         "cpi_2025": 1.6,
         "cpi_2026": 3.3,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.3,
         "cum_5y_inflation_pct": 22.1,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 0.5,
         "gdp_growth_2026": 0.8,
+        "gdp_growth_2027": 0.6,
+        "gdp_growth_2028": 0.7,
         "debt_gdp_2026": 137.9,
         "unemp_latest": 5.6,
         "gdp_pc_drawdown_pct": 0.0
@@ -11387,10 +11783,14 @@
       "imf_latest": {
         "cpi_2025": 3.9,
         "cpi_2026": 5.9,
+        "cpi_2027": 5.5,
+        "cpi_2028": 5.1,
         "cum_5y_inflation_pct": 36.4,
         "price_5y_multiplier": 1.36,
         "gdp_growth_2025": 0.1,
         "gdp_growth_2026": 0.0,
+        "gdp_growth_2027": 2.4,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 64.3,
         "unemp_latest": 3.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -11502,10 +11902,14 @@
       "imf_latest": {
         "cpi_2025": 1.8,
         "cpi_2026": 2.5,
+        "cpi_2027": 2.3,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 12.8,
         "price_5y_multiplier": 1.13,
         "gdp_growth_2025": 2.8,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 3.1,
+        "gdp_growth_2028": 3.0,
         "debt_gdp_2026": 82.5,
         "unemp_latest": 21.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -11631,10 +12035,14 @@
       "imf_latest": {
         "cpi_2025": 3.2,
         "cpi_2026": 2.0,
+        "cpi_2027": 2.6,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 14.5,
         "price_5y_multiplier": 1.14,
         "gdp_growth_2025": 1.2,
         "gdp_growth_2026": 0.7,
+        "gdp_growth_2027": 0.7,
+        "gdp_growth_2028": 0.6,
         "debt_gdp_2026": 199.4,
         "unemp_latest": 2.5,
         "gdp_pc_drawdown_pct": 27.3
@@ -11740,10 +12148,14 @@
       "imf_latest": {
         "cpi_2025": 11.4,
         "cpi_2026": 10.3,
+        "cpi_2027": 8.2,
+        "cpi_2028": 7.1,
         "cum_5y_inflation_pct": 75.9,
         "price_5y_multiplier": 1.76,
         "gdp_growth_2025": 6.5,
         "gdp_growth_2026": 4.4,
+        "gdp_growth_2027": 4.9,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 23.8,
         "unemp_latest": 4.6,
         "gdp_pc_drawdown_pct": 0.0
@@ -11847,10 +12259,14 @@
       "imf_latest": {
         "cpi_2025": 4.1,
         "cpi_2026": 6.0,
+        "cpi_2027": 5.0,
+        "cpi_2028": 5.3,
         "cum_5y_inflation_pct": 33.6,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": 4.6,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.7,
+        "gdp_growth_2028": 4.9,
         "debt_gdp_2026": 72.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -11966,10 +12382,14 @@
       "imf_latest": {
         "cpi_2025": 8.2,
         "cpi_2026": 12.7,
+        "cpi_2027": 14.3,
+        "cpi_2028": 11.9,
         "cum_5y_inflation_pct": 61.6,
         "price_5y_multiplier": 1.62,
         "gdp_growth_2025": 11.1,
         "gdp_growth_2026": 9.0,
+        "gdp_growth_2027": 7.0,
+        "gdp_growth_2028": 7.5,
         "debt_gdp_2026": 34.0,
         "unemp_latest": 4.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -12083,10 +12503,14 @@
       "imf_latest": {
         "cpi_2025": 2.5,
         "cpi_2026": 5.6,
+        "cpi_2027": 3.1,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 17.3,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": 5.3,
         "gdp_growth_2026": 3.0,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 4.7,
         "debt_gdp_2026": 25.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -12198,10 +12622,14 @@
       "imf_latest": {
         "cpi_2025": 5.9,
         "cpi_2026": 4.5,
+        "cpi_2027": 3.1,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 30.7,
         "price_5y_multiplier": 1.31,
         "gdp_growth_2025": 4.3,
         "gdp_growth_2026": 3.0,
+        "gdp_growth_2027": 2.5,
+        "gdp_growth_2028": 2.2,
         "debt_gdp_2026": 7.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -12313,10 +12741,14 @@
       "imf_latest": {
         "cpi_2025": 0.8,
         "cpi_2026": 3.6,
+        "cpi_2027": 3.2,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 12.3,
         "price_5y_multiplier": 1.12,
         "gdp_growth_2025": 1.5,
         "gdp_growth_2026": 1.8,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.4,
         "debt_gdp_2026": 65.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 3.6
@@ -12420,10 +12852,14 @@
       "imf_latest": {
         "cpi_2025": 2.1,
         "cpi_2026": 2.7,
+        "cpi_2027": 2.3,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 16.8,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": 1.1,
         "gdp_growth_2026": 3.3,
+        "gdp_growth_2027": 2.8,
+        "gdp_growth_2028": 2.3,
         "debt_gdp_2026": 47.3,
         "unemp_latest": 2.8,
         "gdp_pc_drawdown_pct": 3.0
@@ -12519,10 +12955,14 @@
       "imf_latest": {
         "cpi_2025": 2.4,
         "cpi_2026": 2.2,
+        "cpi_2027": 2.4,
+        "cpi_2028": 2.3,
         "cum_5y_inflation_pct": 16.0,
         "price_5y_multiplier": 1.16,
         "gdp_growth_2025": 2.7,
         "gdp_growth_2026": -16.7,
+        "gdp_growth_2027": 17.1,
+        "gdp_growth_2028": 11.5,
         "debt_gdp_2026": 26.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 40.5
@@ -12636,10 +13076,14 @@
       "imf_latest": {
         "cpi_2025": 7.7,
         "cpi_2026": 9.2,
+        "cpi_2027": 9.8,
+        "cpi_2028": 8.2,
         "cum_5y_inflation_pct": 133.6,
         "price_5y_multiplier": 2.34,
         "gdp_growth_2025": 4.8,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.5,
+        "gdp_growth_2028": 4.0,
         "debt_gdp_2026": 79.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 16.6
@@ -12757,10 +13201,14 @@
       "imf_latest": {
         "cpi_2025": 14.6,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 1349.9,
         "price_5y_multiplier": 14.5,
         "gdp_growth_2025": 4.0,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": 139.4,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 36.2
@@ -12902,10 +13350,14 @@
       "imf_latest": {
         "cpi_2025": 8.3,
         "cpi_2026": 5.9,
+        "cpi_2027": 7.1,
+        "cpi_2028": 5.5,
         "cum_5y_inflation_pct": 47.0,
         "price_5y_multiplier": 1.47,
         "gdp_growth_2025": 5.1,
         "gdp_growth_2026": 5.5,
+        "gdp_growth_2027": 5.1,
+        "gdp_growth_2028": 5.3,
         "debt_gdp_2026": 54.0,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -13019,10 +13471,14 @@
       "imf_latest": {
         "cpi_2025": 1.8,
         "cpi_2026": 14.1,
+        "cpi_2027": 16.1,
+        "cpi_2028": 13.3,
         "cum_5y_inflation_pct": 26.9,
         "price_5y_multiplier": 1.27,
         "gdp_growth_2025": 15.9,
         "gdp_growth_2026": 3.3,
+        "gdp_growth_2027": 2.9,
+        "gdp_growth_2028": 2.7,
         "debt_gdp_2026": 125.2,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 59.9
@@ -13140,10 +13596,14 @@
       "imf_latest": {
         "cpi_2025": 0.7,
         "cpi_2026": 2.9,
+        "cpi_2027": 2.5,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 17.2,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": -0.6,
         "gdp_growth_2026": 1.2,
+        "gdp_growth_2027": 1.8,
+        "gdp_growth_2028": 1.6,
         "debt_gdp_2026": 78.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -13249,10 +13709,14 @@
       "imf_latest": {
         "cpi_2025": 0.2,
         "cpi_2026": 0.7,
+        "cpi_2027": 0.8,
+        "cpi_2028": 0.8,
         "cum_5y_inflation_pct": 7.1,
         "price_5y_multiplier": 1.07,
         "gdp_growth_2025": 0.0,
         "gdp_growth_2026": 1.0,
+        "gdp_growth_2027": 1.0,
+        "gdp_growth_2028": 1.2,
         "debt_gdp_2026": 0.5,
         "unemp_latest": 2.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -13356,10 +13820,14 @@
       "imf_latest": {
         "cpi_2025": -0.5,
         "cpi_2026": 5.3,
+        "cpi_2027": 5.4,
+        "cpi_2028": 5.0,
         "cum_5y_inflation_pct": 80.7,
         "price_5y_multiplier": 1.81,
         "gdp_growth_2025": 5.0,
         "gdp_growth_2026": 4.0,
+        "gdp_growth_2027": 3.7,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 95.2,
         "unemp_latest": 3.9,
         "gdp_pc_drawdown_pct": 0.0
@@ -13477,10 +13945,14 @@
       "imf_latest": {
         "cpi_2025": 4.0,
         "cpi_2026": 4.6,
+        "cpi_2027": 3.9,
+        "cpi_2028": 4.0,
         "cum_5y_inflation_pct": 31.9,
         "price_5y_multiplier": 1.32,
         "gdp_growth_2025": 1.5,
         "gdp_growth_2026": 1.1,
+        "gdp_growth_2027": 0.8,
+        "gdp_growth_2028": 1.4,
         "debt_gdp_2026": 47.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 8.3
@@ -13594,10 +14066,14 @@
       "imf_latest": {
         "cpi_2025": 3.4,
         "cpi_2026": 5.4,
+        "cpi_2027": 3.5,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 42.1,
         "price_5y_multiplier": 1.42,
         "gdp_growth_2025": 2.9,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 2.1,
+        "gdp_growth_2028": 2.6,
         "debt_gdp_2026": 44.7,
         "unemp_latest": 6.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -13709,10 +14185,14 @@
       "imf_latest": {
         "cpi_2025": 2.5,
         "cpi_2026": 3.0,
+        "cpi_2027": 2.6,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 20.1,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 0.6,
         "gdp_growth_2026": 1.1,
+        "gdp_growth_2027": 1.6,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 28.5,
         "unemp_latest": 6.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -13816,10 +14296,14 @@
       "imf_latest": {
         "cpi_2025": 3.8,
         "cpi_2026": 3.6,
+        "cpi_2027": 3.9,
+        "cpi_2028": 3.3,
         "cum_5y_inflation_pct": 39.3,
         "price_5y_multiplier": 1.39,
         "gdp_growth_2025": 2.1,
         "gdp_growth_2026": 2.3,
+        "gdp_growth_2027": 1.8,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 47.0,
         "unemp_latest": 6.7,
         "gdp_pc_drawdown_pct": 0.0
@@ -13939,10 +14423,14 @@
       "imf_latest": {
         "cpi_2025": 0.3,
         "cpi_2026": 1.8,
+        "cpi_2027": 1.9,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 4.8,
         "price_5y_multiplier": 1.05,
         "gdp_growth_2025": 4.7,
         "gdp_growth_2026": 3.3,
+        "gdp_growth_2027": 3.1,
+        "gdp_growth_2028": 3.1,
         "debt_gdp_2026": 0.0,
         "unemp_latest": 1.7,
         "gdp_pc_drawdown_pct": 13.8
@@ -14046,10 +14534,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -14145,10 +14637,14 @@
       "imf_latest": {
         "cpi_2025": 0.8,
         "cpi_2026": 0.9,
+        "cpi_2027": 1.4,
+        "cpi_2028": 1.7,
         "cum_5y_inflation_pct": 16.1,
         "price_5y_multiplier": 1.16,
         "gdp_growth_2025": 4.9,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.2,
+        "gdp_growth_2028": 4.4,
         "debt_gdp_2026": 66.6,
         "unemp_latest": 12.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -14264,10 +14760,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -14363,10 +14863,14 @@
       "imf_latest": {
         "cpi_2025": 7.8,
         "cpi_2026": 7.4,
+        "cpi_2027": 9.0,
+        "cpi_2028": 5.3,
         "cum_5y_inflation_pct": 76.9,
         "price_5y_multiplier": 1.77,
         "gdp_growth_2025": 2.4,
         "gdp_growth_2026": 1.5,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 3.2,
         "debt_gdp_2026": 41.8,
         "unemp_latest": 3.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -14490,10 +14994,14 @@
       "imf_latest": {
         "cpi_2025": 8.0,
         "cpi_2026": 8.4,
+        "cpi_2027": 8.0,
+        "cpi_2028": 6.5,
         "cum_5y_inflation_pct": 49.8,
         "price_5y_multiplier": 1.5,
         "gdp_growth_2025": 3.1,
         "gdp_growth_2026": 3.8,
+        "gdp_growth_2027": 4.5,
+        "gdp_growth_2028": 4.6,
         "debt_gdp_2026": 49.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -14615,10 +15123,14 @@
       "imf_latest": {
         "cpi_2025": 3.5,
         "cpi_2026": 4.0,
+        "cpi_2027": 2.5,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 14.9,
         "price_5y_multiplier": 1.15,
         "gdp_growth_2025": 6.3,
         "gdp_growth_2026": 1.0,
+        "gdp_growth_2027": 3.8,
+        "gdp_growth_2028": 3.9,
         "debt_gdp_2026": 130.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -14730,10 +15242,14 @@
       "imf_latest": {
         "cpi_2025": 3.8,
         "cpi_2026": 3.8,
+        "cpi_2027": 3.6,
+        "cpi_2028": 3.1,
         "cum_5y_inflation_pct": 28.4,
         "price_5y_multiplier": 1.28,
         "gdp_growth_2025": 0.5,
         "gdp_growth_2026": 1.5,
+        "gdp_growth_2027": 1.8,
+        "gdp_growth_2028": 2.2,
         "debt_gdp_2026": 62.1,
         "unemp_latest": 2.8,
         "gdp_pc_drawdown_pct": 0.8
@@ -14845,10 +15361,14 @@
       "imf_latest": {
         "cpi_2025": 4.1,
         "cpi_2026": 8.6,
+        "cpi_2027": 5.8,
+        "cpi_2028": 3.2,
         "cum_5y_inflation_pct": 34.0,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": 1.8,
         "gdp_growth_2026": 3.0,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 1.9,
         "debt_gdp_2026": 13.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -14952,10 +15472,14 @@
       "imf_latest": {
         "cpi_2025": 4.1,
         "cpi_2026": 4.0,
+        "cpi_2027": 4.5,
+        "cpi_2028": 3.4,
         "cum_5y_inflation_pct": 40.0,
         "price_5y_multiplier": 1.4,
         "gdp_growth_2025": 3.5,
         "gdp_growth_2026": 3.5,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 3.0,
         "debt_gdp_2026": 53.8,
         "unemp_latest": 11.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -15079,10 +15603,14 @@
       "imf_latest": {
         "cpi_2025": 2.3,
         "cpi_2026": 3.0,
+        "cpi_2027": 2.5,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 21.8,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 4.9,
         "gdp_growth_2026": 5.5,
+        "gdp_growth_2027": 5.7,
+        "gdp_growth_2028": 5.5,
         "debt_gdp_2026": 39.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -15196,10 +15724,14 @@
       "imf_latest": {
         "cpi_2025": 2.4,
         "cpi_2026": 2.4,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 20.3,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 4.7,
         "gdp_growth_2026": 4.2,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 4.0,
         "debt_gdp_2026": 46.4,
         "unemp_latest": 3.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -15303,10 +15835,14 @@
       "imf_latest": {
         "cpi_2025": 21.1,
         "cpi_2026": 20.0,
+        "cpi_2027": 16.0,
+        "cpi_2028": 10.0,
         "cum_5y_inflation_pct": 205.7,
         "price_5y_multiplier": 3.06,
         "gdp_growth_2025": -2.0,
         "gdp_growth_2026": 2.0,
+        "gdp_growth_2027": 2.0,
+        "gdp_growth_2028": 1.6,
         "debt_gdp_2026": 53.3,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -15430,10 +15966,14 @@
       "imf_latest": {
         "cpi_2025": 3.9,
         "cpi_2026": 3.5,
+        "cpi_2027": 3.3,
+        "cpi_2028": 2.3,
         "cum_5y_inflation_pct": 36.3,
         "price_5y_multiplier": 1.36,
         "gdp_growth_2025": 2.7,
         "gdp_growth_2026": 3.0,
+        "gdp_growth_2027": 2.8,
+        "gdp_growth_2028": 3.0,
         "debt_gdp_2026": 66.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -15547,10 +16087,14 @@
       "imf_latest": {
         "cpi_2025": 8.6,
         "cpi_2026": 11.0,
+        "cpi_2027": 10.7,
+        "cpi_2028": 8.2,
         "cum_5y_inflation_pct": 62.7,
         "price_5y_multiplier": 1.63,
         "gdp_growth_2025": 6.8,
         "gdp_growth_2026": 6.2,
+        "gdp_growth_2027": 5.9,
+        "gdp_growth_2028": 5.6,
         "debt_gdp_2026": 44.1,
         "unemp_latest": 5.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -15670,10 +16214,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -15769,10 +16317,14 @@
       "imf_latest": {
         "cpi_2025": 4.4,
         "cpi_2026": 5.6,
+        "cpi_2027": 6.8,
+        "cpi_2028": 5.2,
         "cum_5y_inflation_pct": 34.4,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": -0.2,
         "gdp_growth_2026": 1.0,
+        "gdp_growth_2027": 2.0,
+        "gdp_growth_2028": 2.6,
         "debt_gdp_2026": 91.0,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 3.7
@@ -15894,10 +16446,14 @@
       "imf_latest": {
         "cpi_2025": 1.6,
         "cpi_2026": 8.0,
+        "cpi_2027": 7.2,
+        "cpi_2028": 4.8,
         "cum_5y_inflation_pct": 29.3,
         "price_5y_multiplier": 1.29,
         "gdp_growth_2025": 3.6,
         "gdp_growth_2026": 4.4,
+        "gdp_growth_2027": 4.4,
+        "gdp_growth_2028": 5.8,
         "debt_gdp_2026": 38.3,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -16019,10 +16575,14 @@
       "imf_latest": {
         "cpi_2025": 3.7,
         "cpi_2026": 4.7,
+        "cpi_2027": 5.5,
+        "cpi_2028": 3.7,
         "cum_5y_inflation_pct": 33.4,
         "price_5y_multiplier": 1.33,
         "gdp_growth_2025": 3.2,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 3.3,
         "debt_gdp_2026": 87.6,
         "unemp_latest": 6.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -16128,10 +16688,14 @@
       "imf_latest": {
         "cpi_2025": 28.4,
         "cpi_2026": 21.9,
+        "cpi_2027": 25.0,
+        "cpi_2028": 20.6,
         "cum_5y_inflation_pct": 221.9,
         "price_5y_multiplier": 3.22,
         "gdp_growth_2025": 2.5,
         "gdp_growth_2026": 2.6,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 78.0,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 9.8
@@ -16257,10 +16821,14 @@
       "imf_latest": {
         "cpi_2025": 1.4,
         "cpi_2026": 2.2,
+        "cpi_2027": 1.9,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 11.8,
         "price_5y_multiplier": 1.12,
         "gdp_growth_2025": 5.2,
         "gdp_growth_2026": 5.2,
+        "gdp_growth_2027": 4.6,
+        "gdp_growth_2028": 4.3,
         "debt_gdp_2026": 69.2,
         "unemp_latest": 3.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -16364,10 +16932,14 @@
       "imf_latest": {
         "cpi_2025": 3.5,
         "cpi_2026": 4.1,
+        "cpi_2027": 4.2,
+        "cpi_2028": 3.3,
         "cum_5y_inflation_pct": 26.1,
         "price_5y_multiplier": 1.26,
         "gdp_growth_2025": 1.7,
         "gdp_growth_2026": 2.0,
+        "gdp_growth_2027": 2.7,
+        "gdp_growth_2028": 3.0,
         "debt_gdp_2026": 67.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 18.1
@@ -16483,10 +17055,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -16582,10 +17158,14 @@
       "imf_latest": {
         "cpi_2025": -4.7,
         "cpi_2026": -1.9,
+        "cpi_2027": 2.0,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 10.2,
         "price_5y_multiplier": 1.1,
         "gdp_growth_2025": 6.9,
         "gdp_growth_2026": 7.0,
+        "gdp_growth_2027": 6.5,
+        "gdp_growth_2028": 6.0,
         "debt_gdp_2026": 46.3,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -16699,10 +17279,14 @@
       "imf_latest": {
         "cpi_2025": 23.0,
         "cpi_2026": 15.6,
+        "cpi_2027": 14.7,
+        "cpi_2028": 13.3,
         "cum_5y_inflation_pct": 180.6,
         "price_5y_multiplier": 2.81,
         "gdp_growth_2025": 4.0,
         "gdp_growth_2026": 4.2,
+        "gdp_growth_2027": 4.3,
+        "gdp_growth_2028": 4.1,
         "debt_gdp_2026": 34.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 72.0
@@ -16836,10 +17420,14 @@
       "imf_latest": {
         "cpi_2025": 2.1,
         "cpi_2026": 3.5,
+        "cpi_2027": 3.2,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 32.4,
         "price_5y_multiplier": 1.32,
         "gdp_growth_2025": 4.9,
         "gdp_growth_2026": 3.8,
+        "gdp_growth_2027": 3.8,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 31.7,
         "unemp_latest": 3.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -16951,10 +17539,14 @@
       "imf_latest": {
         "cpi_2025": 3.0,
         "cpi_2026": 2.9,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.6,
         "cum_5y_inflation_pct": 27.1,
         "price_5y_multiplier": 1.27,
         "gdp_growth_2025": 1.6,
         "gdp_growth_2026": 1.5,
+        "gdp_growth_2027": 1.3,
+        "gdp_growth_2028": 1.4,
         "debt_gdp_2026": 45.4,
         "unemp_latest": 4.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -17066,10 +17658,14 @@
       "imf_latest": {
         "cpi_2025": 3.0,
         "cpi_2026": 3.2,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.3,
         "cum_5y_inflation_pct": 22.4,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 1.1,
         "gdp_growth_2026": 1.5,
+        "gdp_growth_2027": 1.3,
+        "gdp_growth_2028": 1.1,
         "debt_gdp_2026": 40.0,
         "unemp_latest": 4.6,
         "gdp_pc_drawdown_pct": 16.3
@@ -17165,10 +17761,14 @@
       "imf_latest": {
         "cpi_2025": 4.1,
         "cpi_2026": 3.1,
+        "cpi_2027": 5.8,
+        "cpi_2028": 5.0,
         "cum_5y_inflation_pct": 29.6,
         "price_5y_multiplier": 1.3,
         "gdp_growth_2025": 4.4,
         "gdp_growth_2026": 3.6,
+        "gdp_growth_2027": 3.7,
+        "gdp_growth_2028": 5.7,
         "debt_gdp_2026": 49.4,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -17282,10 +17882,14 @@
       "imf_latest": {
         "cpi_2025": 6.1,
         "cpi_2026": 5.7,
+        "cpi_2027": 4.3,
+        "cpi_2028": 3.4,
         "cum_5y_inflation_pct": 29.9,
         "price_5y_multiplier": 1.3,
         "gdp_growth_2025": 2.2,
         "gdp_growth_2026": 2.1,
+        "gdp_growth_2027": 2.0,
+        "gdp_growth_2028": 2.0,
         "debt_gdp_2026": 2.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 4.7
@@ -17397,10 +18001,14 @@
       "imf_latest": {
         "cpi_2025": 2.8,
         "cpi_2026": 4.1,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 24.8,
         "price_5y_multiplier": 1.25,
         "gdp_growth_2025": 0.3,
         "gdp_growth_2026": 2.0,
+        "gdp_growth_2027": 2.6,
+        "gdp_growth_2028": 2.7,
         "debt_gdp_2026": 57.1,
         "unemp_latest": 5.4,
         "gdp_pc_drawdown_pct": 0.7
@@ -17496,10 +18104,14 @@
       "imf_latest": {
         "cpi_2025": 1.0,
         "cpi_2026": 3.2,
+        "cpi_2027": 2.7,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 8.6,
         "price_5y_multiplier": 1.09,
         "gdp_growth_2025": 2.4,
         "gdp_growth_2026": 4.1,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 31.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 17.7
@@ -17621,10 +18233,14 @@
       "imf_latest": {
         "cpi_2025": 4.5,
         "cpi_2026": 7.1,
+        "cpi_2027": 9.9,
+        "cpi_2028": 7.0,
         "cum_5y_inflation_pct": 100.2,
         "price_5y_multiplier": 2.0,
         "gdp_growth_2025": 3.2,
         "gdp_growth_2026": 3.6,
+        "gdp_growth_2027": 3.5,
+        "gdp_growth_2028": 4.3,
         "debt_gdp_2026": 69.8,
         "unemp_latest": 6.9,
         "gdp_pc_drawdown_pct": 0.0
@@ -17764,10 +18380,14 @@
       "imf_latest": {
         "cpi_2025": -0.1,
         "cpi_2026": 1.8,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 7.0,
         "price_5y_multiplier": 1.07,
         "gdp_growth_2025": 4.4,
         "gdp_growth_2026": 5.0,
+        "gdp_growth_2027": 4.2,
+        "gdp_growth_2028": 4.6,
         "debt_gdp_2026": 56.4,
         "unemp_latest": 9.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -17873,10 +18493,14 @@
       "imf_latest": {
         "cpi_2025": 1.5,
         "cpi_2026": 3.8,
+        "cpi_2027": 2.6,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 23.7,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 3.4,
         "gdp_growth_2026": 3.0,
+        "gdp_growth_2027": 2.9,
+        "gdp_growth_2028": 3.2,
         "debt_gdp_2026": 28.6,
         "unemp_latest": 5.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -17980,10 +18604,14 @@
       "imf_latest": {
         "cpi_2025": 1.7,
         "cpi_2026": 5.6,
+        "cpi_2027": 4.1,
+        "cpi_2028": 3.2,
         "cum_5y_inflation_pct": 24.3,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 4.4,
         "gdp_growth_2026": 3.4,
+        "gdp_growth_2027": 5.1,
+        "gdp_growth_2028": 5.5,
         "debt_gdp_2026": 60.5,
         "unemp_latest": 5.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -18105,10 +18733,14 @@
       "imf_latest": {
         "cpi_2025": 0.2,
         "cpi_2026": 1.7,
+        "cpi_2027": 3.7,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 34.5,
         "price_5y_multiplier": 1.34,
         "gdp_growth_2025": 6.0,
         "gdp_growth_2026": 4.3,
+        "gdp_growth_2027": 2.7,
+        "gdp_growth_2028": 2.4,
         "debt_gdp_2026": 53.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -18220,10 +18852,14 @@
       "imf_latest": {
         "cpi_2025": 4.4,
         "cpi_2026": 4.8,
+        "cpi_2027": 5.1,
+        "cpi_2028": 4.5,
         "cum_5y_inflation_pct": 18.6,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": 6.2,
         "gdp_growth_2026": 3.1,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 3.4,
         "debt_gdp_2026": 46.8,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 3.0
@@ -18343,10 +18979,14 @@
       "imf_latest": {
         "cpi_2025": 3.6,
         "cpi_2026": 3.2,
+        "cpi_2027": 2.8,
+        "cpi_2028": 3.9,
         "cum_5y_inflation_pct": 41.2,
         "price_5y_multiplier": 1.41,
         "gdp_growth_2025": 3.7,
         "gdp_growth_2026": 3.4,
+        "gdp_growth_2027": 2.5,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 66.6,
         "unemp_latest": 3.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -18452,10 +19092,14 @@
       "imf_latest": {
         "cpi_2025": 1.5,
         "cpi_2026": 3.1,
+        "cpi_2027": 3.6,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 17.1,
         "price_5y_multiplier": 1.17,
         "gdp_growth_2025": 0.3,
         "gdp_growth_2026": -0.1,
+        "gdp_growth_2027": 1.0,
+        "gdp_growth_2028": 0.6,
         "debt_gdp_2026": 18.2,
         "unemp_latest": 5.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -18559,10 +19203,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -18668,10 +19316,14 @@
       "imf_latest": {
         "cpi_2025": 2.2,
         "cpi_2026": 3.2,
+        "cpi_2027": 3.0,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 23.3,
         "price_5y_multiplier": 1.23,
         "gdp_growth_2025": 1.9,
         "gdp_growth_2026": 2.1,
+        "gdp_growth_2027": 1.9,
+        "gdp_growth_2028": 1.8,
         "debt_gdp_2026": 85.1,
         "unemp_latest": 5.9,
         "gdp_pc_drawdown_pct": 0.0
@@ -18793,10 +19445,14 @@
       "imf_latest": {
         "cpi_2025": 4.0,
         "cpi_2026": 3.1,
+        "cpi_2027": 3.3,
+        "cpi_2028": 3.5,
         "cum_5y_inflation_pct": 27.8,
         "price_5y_multiplier": 1.28,
         "gdp_growth_2025": 6.6,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 3.8,
         "debt_gdp_2026": 36.6,
         "unemp_latest": 4.7,
         "gdp_pc_drawdown_pct": 0.0
@@ -18900,10 +19556,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 68.8,
         "price_5y_multiplier": 1.69,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -19011,10 +19671,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -19110,10 +19774,14 @@
       "imf_latest": {
         "cpi_2025": 0.6,
         "cpi_2026": 3.6,
+        "cpi_2027": 3.1,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 14.2,
         "price_5y_multiplier": 1.14,
         "gdp_growth_2025": 1.8,
         "gdp_growth_2026": -15.6,
+        "gdp_growth_2027": 18.8,
+        "gdp_growth_2028": 11.1,
         "debt_gdp_2026": 46.4,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 33.4
@@ -19227,10 +19895,14 @@
       "imf_latest": {
         "cpi_2025": 7.3,
         "cpi_2026": 8.2,
+        "cpi_2027": 4.1,
+        "cpi_2028": 4.3,
         "cum_5y_inflation_pct": 54.0,
         "price_5y_multiplier": 1.54,
         "gdp_growth_2025": 0.7,
         "gdp_growth_2026": -0.5,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 62.6,
         "unemp_latest": 6.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -19344,10 +20016,14 @@
       "imf_latest": {
         "cpi_2025": 8.7,
         "cpi_2026": 6.1,
+        "cpi_2027": 4.8,
+        "cpi_2028": 4.0,
         "cum_5y_inflation_pct": 50.5,
         "price_5y_multiplier": 1.51,
         "gdp_growth_2025": 1.0,
         "gdp_growth_2026": 0.9,
+        "gdp_growth_2027": 0.9,
+        "gdp_growth_2028": 1.0,
         "debt_gdp_2026": 19.3,
         "unemp_latest": 2.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -19493,10 +20169,14 @@
       "imf_latest": {
         "cpi_2025": 7.0,
         "cpi_2026": 12.3,
+        "cpi_2027": 7.9,
+        "cpi_2028": 5.0,
         "cum_5y_inflation_pct": 63.5,
         "price_5y_multiplier": 1.64,
         "gdp_growth_2025": 9.4,
         "gdp_growth_2026": 7.4,
+        "gdp_growth_2027": 7.2,
+        "gdp_growth_2028": 7.0,
         "debt_gdp_2026": 63.4,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -19612,10 +20292,14 @@
       "imf_latest": {
         "cpi_2025": 2.0,
         "cpi_2026": 1.9,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 10.8,
         "price_5y_multiplier": 1.11,
         "gdp_growth_2025": 4.6,
         "gdp_growth_2026": -3.3,
+        "gdp_growth_2027": 7.9,
+        "gdp_growth_2028": 4.8,
         "debt_gdp_2026": 35.4,
         "unemp_latest": 3.2,
         "gdp_pc_drawdown_pct": 8.2
@@ -19735,10 +20419,14 @@
       "imf_latest": {
         "cpi_2025": 99.9,
         "cpi_2026": 41.3,
+        "cpi_2027": 50.9,
+        "cpi_2028": 23.7,
         "cum_5y_inflation_pct": 3011.6,
         "price_5y_multiplier": 31.12,
         "gdp_growth_2025": 0.0,
         "gdp_growth_2026": 7.0,
+        "gdp_growth_2027": 15.0,
+        "gdp_growth_2028": 10.0,
         "debt_gdp_2026": 334.4,
         "unemp_latest": 59.5,
         "gdp_pc_drawdown_pct": 64.4
@@ -19872,10 +20560,14 @@
       "imf_latest": {
         "cpi_2025": 1.4,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 18.7,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": 6.7,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": 127.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -19973,10 +20665,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 2.3,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 17.5,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 5.0,
         "gdp_growth_2026": 5.0,
+        "gdp_growth_2027": 3.0,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 166.4,
         "unemp_latest": 2.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -20080,10 +20776,14 @@
       "imf_latest": {
         "cpi_2025": 2.7,
         "cpi_2026": 5.1,
+        "cpi_2027": 5.0,
+        "cpi_2028": 4.4,
         "cum_5y_inflation_pct": 24.6,
         "price_5y_multiplier": 1.25,
         "gdp_growth_2025": 3.6,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 2.8,
+        "gdp_growth_2028": 2.9,
         "debt_gdp_2026": 32.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 6.9
@@ -20195,10 +20895,14 @@
       "imf_latest": {
         "cpi_2025": 7.6,
         "cpi_2026": 13.8,
+        "cpi_2027": 13.0,
+        "cpi_2028": 9.3,
         "cum_5y_inflation_pct": 195.4,
         "price_5y_multiplier": 2.95,
         "gdp_growth_2025": 4.8,
         "gdp_growth_2026": 4.0,
+        "gdp_growth_2027": 4.4,
+        "gdp_growth_2028": 4.6,
         "debt_gdp_2026": 50.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 12.9
@@ -20320,10 +21024,14 @@
       "imf_latest": {
         "cpi_2025": 0.3,
         "cpi_2026": 2.7,
+        "cpi_2027": 2.1,
+        "cpi_2028": 1.8,
         "cum_5y_inflation_pct": 15.9,
         "price_5y_multiplier": 1.16,
         "gdp_growth_2025": 3.9,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 3.3,
         "debt_gdp_2026": 85.0,
         "unemp_latest": 4.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -20427,10 +21135,14 @@
       "imf_latest": {
         "cpi_2025": 2.2,
         "cpi_2026": 2.8,
+        "cpi_2027": 2.6,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 18.6,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": 1.5,
         "gdp_growth_2026": 1.3,
+        "gdp_growth_2027": 1.0,
+        "gdp_growth_2028": 1.2,
         "debt_gdp_2026": 56.8,
         "unemp_latest": 4.4,
         "gdp_pc_drawdown_pct": 17.1
@@ -20534,10 +21246,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -20624,10 +21340,14 @@
       "imf_latest": {
         "cpi_2025": 3.7,
         "cpi_2026": 6.3,
+        "cpi_2027": 5.5,
+        "cpi_2028": 5.0,
         "cum_5y_inflation_pct": 31.9,
         "price_5y_multiplier": 1.32,
         "gdp_growth_2025": 3.1,
         "gdp_growth_2026": 2.3,
+        "gdp_growth_2027": 2.7,
+        "gdp_growth_2028": 3.2,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -20743,10 +21463,14 @@
       "imf_latest": {
         "cpi_2025": 3.9,
         "cpi_2026": 3.1,
+        "cpi_2027": 4.2,
+        "cpi_2028": 3.1,
         "cum_5y_inflation_pct": 41.2,
         "price_5y_multiplier": 1.41,
         "gdp_growth_2025": 2.0,
         "gdp_growth_2026": 3.3,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 42.9,
         "unemp_latest": 8.6,
         "gdp_pc_drawdown_pct": 0.0
@@ -20860,10 +21584,14 @@
       "imf_latest": {
         "cpi_2025": 97.6,
         "cpi_2026": 27.6,
+        "cpi_2027": 28.3,
+        "cpi_2028": 7.8,
         "cum_5y_inflation_pct": 581.2,
         "price_5y_multiplier": 6.81,
         "gdp_growth_2025": 41.4,
         "gdp_growth_2026": 10.5,
+        "gdp_growth_2027": 3.9,
+        "gdp_growth_2028": 3.5,
         "debt_gdp_2026": 43.2,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 73.0
@@ -20989,10 +21717,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 11.0,
+        "cpi_2027": 9.6,
+        "cpi_2028": 7.1,
         "cum_5y_inflation_pct": 83.2,
         "price_5y_multiplier": 1.83,
         "gdp_growth_2025": 1.0,
         "gdp_growth_2026": 0.4,
+        "gdp_growth_2027": 1.9,
+        "gdp_growth_2028": 2.6,
         "debt_gdp_2026": 55.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -21098,10 +21830,14 @@
       "imf_latest": {
         "cpi_2025": 9.2,
         "cpi_2026": 10.5,
+        "cpi_2027": 12.4,
+        "cpi_2028": 6.0,
         "cum_5y_inflation_pct": 223.9,
         "price_5y_multiplier": 3.24,
         "gdp_growth_2025": 4.0,
         "gdp_growth_2026": 4.0,
+        "gdp_growth_2027": 4.1,
+        "gdp_growth_2028": 28.2,
         "debt_gdp_2026": 85.1,
         "unemp_latest": 9.0,
         "gdp_pc_drawdown_pct": 27.6
@@ -21219,10 +21955,14 @@
       "imf_latest": {
         "cpi_2025": 4.2,
         "cpi_2026": 3.6,
+        "cpi_2027": 3.5,
+        "cpi_2028": 2.9,
         "cum_5y_inflation_pct": 38.6,
         "price_5y_multiplier": 1.39,
         "gdp_growth_2025": 0.8,
         "gdp_growth_2026": 0.8,
+        "gdp_growth_2027": 1.6,
+        "gdp_growth_2028": 2.6,
         "debt_gdp_2026": 62.2,
         "unemp_latest": 5.8,
         "gdp_pc_drawdown_pct": 0.0
@@ -21336,10 +22076,14 @@
       "imf_latest": {
         "cpi_2025": 2.5,
         "cpi_2026": 3.5,
+        "cpi_2027": 2.5,
+        "cpi_2028": 2.2,
         "cum_5y_inflation_pct": 26.8,
         "price_5y_multiplier": 1.27,
         "gdp_growth_2025": 1.5,
         "gdp_growth_2026": 3.2,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 63.5,
         "unemp_latest": 3.9,
         "gdp_pc_drawdown_pct": 0.0
@@ -21443,10 +22187,14 @@
       "imf_latest": {
         "cpi_2025": 2.6,
         "cpi_2026": 1.1,
+        "cpi_2027": 1.9,
+        "cpi_2028": 2.7,
         "cum_5y_inflation_pct": 21.1,
         "price_5y_multiplier": 1.21,
         "gdp_growth_2025": 1.4,
         "gdp_growth_2026": 2.5,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 35.1,
         "unemp_latest": 8.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -21550,10 +22298,14 @@
       "imf_latest": {
         "cpi_2025": 3.1,
         "cpi_2026": 2.9,
+        "cpi_2027": 3.2,
+        "cpi_2028": 3.0,
         "cum_5y_inflation_pct": 21.3,
         "price_5y_multiplier": 1.21,
         "gdp_growth_2025": 4.9,
         "gdp_growth_2026": 3.7,
+        "gdp_growth_2027": 3.4,
+        "gdp_growth_2028": 3.4,
         "debt_gdp_2026": 52.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 1.7
@@ -21675,10 +22427,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -21774,10 +22530,14 @@
       "imf_latest": {
         "cpi_2025": 0.3,
         "cpi_2026": 0.9,
+        "cpi_2027": 2.3,
+        "cpi_2028": 2.4,
         "cum_5y_inflation_pct": 3.1,
         "price_5y_multiplier": 1.03,
         "gdp_growth_2025": 5.8,
         "gdp_growth_2026": 1.0,
+        "gdp_growth_2027": 4.0,
+        "gdp_growth_2028": 3.1,
         "debt_gdp_2026": 52.7,
         "unemp_latest": 2.6,
         "gdp_pc_drawdown_pct": 0.0
@@ -21889,10 +22649,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -22016,10 +22780,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -22115,10 +22883,14 @@
       "imf_latest": {
         "cpi_2025": -2.6,
         "cpi_2026": -0.7,
+        "cpi_2027": 5.3,
+        "cpi_2028": 2.6,
         "cum_5y_inflation_pct": 12.6,
         "price_5y_multiplier": 1.13,
         "gdp_growth_2025": 5.1,
         "gdp_growth_2026": 4.5,
+        "gdp_growth_2027": 5.4,
+        "gdp_growth_2028": 4.6,
         "debt_gdp_2026": 31.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 17.2
@@ -22240,10 +23012,14 @@
       "imf_latest": {
         "cpi_2025": 0.4,
         "cpi_2026": 1.1,
+        "cpi_2027": 2.3,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 18.3,
         "price_5y_multiplier": 1.18,
         "gdp_growth_2025": 6.3,
         "gdp_growth_2026": 5.0,
+        "gdp_growth_2027": 5.3,
+        "gdp_growth_2028": 5.5,
         "debt_gdp_2026": 64.7,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -22347,10 +23123,14 @@
       "imf_latest": {
         "cpi_2025": -0.1,
         "cpi_2026": 2.1,
+        "cpi_2027": 1.7,
+        "cpi_2028": 1.5,
         "cum_5y_inflation_pct": 10.0,
         "price_5y_multiplier": 1.1,
         "gdp_growth_2025": 2.4,
         "gdp_growth_2026": 2.1,
+        "gdp_growth_2027": 2.1,
+        "gdp_growth_2028": 2.3,
         "debt_gdp_2026": 67.2,
         "unemp_latest": 1.0,
         "gdp_pc_drawdown_pct": 0.0
@@ -22462,10 +23242,14 @@
       "imf_latest": {
         "cpi_2025": 3.4,
         "cpi_2026": 4.1,
+        "cpi_2027": 4.8,
+        "cpi_2028": 5.0,
         "cum_5y_inflation_pct": 23.2,
         "price_5y_multiplier": 1.23,
         "gdp_growth_2025": 8.4,
         "gdp_growth_2026": 7.3,
+        "gdp_growth_2027": 6.8,
+        "gdp_growth_2028": 6.2,
         "debt_gdp_2026": 18.3,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -22569,10 +23353,14 @@
       "imf_latest": {
         "cpi_2025": 2.7,
         "cpi_2026": 5.6,
+        "cpi_2027": 4.3,
+        "cpi_2028": 4.1,
         "cum_5y_inflation_pct": 24.1,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 3.6,
         "gdp_growth_2026": 2.4,
+        "gdp_growth_2027": 2.5,
+        "gdp_growth_2028": 2.5,
         "debt_gdp_2026": 2.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -22676,10 +23464,14 @@
       "imf_latest": {
         "cpi_2025": 0.5,
         "cpi_2026": 2.1,
+        "cpi_2027": 2.2,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 21.5,
         "price_5y_multiplier": 1.22,
         "gdp_growth_2025": 4.5,
         "gdp_growth_2026": 4.0,
+        "gdp_growth_2027": 3.7,
+        "gdp_growth_2028": 3.7,
         "debt_gdp_2026": 13.9,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 45.9
@@ -22801,10 +23593,14 @@
       "imf_latest": {
         "cpi_2025": 3.1,
         "cpi_2026": 3.8,
+        "cpi_2027": 7.5,
+        "cpi_2028": 5.3,
         "cum_5y_inflation_pct": 38.6,
         "price_5y_multiplier": 1.39,
         "gdp_growth_2025": 4.4,
         "gdp_growth_2026": 1.8,
+        "gdp_growth_2027": 1.9,
+        "gdp_growth_2028": 1.7,
         "debt_gdp_2026": 24.0,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -22916,10 +23712,14 @@
       "imf_latest": {
         "cpi_2025": 1.0,
         "cpi_2026": 0.8,
+        "cpi_2027": 1.5,
+        "cpi_2028": 1.9,
         "cum_5y_inflation_pct": 13.2,
         "price_5y_multiplier": 1.13,
         "gdp_growth_2025": -0.5,
         "gdp_growth_2026": 0.2,
+        "gdp_growth_2027": 2.2,
+        "gdp_growth_2028": 3.1,
         "debt_gdp_2026": 84.6,
         "unemp_latest": 4.4,
         "gdp_pc_drawdown_pct": 16.8
@@ -23033,10 +23833,14 @@
       "imf_latest": {
         "cpi_2025": 5.3,
         "cpi_2026": 5.5,
+        "cpi_2027": 6.3,
+        "cpi_2028": 7.1,
         "cum_5y_inflation_pct": 40.7,
         "price_5y_multiplier": 1.41,
         "gdp_growth_2025": 2.7,
         "gdp_growth_2026": 2.4,
+        "gdp_growth_2027": 2.0,
+        "gdp_growth_2028": 1.5,
         "debt_gdp_2026": 86.1,
         "unemp_latest": 15.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -23162,10 +23966,14 @@
       "imf_latest": {
         "cpi_2025": 34.9,
         "cpi_2026": 31.2,
+        "cpi_2027": 26.5,
+        "cpi_2028": 20.6,
         "cum_5y_inflation_pct": 643.9,
         "price_5y_multiplier": 7.44,
         "gdp_growth_2025": 3.7,
         "gdp_growth_2026": 2.7,
+        "gdp_growth_2027": 3.6,
+        "gdp_growth_2028": 4.0,
         "debt_gdp_2026": 22.5,
         "unemp_latest": 8.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -23313,10 +24121,14 @@
       "imf_latest": {
         "cpi_2025": 2.9,
         "cpi_2026": 4.3,
+        "cpi_2027": 3.0,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 29.2,
         "price_5y_multiplier": 1.29,
         "gdp_growth_2025": 5.2,
         "gdp_growth_2026": 3.4,
+        "gdp_growth_2027": 2.8,
+        "gdp_growth_2028": 2.3,
         "debt_gdp_2026": 2.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -23420,10 +24232,14 @@
       "imf_latest": {
         "cpi_2025": 1.7,
         "cpi_2026": 2.0,
+        "cpi_2027": 1.8,
+        "cpi_2028": 1.6,
         "cum_5y_inflation_pct": 11.8,
         "price_5y_multiplier": 1.12,
         "gdp_growth_2025": 8.8,
         "gdp_growth_2026": 10.7,
+        "gdp_growth_2027": 4.3,
+        "gdp_growth_2028": 3.2,
         "debt_gdp_2026": 21.1,
         "unemp_latest": 3.4,
         "gdp_pc_drawdown_pct": 0.0
@@ -23527,10 +24343,14 @@
       "imf_latest": {
         "cpi_2025": 3.3,
         "cpi_2026": 4.0,
+        "cpi_2027": 4.2,
+        "cpi_2028": 4.0,
         "cum_5y_inflation_pct": 20.0,
         "price_5y_multiplier": 1.2,
         "gdp_growth_2025": 5.9,
         "gdp_growth_2026": 6.0,
+        "gdp_growth_2027": 5.9,
+        "gdp_growth_2028": 6.0,
         "debt_gdp_2026": 48.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -23634,10 +24454,14 @@
       "imf_latest": {
         "cpi_2025": 3.6,
         "cpi_2026": 4.2,
+        "cpi_2027": 5.3,
+        "cpi_2028": 4.6,
         "cum_5y_inflation_pct": 26.0,
         "price_5y_multiplier": 1.26,
         "gdp_growth_2025": 6.7,
         "gdp_growth_2026": 6.2,
+        "gdp_growth_2027": 9.9,
+        "gdp_growth_2028": 7.1,
         "debt_gdp_2026": 55.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -23749,10 +24573,14 @@
       "imf_latest": {
         "cpi_2025": 12.7,
         "cpi_2026": 8.9,
+        "cpi_2027": 8.7,
+        "cpi_2028": 6.7,
         "cum_5y_inflation_pct": 77.4,
         "price_5y_multiplier": 1.77,
         "gdp_growth_2025": 1.8,
         "gdp_growth_2026": 1.0,
+        "gdp_growth_2027": 3.5,
+        "gdp_growth_2028": 4.2,
         "debt_gdp_2026": 111.8,
         "unemp_latest": 10.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -23886,10 +24714,14 @@
       "imf_latest": {
         "cpi_2025": 4.7,
         "cpi_2026": 4.0,
+        "cpi_2027": 4.5,
+        "cpi_2028": 4.5,
         "cum_5y_inflation_pct": 31.8,
         "price_5y_multiplier": 1.32,
         "gdp_growth_2025": 1.8,
         "gdp_growth_2026": 1.3,
+        "gdp_growth_2027": 2.4,
+        "gdp_growth_2028": 2.2,
         "debt_gdp_2026": 67.7,
         "unemp_latest": 7.5,
         "gdp_pc_drawdown_pct": 0.0
@@ -24001,10 +24833,14 @@
       "imf_latest": {
         "cpi_2025": 2.7,
         "cpi_2026": 3.6,
+        "cpi_2027": 2.8,
+        "cpi_2028": 2.1,
         "cum_5y_inflation_pct": 23.2,
         "price_5y_multiplier": 1.23,
         "gdp_growth_2025": 2.3,
         "gdp_growth_2026": 2.3,
+        "gdp_growth_2027": 2.3,
+        "gdp_growth_2028": 2.1,
         "debt_gdp_2026": 126.8,
         "unemp_latest": 4.2,
         "gdp_pc_drawdown_pct": 0.0
@@ -24108,10 +24944,14 @@
       "imf_latest": {
         "cpi_2025": 8.8,
         "cpi_2026": 6.9,
+        "cpi_2027": 5.7,
+        "cpi_2028": 5.0,
         "cum_5y_inflation_pct": 56.2,
         "price_5y_multiplier": 1.56,
         "gdp_growth_2025": 7.7,
         "gdp_growth_2026": 7.8,
+        "gdp_growth_2027": 6.5,
+        "gdp_growth_2028": 6.0,
         "debt_gdp_2026": 27.6,
         "unemp_latest": 4.3,
         "gdp_pc_drawdown_pct": 0.0
@@ -24223,10 +25063,14 @@
       "imf_latest": {
         "cpi_2025": 0.9,
         "cpi_2026": 2.7,
+        "cpi_2027": 2.6,
+        "cpi_2028": 2.0,
         "cum_5y_inflation_pct": 18.7,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": 2.4,
         "gdp_growth_2026": 2.3,
+        "gdp_growth_2027": 2.4,
+        "gdp_growth_2028": 2.7,
         "debt_gdp_2026": 111.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -24332,10 +25176,14 @@
       "imf_latest": {
         "cpi_2025": 252.0,
         "cpi_2026": 467.9,
+        "cpi_2027": 174.7,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 37334.1,
         "price_5y_multiplier": 374.34,
         "gdp_growth_2025": 9.0,
         "gdp_growth_2026": 5.0,
+        "gdp_growth_2027": 7.0,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 69.1
@@ -24483,10 +25331,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -24573,10 +25425,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 0.0,
         "price_5y_multiplier": 1.0,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -24672,10 +25528,14 @@
       "imf_latest": {
         "cpi_2025": 3.3,
         "cpi_2026": 4.7,
+        "cpi_2027": 4.9,
+        "cpi_2028": 4.7,
         "cum_5y_inflation_pct": 19.5,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": 8.0,
         "gdp_growth_2026": 8.4,
+        "gdp_growth_2027": 7.5,
+        "gdp_growth_2028": 5.9,
         "debt_gdp_2026": 28.3,
         "unemp_latest": 2.1,
         "gdp_pc_drawdown_pct": 0.0
@@ -24779,10 +25639,14 @@
       "imf_latest": {
         "cpi_2025": 0.7,
         "cpi_2026": 2.8,
+        "cpi_2027": 3.5,
+        "cpi_2028": 2.5,
         "cum_5y_inflation_pct": 24.2,
         "price_5y_multiplier": 1.24,
         "gdp_growth_2025": 3.7,
         "gdp_growth_2026": 3.5,
+        "gdp_growth_2027": 3.2,
+        "gdp_growth_2028": 2.8,
         "debt_gdp_2026": 36.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -24886,10 +25750,14 @@
       "imf_latest": {
         "cpi_2025": 1.8,
         "cpi_2026": 1.4,
+        "cpi_2027": 5.7,
+        "cpi_2028": 3.8,
         "cum_5y_inflation_pct": 30.2,
         "price_5y_multiplier": 1.3,
         "gdp_growth_2025": 4.2,
         "gdp_growth_2026": 0.4,
+        "gdp_growth_2027": 1.7,
+        "gdp_growth_2028": 2.2,
         "debt_gdp_2026": 18.6,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -25001,10 +25869,14 @@
       "imf_latest": {
         "cpi_2025": null,
         "cpi_2026": null,
+        "cpi_2027": null,
+        "cpi_2028": null,
         "cum_5y_inflation_pct": 19.0,
         "price_5y_multiplier": 1.19,
         "gdp_growth_2025": null,
         "gdp_growth_2026": null,
+        "gdp_growth_2027": null,
+        "gdp_growth_2028": null,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 0.0
@@ -25108,10 +25980,14 @@
       "imf_latest": {
         "cpi_2025": 20.2,
         "cpi_2026": 5.0,
+        "cpi_2027": 17.0,
+        "cpi_2028": 13.0,
         "cum_5y_inflation_pct": 156.3,
         "price_5y_multiplier": 2.56,
         "gdp_growth_2025": -0.5,
         "gdp_growth_2026": -1.5,
+        "gdp_growth_2027": 0.0,
+        "gdp_growth_2028": 1.0,
         "debt_gdp_2026": null,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 60.0
@@ -25253,10 +26129,14 @@
       "imf_latest": {
         "cpi_2025": 3.2,
         "cpi_2026": 4.4,
+        "cpi_2027": 3.9,
+        "cpi_2028": 3.3,
         "cum_5y_inflation_pct": 27.3,
         "price_5y_multiplier": 1.27,
         "gdp_growth_2025": 1.1,
         "gdp_growth_2026": 1.0,
+        "gdp_growth_2027": 1.3,
+        "gdp_growth_2028": 1.5,
         "debt_gdp_2026": 78.0,
         "unemp_latest": 33.2,
         "gdp_pc_drawdown_pct": 22.9
@@ -25374,10 +26254,14 @@
       "imf_latest": {
         "cpi_2025": 13.9,
         "cpi_2026": 8.0,
+        "cpi_2027": 7.5,
+        "cpi_2028": 7.0,
         "cum_5y_inflation_pct": 74.1,
         "price_5y_multiplier": 1.74,
         "gdp_growth_2025": 3.8,
         "gdp_growth_2026": 5.6,
+        "gdp_growth_2027": 4.9,
+        "gdp_growth_2028": 5.0,
         "debt_gdp_2026": 82.1,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 28.1
@@ -25495,10 +26379,14 @@
       "imf_latest": {
         "cpi_2025": 81.4,
         "cpi_2026": 4.0,
+        "cpi_2027": 5.0,
+        "cpi_2028": 7.0,
         "cum_5y_inflation_pct": 19826.6,
         "price_5y_multiplier": 199.27,
         "gdp_growth_2025": 8.3,
         "gdp_growth_2026": 5.0,
+        "gdp_growth_2027": 3.5,
+        "gdp_growth_2028": 5.0,
         "debt_gdp_2026": 33.5,
         "unemp_latest": null,
         "gdp_pc_drawdown_pct": 6.8

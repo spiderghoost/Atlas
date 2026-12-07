@@ -1,5 +1,10 @@
 {
   "target": "cpi",
+  "as_of_year": 2026,
+  "forecast_horizon_years": [
+    2027,
+    2028
+  ],
   "features": [
     "gdp_growth",
     "gdp_lag1",
@@ -15,104 +20,33 @@
     "gni_pc_growth"
   ],
   "baseline_ridge": {
-    "mae": 6.1682,
-    "rmse": 24.6581,
-    "r2": -0.1597
+    "mae": 7.0139,
+    "rmse": 48.3566,
+    "r2": -3.8284
   },
   "lightgbm": {
-    "mae": 6.9198,
-    "rmse": 19.4755,
-    "r2": 0.2766
+    "mae": 5.848,
+    "rmse": 15.8963,
+    "r2": 0.4782
   },
   "conformal": {
-    "coverage_90pct": 0.8868,
-    "avg_interval_width_pp": 21.8773
+    "coverage_90pct": 0.886,
+    "avg_interval_width_pp": 17.4567
   },
   "shap_importance": {
-    "inflation": 5.1852,
-    "gdp_growth": 1.4417,
-    "reserves_months": 0.9245,
-    "inflation_rolling3": 0.7963,
-    "gni_pc_growth": 0.7934,
-    "delta_gdp": 0.6773,
-    "inflation_lag1": 0.6359,
-    "gdp_lag2": 0.5627,
-    "gdp_lag1": 0.5104,
-    "gdp_rolling3": 0.4473,
-    "current_account_pct": 0.3438,
-    "ext_debt_pct": 0.2938
+    "inflation": 4.206,
+    "inflation_lag1": 0.7998,
+    "gdp_growth": 0.7651,
+    "gdp_rolling3": 0.6194,
+    "inflation_rolling3": 0.6077,
+    "reserves_months": 0.5729,
+    "gni_pc_growth": 0.5654,
+    "gdp_lag2": 0.5242,
+    "delta_gdp": 0.4605,
+    "ext_debt_pct": 0.41,
+    "gdp_lag1": 0.4058,
+    "current_account_pct": 0.2764
   },
-  "sample_forecasts_count": 1040,
-  "forecast_preview_2024": [
-    {
-      "country": "ABW",
-      "year": 2024,
-      "forecast": 10.17,
-      "lower_90": 2.37,
-      "upper_90": 18.02
-    },
-    {
-      "country": "AFG",
-      "year": 2024,
-      "forecast": -1.55,
-      "lower_90": -9.33,
-      "upper_90": 6.16
-    },
-    {
-      "country": "AGO",
-      "year": 2024,
-      "forecast": 17.28,
-      "lower_90": 9.12,
-      "upper_90": 25.15
-    },
-    {
-      "country": "ALB",
-      "year": 2024,
-      "forecast": 2.76,
-      "lower_90": -4.84,
-      "upper_90": 10.27
-    },
-    {
-      "country": "AND",
-      "year": 2024,
-      "forecast": 6.18,
-      "lower_90": -1.37,
-      "upper_90": 13.71
-    },
-    {
-      "country": "ARE",
-      "year": 2024,
-      "forecast": 1.19,
-      "lower_90": -6.44,
-      "upper_90": 8.72
-    },
-    {
-      "country": "ARG",
-      "year": 2024,
-      "forecast": 86.29,
-      "lower_90": -8.35,
-      "upper_90": 157.27
-    },
-    {
-      "country": "ARM",
-      "year": 2024,
-      "forecast": 2.69,
-      "lower_90": -4.74,
-      "upper_90": 10.22
-    },
-    {
-      "country": "ATG",
-      "year": 2024,
-      "forecast": 5.3,
-      "lower_90": -2.22,
-      "upper_90": 12.75
-    },
-    {
-      "country": "AUS",
-      "year": 2024,
-      "forecast": 2.98,
-      "lower_90": -4.51,
-      "upper_90": 10.54
-    }
-  ]
+  "forecasts_count": 482,
+  "countries_covered": 241
 }

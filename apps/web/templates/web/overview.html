@@ -61,7 +61,7 @@
 
     <div class="metric-tile">
       <div class="metric-tile-top">
-        <span class="metric-tile-label">GDP: Current → Predicted</span>
+        <span class="metric-tile-label" id="ov-gdp-label">GDP: 2026 → 2027</span>
         <span class="pill pill-blue">Economy</span>
       </div>
       <div class="metric-tile-val" id="ov-gdp-val">--%</div>
@@ -73,7 +73,7 @@
 
     <div class="metric-tile">
       <div class="metric-tile-top">
-        <span class="metric-tile-label">Inflation: Current → Predicted</span>
+        <span class="metric-tile-label" id="ov-cpi-label">Inflation: 2026 → 2027</span>
         <span class="pill pill-amber">Prices</span>
       </div>
       <div class="metric-tile-val" id="ov-cpi-val">--%</div>
@@ -101,8 +101,8 @@
     <div class="studio-card">
       <div class="studio-card-head">
         <div>
-          <h3 class="studio-card-title">How Prices Changed Over Time &amp; Next-Year Prediction</h3>
-          <div class="muted">Annual inflation rate history plus next year's predicted pace</div>
+          <h3 class="studio-card-title" id="ov-chart-title">How Prices Changed Through 2026 &amp; 2027–2028 Forecast</h3>
+          <div class="muted" id="ov-chart-sub">Official inflation history through today plus our 2027 and 2028 predicted pace</div>
         </div>
         <a href="/analytics/" class="btn-glass btn-sm">Full Analytics</a>
       </div>
@@ -177,24 +177,45 @@ const OV = {
     document.getElementById("ov-risk-tier").textContent = grec.threat_band || risk.risk_tier;
     document.getElementById("ov-risk-sub").textContent = ar ? (grec.status_badge_ar || "مستوى الضغط العام") : (grec.status_badge_en || "Overall country stress");
 
+    const curYr = hist.current_year || grec.current_year || 2026;
+    const fcY1 = hist.forecast_year || grec.forecast_year || (curYr + 1);
+    const fcY2 = hist.forecast_year_2 || grec.forecast_year_2 || (curYr + 2);
+    const cpiMulti = hist.cpi_forecasts_multi || [];
+    const cfc = cpiMulti.find((x) => x.target_year === fcY1) || hist.cpi_forecast;
+    const cfc2 = cpiMulti.find((x) => x.target_year === fcY2) || null;
+
+    document.getElementById("ov-gdp-label").textContent = ar ? `النمو: ${curYr} ← ${fcY1}` : `GDP: ${curYr} → ${fcY1}`;
+    document.getElementById("ov-cpi-label").textContent = ar ? `التضخم: ${curYr} ← ${fcY1}` : `Inflation: ${curYr} → ${fcY1}`;
+    document.getElementById("ov-chart-title").textContent = ar
+      ? `تطور الأسعار حتى ${curYr} وتوقعات ${fcY1}–${fcY2}`
+      : `How Prices Changed Through ${curYr} & ${fcY1}–${fcY2} Forecast`;
+    document.getElementById("ov-chart-sub").textContent = ar
+      ? `التاريخ السنوي للتضخم حتى ${curYr} بالإضافة إلى توقعات ${fcY1} و${fcY2}`
+      : `Official inflation history through ${curYr} plus our ${fcY1} and ${fcY2} predicted pace`;
+
     const curGdp = grec.current_gdp_pct ?? hist.current_gdp_pct;
     const predGdp = grec.predicted_gdp_pct ?? hist.predicted_gdp_pct;
+    const predGdp2 = grec.predicted_gdp_2028_pct ?? hist.predicted_gdp_2028_pct;
     document.getElementById("ov-gdp-val").textContent = (curGdp != null && predGdp != null)
       ? `${Number(curGdp).toFixed(1)}% → ${Number(predGdp).toFixed(1)}%`
       : (predGdp != null ? `${Number(predGdp).toFixed(1)}%` : "--");
-    document.getElementById("ov-gdp-sub").textContent = grec.predicted_gdp_range
-      ? (ar ? `نطاق النمو المتوقع: ${grec.predicted_gdp_range[0]}%–${grec.predicted_gdp_range[1]}%` : `Next-year range: ${grec.predicted_gdp_range[0]}% to ${grec.predicted_gdp_range[1]}%`)
-      : (ar ? "النمو الحالي مقابل المتوقع" : "Current vs. next-year growth");
+    document.getElementById("ov-gdp-sub").textContent = [
+      grec.predicted_gdp_range
+        ? (ar ? `نطاق ${fcY1}: ${grec.predicted_gdp_range[0]}%–${grec.predicted_gdp_range[1]}%` : `${fcY1} range: ${grec.predicted_gdp_range[0]}% to ${grec.predicted_gdp_range[1]}%`)
+        : (ar ? `نمو ${curYr} مقابل ${fcY1}` : `${curYr} vs. ${fcY1} growth`),
+      predGdp2 != null ? `${fcY2}: ${Number(predGdp2).toFixed(1)}%` : null,
+    ].filter(Boolean).join(" · ");
 
     const curCpi = grec.current_cpi_pct ?? hist.current_cpi_pct;
     const predCpi = grec.predicted_cpi_pct ?? hist.predicted_cpi_pct;
-    const cfc = hist.cpi_forecast;
+    const predCpi2 = grec.predicted_cpi_2028_pct ?? hist.predicted_cpi_2028_pct ?? (cfc2 ? Number(cfc2.forecast.toFixed(1)) : null);
     document.getElementById("ov-cpi-val").textContent = (curCpi != null && predCpi != null)
       ? `${Number(curCpi).toFixed(1)}% → ${Number(predCpi).toFixed(1)}%`
       : (cfc ? `${cfc.forecast.toFixed(1)}%` : "--");
-    document.getElementById("ov-cpi-sub").textContent = cfc
-      ? (ar ? `النطاق المتوقع: ${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%` : `Expected range: ${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%`)
-      : "";
+    document.getElementById("ov-cpi-sub").textContent = [
+      cfc ? (ar ? `نطاق ${fcY1}: ${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%` : `${fcY1} range: ${cfc.lower_90.toFixed(1)}–${cfc.upper_90.toFixed(1)}%`) : null,
+      predCpi2 != null ? `${fcY2}: ${Number(predCpi2).toFixed(1)}%` : null,
+    ].filter(Boolean).join(" · ");
 
     document.getElementById("ov-disp-val").textContent = `${Math.round(sal - rent).toLocaleString()} ${curLbl}`;
     document.getElementById("ov-gold-pill").textContent = ar ? `ذهب ٢١: ${live.gold_21k_gram}` : `21K: ${live.gold_21k_gram} ${curLbl}`;
@@ -205,11 +226,22 @@ const OV = {
       document.getElementById("ov-brief-snippet").textContent = ar ? arBrief : brief.points_en[0] + " " + brief.points_en[2];
     }
 
-    // Clean Rounded Column Chart
-    const cpiHist = (hist.cpi_history || []).slice(-12);
-    const nextYr = (cpiHist[cpiHist.length - 1]?.year || 2024) + 1;
-    const labels = [...cpiHist.map((x) => x.year), ar ? `توقع ${nextYr}` : `${nextYr} Predicted`];
-    const vals = [...cpiHist.map((x) => x.value), predCpi ?? (cfc ? cfc.forecast : null)];
+    // Clean Rounded Column Chart: History through 2026 (Now) + 2027 & 2028 Forecasts
+    const cpiHist = (hist.cpi_history || []).filter((x) => Number(x.year) <= curYr).slice(-11);
+    if (!cpiHist.some((x) => Number(x.year) === curYr) && curCpi != null) {
+      cpiHist.push({ year: curYr, value: Number(curCpi), is_current_year: true });
+    }
+    const labels = [
+      ...cpiHist.map((x) => (Number(x.year) === curYr ? (ar ? `${x.year} (الآن)` : `${x.year} (Now)`) : String(x.year))),
+      ar ? `توقع ${fcY1}` : `${fcY1} Forecast`,
+      ar ? `توقع ${fcY2}` : `${fcY2} Forecast`,
+    ];
+    const vals = [
+      ...cpiHist.map((x) => x.value),
+      predCpi ?? (cfc ? cfc.forecast : null),
+      predCpi2,
+    ];
+    const histLen = cpiHist.length;
     if (this.barChart) this.barChart.destroy();
     this.barChart = new Chart(document.getElementById("ov-bar-chart"), {
       type: "bar",
@@ -218,7 +250,12 @@ const OV = {
         datasets: [{
           label: ar ? "معدل التضخم (%)" : "Inflation Rate (%)",
           data: vals,
-          backgroundColor: vals.map((_, i) => i === vals.length - 1 ? "#E4634A" : "#2D5A68"),
+          backgroundColor: vals.map((_, i) => {
+            if (i === histLen) return "#E4634A";
+            if (i === histLen + 1) return "#F29A7E";
+            if (i === histLen - 1 && cpiHist[i]?.year === curYr) return "#1B6B85";
+            return "#2D5A68";
+          }),
           borderRadius: 7,
           maxBarThickness: 32,
         }],

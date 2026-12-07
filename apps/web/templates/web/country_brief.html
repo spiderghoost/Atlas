@@ -101,15 +101,21 @@
         <small data-en="{{ grec.threat_band|default:risk.risk_tier|default:'Moderate' }} level" data-ar="المستوى العام للضغط">{{ grec.threat_band|default:risk.risk_tier|default:"Moderate" }} level</small>
       </div>
       <div class="kpi">
-        <label data-en="Current vs. Predicted GDP" data-ar="النمو الحالي مقابل المتوقع">Current vs. Predicted GDP</label>
+        <label data-en="GDP ({{ current_year }} → {{ forecast_year }})" data-ar="النمو ({{ current_year }} ← {{ forecast_year }})">GDP ({{ current_year }} → {{ forecast_year }})</label>
         <strong>{{ grec.current_gdp_pct|default:macro.gdp_growth|floatformat:1 }}% → {{ grec.predicted_gdp_pct|default:gdp_fc.forecast|floatformat:1 }}%</strong>
-        <small data-en="Now vs. next year" data-ar="الحالي مقابل العام القادم">Now vs. next year</small>
+        {% if grec.predicted_gdp_2028_pct != None %}
+        <small data-en="{{ forecast_year_2 }} outlook: {{ grec.predicted_gdp_2028_pct|floatformat:1 }}%" data-ar="توقع {{ forecast_year_2 }}: {{ grec.predicted_gdp_2028_pct|floatformat:1 }}%">{{ forecast_year_2 }} outlook: {{ grec.predicted_gdp_2028_pct|floatformat:1 }}%</small>
+        {% else %}
+        <small data-en="{{ current_year }} vs. {{ forecast_year }}" data-ar="{{ current_year }} مقابل {{ forecast_year }}">{{ current_year }} vs. {{ forecast_year }}</small>
+        {% endif %}
       </div>
       <div class="kpi">
-        <label data-en="Current vs. Predicted Inflation" data-ar="التضخم الحالي مقابل المتوقع">Current vs. Predicted Inflation</label>
+        <label data-en="Inflation ({{ current_year }} → {{ forecast_year }})" data-ar="التضخم ({{ current_year }} ← {{ forecast_year }})">Inflation ({{ current_year }} → {{ forecast_year }})</label>
         <strong>{{ grec.current_cpi_pct|default:macro.inflation|floatformat:1 }}% → {{ grec.predicted_cpi_pct|default:cpi_fc.forecast|floatformat:1 }}%</strong>
         {% if grec.cum_5y_inflation_pct >= 30 %}
-        <small style="color:#b45309;font-weight:600;" data-en="5-yr prices: {{ grec.price_5y_multiplier }}x higher (+{{ grec.cum_5y_inflation_pct|floatformat:0 }}%)" data-ar="الأسعار أعلى {{ grec.price_5y_multiplier }} ضعف عن ٥ سنوات (+{{ grec.cum_5y_inflation_pct|floatformat:0 }}%)">5-yr prices: {{ grec.price_5y_multiplier }}x higher (+{{ grec.cum_5y_inflation_pct|floatformat:0 }}%)</small>
+        <small style="color:#b45309;font-weight:600;" data-en="5-yr prices: {{ grec.price_5y_multiplier }}x higher{% if grec.predicted_cpi_2028_pct != None %} · {{ forecast_year_2 }}: {{ grec.predicted_cpi_2028_pct|floatformat:1 }}%{% endif %}" data-ar="الأسعار أعلى {{ grec.price_5y_multiplier }} ضعف{% if grec.predicted_cpi_2028_pct != None %} · {{ forecast_year_2 }}: {{ grec.predicted_cpi_2028_pct|floatformat:1 }}%{% endif %}">5-yr prices: {{ grec.price_5y_multiplier }}x higher{% if grec.predicted_cpi_2028_pct != None %} · {{ forecast_year_2 }}: {{ grec.predicted_cpi_2028_pct|floatformat:1 }}%{% endif %}</small>
+        {% elif grec.predicted_cpi_2028_pct != None %}
+        <small data-en="{{ forecast_year_2 }} outlook: {{ grec.predicted_cpi_2028_pct|floatformat:1 }}%" data-ar="توقع {{ forecast_year_2 }}: {{ grec.predicted_cpi_2028_pct|floatformat:1 }}%">{{ forecast_year_2 }} outlook: {{ grec.predicted_cpi_2028_pct|floatformat:1 }}%</small>
         {% else %}
         <small data-en="Annual price rise" data-ar="ارتفاع الأسعار السنوي">Annual price rise</small>
         {% endif %}
@@ -129,7 +135,7 @@
       </div>
       {% if grec.key_watch_en %}
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid #cbd5e1;">
-        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#0369a1;margin-bottom:4px;" data-en="What to Watch in 2026" data-ar="ما يجب مراقبته في ٢٠٢٦">What to Watch in 2026</div>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#0369a1;margin-bottom:4px;" data-en="What to Watch in {{ current_year }}–{{ forecast_year }}" data-ar="ما يجب مراقبته في {{ current_year }}–{{ forecast_year }}">What to Watch in {{ current_year }}–{{ forecast_year }}</div>
         <div data-en="{{ grec.key_watch_en }}" data-ar="{{ grec.key_watch_ar|default:grec.key_watch_en }}">{{ grec.key_watch_en }}</div>
       </div>
       {% endif %}

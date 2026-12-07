@@ -16,7 +16,7 @@ from apps.api.services.v2_engines import (
     humanize_driver_label,
 )
 from src.early_warning.inference import get_country_crisis_risk, get_crisis_shap_explanation
-from src.nowcasting.inference import get_country_forecast
+from src.nowcasting.inference import get_country_forecast, get_active_calendar_years
 
 
 def _base_context(active_page: str) -> dict:
@@ -147,6 +147,7 @@ def country_brief_view(request, country_iso3: str):
             "effect_ar": "يرفع مستوى الضغط" if val >= 0 else "يساعد في استقرار الاقتصاد",
         })
 
+    yrs = get_active_calendar_years()
     return render(
         request,
         "web/country_brief.html",
@@ -158,6 +159,9 @@ def country_brief_view(request, country_iso3: str):
             "shap_drivers": plain_drivers,
             "gdp_fc": gdp_fc,
             "cpi_fc": cpi_fc,
+            "current_year": grec.get("current_year") or yrs["current_year"],
+            "forecast_year": grec.get("forecast_year") or yrs["next_year"],
+            "forecast_year_2": grec.get("forecast_year_2") or yrs["year_after"],
             "macro": macro,
             "debt": debt,
             "food_energy": fe,
