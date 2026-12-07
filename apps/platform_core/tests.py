@@ -324,3 +324,46 @@ class AtlasV2FullPlatformTests(TestCase):
         st1 = post_res.json()
         self.assertEqual(st1["total_reports"], st0["total_reports"] + 1)
         self.assertGreaterEqual(st1["live_resident_reports"], 1)
+
+    def test_v5_autonomous_site_coordinator_rbac_and_3tier_hierarchy(self):
+        """Verifies Admin-only RBAC, 3-tier Coordinator -> Sub-Agent -> Sub-Sub-Agent run, dedup, and 1-click decision."""
+        c = Client()
+        # 1. Anonymous & Citizen strictly blocked from Agent Mission Control APIs
+        self.assertIn(c.get("/api/admin/agents/status").status_code, (401, 403))
+        cit_hdr = self._auth_headers("citizen")
+        self.assertEqual(c.get("/api/admin/agents/status", **cit_hdr).status_code, 403)
+        self.assertEqual(
+            c.post("/api/admin/agents/run", data=json.dumps({"mode": "light"}), content_type="application/json", **cit_hdr).status_code,
+            403,
+        )
+
+        # 2. Admin triggers fast offline-safe light sweep (no external network required in unit test)
+        adm_hdr = self._auth_headers("admin")
+        from src.agents.coordinator import run_coordinator_cycle
+        run = run_coordinator_cycle(mode="light", allow_auto_fix=False, use_llm=False, send_telegram=False)
+        self.assertEqual(run.agents_invoked, 3)
+        self.assertEqual(run.subagents_invoked, 6)
+        self.assertEqual(run.agent_tree.get("name"), "ATLAS-Director")
+        self.assertEqual(len(run.agent_tree.get("sub_agents", [])), 3)
+
+        # 3. Immediate second light sweep deduplicates cleanly (0 duplicate proposals)
+        run2 = run_coordinator_cycle(mode="light", allow_auto_fix=False, use_llm=False, send_telegram=False)
+        self.assertEqual(run2.proposals_created, 0)
+
+        # 4. Admin status API returns tree + pending proposals, and 1-click dismiss works
+        st = c.get("/api/admin/agents/status", **adm_hdr)
+        self.assertEqual(st.status_code, 200)
+        body = st.json()
+        self.assertIn("latest_run", body)
+        self.assertGreaterEqual(body["counts"]["total_runs"], 2)
+        pending = body["proposals"]["pending"]
+        if pending:
+            pid = pending[0]["id"]
+            dec = c.post(
+                f"/api/admin/agents/proposals/{pid}/decide",
+                data=json.dumps({"decision": "dismiss"}),
+                content_type="application/json",
+                **adm_hdr,
+            )
+            self.assertEqual(dec.status_code, 200)
+            self.assertEqual(dec.json()["status"], "dismissed")

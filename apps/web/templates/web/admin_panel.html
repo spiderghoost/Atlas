@@ -1,23 +1,132 @@
 {% extends "web/base_app.html" %}
 {% block title %}ATLAS — Admin Control Panel{% endblock %}
+{% block extra_head %}
+<style>
+  .director-hero {
+    background: linear-gradient(135deg, #0D1117 0%, #151C28 65%, #1E293B 100%);
+    color: #F8FAFC; border-radius: 20px; padding: 22px 24px; margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 44px rgba(13,17,23,0.16);
+  }
+  .director-meta-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+  }
+  .director-chip {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; padding: 4px 11px; font-size: 0.74rem; color: #E2E8F0;
+  }
+  .agent-tree-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px;
+  }
+  @media (max-width: 960px) {
+    .agent-tree-grid { grid-template-columns: 1fr; }
+  }
+  .t2-card {
+    background: #F8FAFC; border: 1px solid var(--hairline); border-radius: 14px; padding: 14px;
+  }
+  .t2-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--hairline); margin-bottom: 10px;
+  }
+  .t3-node {
+    background: #FFFFFF; border: 1px solid var(--hairline); border-radius: 10px;
+    padding: 9px 11px; margin-top: 8px; font-size: 0.8rem;
+  }
+  .prop-tabs {
+    display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06); margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .prop-tab {
+    border: none; background: transparent; color: var(--muted); font-size: 0.78rem;
+    font-weight: 600; padding: 6px 13px; border-radius: 999px; cursor: pointer;
+  }
+  .prop-tab.active { background: #0D1117; color: #FFFFFF; }
+  .prop-card {
+    border: 1px solid var(--hairline); border-radius: 14px; padding: 14px 16px;
+    margin-bottom: 10px; background: #FFFFFF;
+  }
+  .prop-card.sev-critical { border-inline-start: 4px solid #DC2626; }
+  .prop-card.sev-high { border-inline-start: 4px solid #D97706; }
+  .prop-card.sev-medium { border-inline-start: 4px solid #0284C7; }
+  .prop-card.sev-low { border-inline-start: 4px solid #64748B; }
+  .sev-pill-critical { background: rgba(220,38,38,0.12); color: #B91C1C; }
+  .sev-pill-high { background: rgba(217,119,6,0.14); color: #B45309; }
+  .sev-pill-medium { background: rgba(2,132,199,0.12); color: #0369A1; }
+  .sev-pill-low { background: rgba(100,116,139,0.12); color: #475569; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="page-wrap">
   <div class="page-head">
     <div>
-      <h1 class="page-title">Admin Control Panel</h1>
-      <p class="page-sub">Manage trusted news sources, review flagged community prices, monitor data quality, and manage accounts.</p>
+      <h1 class="page-title" id="adm-title">Admin Control Panel</h1>
+      <p class="page-sub" id="adm-sub">Coordinate ATLAS 24/7 AI site agents, approve live updates, manage trusted sources, and review data quality.</p>
     </div>
-    <button class="btn-glass-dark" onclick="ADM.syncLive()">Sync Live News &amp; Prices</button>
+    <button class="btn-glass-dark" onclick="ADM.syncLive()" id="adm-sync-btn">Sync Live News &amp; Prices</button>
   </div>
 
   <div id="adm-guard" class="studio-card" style="display:none;margin-bottom:18px;">
     <h3 class="studio-card-title">Administrator Access Required</h3>
-    <p class="muted">This panel is for administrators only. Switch to the Admin demo account to review sources and community reports.</p>
+    <p class="muted">This panel is for administrators only. Switch to the Admin demo account to review sources, community reports, and 24/7 Coordinator proposals.</p>
     <button class="btn-glass-dark btn-sm" onclick="ATLAS_CORE.demoLogin('admin', '/admin-panel/')">Switch to Admin Demo</button>
   </div>
 
   <div id="adm-body" style="display:none;">
     <div class="grid-4" id="adm-kpis" style="margin-bottom:22px;"></div>
+
+    <!-- 24/7 Multi-Agent Site Coordinator Mission Control -->
+    <section class="director-hero" id="director-hero">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+        <div style="max-width:680px;">
+          <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#7DD3FC;font-weight:700;" id="dir-kicker">24/7 AUTONOMOUS SITE COORDINATOR · TIER 1 -> TIER 2 -> TIER 3</div>
+          <h2 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.55rem;letter-spacing:-0.02em;" id="dir-heading">ATLAS-Director Mission Control</h2>
+          <p id="dir-summary" style="margin:8px 0 0;color:#CBD5E1;font-size:0.89rem;line-height:1.55;">Loading latest 24/7 coordinator sweep...</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn-glass-on-dark btn-sm" id="btn-run-light" onclick="ADM.runAgents('light')">Quick Watch</button>
+          <span id="btn-run-deep-wrap"></span>
+        </div>
+      </div>
+      <div class="director-meta-bar" id="dir-meta-bar"></div>
+    </section>
+
+    <!-- Tier 2 Sub-Agents & Tier 3 Sub-Sub-Agents Live Hierarchy -->
+    <div class="studio-card" style="margin-bottom:22px;">
+      <div class="studio-card-head">
+        <div>
+          <h3 class="studio-card-title" id="tree-title">Live 3-Tier Agent Hierarchy</h3>
+          <div class="muted" id="tree-sub" style="font-size:0.8rem;">ATLAS-Director dispatches 3 domain Sub-Agents and 6 specialized Sub-Sub-Agents across internet feeds, statistics, and 222 economies.</div>
+        </div>
+        <span class="pill pill-blue" id="tree-run-badge">Standby</span>
+      </div>
+      <div class="agent-tree-grid" id="agent-tree-grid">
+        <div class="muted" style="font-size:0.86rem;">No sweep executed yet. Click Quick Watch or Deep Internet Sweep to run the first cycle.</div>
+      </div>
+    </div>
+
+    <!-- Admin Proposal Inbox + Telegram Alert Link -->
+    <div class="studio-card" style="margin-bottom:22px;">
+      <div class="studio-card-head" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 class="studio-card-title" id="prop-title">Coordinator Proposals &amp; 24/7 Auto-Fixes</h3>
+          <div class="muted" id="prop-sub" style="font-size:0.8rem;">Safe market and stale-news refreshes run automatically; new sources, content moderation, and site expansions wait for your 1-click approval.</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="pill pill-neutral" id="tg-alert-pill">Telegram Alerts</span>
+          <input id="adm-tg-chat" placeholder="Admin Telegram Chat ID" style="width:170px;padding:6px 10px;font-size:0.8rem;" />
+          <button type="button" class="btn-glass btn-sm" onclick="ADM.saveTelegramAlert()">Save &amp; Test Alert</button>
+        </div>
+      </div>
+
+      <div class="prop-tabs">
+        <button type="button" class="prop-tab active" id="ptab-pending" onclick="ADM.setPropTab('pending')">Pending Review</button>
+        <button type="button" class="prop-tab" id="ptab-auto_applied" onclick="ADM.setPropTab('auto_applied')">Auto-Fixed (24/7)</button>
+        <button type="button" class="prop-tab" id="ptab-history" onclick="ADM.setPropTab('history')">Approved &amp; Dismissed</button>
+      </div>
+      <div id="agent-proposals-list"></div>
+    </div>
+
+    <!-- Classic Admin Controls -->
     <div class="grid-2" style="margin-bottom:22px;">
       <div class="studio-card">
         <div class="studio-card-head"><h3 class="studio-card-title">Flagged Community Price Outliers</h3></div>
@@ -52,17 +161,40 @@
 {% block extra_scripts %}
 <script>
 const ADM = {
+  agentData: null,
+  propTab: "pending",
+  mountDeepBtn() {
+    const wrap = document.getElementById("btn-run-deep-wrap");
+    if (!wrap) return;
+    wrap.innerHTML = ATLAS_CORE.aiBtnMarkup({
+      id: "btn-run-deep",
+      sm: true,
+      enIdle: "Deep Internet Sweep",
+      enBusy: "Sweeping",
+      arIdle: "مسح شامل عبر الإنترنت",
+      arBusy: "جاري المسح",
+      onclick: "ADM.runAgents('deep')",
+    });
+  },
   async load() {
+    this.mountDeepBtn();
     try {
-      const d = await ATLAS_CORE.api("/admin/overview");
+      const [d, ag] = await Promise.all([
+        ATLAS_CORE.api("/admin/overview"),
+        ATLAS_CORE.api("/admin/agents/status"),
+      ]);
+      this.agentData = ag;
       document.getElementById("adm-guard").style.display = "none";
       document.getElementById("adm-body").style.display = "block";
       const k = d.kpis;
+      const pendingProps = ag?.counts?.pending ?? 0;
       document.getElementById("adm-kpis").innerHTML = `
         <div class="metric-tile"><div class="metric-tile-label">Registered Users</div><div class="metric-tile-val">${k.total_users}</div><span class="muted">Across 5 account roles</span></div>
         <div class="metric-tile"><div class="metric-tile-label">Active News Feeds</div><div class="metric-tile-val">${k.active_sources}</div><span class="pill pill-green" style="width:fit-content;">Verified</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Reports</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">Pending review</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">AI News Summaries</div><div class="metric-tile-val">${k.completed_ai_analyses}</div><span class="muted">English &amp; Arabic</span></div>`;
+        <div class="metric-tile"><div class="metric-tile-label">Agent Proposals</div><div class="metric-tile-val" style="color:var(--ocean);">${pendingProps}</div><span class="muted">${ag?.counts?.auto_applied ?? 0} auto-fixed 24/7</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Reports</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">Pending review</span></div>`;
+
+      this.renderAgents();
 
       document.getElementById("adm-flagged").innerHTML = (d.flagged_prices || []).map((p) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${p.item_name_en} — ${p.reported_price} ${p.currency} (${p.area})</strong>
@@ -71,7 +203,7 @@ const ADM = {
       </div>`).join("") || `<p class="muted">No flagged price outliers remaining.</p>`;
 
       document.getElementById("adm-sources").innerHTML = (d.sources || []).map((s) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hairline);font-size:0.84rem;">
-        <div><strong>${s.name}</strong> <span class="pill pill-neutral">${s.trust_tier}</span></div>
+        <div><strong>${s.name}</strong> <span class="pill pill-neutral">${s.trust_tier}</span> ${s.is_active ? "" : '<span class="pill pill-amber">Paused</span>'}</div>
         <button class="btn-glass btn-sm" onclick="ADM.delSrc(${s.id})">Remove</button>
       </div>`).join("");
 
@@ -82,6 +214,180 @@ const ADM = {
       document.getElementById("adm-body").style.display = "none";
     }
   },
+  renderAgents() {
+    const ag = this.agentData;
+    if (!ag) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const latest = ag.latest_run;
+    const sched = ag.schedule || {};
+    const tg = ag.telegram || {};
+    const cnts = ag.counts || {};
+
+    document.getElementById("dir-heading").textContent = ar ? "مركز قيادة منسق أطلس الذكي (٢٤/٧)" : "ATLAS-Director Mission Control";
+    document.getElementById("dir-summary").textContent = latest
+      ? (ar ? (latest.summary_ar || latest.summary_en) : latest.summary_en)
+      : (ar ? "جاهز لبدء أول دورة مراقبة شاملة للإنترنت والدول والإحصائيات." : "Ready for your first multi-agent cycle across live internet sources, statistics, and 222 economies.");
+
+    document.getElementById("dir-meta-bar").innerHTML = `
+      <span class="director-chip">${ar ? "الوضع: هجين ٢٤/٧ (آمن على الخادم)" : "Mode: Hybrid 24/7 (Server-Friendly)"}</span>
+      <span class="director-chip">${ar ? "فحص خفيف: كل ساعة" : "Light Watch: Hourly"}</span>
+      <span class="director-chip">${ar ? "مسح إنترنت عميق: كل ٦ ساعات" : "Deep Web Sweep: Every 6h"}</span>
+      <span class="director-chip">${ar ? `إجمالي الدورات: ${cnts.total_runs || 0}` : `Total Cycles: ${cnts.total_runs || 0}`}</span>
+      <span class="director-chip">${latest ? `${ar ? "آخر فحص" : "Last Run"}: ${new Date(latest.started_at).toLocaleString()} (${latest.duration_sec}s)` : (ar ? "لم يُشغّل بعد" : "No cycle yet")}</span>`;
+
+    const tgPill = document.getElementById("tg-alert-pill");
+    if (tgPill) {
+      tgPill.className = `pill ${tg.ready ? "pill-green" : "pill-amber"}`;
+      tgPill.textContent = tg.ready
+        ? (ar ? "تنبيهات تليجرام: مفعّلة" : `Telegram Alerts: Active (${(tg.admin_chat_ids || []).length})`)
+        : (ar ? "تليجرام: اربط معرف الإدارة" : "Telegram Alerts: Link Chat ID");
+    }
+    const tgInput = document.getElementById("adm-tg-chat");
+    if (tgInput && !tgInput.value && (tg.admin_chat_ids || []).length) {
+      tgInput.value = tg.admin_chat_ids[0];
+    }
+
+    // 3-Tier Agent Tree
+    const treeBadge = document.getElementById("tree-run-badge");
+    const treeGrid = document.getElementById("agent-tree-grid");
+    const t2List = latest?.agent_tree?.sub_agents || [];
+    if (treeBadge) {
+      treeBadge.textContent = latest
+        ? `${latest.mode.toUpperCase()} · ${latest.agents_invoked} Sub-Agents · ${latest.subagents_invoked} Scouts`
+        : "Standby";
+    }
+    if (t2List.length) {
+      treeGrid.innerHTML = t2List.map((t2) => {
+        const subHtml = (t2.sub_sub_agents || []).map((s3) => {
+          const stCls = s3.status === "ok" ? "pill-green" : (s3.status === "standby" ? "pill-neutral" : "pill-amber");
+          const srcs = (s3.sources_checked || []).slice(0, 2).join(" · ");
+          return `<div class="t3-node">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong>Tier 3 · ${s3.name}</strong>
+              <span class="pill ${stCls}" style="font-size:0.68rem;">${s3.status} · ${s3.duration_ms}ms</span>
+            </div>
+            <div class="muted" style="font-size:0.74rem;margin-top:4px;">
+              ${ar ? `نتائج: ${s3.findings_count} · تلقائي: ${s3.auto_actions_count}` : `Proposals: ${s3.findings_count} · Auto-Fixed: ${s3.auto_actions_count}`}
+            </div>
+            ${srcs ? `<div class="muted" style="font-size:0.71rem;margin-top:3px;word-break:break-all;">${srcs}</div>` : ""}
+          </div>`;
+        }).join("");
+        return `<div class="t2-card">
+          <div class="t2-head">
+            <div>
+              <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--ocean);font-weight:700;">Tier 2 Sub-Agent</div>
+              <strong style="font-size:0.95rem;">${t2.name}</strong>
+            </div>
+            <span class="pill pill-blue" style="font-size:0.7rem;">${t2.duration_ms}ms</span>
+          </div>
+          <div class="muted" style="font-size:0.77rem;">${t2.role || ""}</div>
+          ${subHtml}
+        </div>`;
+      }).join("");
+    } else {
+      treeGrid.innerHTML = `<div class="muted" style="grid-column:1/-1;font-size:0.86rem;">${ar ? "لم تُشغّل أي دورة بعد. اضغط على «مسح شامل عبر الإنترنت» لتشغيل الشجرة الهرمية." : "No coordinator sweep yet. Click Quick Watch or Deep Internet Sweep to run the 3-tier agent hierarchy."}</div>`;
+    }
+
+    // Update tab counts
+    document.getElementById("ptab-pending").textContent = `${ar ? "بانتظار الموافقة" : "Pending Review"} (${cnts.pending || 0})`;
+    document.getElementById("ptab-auto_applied").textContent = `${ar ? "تحديثات تلقائية ٢٤/٧" : "Auto-Fixed (24/7)"} (${cnts.auto_applied || 0})`;
+    document.getElementById("ptab-history").textContent = `${ar ? "السجل" : "Approved & Dismissed"} (${(cnts.approved || 0) + (cnts.dismissed || 0)})`;
+    this.renderProposals();
+  },
+  setPropTab(tab) {
+    this.propTab = tab;
+    ["pending", "auto_applied", "history"].forEach((t) => {
+      document.getElementById(`ptab-${t}`)?.classList.toggle("active", t === tab);
+    });
+    this.renderProposals();
+  },
+  renderProposals() {
+    const ar = ATLAS_CORE.lang === "ar";
+    const list = this.agentData?.proposals?.[this.propTab] || [];
+    const el = document.getElementById("agent-proposals-list");
+    if (!list.length) {
+      el.innerHTML = `<p class="muted" style="margin:6px 0 0;font-size:0.86rem;">${ar ? "لا توجد عناصر في هذا القسم حالياً." : "No items in this queue right now."}</p>`;
+      return;
+    }
+    el.innerHTML = list.map((p) => {
+      const links = (p.evidence_urls || []).slice(0, 3).map((u) => `<a href="${u}" target="_blank" style="color:var(--ocean);font-size:0.74rem;text-decoration:underline;margin-inline-end:10px;">${u.replace(/^https?:\/\//, "").slice(0, 48)}</a>`).join("");
+      const btns = p.status === "pending"
+        ? `<div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-glass-dark btn-sm" onclick="ADM.decideProposal(${p.id},'approve')">${ar ? "موافقة وتنفيذ" : "Approve & Apply"}</button>
+            <button type="button" class="btn-glass btn-sm" onclick="ADM.decideProposal(${p.id},'dismiss')">${ar ? "تجاهل" : "Dismiss"}</button>
+          </div>`
+        : `<span class="pill ${p.status === "dismissed" ? "pill-neutral" : "pill-green"}">${p.status.replace("_", " ")}</span>`;
+      return `<div class="prop-card sev-${p.severity}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px;">
+              <span class="pill sev-pill-${p.severity}" style="text-transform:uppercase;font-size:0.68rem;">${p.severity}</span>
+              <span class="pill pill-neutral" style="font-size:0.68rem;">${p.agent_name}${p.sub_agent_name ? " -> " + p.sub_agent_name : ""}</span>
+              <span class="muted" style="font-size:0.72rem;">${new Date(p.created_at).toLocaleString()}</span>
+            </div>
+            <strong style="font-size:0.96rem;">${ar ? p.title_ar : p.title_en}</strong>
+          </div>
+          ${btns}
+        </div>
+        <p style="margin:7px 0 5px;font-size:0.84rem;color:var(--ink-soft);line-height:1.55;">${ar ? p.rationale_ar : p.rationale_en}</p>
+        <div style="font-size:0.82rem;color:var(--ocean);font-weight:600;">${ar ? "الإجراء المقترح: " : "Suggested Action: "}${ar ? p.suggested_action_ar : p.suggested_action_en}</div>
+        ${p.execution_result ? `<div style="margin-top:6px;font-size:0.78rem;color:#047857;font-weight:600;">${ar ? "نتيجة التنفيذ: " : "Execution Result: "}${p.execution_result}</div>` : ""}
+        ${links ? `<div style="margin-top:6px;">${links}</div>` : ""}
+      </div>`;
+    }).join("");
+  },
+  async runAgents(mode) {
+    const ar = ATLAS_CORE.lang === "ar";
+    const deepBtn = document.getElementById("btn-run-deep");
+    const lightBtn = document.getElementById("btn-run-light");
+    if (mode === "deep" && deepBtn) ATLAS_CORE.setAiBtnLoading(deepBtn, true);
+    if (lightBtn) lightBtn.disabled = true;
+    ATLAS_CORE.toast(mode === "deep"
+      ? (ar ? "جاري تشغيل المسح الشامل عبر الإنترنت والـ ٢٢٢ دولة..." : "Running Deep Internet & 222-Country Sweep...")
+      : (ar ? "جاري تشغيل الفحص الخفيف..." : "Running Quick Watchdog Sweep..."));
+    try {
+      const res = await ATLAS_CORE.api("/admin/agents/run", {
+        method: "POST",
+        body: JSON.stringify({ mode, use_llm: mode === "deep" }),
+      });
+      ATLAS_CORE.toast(ar
+        ? `اكتمل المسح في ${res.run.duration_sec} ثانية (${res.run.proposals_created} مقترح، ${res.run.auto_actions_taken} تحديث تلقائي).`
+        : `Sweep completed in ${res.run.duration_sec}s (${res.run.proposals_created} proposals, ${res.run.auto_actions_taken} auto-fixed).`);
+      await this.load();
+    } catch (e) {
+      ATLAS_CORE.toast(ar ? "تعذر تشغيل دورة الوكيل الآن." : "Could not complete agent cycle right now.");
+    } finally {
+      if (mode === "deep" && deepBtn) ATLAS_CORE.setAiBtnLoading(deepBtn, false);
+      if (lightBtn) lightBtn.disabled = false;
+    }
+  },
+  async decideProposal(id, decision) {
+    const ar = ATLAS_CORE.lang === "ar";
+    try {
+      const r = await ATLAS_CORE.api(`/admin/agents/proposals/${id}/decide`, {
+        method: "POST",
+        body: JSON.stringify({ decision }),
+      });
+      ATLAS_CORE.toast(r.execution_result || (decision === "approve" ? (ar ? "تمت الموافقة والتنفيذ." : "Approved and applied.") : (ar ? "تم التجاهل." : "Dismissed.")));
+      await this.load();
+    } catch (e) {
+      ATLAS_CORE.toast(ar ? "تعذر تنفيذ الإجراء." : "Could not process decision.");
+    }
+  },
+  async saveTelegramAlert() {
+    const cid = (document.getElementById("adm-tg-chat")?.value || "").trim();
+    if (!cid) { ATLAS_CORE.toast("Enter your Admin Telegram Chat ID first."); return; }
+    try {
+      const r = await ATLAS_CORE.api("/admin/agents/telegram-alert-config", {
+        method: "POST",
+        body: JSON.stringify({ chat_id: cid, send_test: true }),
+      });
+      ATLAS_CORE.toast(r.message);
+      await this.load();
+    } catch (e) {
+      ATLAS_CORE.toast("Could not save Telegram alert settings.");
+    }
+  },
   async mod(id, st) { await ATLAS_CORE.api(`/admin/price-reports/${id}`, { method: "PATCH", body: JSON.stringify({ moderation_status: st }) }); ATLAS_CORE.toast(`Report #${id} ${st}.`); this.load(); },
   async addSrc() { await ATLAS_CORE.api("/admin/sources", { method: "POST", body: JSON.stringify({ name: document.getElementById("src-nm").value, rss_url: document.getElementById("src-url").value, trust_tier: document.getElementById("src-tier").value }) }); ATLAS_CORE.toast("Source added."); this.load(); },
   async delSrc(id) { await ATLAS_CORE.api(`/admin/sources/${id}`, { method: "DELETE" }); ATLAS_CORE.toast("Source removed."); this.load(); },
@@ -89,5 +395,6 @@ const ADM = {
   async syncLive() { const r = await ATLAS_CORE.api("/admin/sync-live", { method: "POST" }); ATLAS_CORE.toast(r.message); },
 };
 document.addEventListener("DOMContentLoaded", () => ADM.load());
+window.addEventListener("atlas:lang", () => ADM.renderAgents());
 </script>
 {% endblock %}

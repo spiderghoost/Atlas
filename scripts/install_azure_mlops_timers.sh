@@ -66,8 +66,72 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
-sudo systemctl daemon-reload
-sudo systemctl enable --now atlas-realtime-3h.timer atlas-daily-ml.timer
+# 3. atlas-agent-light.timer -> Every 1 hour (ultra-light stats, prices & user-pulse watchdog)
+sudo tee /etc/systemd/system/atlas-agent-light.service >/dev/null <<EOF
+[Unit]
+Description=ATLAS 24/7 Site Coordinator - Hourly Lightweight Watchdog
+After=network-online.target
+Wants=network-online.target
 
-echo "[OK] ATLAS MLOps timers installed and enabled:"
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=${APP_DIR}
+EnvironmentFile=-${APP_DIR}/.env
+ExecStart=${VENV_PY} manage.py run_site_agents --mode light --no-llm
+Nice=15
+CPUQuota=35%
+MemoryMax=512M
+TimeoutStartSec=180
+EOF
+
+sudo tee /etc/systemd/system/atlas-agent-light.timer >/dev/null <<EOF
+[Unit]
+Description=Run ATLAS Site Coordinator Lightweight Watchdog every hour
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+# 4. atlas-agent-deep.timer -> Every 6 hours (full 3-tier internet, World Bank/RSS & 222-country sweep)
+sudo tee /etc/systemd/system/atlas-agent-deep.service >/dev/null <<EOF
+[Unit]
+Description=ATLAS 24/7 Site Coordinator - 6-Hour Deep Internet & Country Sweep
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=${APP_DIR}
+EnvironmentFile=-${APP_DIR}/.env
+ExecStart=${VENV_PY} manage.py run_site_agents --mode deep
+Nice=15
+CPUQuota=40%
+MemoryMax=768M
+TimeoutStartSec=360
+EOF
+
+sudo tee /etc/systemd/system/atlas-agent-deep.timer >/dev/null <<EOF
+[Unit]
+Description=Run ATLAS Site Coordinator Deep Internet Sweep every 6 hours
+
+[Timer]
+OnCalendar=00/6:40:00
+RandomizedDelaySec=180
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now atlas-realtime-3h.timer atlas-daily-ml.timer atlas-agent-light.timer atlas-agent-deep.timer
+
+echo "[OK] ATLAS MLOps & 24/7 Site Coordinator timers installed and enabled:"
 systemctl list-timers --all 'atlas-*' --no-pager

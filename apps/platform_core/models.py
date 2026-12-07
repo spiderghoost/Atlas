@@ -356,3 +356,103 @@ class CitizenGroundReport(models.Model):
 
     def __str__(self):
         return f"{self.country_iso3} [{self.pain_category}] {self.stress_level}/5 — {self.reporter_name}"
+
+
+class AgentCycleRun(models.Model):
+    """
+    24/7 Autonomous Multi-Agent Site Coordinator execution record.
+    Stores the full 3-tier execution trace (Director -> Sub-Agents -> Sub-Sub-Agents),
+    runtime metrics, safe auto-fixes taken, and bilingual executive summary.
+    """
+    MODE_CHOICES = [
+        ("light", "Hourly Lightweight Watchdog"),
+        ("deep", "6-Hour Deep Internet & Country Sweep"),
+        ("manual", "Admin On-Demand Sweep"),
+    ]
+    STATUS_CHOICES = [
+        ("running", "Running"),
+        ("completed", "Completed"),
+        ("partial", "Completed with Warnings"),
+        ("failed", "Failed"),
+    ]
+
+    mode = models.CharField(max_length=16, choices=MODE_CHOICES, default="light", db_index=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="running", db_index=True)
+    started_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    duration_sec = models.FloatField(default=0.0)
+    agents_invoked = models.PositiveSmallIntegerField(default=0)
+    subagents_invoked = models.PositiveSmallIntegerField(default=0)
+    auto_actions_taken = models.PositiveSmallIntegerField(default=0)
+    proposals_created = models.PositiveSmallIntegerField(default=0)
+    alerts_sent = models.PositiveSmallIntegerField(default=0)
+    summary_en = models.TextField(blank=True, default="")
+    summary_ar = models.TextField(blank=True, default="")
+    agent_tree = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"AgentRun #{self.id} [{self.mode}/{self.status}] proposals={self.proposals_created} auto={self.auto_actions_taken}"
+
+
+class AdminAgentProposal(models.Model):
+    """
+    Actionable recommendation or 24/7 auto-fix logged by the ATLAS Site Coordinator Agent.
+    Deduplicated via dedup_key so recurring 24/7 sweeps never flood the Admin inbox.
+    """
+    CATEGORY_CHOICES = [
+        ("country_alert", "Country & Risk Watch"),
+        ("data_freshness", "Data & Market Freshness"),
+        ("news_source", "News Sources & Feeds"),
+        ("content_quality", "Content & User Pulse"),
+        ("web_intel", "Internet & Official Releases"),
+        ("feature_idea", "Site Expansion & Features"),
+    ]
+    SEVERITY_CHOICES = [
+        ("critical", "Critical"),
+        ("high", "High"),
+        ("medium", "Medium"),
+        ("low", "Low"),
+    ]
+    STATUS_CHOICES = [
+        ("pending", "Pending Admin Review"),
+        ("auto_applied", "Auto-Applied (Safe 24/7)"),
+        ("approved", "Approved & Executed"),
+        ("dismissed", "Dismissed"),
+    ]
+
+    run = models.ForeignKey(AgentCycleRun, on_delete=models.SET_NULL, null=True, blank=True, related_name="proposals")
+    dedup_key = models.CharField(max_length=140, db_index=True)
+    agent_name = models.CharField(max_length=64, default="ATLAS-Director")
+    sub_agent_name = models.CharField(max_length=64, blank=True, default="")
+    category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default="web_intel", db_index=True)
+    severity = models.CharField(max_length=16, choices=SEVERITY_CHOICES, default="medium", db_index=True)
+    title_en = models.CharField(max_length=240)
+    title_ar = models.CharField(max_length=240, blank=True, default="")
+    rationale_en = models.TextField()
+    rationale_ar = models.TextField(blank=True, default="")
+    suggested_action_en = models.TextField()
+    suggested_action_ar = models.TextField(blank=True, default="")
+    action_type = models.CharField(max_length=48, default="advisory_feature")
+    action_payload = models.JSONField(default=dict, blank=True)
+    evidence_urls = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending", db_index=True)
+    auto_executed = models.BooleanField(default=False)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_agent_proposals")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    execution_result = models.TextField(blank=True, default="")
+    telegram_notified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "severity", "-created_at"]),
+            models.Index(fields=["dedup_key", "status"]),
+        ]
+
+    def __str__(self):
+        return f"[{self.severity.upper()}/{self.status}] {self.title_en[:70]}"

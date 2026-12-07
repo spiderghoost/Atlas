@@ -8,6 +8,7 @@ from typing import List, Optional, Dict, Any
 from django.core.management import call_command
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Avg
+from django.utils import timezone as dj_tz
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
@@ -15,7 +16,7 @@ from apps.warehouse.models import DataQualityAudit
 from apps.realtime.models import AnalysisCache, NewsHeadline
 from apps.platform_core.models import (
     UserProfile, CommunityPriceReport, TeachingChallenge, StudentSimulationSubmission,
-    TrackRecordEntry, UserFeedback, NewsSourceConfig,
+    TrackRecordEntry, UserFeedback, NewsSourceConfig, AgentCycleRun, AdminAgentProposal,
 )
 from apps.platform_core.auth import require_auth, require_roles, get_or_create_profile
 from apps.api.milestones import require_feature
@@ -421,3 +422,184 @@ def admin_sync_live_data(request):
         }
     except Exception as exc:
         return {"status": "partial", "message": f"Sync attempted (offline/network fallback): {exc}"}
+
+
+# ── Autonomous 24/7 Multi-Agent Site Coordinator (STRICTLY Admin RBAC) ────────
+class AgentRunIn(Schema):
+    mode: str = "light"   # light | deep
+    use_llm: Optional[bool] = None
+
+
+class ProposalDecisionIn(Schema):
+    decision: str         # approve | dismiss
+
+
+class AdminTelegramConfigIn(Schema):
+    chat_id: str
+    send_test: bool = True
+
+
+def _serialize_proposal(p: AdminAgentProposal) -> Dict[str, Any]:
+    return {
+        "id": p.id,
+        "run_id": p.run_id,
+        "agent_name": p.agent_name,
+        "sub_agent_name": p.sub_agent_name,
+        "category": p.category,
+        "severity": p.severity,
+        "title_en": p.title_en,
+        "title_ar": p.title_ar or p.title_en,
+        "rationale_en": p.rationale_en,
+        "rationale_ar": p.rationale_ar or p.rationale_en,
+        "suggested_action_en": p.suggested_action_en,
+        "suggested_action_ar": p.suggested_action_ar or p.suggested_action_en,
+        "action_type": p.action_type,
+        "action_payload": p.action_payload or {},
+        "evidence_urls": p.evidence_urls or [],
+        "status": p.status,
+        "auto_executed": p.auto_executed,
+        "execution_result": p.execution_result,
+        "telegram_notified": p.telegram_notified,
+        "reviewed_by": p.reviewed_by.username if p.reviewed_by else None,
+        "reviewed_at": p.reviewed_at.isoformat() if p.reviewed_at else None,
+        "created_at": p.created_at.isoformat(),
+    }
+
+
+def _serialize_run(r: AgentCycleRun, include_tree: bool = False) -> Dict[str, Any]:
+    data = {
+        "id": r.id,
+        "mode": r.mode,
+        "status": r.status,
+        "started_at": r.started_at.isoformat(),
+        "completed_at": r.completed_at.isoformat() if r.completed_at else None,
+        "duration_sec": r.duration_sec,
+        "agents_invoked": r.agents_invoked,
+        "subagents_invoked": r.subagents_invoked,
+        "auto_actions_taken": r.auto_actions_taken,
+        "proposals_created": r.proposals_created,
+        "alerts_sent": r.alerts_sent,
+        "summary_en": r.summary_en,
+        "summary_ar": r.summary_ar or r.summary_en,
+    }
+    if include_tree:
+        data["agent_tree"] = r.agent_tree or {}
+    return data
+
+
+@lab_admin_router.get("/admin/agents/status")
+def admin_agents_status(request):
+    """Returns 24/7 Multi-Agent Coordinator status, 3-tier hierarchy tree, and Admin proposal queue."""
+    require_feature("FR-26")
+    require_roles(request, ["admin"])
+    from src.agents.telegram_alerts import get_admin_telegram_config
+
+    latest = AgentCycleRun.objects.first()
+    recent = list(AgentCycleRun.objects.all()[:6])
+
+    sev_rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    pending_list = sorted(
+        list(AdminAgentProposal.objects.filter(status="pending").select_related("reviewed_by")[:30]),
+        key=lambda p: (sev_rank.get(p.severity, 9), -p.created_at.timestamp()),
+    )
+    auto_list = list(AdminAgentProposal.objects.filter(status="auto_applied").select_related("reviewed_by")[:15])
+    history_list = list(
+        AdminAgentProposal.objects.filter(status__in=["approved", "dismissed"])
+        .select_related("reviewed_by")[:15]
+    )
+
+    return {
+        "schedule": {
+            "autonomy_mode": "hybrid",
+            "autonomy_label_en": "Hybrid 24/7: Safe data refreshes auto-applied; sources, content & feature ideas require Admin approval",
+            "autonomy_label_ar": "تشغيل هجين ٢٤/٧: التحديثات الآمنة تلقائية، بينما إضافة المصادر والمحتوى والأفكار تتطلب موافقة الإدارة",
+            "light_cadence": "Every 1 hour (lightweight stats, prices & user-pulse watchdog)",
+            "deep_cadence": "Every 6 hours (full 3-tier internet, World Bank/RSS & 222-country sweep)",
+            "resource_guard": "Server-friendly Nice=15 · CPU cap 40% · Zero web slowdown",
+        },
+        "telegram": get_admin_telegram_config(),
+        "counts": {
+            "pending": AdminAgentProposal.objects.filter(status="pending").count(),
+            "auto_applied": AdminAgentProposal.objects.filter(status="auto_applied").count(),
+            "approved": AdminAgentProposal.objects.filter(status="approved").count(),
+            "dismissed": AdminAgentProposal.objects.filter(status="dismissed").count(),
+            "total_runs": AgentCycleRun.objects.count(),
+        },
+        "latest_run": _serialize_run(latest, include_tree=True) if latest else None,
+        "recent_runs": [_serialize_run(r, include_tree=False) for r in recent],
+        "proposals": {
+            "pending": [_serialize_proposal(p) for p in pending_list],
+            "auto_applied": [_serialize_proposal(p) for p in auto_list],
+            "history": [_serialize_proposal(p) for p in history_list],
+        },
+    }
+
+
+@lab_admin_router.post("/admin/agents/run")
+def admin_agents_run(request, payload: AgentRunIn):
+    """Manually triggers an immediate 3-tier ATLAS-Director sweep (light or deep)."""
+    require_feature("FR-26")
+    require_roles(request, ["admin"])
+    from src.agents.coordinator import run_coordinator_cycle
+
+    eff_mode = "deep" if payload.mode == "deep" else "light"
+    use_llm = payload.use_llm if payload.use_llm is not None else (eff_mode == "deep")
+    run = run_coordinator_cycle(mode=eff_mode, allow_auto_fix=True, use_llm=use_llm, send_telegram=True)
+    return {
+        "status": run.status,
+        "run": _serialize_run(run, include_tree=True),
+    }
+
+
+@lab_admin_router.post("/admin/agents/proposals/{proposal_id}/decide")
+def admin_decide_proposal(request, proposal_id: int, payload: ProposalDecisionIn):
+    """Admin approves (executing the proposed site action immediately) or dismisses a Coordinator proposal."""
+    require_feature("FR-26")
+    user, _ = require_roles(request, ["admin"])
+    prop = AdminAgentProposal.objects.filter(id=proposal_id).first()
+    if not prop:
+        raise HttpError(404, "Agent proposal not found.")
+
+    decision = (payload.decision or "").strip().lower()
+    if decision not in ("approve", "dismiss"):
+        raise HttpError(400, "Decision must be 'approve' or 'dismiss'.")
+
+    if decision == "dismiss":
+        prop.status = "dismissed"
+        prop.reviewed_by = user
+        prop.reviewed_at = dj_tz.now()
+        prop.execution_result = "Dismissed by administrator."
+        prop.save(update_fields=["status", "reviewed_by", "reviewed_at", "execution_result", "updated_at"])
+        return {"id": prop.id, "status": prop.status, "execution_result": prop.execution_result}
+
+    from src.agents.coordinator import execute_proposal_action
+    exec_msg = execute_proposal_action(prop, admin_user=user)
+    return {"id": prop.id, "status": prop.status, "execution_result": exec_msg}
+
+
+@lab_admin_router.post("/admin/agents/telegram-alert-config")
+def admin_configure_telegram_alerts(request, payload: AdminTelegramConfigIn):
+    """Links an Admin Telegram Chat ID for Critical/High 24/7 Coordinator alerts and optionally sends a test ping."""
+    require_feature("FR-26")
+    user, profile = require_roles(request, ["admin"])
+    chat_id = (payload.chat_id or "").strip()
+    if not chat_id:
+        raise HttpError(400, "Please provide a valid Telegram Chat ID.")
+
+    profile.telegram_chat_id = chat_id[:64]
+    profile.save(update_fields=["telegram_chat_id"])
+
+    test_sent = 0
+    test_msg = "Saved Admin Telegram Chat ID."
+    if payload.send_test:
+        from src.agents.telegram_alerts import send_admin_telegram_message
+        test_sent, status_txt = send_admin_telegram_message(
+            f"ATLAS 24/7 Site Coordinator connected for admin '{user.username}'. Critical and High findings will be delivered here.",
+            chat_ids=[chat_id],
+        )
+        test_msg = (
+            "Saved and delivered test Telegram alert!"
+            if test_sent > 0
+            else f"Saved Chat ID, but test delivery reported: {status_txt}"
+        )
+    return {"status": "saved", "chat_id": chat_id, "test_sent": test_sent > 0, "message": test_msg}
