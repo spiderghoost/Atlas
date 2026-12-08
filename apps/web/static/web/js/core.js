@@ -248,8 +248,8 @@
         el.innerHTML = "";
         window.google.accounts.id.renderButton(el, {
           theme: "outline",
-          size: "medium",
-          width: Math.max(150, Math.min(340, el.clientWidth || 180)),
+          size: "large",
+          width: Math.max(140, Math.min(340, el.clientWidth || 168)),
           text: "signin",
           shape: "rectangular",
         });
