@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=5" />
+  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=6" />
   <link rel="stylesheet" href="{% static 'web/css/galaxy_card.css' %}?v=1" />
   <link rel="stylesheet" href="{% static 'web/css/atlas_loader.css' %}?v=2" />
   {% block extra_head %}{% endblock %}
@@ -159,12 +159,12 @@
       </div>
       <p class="muted" style="margin-top:0;font-size:0.83rem;">Sign in with Google, Email Confirmation Code, or your account credentials. Public registration creates Citizen accounts; Teachers &amp; Students are added by their Organization or Platform Admin.</p>
 
-      <div id="modal-google-slot" style="margin-bottom:12px;"></div>
+      <div id="modal-google-slot" style="display:flex;justify-content:center;margin-bottom:12px;"></div>
 
-      <div style="display:flex;gap:6px;margin-bottom:14px;">
+      <div id="mauth-tabs-row" style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
         <button type="button" class="btn-glass-dark btn-sm" id="mauth-tab-pass" onclick="ATLAS_CORE.switchModalAuth('pass')">Password</button>
         <button type="button" class="btn-glass btn-sm" id="mauth-tab-otp" onclick="ATLAS_CORE.switchModalAuth('otp')">Email Code</button>
-        <button type="button" class="btn-glass btn-sm" id="mauth-tab-reg" onclick="ATLAS_CORE.switchModalAuth('reg')">New Citizen</button>
+        <button type="button" class="btn-glass btn-sm" id="mauth-tab-reg" onclick="ATLAS_CORE.switchModalAuth('reg')">Create Account</button>
       </div>
 
       <div id="mauth-pane-pass">
@@ -181,10 +181,30 @@
       </div>
 
       <div id="mauth-pane-reg" style="display:none;">
-        <div class="form-group"><label class="field-label">Username</label><input id="mr-user" placeholder="mona_cairo" /></div>
         <div class="form-group"><label class="field-label">Email Address (Verification Required)</label><input id="mr-email" type="email" placeholder="mona@example.com" /></div>
+        <div class="form-group"><label class="field-label">Username</label><input id="mr-user" placeholder="mona_cairo" /></div>
         <div class="form-group"><label class="field-label">Password (6+ chars)</label><input id="mr-pass" type="password" placeholder="Choose a password" /></div>
         <button type="button" class="btn-glass-dark" style="width:100%;" onclick="ATLAS_CORE.modalRegisterCitizen()">Create Citizen Account &amp; Send Code</button>
+      </div>
+
+      <div id="mauth-pane-google-onboard" style="display:none;">
+        <div style="padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;margin-bottom:12px;font-size:0.8rem;color:#065F46;">
+          <strong id="mgo-welcome">Google Account Connected</strong>
+          <div style="font-size:0.75rem;margin-top:2px;">Complete your quick household details to personalize ATLAS.</div>
+        </div>
+        <div class="form-group"><label class="field-label">Verified Google Email</label><input id="mgo-email" type="email" readonly style="background:#F3F4F6;color:#374151;" /></div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group"><label class="field-label">Country</label>
+            <select id="mgo-iso"><option value="EGY" selected>Egypt (EGY)</option><option value="SAU">Saudi Arabia</option><option value="ARE">UAE</option><option value="JOR">Jordan</option><option value="MAR">Morocco</option><option value="TUR">Turkiye</option><option value="USA">United States</option><option value="GBR">United Kingdom</option></select>
+          </div>
+          <div class="form-group"><label class="field-label">City</label><input id="mgo-city" value="Cairo" /></div>
+          <div class="form-group"><label class="field-label">Family Size</label><input id="mgo-fam" type="number" value="4" min="1" max="12" /></div>
+          <div class="form-group"><label class="field-label">Income Range</label>
+            <select id="mgo-inc"><option value="5000-10000">5,000 – 10,000</option><option value="10000-15000" selected>10,000 – 15,000</option><option value="15000-25000">15,000 – 25,000</option><option value="25000-45000">25,000 – 45,000</option><option value="45000+">45,000+</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="field-label">Monthly Rent</label><input id="mgo-rent" type="number" value="3500" min="0" /></div>
+        <button type="button" class="btn-glass-dark" style="width:100%;" onclick="ATLAS_CORE.finishModalGoogleOnboard()">Save &amp; Continue</button>
       </div>
     </div>
   </div>
@@ -246,7 +266,7 @@
 
   <script src="{% static 'web/vendor/chart.umd.min.js' %}"></script>
   <script src="{% static 'web/js/i18n_full.js' %}"></script>
-  <script src="{% static 'web/js/core.js' %}?v=7"></script>
+  <script src="{% static 'web/js/core.js' %}?v=8"></script>
   <script src="{% static 'web/js/galaxy_card.js' %}?v=1"></script>
   <script>document.addEventListener("DOMContentLoaded", () => ATLAS_CORE.bootShared());</script>
   {% block extra_scripts %}{% endblock %}

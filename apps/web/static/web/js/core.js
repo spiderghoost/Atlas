@@ -210,47 +210,63 @@
       return this.authConfig;
     },
 
-    async mountGoogleButton(containerId, redirectTo) {
+    _gsiInitialized: false,
+    _gsiRedirectTo: "/app/",
+    _gsiOnNewUser: null,
+
+    async mountGoogleButton(containerId, redirectTo, opts = {}) {
       const el = document.getElementById(containerId);
       if (!el) return;
       const cfg = await this.getAuthConfig();
       if (!cfg.google_enabled || !cfg.google_client_id) {
-        // Keep clean subtle button if already present (landing); otherwise stay quietly hidden (no developer box!)
         if (!el.querySelector("button")) {
           el.style.display = "none";
         }
         return;
       }
       el.style.display = "";
+      if (redirectTo) this._gsiRedirectTo = redirectTo;
+      if (typeof opts.onNewUser === "function") this._gsiOnNewUser = opts.onNewUser;
+
       const renderGsi = () => {
         if (!window.google?.accounts?.id) return;
-        window.google.accounts.id.initialize({
-          client_id: cfg.google_client_id,
-          callback: async (response) => {
-            if (!response?.credential) return;
-            try {
-              const d = await this.api("/auth/google", {
-                method: "POST",
-                body: JSON.stringify({ credential: response.credential }),
-              });
-              this.token = d.token || "";
-              localStorage.setItem("atlas_token", this.token);
-              this.session = d;
-              this.renderUserChrome();
-              this.toast(`Signed in via Google as ${d.user.full_name} (${d.user.role.toUpperCase()})`);
-              if (redirectTo) {
-                if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(redirectTo);
-                else window.location.href = redirectTo;
-              }
-            } catch (e) {}
-          },
-        });
+        if (!this._gsiInitialized) {
+          this._gsiInitialized = true;
+          window.google.accounts.id.initialize({
+            client_id: cfg.google_client_id,
+            callback: async (response) => {
+              if (!response?.credential) return;
+              try {
+                const d = await this.api("/auth/google", {
+                  method: "POST",
+                  body: JSON.stringify({ credential: response.credential }),
+                });
+                this.token = d.token || "";
+                localStorage.setItem("atlas_token", this.token);
+                this.session = d;
+                this.renderUserChrome();
+                if (d.is_new_user && typeof this._gsiOnNewUser === "function") {
+                  this.toast(`Welcome ${d.user.full_name}! Finish your quick profile to continue.`);
+                  this._gsiOnNewUser(d);
+                  return;
+                }
+                this.toast(`Signed in via Google as ${d.user.full_name} (${d.user.role.toUpperCase()})`);
+                const dest = this._gsiRedirectTo || "/app/";
+                if (window.ATLAS_LOADER) window.ATLAS_LOADER.navigate(dest);
+                else window.location.href = dest;
+              } catch (e) {}
+            },
+          });
+        }
         el.innerHTML = "";
+        const targetW = opts.fullWidth
+          ? Math.max(220, Math.min(360, el.clientWidth || 280))
+          : Math.max(140, Math.min(340, el.clientWidth || 168));
         window.google.accounts.id.renderButton(el, {
           theme: "outline",
           size: "large",
-          width: Math.max(140, Math.min(340, el.clientWidth || 168)),
-          text: "signin",
+          width: targetW,
+          text: opts.text || "signin",
           shape: "rectangular",
         });
       };
@@ -272,11 +288,18 @@
 
     openAuthModal() {
       this.openModal("modal-roles");
-      this.mountGoogleButton("modal-google-slot", location.pathname);
+      this.switchModalAuth("pass");
+      setTimeout(() => {
+        this.mountGoogleButton("modal-google-slot", location.pathname, {
+          text: "continue_with",
+          fullWidth: true,
+          onNewUser: (d) => this.openModalGoogleOnboard(d),
+        });
+      }, 30);
     },
 
     switchModalAuth(tab) {
-      ["pass", "otp", "reg"].forEach((t) => {
+      ["pass", "otp", "reg", "google-onboard"].forEach((t) => {
         const p = document.getElementById(`mauth-pane-${t}`);
         const b = document.getElementById(`mauth-tab-${t}`);
         if (p) p.style.display = t === tab ? "block" : "none";
@@ -285,6 +308,45 @@
           b.classList.toggle("btn-glass", t !== tab);
         }
       });
+      const gSlot = document.getElementById("modal-google-slot");
+      const tabsRow = document.getElementById("mauth-tabs-row");
+      if (gSlot) gSlot.style.display = tab === "google-onboard" ? "none" : "flex";
+      if (tabsRow) tabsRow.style.display = tab === "google-onboard" ? "none" : "flex";
+      if (tab === "reg" || tab === "pass") {
+        this.mountGoogleButton("modal-google-slot", location.pathname, {
+          text: tab === "reg" ? "signup_with" : "continue_with",
+          fullWidth: true,
+          onNewUser: (d) => this.openModalGoogleOnboard(d),
+        });
+      }
+    },
+
+    openModalGoogleOnboard(sessionData) {
+      const u = sessionData?.user || {};
+      const wEl = document.getElementById("mgo-welcome");
+      const eEl = document.getElementById("mgo-email");
+      if (wEl) wEl.textContent = `Welcome, ${u.full_name || u.username || "Citizen"}!`;
+      if (eEl) eEl.value = u.email || "";
+      this.switchModalAuth("google-onboard");
+    },
+
+    async finishModalGoogleOnboard() {
+      try {
+        await this.api("/auth/profile", {
+          method: "PATCH",
+          body: JSON.stringify({
+            country_iso3: document.getElementById("mgo-iso")?.value || "EGY",
+            city: (document.getElementById("mgo-city")?.value || "Cairo").trim(),
+            family_size: parseInt(document.getElementById("mgo-fam")?.value || "4", 10),
+            income_bracket: document.getElementById("mgo-inc")?.value || "10000-15000",
+            monthly_rent: parseFloat(document.getElementById("mgo-rent")?.value || "3500"),
+            preferred_lang: this.lang,
+          }),
+        });
+        this.toast("Profile saved!");
+        this.closeModal("modal-roles");
+        window.location.reload();
+      } catch (e) {}
     },
 
     async modalRegisterCitizen() {

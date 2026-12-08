@@ -82,6 +82,8 @@ class AtlasV2FullPlatformTests(TestCase):
             self.assertEqual(resp.status_code, 200, f"Failed on {url}")
         self.assertContains(c.get("/"), "atlas_oil_sculpture.js")
         self.assertContains(c.get("/"), "atlas_logo.png")
+        self.assertContains(c.get("/app/"), "ov-hero-grid")
+        self.assertContains(c.get("/app/"), "mauth-pane-google-onboard")
         self.assertContains(c.get("/globe/"), "globe_vasturiano.js")
         self.assertContains(c.get("/market/"), "products/")
 
@@ -485,6 +487,7 @@ class AtlasV2FullPlatformTests(TestCase):
             g_t = c.post("/api/auth/google", data=json.dumps({"credential": "x" * 60}), content_type="application/json")
         self.assertEqual(g_t.status_code, 200)
         self.assertEqual(g_t.json()["user"]["role"], "teacher")
+        self.assertFalse(g_t.json()["is_new_user"])
 
         fake_resp_cit = MagicMock(status_code=200)
         fake_resp_cit.json.return_value = {
@@ -500,6 +503,13 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertEqual(g_c.status_code, 200)
         self.assertEqual(g_c.json()["user"]["role"], "citizen")
         self.assertTrue(g_c.json()["user"]["email_verified"])
+        self.assertTrue(g_c.json()["is_new_user"])
+
+        # Returning Google user is NOT treated as new
+        with patch("apps.api.routers_auth.requests.get", return_value=fake_resp_cit):
+            g_c2 = c.post("/api/auth/google", data=json.dumps({"credential": "z" * 60}), content_type="application/json")
+        self.assertEqual(g_c2.status_code, 200)
+        self.assertFalse(g_c2.json()["is_new_user"])
 
         # 5. Pages render cleanly & fake @ATLAS_WalletBot link is gone
         self.assertEqual(c.get("/org/").status_code, 200)
@@ -507,6 +517,9 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertNotIn("ATLAS_WalletBot", tg_html)
         land_html = c.get("/").content.decode("utf-8")
         self.assertNotIn("Quick Demo Accounts", land_html)
+        self.assertIn("landing-google-signup-slot", land_html)
+        self.assertIn("auth-pane-google-onboard", land_html)
+        self.assertIn("mobile-quick-nav", land_html)
 
     def test_admin_behavioral_analytics_telemetry_wilson_and_kmeans(self):
         """Verifies user event telemetry, role dwell segmentation, Wilson-ranked reel likes, K-Means clustering, RBAC & CSV."""

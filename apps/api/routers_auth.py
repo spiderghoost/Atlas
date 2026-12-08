@@ -352,7 +352,7 @@ def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = 
 @auth_router.get("/config")
 def get_auth_config(request):
     """Returns public authentication capabilities (Google OAuth Client ID & Email OTP availability)."""
-    gid = _read_env_setting("GOOGLE_CLIENT_ID", getattr(settings, "GOOGLE_CLIENT_ID", ""))
+    gid = (getattr(settings, "GOOGLE_CLIENT_ID", "") or "").strip() or _read_env_setting("GOOGLE_CLIENT_ID", "")
     return {
         "google_enabled": bool(gid),
         "google_client_id": gid,
@@ -487,7 +487,7 @@ def google_sign_in(request, payload: GoogleAuthSchema):
       - If the email already belongs to a provisioned Teacher/Student/OrgAdmin/Analyst/Admin, preserves that exact role.
       - Otherwise creates a new verified Citizen account linked to SocialAuthIdentity.
     """
-    client_id = _read_env_setting("GOOGLE_CLIENT_ID", getattr(settings, "GOOGLE_CLIENT_ID", ""))
+    client_id = (getattr(settings, "GOOGLE_CLIENT_ID", "") or "").strip() or _read_env_setting("GOOGLE_CLIENT_ID", "")
     if not client_id:
         raise HttpError(503, "Google Sign-In is not configured yet (GOOGLE_CLIENT_ID missing on server).")
 
@@ -518,6 +518,7 @@ def google_sign_in(request, payload: GoogleAuthSchema):
     if not sub or not _is_valid_email(email):
         raise HttpError(401, "Incomplete identity returned by Google.")
 
+    created_new = False
     with transaction.atomic():
         ident = SocialAuthIdentity.objects.select_related("user").filter(provider="google", provider_uid=sub).first()
         if ident:
@@ -540,6 +541,7 @@ def google_sign_in(request, payload: GoogleAuthSchema):
                     profile.auth_provider = "google"
                 profile.save(update_fields=["email_verified", "auth_provider"])
             else:
+                created_new = True
                 base_uname = re.sub(r"[^a-z0-9_]", "_", email.split("@")[0].lower())[:20] or "citizen"
                 uname = base_uname
                 while User.objects.filter(username__iexact=uname).exists():
@@ -577,7 +579,9 @@ def google_sign_in(request, payload: GoogleAuthSchema):
         tok = AuthToken.issue_for(user)
         django_login(request, user)
 
-    return _serialize_session(user, profile, token=tok.key, request=request)
+    payload_out = _serialize_session(user, profile, token=tok.key, request=request)
+    payload_out["is_new_user"] = created_new
+    return payload_out
 
 
 @auth_router.post("/login")
