@@ -580,6 +580,7 @@
         const nextOpen = typeof forceOpen === "boolean" ? forceOpen : !side?.classList.contains("open");
         side?.classList.toggle("open", nextOpen);
         bd?.classList.toggle("open", nextOpen);
+        document.body.style.overflow = nextOpen ? "hidden" : "";
       } else {
         const nextCollapsed = typeof forceOpen === "boolean" ? !forceOpen : !document.body.classList.contains("sidebar-collapsed");
         document.body.classList.toggle("sidebar-collapsed", nextCollapsed);
@@ -591,6 +592,22 @@
     restoreSidebarState() {
       if (window.innerWidth > 960 && localStorage.getItem("atlas_sidebar_collapsed") === "1") {
         document.body.classList.add("sidebar-collapsed");
+      }
+      if (!this._sidebarEscBound) {
+        this._sidebarEscBound = true;
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "Escape" && window.innerWidth <= 960) {
+            const side = document.getElementById("app-sidebar");
+            if (side?.classList.contains("open")) this.toggleSidebar(false);
+          }
+        });
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 960) {
+            document.getElementById("app-sidebar")?.classList.remove("open");
+            document.getElementById("sidebar-backdrop")?.classList.remove("open");
+            document.body.style.overflow = "";
+          }
+        });
       }
     },
 

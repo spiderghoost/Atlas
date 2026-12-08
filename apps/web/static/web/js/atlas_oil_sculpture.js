@@ -16,8 +16,8 @@ export function mountAtlasOilSculpture(containerId) {
 
   const scene = new THREE.Scene();
   const getSize = () => ({
-    w: Math.max(320, container.clientWidth || 680),
-    h: Math.max(380, container.clientHeight || 520),
+    w: Math.max(240, container.clientWidth || 680),
+    h: Math.max(240, container.clientHeight || 520),
   });
   const initSz = getSize();
 
@@ -32,14 +32,22 @@ export function mountAtlasOilSculpture(containerId) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
 
   const camera = new THREE.PerspectiveCamera(36, initSz.w / initSz.h, 0.1, 100);
-  camera.position.set(0.35, 3.65, 11.4);
+  const applyResponsiveCamera = (sz) => {
+    const aspect = sz.w / Math.max(1, sz.h);
+    const zDist = aspect < 1.05 ? 14.2 : aspect < 1.3 ? 12.6 : 11.4;
+    camera.position.set(0.35, 3.6, zDist);
+  };
+  applyResponsiveCamera(initSz);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 3.05, 0);
+  controls.target.set(0, 2.95, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
   controls.enableZoom = false; // Keep page scrolling smooth; drag orbits smoothly
@@ -134,10 +142,10 @@ export function mountAtlasOilSculpture(containerId) {
   scene.fog = new THREE.Fog(0xd5d1ca, 15, 36);
 
   const floorMat = new THREE.MeshStandardMaterial({
-    color: 0xd9d5ce,
-    roughness: 0.92,
+    color: 0xcfcac2,
+    roughness: 0.96,
     metalness: 0.0,
-    envMapIntensity: 0.12,
+    envMapIntensity: 0.05,
   });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -692,7 +700,9 @@ export function mountAtlasOilSculpture(containerId) {
   const ro = new ResizeObserver(() => {
     const sz = getSize();
     camera.aspect = sz.w / sz.h;
+    applyResponsiveCamera(sz);
     camera.updateProjectionMatrix();
+    controls.update();
     renderer.setSize(sz.w, sz.h);
     renderer.render(scene, camera);
   });
