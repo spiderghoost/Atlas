@@ -293,26 +293,24 @@ const OV = {
       },
     });
 
-    // Plain-Language Macro vs. Household Gap Strip under Overview Chart
-    const gap = hist.macro_household_gap || {};
+    // Accurate Plain-Language Reading specifically for THIS Inflation Bar Chart (GDP-vs-Inflation line gap lives in Full Analytics!)
     const ovStrip = document.getElementById("ov-gap-strip");
     const ovTitle = document.getElementById("ov-gap-title");
     const ovSum = document.getElementById("ov-gap-summary");
     const ovBtn = document.getElementById("ov-explain-chart-btn");
     if (ovStrip && ovTitle && ovSum) {
-      if (gap.has_gap) {
-        ovStrip.style.background = "#FFFBEB";
-        ovStrip.style.borderColor = "#FDE68A";
-        ovTitle.style.color = "#92400E";
-        ovSum.style.color = "#451A03";
-      } else {
-        ovStrip.style.background = "#F8FAFC";
-        ovStrip.style.borderColor = "#E2E8F0";
-        ovTitle.style.color = "#334155";
-        ovSum.style.color = "#334155";
-      }
-      ovTitle.textContent = ar ? (gap.title_ar || "كيف تقرأ هذا الرسم؟") : (gap.title_en || "How to Read This Chart");
-      ovSum.textContent = ar ? (gap.summary_ar || "") : (gap.summary_en || "");
+      const highInfl = (curCpi || 0) >= 10;
+      ovStrip.style.background = highInfl ? "#FFFBEB" : "#F8FAFC";
+      ovStrip.style.borderColor = highInfl ? "#FDE68A" : "#E2E8F0";
+      ovTitle.style.color = highInfl ? "#92400E" : "#334155";
+      ovSum.style.color = highInfl ? "#451A03" : "#334155";
+      ovTitle.textContent = ar ? "كيف تقرأ أعمدة التضخم في هذا الرسم؟" : "How to Read This Price Inflation Bar Chart";
+      const curStr = curCpi != null ? `${Number(curCpi).toFixed(1)}%` : "--";
+      const p1Str = predCpi != null ? `${Number(predCpi).toFixed(1)}%` : "--";
+      const p2Str = predCpi2 != null ? `${Number(predCpi2).toFixed(1)}%` : "--";
+      ovSum.innerHTML = ar
+        ? `الأعمدة الزرقاء الداكنة تعرض التضخم السنوي الرسمي حتى ${curYr} (${curStr})، والأعمدة المرجانية تعرض توقعات أطلس لعامي ${fcY1} (${p1Str}) و${fcY2} (${p2Str}). حتى عندما تتباطأ الأعمدة، تظل الأسعار أعلى من السنوات السابقة. <a href="/analytics/?country=${iso}" style="text-decoration:underline;font-weight:700;color:inherit;">افتح التحليلات الكاملة</a> لمشاهدة فجوة النمو والأسعار والبطالة والدين والاحتياطي.`
+        : `Dark teal bars show official annual price inflation through ${curYr} (${curStr}); coral bars show ATLAS forecasts for ${fcY1} (${p1Str}) and ${fcY2} (${p2Str}). Even when bars ease down, everyday prices stay higher than earlier years. <a href="/analytics/?country=${iso}" style="text-decoration:underline;font-weight:700;color:inherit;">Open Full Analytics</a> for the GDP vs. Inflation gap, unemployment, income per person, debt, and reserves charts.`;
       if (ovBtn) ovBtn.textContent = ar ? "اسأل الذكاء الاصطناعي: ما معنى هذا الرسم؟" : "Ask AI: What does this chart mean?";
     }
 

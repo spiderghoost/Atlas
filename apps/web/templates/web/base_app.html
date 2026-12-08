@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=7" />
+  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=8" />
   <link rel="stylesheet" href="{% static 'web/css/galaxy_card.css' %}?v=1" />
   <link rel="stylesheet" href="{% static 'web/css/atlas_loader.css' %}?v=2" />
   {% block extra_head %}{% endblock %}
   <script>window.ATLAS_CONFIG = {{ milestone_json|safe }};</script>
 </head>
-<body>
+<body class="{% if active_page == 'globe' or active_page == 'news' %}is-fullscreen-page{% endif %}">
   {% include "web/_atlas_loader.html" %}
   <script src="{% static 'web/js/atlas_loader.js' %}?v=3"></script>
   <!-- Hidden SVG Crystal Glass Refraction Filter (White BT) — 100% offline data-URI lens map -->
@@ -60,6 +60,10 @@
         <a href="/analytics/" class="side-link {% if active_page == 'analytics' %}active{% endif %}" data-min-ms="60">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-7"/></svg>
           <span>Country Analytics</span>
+        </a>
+        <a href="/indexes/" class="side-link {% if active_page == 'indexes' %}active{% endif %}" data-min-ms="60">
+          <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+          <span>Market Indexes</span>
         </a>
 
         <div class="nav-section-label">My Wallet</div>
@@ -127,19 +131,19 @@
     <!-- MAIN STUDIO WORKSPACE -->
     <div class="workspace">
       <header class="workspace-header">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
           <button type="button" class="btn-glass sidebar-toggle-btn" id="btn-sidebar-toggle" onclick="ATLAS_CORE.toggleSidebar()" title="Open / Close Sidebar" aria-label="Toggle Sidebar">
             <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
           </button>
           <div class="live-ticker-strip">
             <span class="ticker-pill"><strong id="lb-country">EGY · Cairo</strong></span>
             <span class="ticker-pill"><strong id="lb-fx">USD/EGP --</strong></span>
-            <span class="ticker-pill"><strong id="lb-gold">21K --</strong></span>
-            <span class="ticker-pill"><strong id="lb-oil">Brent --</strong></span>
-            <span class="ticker-pill" id="lb-weather" style="max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Syncing live market bar...</span>
+            <a href="/indexes/" class="ticker-pill" title="Open Market Indexes"><strong id="lb-gold">21K --</strong></a>
+            <a href="/indexes/" class="ticker-pill" title="Open Market Indexes"><strong id="lb-oil">Brent --</strong></a>
+            <span class="ticker-pill" id="lb-weather" style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Syncing live market bar...</span>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div>
           <button class="btn-glass btn-sm" onclick="ATLAS_CORE.toggleLang()" id="lang-label">العربية</button>
           <button class="btn-glass btn-sm" onclick="ATLAS_CORE.toggleLargeText()" title="Large Text Accessibility">A+</button>
           <a href="/api/docs" target="_blank" id="hdr-api-docs-link" class="btn-glass btn-sm" style="display:none;">API</a>
@@ -266,7 +270,7 @@
 
   <script src="{% static 'web/vendor/chart.umd.min.js' %}"></script>
   <script src="{% static 'web/js/i18n_full.js' %}"></script>
-  <script src="{% static 'web/js/core.js' %}?v=9"></script>
+  <script src="{% static 'web/js/core.js' %}?v=10"></script>
   <script src="{% static 'web/js/galaxy_card.js' %}?v=1"></script>
   <script>document.addEventListener("DOMContentLoaded", () => ATLAS_CORE.bootShared());</script>
   {% block extra_scripts %}{% endblock %}

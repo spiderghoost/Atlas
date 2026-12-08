@@ -17,6 +17,7 @@ from apps.platform_core.auth import get_authenticated_user, get_or_create_profil
 from apps.api.milestones import require_feature, current_milestone
 from apps.api.services.v2_engines import (
     get_country_live_bar,
+    get_market_indexes_snapshot,
     get_country_latest_macro,
     compute_personal_inflation,
     compute_savings_runway,
@@ -370,9 +371,13 @@ def get_pocketripple_feed(
         }
         cards.append(card)
 
+    latest_sync = NewsHeadline.objects.order_by("-created_at").values_list("created_at", flat=True).first()
+    latest_pub = NewsHeadline.objects.order_by("-published_at").values_list("published_at", flat=True).first()
     return {
         "milestone_mode": "80-100% Full 6-Stage AI" if full_ai_mode else "60% Basic Rule-Based Impact",
         "count": len(cards),
+        "news_last_synced_utc": latest_sync.isoformat() if latest_sync else None,
+        "latest_article_utc": latest_pub.isoformat() if latest_pub else None,
         "cards": cards,
     }
 
@@ -505,6 +510,14 @@ def get_live_bar(request, country_iso3: Optional[str] = None, city: Optional[str
     return get_country_live_bar(iso, target_city)
 
 
+@household_router.get("/realtime/indexes")
+def get_market_indexes(request, country_iso3: Optional[str] = None):
+    """Live Market Indexes: All Gold carats (24K/22K/21K/18K/14K/Pound/Fair Value), Silver, Currencies, Oil, Staples & Timestamps."""
+    require_feature("FR-04")
+    _, _, _, iso, _ = _resolve_user_context(request, country_iso3, None)
+    return get_market_indexes_snapshot(iso)
+
+
 # ── FR-05: Daily Wallet Brief (Structured, Country-Specific & Immediately Actionable) ─
 @household_router.get("/personal/daily-brief")
 def get_daily_wallet_brief(request, country_iso3: Optional[str] = None):
@@ -538,6 +551,7 @@ def get_daily_wallet_brief(request, country_iso3: Optional[str] = None):
                 "id": cand.id,
                 "title": cand.title,
                 "source": cand.source,
+                "published_at": cand.published_at.isoformat(),
                 "link_type": link["link_type"],
                 "badge": badge,
                 "impact_range": [lo, hi],

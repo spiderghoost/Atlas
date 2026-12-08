@@ -9,7 +9,7 @@ import csv
 import io
 import json
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from django.core.management import call_command
 from django.contrib.auth import get_user_model, login as django_login
 from django.db import transaction
@@ -249,11 +249,51 @@ class FeedbackIn(Schema):
 @lab_admin_router.get("/trust/track-record")
 def get_track_record(request):
     require_feature("FR-25")
+    import json
+    from pathlib import Path
+    from django.conf import settings as dj_settings
+    from apps.realtime.models import CommodityLivePrice
+
     entries = list(TrackRecordEntry.objects.all())
     accurate_cnt = sum(1 for e in entries if e.outcome_status == "accurate")
     verified_cnt = sum(1 for e in entries if e.outcome_status in ("accurate", "missed"))
     fb_total = UserFeedback.objects.count()
     fb_useful = UserFeedback.objects.filter(is_useful=True).count()
+
+    # Collect real system & data freshness timestamps from DB + MLOps artifacts
+    base_dir = Path(dj_settings.BASE_DIR)
+    latest_mkt_dt = CommodityLivePrice.objects.order_by("-timestamp").values_list("timestamp", flat=True).first()
+    latest_news_sync_dt = NewsHeadline.objects.order_by("-created_at").values_list("created_at", flat=True).first()
+    latest_news_pub_dt = NewsHeadline.objects.order_by("-published_at").values_list("published_at", flat=True).first()
+    mlops_status_path = base_dir / "results" / "mlops_status.json"
+    mlops_data = {}
+    if mlops_status_path.exists():
+        try:
+            mlops_data = json.loads(mlops_status_path.read_text(encoding="utf-8"))
+        except Exception:
+            mlops_data = {}
+
+    model_mtimes = []
+    for rel in (
+        "results/nowcasting/gdp_predictions_2026.json",
+        "results/nowcasting/cpi_predictions_2026.json",
+        "results/early_warning/crisis_risk_latest.json",
+        "data/imf_weo_2000_2026.json",
+    ):
+        p = base_dir / rel
+        if p.exists():
+            model_mtimes.append(datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc))
+
+    models_cal_utc = mlops_data.get("last_daily_ml_utc") or (max(model_mtimes).isoformat() if model_mtimes else None)
+    news_sync_utc = mlops_data.get("last_realtime_sync_utc") or (latest_news_sync_dt.isoformat() if latest_news_sync_dt else None)
+    markets_sync_utc = latest_mkt_dt.isoformat() if latest_mkt_dt else news_sync_utc
+
+    verif_dates = [e.verification_date or e.prediction_date for e in entries if (e.verification_date or e.prediction_date)]
+    last_verified_date = max(verif_dates).isoformat() if verif_dates else None
+
+    all_iso_ts = [t for t in (markets_sync_utc, news_sync_utc, models_cal_utc) if t]
+    website_last_updated_utc = max(all_iso_ts) if all_iso_ts else datetime.now(timezone.utc).isoformat()
+
     return {
         "summary": {
             "total_logged": len(entries),
@@ -263,6 +303,15 @@ def get_track_record(request):
             "hit_rate_pct": round((accurate_cnt / max(1, verified_cnt)) * 100.0, 1),
             "user_feedback_total": fb_total,
             "user_useful_pct": round((fb_useful / max(1, fb_total)) * 100.0, 1) if fb_total else 100.0,
+        },
+        "freshness": {
+            "website_last_updated_utc": website_last_updated_utc,
+            "markets_last_synced_utc": markets_sync_utc,
+            "news_last_synced_utc": news_sync_utc,
+            "latest_news_article_utc": latest_news_pub_dt.isoformat() if latest_news_pub_dt else None,
+            "models_last_calibrated_utc": models_cal_utc,
+            "track_record_last_verified_date": last_verified_date,
+            "checked_at_utc": datetime.now(timezone.utc).isoformat(),
         },
         "entries": [
             {

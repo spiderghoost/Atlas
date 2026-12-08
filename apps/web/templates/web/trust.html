@@ -1,30 +1,47 @@
 {% extends "web/base_app.html" %}
-{% block title %}ATLAS — Public Track Record{% endblock %}
+{% block title %}ATLAS — Public Track Record &amp; Update Timestamps{% endblock %}
 {% block content %}
 <div class="page-wrap">
   <div class="page-head">
     <div>
-      <h1 class="page-title">Public Track Record</h1>
-      <p class="page-sub">Full transparency: comparing ATLAS forecast ranges against what actually happened — wins and misses alike.</p>
+      <h1 class="page-title" id="tr-title">Public Track Record</h1>
+      <p class="page-sub" id="tr-sub">Full transparency: comparing ATLAS forecast ranges against what actually happened, with exact data &amp; model update timestamps.</p>
     </div>
+    <span class="pill pill-green" id="tr-last-web-pill">Website Last Updated: Syncing...</span>
+  </div>
+
+  <!-- Always-Visible Website, Data & Model Freshness Timestamps -->
+  <div class="studio-card" id="tr-mlops-card" style="margin-bottom:22px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-muted);" id="tr-fresh-eyebrow">LIVE PLATFORM &amp; MODEL FRESHNESS TIMESTAMPS</div>
+        <div id="tr-mlops-summary" style="font-size:0.92rem;font-weight:600;margin-top:4px;color:var(--ink);"></div>
+      </div>
+      <div id="tr-mlops-badges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="grid-4" id="tr-ts-grid" style="margin-top:16px;"></div>
   </div>
 
   <div class="grid-4" id="tr-kpis" style="margin-bottom:22px;"></div>
 
-  <div class="studio-card" id="tr-mlops-card" style="margin-bottom:22px;display:none;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);">Automated Live Data &amp; Model Schedule</div>
-        <div id="tr-mlops-summary" style="font-size:0.95rem;font-weight:600;margin-top:4px;"></div>
-      </div>
-      <div id="tr-mlops-badges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
-    </div>
-  </div>
-
   <div class="studio-card">
+    <div class="studio-card-head">
+      <h3 class="studio-card-title" id="tr-table-title">Verified Prediction Audit Log</h3>
+      <span class="muted" id="tr-verified-foot" style="font-size:0.8rem;"></span>
+    </div>
     <div class="table-wrap">
       <table class="studio-table">
-        <thead><tr><th>Country</th><th>Category</th><th>Predicted Range</th><th>Actual</th><th>Outcome</th><th>Lesson Learned</th></tr></thead>
+        <thead>
+          <tr>
+            <th id="th-tr-c">Country</th>
+            <th id="th-tr-cat">Category</th>
+            <th id="th-tr-dates">Predicted / Verified</th>
+            <th id="th-tr-rng">Predicted Range</th>
+            <th id="th-tr-act">Actual</th>
+            <th id="th-tr-out">Outcome</th>
+            <th id="th-tr-les">Lesson Learned</th>
+          </tr>
+        </thead>
         <tbody id="tr-tbody"></tbody>
       </table>
     </div>
@@ -36,6 +53,7 @@
 <script>
 const TRUST = {
   data: null,
+  mlops: null,
   async init() {
     const [tr, gl] = await Promise.all([
       ATLAS_CORE.api("/trust/track-record"),
@@ -45,30 +63,87 @@ const TRUST = {
     this.mlops = gl && gl.mlops_status ? gl.mlops_status : null;
     this.render();
   },
+  fmtDateTime(iso, ar) {
+    if (!iso) return ar ? "قيد المزامنة" : "Pending sync";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleString(ar ? "ar-EG" : "en-US", {
+      year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+  },
+  fmtDateOnly(iso, ar) {
+    if (!iso) return "--";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString(ar ? "ar-EG" : "en-US", { year: "numeric", month: "short", day: "numeric" });
+  },
   render() {
     if (!this.data) return;
     const ar = ATLAS_CORE.lang === "ar";
     const s = this.data.summary;
-    const mCard = document.getElementById("tr-mlops-card");
-    if (mCard && this.mlops) {
-      mCard.style.display = "block";
-      const lastNews = this.mlops.last_realtime_sync_utc ? new Date(this.mlops.last_realtime_sync_utc).toLocaleString() : (ar ? "قيد التشغيل الآلي" : "Scheduled automatically");
-      const lastMl = this.mlops.last_daily_ml_utc ? new Date(this.mlops.last_daily_ml_utc).toLocaleString() : (ar ? "يومياً 03:00 UTC" : "Daily 03:00 UTC");
-      document.getElementById("tr-mlops-summary").textContent = ar
-        ? "تحديث الأخبار والأسواق كل ٣ ساعات عبر ٢٢٢ دولة · إعادة معايرة النماذج اليومية تلقائياً"
-        : "Live news & markets refresh every 3 hours across all 222 economies · Daily model recalibration on Azure";
-      document.getElementById("tr-mlops-badges").innerHTML = `
-        <span class="pill pill-green">${ar ? "آخر تحديث للأخبار:" : "Last News Sync:"} ${lastNews}</span>
-        <span class="pill pill-blue">${ar ? "آخر معايرة للنموذج:" : "Last ML Update:"} ${lastMl}</span>`;
-    }
+    const f = this.data.freshness || {};
+
+    document.getElementById("tr-title").textContent = ar ? "سجل الدقة والشفافية وتوقيتات التحديث" : "Public Track Record";
+    document.getElementById("tr-sub").textContent = ar
+      ? "مقارنة شفافة بين توقعات أطلس والنتائج الفعلية مع توقيتات تحديث الموقع والأسواق والأخبار والنماذج."
+      : "Full transparency: comparing ATLAS forecast ranges against what actually happened, with exact data & model update timestamps.";
+    document.getElementById("tr-fresh-eyebrow").textContent = ar ? "توقيتات تحديث المنصة والبيانات والنماذج" : "LIVE PLATFORM & MODEL FRESHNESS TIMESTAMPS";
+    document.getElementById("tr-table-title").textContent = ar ? "سجل التحقق من التوقعات" : "Verified Prediction Audit Log";
+    document.getElementById("th-tr-c").textContent = ar ? "الدولة" : "Country";
+    document.getElementById("th-tr-cat").textContent = ar ? "الفئة" : "Category";
+    document.getElementById("th-tr-dates").textContent = ar ? "تاريخ التوقع / التحقق" : "Predicted / Verified";
+    document.getElementById("th-tr-rng").textContent = ar ? "النطاق المتوقع" : "Predicted Range";
+    document.getElementById("th-tr-act").textContent = ar ? "الفعلي" : "Actual";
+    document.getElementById("th-tr-out").textContent = ar ? "النتيجة" : "Outcome";
+    document.getElementById("th-tr-les").textContent = ar ? "الدرس المستفاد" : "Lesson Learned";
+
+    const webTs = this.fmtDateTime(f.website_last_updated_utc, ar);
+    const mktTs = this.fmtDateTime(f.markets_last_synced_utc, ar);
+    const newsTs = this.fmtDateTime(f.news_last_synced_utc || this.mlops?.last_realtime_sync_utc, ar);
+    const mlTs = this.fmtDateTime(f.models_last_calibrated_utc || this.mlops?.last_daily_ml_utc, ar);
+    const lastArtTs = this.fmtDateTime(f.latest_news_article_utc, ar);
+
+    document.getElementById("tr-last-web-pill").textContent = (ar ? "آخر تحديث للموقع: " : "Website Last Updated: ") + webTs;
+    document.getElementById("tr-mlops-summary").textContent = ar
+      ? "تُحدَّث أسعار الذهب والعملات والنفط والأخبار تلقائياً كل ٣ ساعات عبر ٢٢٢ اقتصاداً، وتُعايَر نماذج التنبؤ يومياً."
+      : "Gold, FX, Oil, and global news refresh automatically every 3 hours across 222 economies; ML forecasting models recalibrate daily.";
+    document.getElementById("tr-mlops-badges").innerHTML = `
+      <span class="pill pill-blue">${ar ? "أحدث خبر منشور:" : "Latest News Article:"} ${lastArtTs}</span>
+      <span class="pill pill-neutral">${ar ? "آخر تحقق في السجل:" : "Last Ledger Verification:"} ${this.fmtDateOnly(f.track_record_last_verified_date, ar)}</span>`;
+
+    document.getElementById("tr-ts-grid").innerHTML = `
+      <div style="padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid var(--hairline);">
+        <div class="muted" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;">${ar ? "آخر تحديث للموقع" : "Last Website Refresh"}</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-top:4px;color:var(--ink);">${webTs}</div>
+      </div>
+      <div style="padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid var(--hairline);">
+        <div class="muted" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;">${ar ? "آخر مزامنة للأسواق" : "Markets &amp; Gold Sync"}</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-top:4px;color:var(--ink);">${mktTs}</div>
+      </div>
+      <div style="padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid var(--hairline);">
+        <div class="muted" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;">${ar ? "آخر مزامنة للأخبار" : "Live News Feed Sync"}</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-top:4px;color:var(--ink);">${newsTs}</div>
+      </div>
+      <div style="padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid var(--hairline);">
+        <div class="muted" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;">${ar ? "آخر معايرة للنماذج" : "ML Models Calibrated"}</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-top:4px;color:var(--ink);">${mlTs}</div>
+      </div>`;
+
     document.getElementById("tr-kpis").innerHTML = `
-      <div class="metric-tile"><div class="metric-tile-label">Verified Entries</div><div class="metric-tile-val">${s.verified_count}</div><span class="muted">Logged publicly</span></div>
-      <div class="metric-tile"><div class="metric-tile-label">Within Predicted Range</div><div class="metric-tile-val" style="color:var(--emerald);">${s.accurate_count}</div><span class="pill pill-green" style="width:fit-content;">Accurate</span></div>
-      <div class="metric-tile"><div class="metric-tile-label">Documented Misses</div><div class="metric-tile-val" style="color:var(--amber);">${s.missed_count}</div><span class="pill pill-amber" style="width:fit-content;">Recalibrated</span></div>
-      <div class="metric-tile"><div class="metric-tile-label">Historical Hit Rate</div><div class="metric-tile-val">${s.hit_rate_pct}%</div><span class="muted">Feedback positive: ${s.user_useful_pct}%</span></div>`;
+      <div class="metric-tile"><div class="metric-tile-label">${ar ? "التوقعات المُحققة" : "Verified Entries"}</div><div class="metric-tile-val">${s.verified_count}</div><span class="muted">${ar ? "موثّق علناً بالتاريخ" : "Logged publicly with dates"}</span></div>
+      <div class="metric-tile"><div class="metric-tile-label">${ar ? "ضمن النطاق المتوقع" : "Within Predicted Range"}</div><div class="metric-tile-val" style="color:var(--emerald);">${s.accurate_count}</div><span class="pill pill-green" style="width:fit-content;">${ar ? "دقيق" : "Accurate"}</span></div>
+      <div class="metric-tile"><div class="metric-tile-label">${ar ? "توقعات أُعيدت معايرتها" : "Documented Misses"}</div><div class="metric-tile-val" style="color:var(--amber);">${s.missed_count}</div><span class="pill pill-amber" style="width:fit-content;">${ar ? "تمت إعادة المعايرة" : "Recalibrated"}</span></div>
+      <div class="metric-tile"><div class="metric-tile-label">${ar ? "نسبة الدقة التاريخية" : "Historical Hit Rate"}</div><div class="metric-tile-val">${s.hit_rate_pct}%</div><span class="muted">${ar ? "تقييم المستخدمين الإيجابي:" : "Feedback positive:"} ${s.user_useful_pct}%</span></div>`;
+
+    document.getElementById("tr-verified-foot").textContent = (ar ? "توقيت الفحص: " : "Snapshot checked: ") + this.fmtDateTime(f.checked_at_utc, ar);
+
     document.getElementById("tr-tbody").innerHTML = (this.data.entries || []).map((e) => `<tr>
       <td><strong>${e.country_iso3}</strong></td>
       <td>${e.category}</td>
+      <td style="white-space:nowrap;font-size:0.8rem;">
+        <div><strong>${ar ? "توقع:" : "Pred:"}</strong> ${this.fmtDateOnly(e.prediction_date, ar)}</div>
+        <div class="muted">${ar ? "تحقق:" : "Verified:"} ${this.fmtDateOnly(e.verification_date, ar)}</div>
+      </td>
       <td>${ar ? e.predicted_summary_ar : e.predicted_summary_en} (${e.predicted_range[0]} to ${e.predicted_range[1]}${e.unit})</td>
       <td><strong>${e.actual_value}${e.unit}</strong></td>
       <td><span class="pill ${e.outcome_status === "accurate" ? "pill-green" : "pill-red"}">${e.outcome_status.toUpperCase()}</span></td>

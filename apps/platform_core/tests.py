@@ -77,7 +77,7 @@ class AtlasV2FullPlatformTests(TestCase):
 
     def test_web_pages_and_pwa_endpoints(self):
         c = Client()
-        for url in ["/", "/app/", "/globe/", "/news/", "/market/", "/analytics/", "/wallet/", "/lab/", "/trust/", "/admin-panel/", "/brief/EGY/", "/manifest.json", "/sw.js"]:
+        for url in ["/", "/app/", "/globe/", "/news/", "/market/", "/analytics/", "/indexes/", "/wallet/", "/lab/", "/trust/", "/admin-panel/", "/brief/EGY/", "/manifest.json", "/sw.js"]:
             resp = c.get(url)
             self.assertEqual(resp.status_code, 200, f"Failed on {url}")
         self.assertContains(c.get("/"), "atlas_oil_sculpture.js")
@@ -272,7 +272,28 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertLess(r_cap["score"], r_good["score"])
 
         # FR-25 Track Record & Feedback
-        self.assertGreaterEqual(c.get("/api/trust/track-record").json()["summary"]["total_logged"], 4)
+        # Indexes endpoint (Gold carats, Silver, Currencies, Oil, Staples, Timestamps)
+        idx = c.get("/api/realtime/indexes?country_iso3=EGY").json()
+        carat_codes = {x["code"] for x in idx["gold_silver"]["carats"]}
+        self.assertTrue({"24K", "22K", "21K", "18K", "14K", "POUND", "24K_FAIR"}.issubset(carat_codes))
+        self.assertGreater(len(idx["currencies"]), 4)
+        self.assertGreater(len(idx["energy"]), 2)
+        self.assertGreater(len(idx["staples"]), 10)
+        self.assertIn("generated_at_utc", idx["timestamps"])
+
+        # Track record freshness timestamps & nowcast deep macro series
+        tr = c.get("/api/trust/track-record").json()
+        self.assertIn("website_last_updated_utc", tr["freshness"])
+        self.assertIn("models_last_calibrated_utc", tr["freshness"])
+        nh = c.get("/api/nowcast/history/EGY").json()
+        self.assertIn("unemployment_history", nh)
+        self.assertIn("gdp_pc_history", nh)
+        self.assertIn("debt_gdp_history", nh)
+        self.assertIn("ca_gdp_history", nh)
+        self.assertIn("reserves_history", nh)
+        self.assertIn("data_updated_at", nh)
+
+        self.assertGreaterEqual(tr["summary"]["total_logged"], 4)
         fb = c.post("/api/trust/feedback", data=json.dumps({"target_type": "headline", "target_id": "1", "is_useful": True}), content_type="application/json").json()
         self.assertEqual(fb["status"], "recorded")
 

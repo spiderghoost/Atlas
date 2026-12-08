@@ -68,6 +68,12 @@ def analytics_view(request):
 
 
 @ensure_csrf_cookie
+def indexes_view(request):
+    """Live Market Indexes Hub: Gold Carats (24K/22K/21K/18K/14K/Pound), Silver, Currencies, Oil & Everyday Staples."""
+    return render(request, "web/indexes.html", _base_context("indexes"))
+
+
+@ensure_csrf_cookie
 def wallet_inflation_view(request):
     """Dedicated Page 1: Personal Inflation & Survival Runway Studio (FR-08, FR-09)."""
     return render(request, "web/wallet_inflation.html", _base_context("wallet_inflation"))

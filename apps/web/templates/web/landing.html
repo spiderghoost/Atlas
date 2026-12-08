@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=7" />
+  <link rel="stylesheet" href="{% static 'web/css/studio.css' %}?v=8" />
   <link rel="stylesheet" href="{% static 'web/css/atlas_loader.css' %}?v=2" />
   <script>window.ATLAS_CONFIG = {{ milestone_json|safe }};</script>
   <script type="importmap">
@@ -380,6 +380,7 @@
       <div class="land-links">
         <a href="/globe/" class="btn-glass btn-sm">3D Globe</a>
         <a href="/analytics/" class="btn-glass btn-sm">Analytics</a>
+        <a href="/indexes/" class="btn-glass btn-sm">Indexes</a>
         <a href="/market/" class="btn-glass btn-sm">Grocery Market</a>
         <a href="/news/" class="btn-glass btn-sm">News Reels</a>
       </div>
@@ -394,6 +395,7 @@
   <div class="mobile-quick-nav">
     <a href="#auth-section" class="btn-glass-dark btn-sm">Sign In</a>
     <a href="/globe/" class="btn-glass btn-sm">3D Globe</a>
+    <a href="/indexes/" class="btn-glass btn-sm">Indexes</a>
     <a href="/analytics/" class="btn-glass btn-sm">Analytics</a>
     <a href="/market/" class="btn-glass btn-sm">Market</a>
     <a href="/news/" class="btn-glass btn-sm">News Reels</a>
@@ -812,7 +814,7 @@
 
   <div class="toast" id="atlas-toast"></div>
   <script src="{% static 'web/js/i18n_full.js' %}"></script>
-  <script src="{% static 'web/js/core.js' %}?v=9"></script>
+  <script src="{% static 'web/js/core.js' %}?v=10"></script>
   <script type="module">
     import { mountAtlasOilSculpture } from "{% static 'web/js/atlas_oil_sculpture.js' %}?v=2";
     const bootOil = () => mountAtlasOilSculpture("atlas-oil-3d-stage");

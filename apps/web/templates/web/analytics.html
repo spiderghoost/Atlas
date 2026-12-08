@@ -26,7 +26,10 @@
         <button class="segment-btn" data-min-ms="80" onclick="AN.switchSection('watch', this)">Watchlists &amp; Compare</button>
       </div>
     </div>
-    <span class="muted" id="an-window">2000–2026 History &amp; 2027–2028 Forecast</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="muted" id="an-window">2000–2026 History &amp; 2027–2028 Forecast</span>
+      <span class="pill pill-neutral" id="an-updated-pill" style="font-size:0.72rem;">Updated: --</span>
+    </div>
   </div>
 
   <!-- Personalized Next-Country Recommender Strip (Collaborative Filtering + Macro Peers) -->
@@ -94,6 +97,54 @@
           <button type="button" onclick="document.getElementById('an-chart-ai-box').style.display='none'" style="background:none;border:none;color:#64748B;font-size:1.1rem;cursor:pointer;line-height:1;padding:0 4px;" aria-label="Close explanation">&times;</button>
         </div>
         <p id="an-chart-ai-text" style="margin:0;font-size:0.86rem;line-height:1.65;color:#0F172A;"></p>
+      </div>
+    </div>
+
+    <!-- Deep Macroeconomic Indicator Charts (Unemployment, Income Per Person, Public Debt & Reserves, Current Account) -->
+    <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;color:var(--ink-muted);margin-bottom:10px;" id="an-deep-charts-lbl">KEY ECONOMIC INDICATORS — JOBS, INCOME, DEBT &amp; TRADE</div>
+    <div class="grid-2" style="margin-bottom:22px;">
+      <div class="studio-card">
+        <div class="studio-card-head">
+          <div>
+            <h3 class="studio-card-title" id="an-unemp-title">Unemployment Rate (% of Labor Force)</h3>
+            <div class="muted" id="an-unemp-sub" style="font-size:0.78rem;">Annual labor market pressure since 2010</div>
+          </div>
+          <span class="pill pill-amber" id="an-unemp-pill">--%</span>
+        </div>
+        <div style="height:220px;"><canvas id="an-unemp-chart"></canvas></div>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head">
+          <div>
+            <h3 class="studio-card-title" id="an-gdppc-title">Income Per Person (GDP Per Capita, USD)</h3>
+            <div class="muted" id="an-gdppc-sub" style="font-size:0.78rem;">Dollar purchasing power trend vs. historical peak</div>
+          </div>
+          <span class="pill pill-blue" id="an-gdppc-pill">--</span>
+        </div>
+        <div style="height:220px;"><canvas id="an-gdppc-chart"></canvas></div>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head">
+          <div>
+            <h3 class="studio-card-title" id="an-debt-title">Public Debt (% of GDP) &amp; Import Reserves</h3>
+            <div class="muted" id="an-debt-sub" style="font-size:0.78rem;">Government debt load alongside months of import cover</div>
+          </div>
+          <span class="pill pill-neutral" id="an-debt-pill">--</span>
+        </div>
+        <div style="height:220px;"><canvas id="an-debt-res-chart"></canvas></div>
+      </div>
+
+      <div class="studio-card">
+        <div class="studio-card-head">
+          <div>
+            <h3 class="studio-card-title" id="an-ca-title">Trade &amp; Dollar Balance (Current Account % GDP)</h3>
+            <div class="muted" id="an-ca-sub" style="font-size:0.78rem;">Green bars = dollar surplus · Coral bars = dollar deficit</div>
+          </div>
+          <span class="pill pill-neutral" id="an-ca-pill">--</span>
+        </div>
+        <div style="height:220px;"><canvas id="an-ca-chart"></canvas></div>
       </div>
     </div>
 
@@ -185,6 +236,10 @@ const AN = {
   iso: new URLSearchParams(location.search).get("country") || "EGY",
   globeMap: {},
   chart: null,
+  unempChart: null,
+  gdpPcChart: null,
+  debtResChart: null,
+  caChart: null,
   sparkHtml(heights) {
     return `<div class="spark-bars">${heights.map((h, i) => `<span style="height:${h}px" class="${i < 3 ? "soft" : ""}"></span>`).join("")}</div>`;
   },
@@ -251,6 +306,11 @@ const AN = {
     document.getElementById("an-window").textContent = ar
       ? `بيانات ٢٠٠٠–${curYr} وتوقعات ${fcY1}–${fcY2}`
       : `2000–${curYr} History & ${fcY1}–${fcY2} Forecast`;
+    const updPill = document.getElementById("an-updated-pill");
+    if (updPill && hist.data_updated_at) {
+      const dt = new Date(hist.data_updated_at);
+      updPill.textContent = (ar ? "تحديث البيانات: " : "Data Updated: ") + (isNaN(dt.getTime()) ? hist.data_updated_at : dt.toLocaleDateString(ar ? "ar-EG" : "en-US", { year: "numeric", month: "short", day: "numeric" }));
+    }
     document.getElementById("an-chart-title").textContent = ar
       ? `نمو الاقتصاد والأسعار — من الماضي حتى ${curYr} وتوقعات ${fcY1}–${fcY2}`
       : `Economy Growth & Prices — History Through ${curYr} & ${fcY1}–${fcY2} Forecast`;
@@ -420,6 +480,9 @@ const AN = {
       },
     });
 
+    // Render the 4 Deep Macroeconomic Indicator Charts (Unemployment, GDP per Capita, Public Debt & Reserves, Current Account)
+    this.renderExtraMacroCharts(hist, ar, curYr);
+
     // Plain-Language Risk Drivers (No Raw +0.214 SHAP Decimals!)
     const drivers = (grec.top_drivers && grec.top_drivers.length) ? grec.top_drivers : (shap.crisis_local_shap?.drivers || []);
     const maxA = Math.max(0.2, ...drivers.map((d) => Math.abs(d.shap_value ?? d.shap_importance ?? 0)));
@@ -576,6 +639,163 @@ const AN = {
     if (ATLAS_CORE.ms < 100) return;
     const r = await ATLAS_CORE.api(`/macro/compare?countries=${encodeURIComponent(document.getElementById("cmp-isos").value || "EGY,TUR,MAR,KEN")}`);
     document.getElementById("an-cmp-out").innerHTML = `<table class="studio-table"><thead><tr><th>Country</th><th>Pressure</th><th>Current GDP</th><th>Predicted GDP</th><th>Inflation</th></tr></thead><tbody>${r.countries.map((c) => `<tr><td><strong>${c.name || c.iso3}</strong></td><td>${c.effective_risk_pct}%</td><td>${c.gdp_growth}%</td><td>${c.predicted_gdp_pct != null ? c.predicted_gdp_pct + "%" : "--"}</td><td>${c.inflation}%</td></tr>`).join("")}</tbody></table>`;
+  },
+  renderExtraMacroCharts(hist, ar, curYr) {
+    document.getElementById("an-deep-charts-lbl").textContent = ar
+      ? "مؤشرات اقتصادية أساسية — البطالة والدخل والدين والاحتياطي والتجارة"
+      : "KEY ECONOMIC INDICATORS — JOBS, INCOME, DEBT & TRADE";
+
+    // 1. Unemployment Rate Chart
+    const unemp = (hist.unemployment_history || []).slice(-16);
+    const latestUn = unemp.length ? unemp[unemp.length - 1] : null;
+    const youth = hist.youth_unemployment_pct;
+    document.getElementById("an-unemp-title").textContent = ar ? "معدل البطالة (٪ من القوة العاملة)" : "Unemployment Rate (% of Labor Force)";
+    document.getElementById("an-unemp-sub").textContent = youth
+      ? (ar ? `البطالة العامة مع إشارة لبطالة الشباب (${Number(youth).toFixed(1)}٪)` : `Official unemployment trend · Youth unemployment near ${Number(youth).toFixed(1)}%`)
+      : (ar ? "تطور معدل البطالة السنوي منذ ٢٠١٠" : "Annual labor market unemployment trend");
+    const unPill = document.getElementById("an-unemp-pill");
+    unPill.textContent = latestUn ? `${latestUn.value}% (${latestUn.year})` : (ar ? "غير متاح" : "N/A");
+    unPill.className = "pill " + ((latestUn && latestUn.value >= 10) ? "pill-red" : ((latestUn && latestUn.value >= 6.5) ? "pill-amber" : "pill-green"));
+
+    if (this.unempChart) this.unempChart.destroy();
+    this.unempChart = new Chart(document.getElementById("an-unemp-chart").getContext("2d"), {
+      type: "line",
+      data: {
+        labels: unemp.map((x) => (x.year > curYr ? `${x.year}*` : String(x.year))),
+        datasets: [{
+          label: ar ? "معدل البطالة (%)" : "Unemployment (%)",
+          data: unemp.map((x) => x.value),
+          borderColor: "#D97706",
+          backgroundColor: "rgba(217, 119, 6, 0.14)",
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2.3,
+          pointRadius: 3,
+          segment: { borderDash: (ctx) => ((unemp[ctx.p1DataIndex]?.year || 0) > curYr ? [5, 4] : undefined) },
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "rgba(15,20,25,0.06)" } } },
+      },
+    });
+
+    // 2. Income Per Person (GDP Per Capita USD)
+    const gdppc = (hist.gdp_pc_history || []).slice(-16);
+    const latestPc = gdppc.find((x) => x.year === curYr) || (gdppc.length ? gdppc[gdppc.length - 1] : null);
+    const peakPc = gdppc.reduce((m, x) => (!m || x.value > m.value ? x : m), null);
+    document.getElementById("an-gdppc-title").textContent = ar ? "متوسط دخل الفرد السنوي (دولار أمريكي)" : "Income Per Person (GDP Per Capita, USD)";
+    document.getElementById("an-gdppc-sub").textContent = peakPc
+      ? (ar ? `أعلى ذروة مسجلة: $${Math.round(peakPc.value).toLocaleString()} في ${peakPc.year}` : `Peak recorded: $${Math.round(peakPc.value).toLocaleString()} (${peakPc.year})`)
+      : (ar ? "اتجاه القدرة الشرائية بالدولار" : "Dollar income trend per capita");
+    document.getElementById("an-gdppc-pill").textContent = latestPc ? `$${Math.round(latestPc.value).toLocaleString()} (${latestPc.year})` : "--";
+
+    if (this.gdpPcChart) this.gdpPcChart.destroy();
+    this.gdpPcChart = new Chart(document.getElementById("an-gdppc-chart").getContext("2d"), {
+      type: "line",
+      data: {
+        labels: gdppc.map((x) => (x.year > curYr ? `${x.year}*` : String(x.year))),
+        datasets: [{
+          label: ar ? "متوسط الدخل (دولار)" : "GDP Per Capita (USD)",
+          data: gdppc.map((x) => x.value),
+          borderColor: "#0369A1",
+          backgroundColor: "rgba(3, 105, 161, 0.14)",
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2.3,
+          pointRadius: 3,
+          segment: { borderDash: (ctx) => ((gdppc[ctx.p1DataIndex]?.year || 0) > curYr ? [5, 4] : undefined) },
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: "rgba(15,20,25,0.06)" } } },
+      },
+    });
+
+    // 3. Public Debt (% GDP) & Import Reserves (Months)
+    const debt = (hist.debt_gdp_history || []).slice(-16);
+    const res = (hist.reserves_history || []).slice(-16);
+    const drYears = Array.from(new Set([...debt.map((x) => x.year), ...res.map((x) => x.year)])).sort((a, b) => a - b).slice(-16);
+    const dMap = Object.fromEntries(debt.map((x) => [x.year, x.value]));
+    const rMap = Object.fromEntries(res.map((x) => [x.year, x.value]));
+    const latestDebt = debt.find((x) => x.year === curYr) || (debt.length ? debt[debt.length - 1] : null);
+    document.getElementById("an-debt-title").textContent = ar ? "الدين العام (٪ من الناتج) واحتياطي الاستيراد" : "Public Debt (% of GDP) & Import Reserves";
+    document.getElementById("an-debt-sub").textContent = ar ? "عبء الدين الحكومي مقارنة بأشهر تغطية الواردات" : "Government gross debt alongside months of import cover";
+    const dPill = document.getElementById("an-debt-pill");
+    dPill.textContent = latestDebt ? `${latestDebt.value}% GDP` : "--";
+    dPill.className = "pill " + ((latestDebt && latestDebt.value >= 80) ? "pill-red" : ((latestDebt && latestDebt.value >= 60) ? "pill-amber" : "pill-green"));
+
+    if (this.debtResChart) this.debtResChart.destroy();
+    this.debtResChart = new Chart(document.getElementById("an-debt-res-chart").getContext("2d"), {
+      type: "line",
+      data: {
+        labels: drYears.map((y) => (y > curYr ? `${y}*` : String(y))),
+        datasets: [
+          {
+            label: ar ? "الدين العام (% ناتج)" : "Public Debt (% GDP)",
+            data: drYears.map((y) => dMap[y] ?? null),
+            borderColor: "#B91C1C",
+            backgroundColor: "rgba(185, 28, 28, 0.08)",
+            fill: true,
+            yAxisID: "y",
+            tension: 0.3,
+            borderWidth: 2.2,
+            spanGaps: true,
+          },
+          {
+            label: ar ? "احتياطي الاستيراد (أشهر)" : "Import Reserves (Months)",
+            data: drYears.map((y) => rMap[y] ?? null),
+            borderColor: "#0F7A56",
+            borderDash: [4, 3],
+            yAxisID: "y1",
+            tension: 0.3,
+            borderWidth: 2.2,
+            spanGaps: true,
+          },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { rtl: ar, labels: { color: "#475569", usePointStyle: true, font: { size: 11 } } } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { position: "left", grid: { color: "rgba(15,20,25,0.06)" }, title: { display: true, text: "% GDP", font: { size: 10 } } },
+          y1: { position: "right", grid: { drawOnChartArea: false }, beginAtZero: true, title: { display: true, text: ar ? "أشهر" : "Months", font: { size: 10 } } },
+        },
+      },
+    });
+
+    // 4. Current Account Balance (% GDP)
+    const ca = (hist.ca_gdp_history || []).slice(-16);
+    const latestCa = ca.find((x) => x.year === curYr) || (ca.length ? ca[ca.length - 1] : null);
+    document.getElementById("an-ca-title").textContent = ar ? "ميزان التجارة والدولار (الحساب الجاري ٪)" : "Trade & Dollar Balance (Current Account % GDP)";
+    document.getElementById("an-ca-sub").textContent = ar ? "الأخضر = فائض دولاري · المرجاني = عجز دولاري" : "Green bars = dollar surplus · Coral bars = dollar deficit";
+    const caPill = document.getElementById("an-ca-pill");
+    caPill.textContent = latestCa ? `${latestCa.value >= 0 ? "+" : ""}${latestCa.value}% (${latestCa.year})` : "--";
+    caPill.className = "pill " + ((latestCa && latestCa.value < -3.5) ? "pill-red" : ((latestCa && latestCa.value < 0) ? "pill-amber" : "pill-green"));
+
+    if (this.caChart) this.caChart.destroy();
+    this.caChart = new Chart(document.getElementById("an-ca-chart").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: ca.map((x) => (x.year > curYr ? `${x.year}*` : String(x.year))),
+        datasets: [{
+          label: ar ? "الحساب الجاري (%)" : "Current Account (% GDP)",
+          data: ca.map((x) => x.value),
+          backgroundColor: ca.map((x) => (x.value >= 0 ? "#10B981" : "#E4634A")),
+          borderRadius: 5,
+          maxBarThickness: 24,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: "rgba(15,20,25,0.06)" } } },
+      },
+    });
   },
 };
 document.addEventListener("DOMContentLoaded", () => AN.init());

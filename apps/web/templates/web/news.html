@@ -3,11 +3,11 @@
 {% block extra_head %}
 <style>
   .reels-shell {
-    position: relative; height: calc(100vh - 64px); background: #0B0E14;
+    position: relative; flex: 1; min-height: 0; height: calc(100dvh - 54px); background: #0B0E14;
     overflow: hidden; display: flex; flex-direction: column;
   }
   .reels-topbar {
-    position: absolute; top: 16px; left: 24px; right: 24px; z-index: 25;
+    position: absolute; top: 14px; left: 20px; right: 20px; z-index: 25;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     pointer-events: none;
   }
@@ -19,10 +19,10 @@
   }
   .reels-scroller::-webkit-scrollbar { width: 0; }
   .reel-slide {
-    height: calc(100vh - 64px); min-height: 580px;
+    height: 100%; min-height: 0;
     scroll-snap-align: start; scroll-snap-stop: always;
     display: flex; align-items: center; justify-content: center;
-    padding: 72px 0 24px; position: relative;
+    padding: 66px 0 18px; position: relative;
   }
   .reel-frame {
     position: relative; width: 100%; max-width: 560px; height: 100%; max-height: 820px;
@@ -183,6 +183,7 @@
       <button class="btn-glass-on-dark btn-sm" onclick="REELS.filter('Monetary')">FX &amp; Gold</button>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
+      <span class="pill" id="news-sync-pill" style="background:rgba(255,255,255,0.1);color:#CBD5E1;font-size:0.72rem;display:none;"></span>
       <span class="neon-glass-btn neon-blue neon-sm" data-min-ms="80"><button type="button" onclick="REELS.openBrief()">Daily Wallet Brief</button></span>
     </div>
   </div>
@@ -209,11 +210,34 @@
 <script>
 const REELS = {
   cards: [],
+  newsSyncedAt: null,
   activeSlideByCard: {},
   aiExplanations: {},
+  fmtPubDate(isoStr, ar) {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return "";
+    const datePart = d.toLocaleString(ar ? "ar-EG" : "en-US", {
+      year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+    const diffMs = Date.now() - d.getTime();
+    const diffH = Math.floor(diffMs / 3600000);
+    let rel = "";
+    if (diffH >= 0 && diffH < 1) {
+      const m = Math.max(1, Math.floor(diffMs / 60000));
+      rel = ar ? `منذ ${m} د` : `${m}m ago`;
+    } else if (diffH >= 1 && diffH < 24) {
+      rel = ar ? `منذ ${diffH} س` : `${diffH}h ago`;
+    } else if (diffH >= 24 && diffH < 24 * 30) {
+      const days = Math.floor(diffH / 24);
+      rel = ar ? `منذ ${days} يوم` : `${days}d ago`;
+    }
+    return rel ? `${datePart} (${rel})` : datePart;
+  },
   async init(cat = "all") {
     const data = await ATLAS_CORE.api(`/realtime/feed?category=${encodeURIComponent(cat)}&limit=24`);
     this.cards = data.cards || [];
+    this.newsSyncedAt = data.news_last_synced_utc || data.latest_article_utc || null;
     this.render();
   },
   filter(cat) { this.init(cat); },
@@ -419,6 +443,7 @@ const REELS = {
               <strong style="font-size:0.88rem;line-height:1.4;">${st.title}</strong>
               <span class="pill pill-amber" style="white-space:nowrap;flex-shrink:0;">${rng}</span>
             </div>
+            <div style="font-size:0.73rem;color:#64748B;margin-top:3px;">${st.source || ""}${st.published_at ? " · " + this.fmtPubDate(st.published_at, ar) : ""}</div>
             <div class="muted" style="font-size:0.82rem;margin-top:5px;line-height:1.5;">${ar ? st.why_ar : st.why_en}</div>
           </div>`;
         }).join("")
@@ -456,6 +481,11 @@ const REELS = {
   },
   render() {
     const ar = ATLAS_CORE.lang === "ar";
+    const syncEl = document.getElementById("news-sync-pill");
+    if (syncEl && this.newsSyncedAt) {
+      syncEl.style.display = "inline-flex";
+      syncEl.textContent = (ar ? "آخر تحديث للأخبار: " : "News Updated: ") + this.fmtPubDate(this.newsSyncedAt, ar);
+    }
     const sc = document.getElementById("reels-scroller");
     sc.innerHTML = this.cards.map((c, idx) => {
       const step = this.activeSlideByCard[idx] || 1;
@@ -463,6 +493,7 @@ const REELS = {
       const arCardHeadline = (c.full_6stage?.stage_6_pocketbook?.bilingual_card_ar || c.slides.slide_1_what_happened.ar || c.title)
         .split(/[.!؟\n]/)[0].trim().slice(0, 115);
       const displayHeadline = ar ? arCardHeadline : c.title;
+      const pubDate = this.fmtPubDate(c.published_at, ar);
       const myVote = c.feedback && c.feedback.my_vote;
       return `<section class="reel-slide" data-idx="${idx}">
         <article class="reel-frame ${this.bgClass(c.category)}">
@@ -474,7 +505,10 @@ const REELS = {
               <span class="pill" style="background:rgba(0,149,217,0.28);color:#BAE6FD;">${c.action_badge}</span>
               ${c.personalized_for_you ? `<span class="pill" style="background:rgba(16,185,129,0.24);color:#6EE7B7;">${ar ? "مقترح لك" : "For You"}</span>` : ""}
             </div>
-            <div style="font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;font-weight:600;">${c.source} · ${c.location}</div>
+            <div style="font-size:0.74rem;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span>${c.source} · ${c.location}</span>
+              ${pubDate ? `<span style="color:#CBD5E1;text-transform:none;letter-spacing:0;">${pubDate}</span>` : ""}
+            </div>
             <h2 style="font-family:var(--font-display);font-size:1.35rem;line-height:1.25;margin:6px 0 6px;letter-spacing:-0.01em;">${displayHeadline}</h2>
           </div>
 

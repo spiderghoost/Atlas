@@ -627,6 +627,8 @@
     "MY WALLET": "محفظتي",
     "3D World Globe": "الكرة الأرضية التفاعلية",
     "Country Analytics": "تحليلات الدول",
+    "Market Indexes": "مؤشرات الأسواق",
+    "Indexes": "المؤشرات",
     "News & Bill Impact": "الأخبار وأثرها على فواتيرك",
     "Inflation & Savings": "التضخم وحماية المدخرات",
     "Today's economic pulse and your family budget at a glance": "نبض الاقتصاد اليوم وميزانية أسرتك في لمحة واحدة",

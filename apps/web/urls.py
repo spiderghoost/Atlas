@@ -8,6 +8,7 @@ urlpatterns = [
     path("news/", views.news_view, name="atlas_news"),
     path("market/", views.market_view, name="atlas_market"),
     path("analytics/", views.analytics_view, name="atlas_analytics"),
+    path("indexes/", views.indexes_view, name="atlas_indexes"),
     path("wallet/", views.wallet_inflation_view, name="atlas_wallet"),
     path("wallet/inflation/", views.wallet_inflation_view, name="atlas_wallet_inflation"),
     path("wallet/telegram/", views.wallet_telegram_view, name="atlas_wallet_telegram"),

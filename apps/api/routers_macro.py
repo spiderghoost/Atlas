@@ -6,6 +6,7 @@ Covers: FR-15 (3D World Globe), FR-16 (GDP/CPI 90% Fan Chart), FR-17 (Local SHAP
 """
 import csv
 import io
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from django.http import HttpResponse
 from django.utils import timezone as dj_tz
@@ -334,6 +335,10 @@ def get_nowcast_history(request, country_iso3: str):
     imf_all = fetch_or_load_imf_weo(force_refresh=False)
     imf_gdp_iso = imf_all.get("gdp_growth", {}).get(iso, {})
     imf_cpi_iso = imf_all.get("cpi", {}).get(iso, {})
+    imf_unemp_iso = imf_all.get("unemp", {}).get(iso, {})
+    imf_debt_iso = imf_all.get("debt_gdp", {}).get(iso, {})
+    imf_ca_iso = imf_all.get("ca_gdp", {}).get(iso, {})
+    imf_gdppc_iso = imf_all.get("gdp_pc", {}).get(iso, {})
 
     gdp_by_year = {int(r["year"]): round(float(r["value"]), 2) for r in gdp_wdi if int(r["year"]) <= cur_yr}
     cpi_by_year = {int(r["year"]): round(float(r["value"]), 2) for r in cpi_wdi if int(r["year"]) <= cur_yr}
@@ -347,6 +352,33 @@ def get_nowcast_history(request, country_iso3: str):
     gdp_hist_out = [{"year": y, "value": gdp_by_year[y], "is_current_year": (y == cur_yr)} for y in sorted(gdp_by_year)]
     cpi_hist_out = [{"year": y, "value": cpi_by_year[y], "is_current_year": (y == cur_yr)} for y in sorted(cpi_by_year)]
 
+    def _build_imf_series(imf_iso_map: dict, wdi_code: Optional[str] = None, max_yr: int = yr_after, digits: int = 2) -> list:
+        by_y = {}
+        if wdi_code:
+            for r in MacroObservation.objects.filter(
+                country_id=iso, indicator_id=wdi_code, value__isnull=False, year__gte=2000, year__lte=cur_yr
+            ).values("year", "value"):
+                by_y[int(r["year"])] = round(float(r["value"]), digits)
+        for yr_i in range(2000, max_yr + 1):
+            v = imf_iso_map.get(str(yr_i))
+            if v is not None and (yr_i not in by_y or yr_i >= cur_yr):
+                by_y[yr_i] = round(float(v), digits)
+        return [
+            {"year": y, "value": by_y[y], "is_forecast": (y > cur_yr), "is_current_year": (y == cur_yr)}
+            for y in sorted(by_y)
+        ]
+
+    unemp_hist_out = _build_imf_series(imf_unemp_iso, None, yr_after, 1)
+    gdp_pc_hist_out = _build_imf_series(imf_gdppc_iso, None, yr_after, 0)
+    debt_gdp_hist_out = _build_imf_series(imf_debt_iso, None, yr_after, 1)
+    ca_gdp_hist_out = _build_imf_series(imf_ca_iso, "BN.CAB.XOKA.GD.ZS", yr_after, 1)
+    reserves_hist_out = [
+        {"year": int(r["year"]), "value": round(float(r["value"]), 2), "is_forecast": False, "is_current_year": (int(r["year"]) == cur_yr)}
+        for r in MacroObservation.objects.filter(
+            country_id=iso, indicator_id="FI.RES.TOTL.MO", value__isnull=False, year__gte=2000, year__lte=cur_yr
+        ).order_by("year").values("year", "value")
+    ]
+
     gdp_multi = get_country_multi_year_forecast(iso, "gdp")
     cpi_multi = get_country_multi_year_forecast(iso, "cpi")
     gdp_fc = gdp_multi[0] if gdp_multi else get_country_forecast(iso, "gdp")
@@ -356,6 +388,7 @@ def get_nowcast_history(request, country_iso3: str):
 
     chronic = load_chronic_dossiers().get("countries", {}).get(iso, {})
     imf = chronic.get("imf_latest") or {}
+    youth_unemp = (chronic.get("wdi_latest") or {}).get("youth_unemp_pct") or imf.get("youth_unemp_pct")
 
     cur_gdp = gdp_by_year.get(cur_yr, imf.get("gdp_growth_2026", imf.get("gdp_growth_2025")))
     if cur_gdp is None and gdp_hist_out:
@@ -385,6 +418,15 @@ def get_nowcast_history(request, country_iso3: str):
         chronic=chronic,
     )
 
+    from pathlib import Path
+    from django.conf import settings as dj_settings
+    imf_path = Path(dj_settings.BASE_DIR) / "data" / "imf_weo_2000_2026.json"
+    data_updated_utc = (
+        datetime.fromtimestamp(imf_path.stat().st_mtime, tz=timezone.utc).isoformat()
+        if imf_path.exists()
+        else datetime.now(timezone.utc).isoformat()
+    )
+
     return {
         "country_iso3": iso,
         "country_name": c.name if c else iso,
@@ -398,15 +440,22 @@ def get_nowcast_history(request, country_iso3: str):
         "current_cpi_pct": round(float(cur_cpi), 1) if cur_cpi is not None else None,
         "predicted_cpi_pct": pred_cpi,
         "predicted_cpi_2028_pct": pred_cpi_y2,
+        "youth_unemployment_pct": youth_unemp,
         "macro_household_gap": gap,
         "gdp_history": gdp_hist_out,
         "cpi_history": cpi_hist_out,
+        "unemployment_history": unemp_hist_out,
+        "gdp_pc_history": gdp_pc_hist_out,
+        "debt_gdp_history": debt_gdp_hist_out,
+        "ca_gdp_history": ca_gdp_hist_out,
+        "reserves_history": reserves_hist_out,
         "gdp_forecast": gdp_fc,
         "cpi_forecast": cpi_fc,
         "gdp_forecasts_multi": gdp_multi,
         "cpi_forecasts_multi": cpi_multi,
         "gdp_model_card": get_model_card("gdp"),
         "cpi_model_card": get_model_card("cpi"),
+        "data_updated_at": data_updated_utc,
     }
 
 

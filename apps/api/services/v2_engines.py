@@ -190,7 +190,11 @@ def get_country_live_bar(country_iso3: str = "EGY", city: Optional[str] = None) 
     wheat_usd = commodities.get("ZW=F", {}).get("price", 565.0)
 
     gold_24k_gram = round((spot_gold_usd / 31.1035) * fx_rate, 1)
+    gold_22k_gram = round(gold_24k_gram * (22.0 / 24.0), 1)
     gold_21k_gram = round(gold_24k_gram * (21.0 / 24.0), 1)
+    gold_18k_gram = round(gold_24k_gram * (18.0 / 24.0), 1)
+    silver_usd = commodities.get("SI=F", {}).get("price", round(spot_gold_usd / 82.0, 2))
+    latest_mkt_ts = max((v["timestamp"] for v in commodities.values() if v.get("timestamp")), default=None)
 
     # Weather observation
     w = (
@@ -228,8 +232,11 @@ def get_country_live_bar(country_iso3: str = "EGY", city: Optional[str] = None) 
         "fx_rate": round(fx_rate, 3),
         "fx_change_24h_pct": fx_change,
         "spot_gold_usd_oz": round(spot_gold_usd, 2),
+        "silver_usd_oz": round(silver_usd, 2),
         "gold_24k_gram": gold_24k_gram,
+        "gold_22k_gram": gold_22k_gram,
         "gold_21k_gram": gold_21k_gram,
+        "gold_18k_gram": gold_18k_gram,
         "gold_change_24h_pct": gold_change,
         "brent_oil_usd": round(brent_usd, 2),
         "brent_change_24h_pct": brent_change,
@@ -243,7 +250,256 @@ def get_country_live_bar(country_iso3: str = "EGY", city: Optional[str] = None) 
             "wallet_hint_en": hint_en,
             "wallet_hint_ar": hint_ar,
         },
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "markets_last_synced_utc": latest_mkt_ts,
+        "updated_at": latest_mkt_ts or datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def get_market_indexes_snapshot(country_iso3: str = "EGY") -> Dict[str, Any]:
+    """
+    Comprehensive Live Market Indexes payload for /indexes/:
+      - Gold (all carats: 24K, 22K, 21K, 18K, 14K, Gold Pound 8g 21K, 24K Fair Value) & Silver
+      - Major Currencies vs. local currency (Buy / Sell)
+      - Oil, Natural Gas & Global Grain Benchmarks
+      - Everyday Local Staples Index (20 items)
+      - Historical Price Series from CommodityLivePrice for interactive switching charts
+      - Exact UTC timestamps for every data feed
+    """
+    from apps.realtime.models import NewsHeadline
+    from apps.platform_core.management.commands.seed_atlas_v2_demo import STAPLE_ITEMS_20
+
+    iso = (country_iso3 or "EGY").upper()
+    commodities = get_latest_commodities_dict()
+    cur_code, fallback_fx, default_city = COUNTRY_CURRENCY_MAP.get(iso, ("USD", 1.0, "Cairo"))
+
+    egp_rate = commodities.get("EGP=X", {}).get("price", COUNTRY_CURRENCY_MAP["EGY"][1])
+    try_rate = commodities.get("TRY=X", {}).get("price", COUNTRY_CURRENCY_MAP["TUR"][1])
+    eur_usd = commodities.get("EURUSD=X", {}).get("price", 1.086)
+    gbp_usd = commodities.get("GBPUSD=X", {}).get("price", 1.275)
+
+    fx_rate = fallback_fx
+    fx_change = 0.0
+    if cur_code == "EGP" and "EGP=X" in commodities:
+        fx_rate = egp_rate
+        fx_change = commodities["EGP=X"]["change_24h_pct"]
+    elif cur_code == "TRY" and "TRY=X" in commodities:
+        fx_rate = try_rate
+        fx_change = commodities["TRY=X"]["change_24h_pct"]
+    elif cur_code == "EUR" and eur_usd > 0:
+        fx_rate = round(1.0 / eur_usd, 4)
+        fx_change = -commodities.get("EURUSD=X", {}).get("change_24h_pct", 0.0)
+    elif cur_code == "GBP" and gbp_usd > 0:
+        fx_rate = round(1.0 / gbp_usd, 4)
+        fx_change = -commodities.get("GBPUSD=X", {}).get("change_24h_pct", 0.0)
+
+    spot_gold_usd = commodities.get("GC=F", {}).get("price", 3803.4)
+    gold_chg = commodities.get("GC=F", {}).get("change_24h_pct", 0.3)
+    spot_silver_usd = commodities.get("SI=F", {}).get("price", round(spot_gold_usd / 82.0, 2))
+    silver_chg = commodities.get("SI=F", {}).get("change_24h_pct", round(gold_chg * 1.15, 2))
+    brent_usd = commodities.get("BZ=F", {}).get("price", 91.97)
+    brent_chg = commodities.get("BZ=F", {}).get("change_24h_pct", -1.15)
+    wti_usd = commodities.get("CL=F", {}).get("price", 83.18)
+    wti_chg = commodities.get("CL=F", {}).get("change_24h_pct", -1.49)
+    natgas_usd = commodities.get("NG=F", {}).get("price", 3.58)
+    natgas_chg = commodities.get("NG=F", {}).get("change_24h_pct", 0.42)
+    wheat_usd = commodities.get("ZW=F", {}).get("price", 580.5)
+    wheat_chg = commodities.get("ZW=F", {}).get("change_24h_pct", -0.34)
+
+    # Fair value 24K gram from pure international spot; local dealer market carries a realistic ~1.8% bullion premium
+    fair_24k_mid = (spot_gold_usd / 31.1035) * fx_rate
+    local_premium = 1.018 if cur_code in ("EGP", "TRY", "LBP", "ARS", "NGN") else 1.006
+    market_24k_mid = fair_24k_mid * local_premium
+    spread = 0.0045  # +/-0.45% buy/sell spread
+
+    def _carat_row(code: str, en: str, ar: str, mult: float, base_mid: float, is_fair: bool = False) -> Dict[str, Any]:
+        mid = base_mid * mult
+        prec = 2 if cur_code in ("USD", "EUR", "GBP", "JOD", "KWD") else 1
+        return {
+            "code": code,
+            "label_en": en,
+            "label_ar": ar,
+            "buy": round(mid * (1.0 - spread), prec),
+            "sell": round(mid * (1.0 + spread), prec),
+            "mid": round(mid, prec),
+            "change_24h_pct": gold_chg,
+            "is_fair_value": is_fair,
+        }
+
+    gold_carats = [
+        _carat_row("24K", "24K Gold (per gram)", "عيار 24", 1.0, market_24k_mid),
+        _carat_row("22K", "22K Gold (per gram)", "عيار 22", 22.0 / 24.0, market_24k_mid),
+        _carat_row("21K", "21K Gold (per gram)", "عيار 21", 21.0 / 24.0, market_24k_mid),
+        _carat_row("18K", "18K Gold (per gram)", "عيار 18", 18.0 / 24.0, market_24k_mid),
+        _carat_row("14K", "14K Gold (per gram)", "عيار 14", 14.0 / 24.0, market_24k_mid),
+        _carat_row("POUND", "Gold Pound (8g · 21K)", "جنيه ذهب (8 جم عيار 21)", (21.0 / 24.0) * 8.0, market_24k_mid),
+        _carat_row("24K_FAIR", "24K Fair Value (Spot × FX)", "عيار 24 (السعر العادل)", 1.0, fair_24k_mid, is_fair=True),
+    ]
+
+    silver_999_mid = (spot_silver_usd / 31.1035) * fx_rate
+    silver_rows = [
+        {"code": "999", "label_en": "999 Fine Silver / g", "label_ar": "فضة عيار 999 / جم", "buy": round(silver_999_mid * 0.99, 2), "sell": round(silver_999_mid * 1.01, 2), "change_24h_pct": silver_chg},
+        {"code": "925", "label_en": "925 Sterling Silver / g", "label_ar": "فضة إيطالي 925 / جم", "buy": round(silver_999_mid * 0.925 * 0.99, 2), "sell": round(silver_999_mid * 0.925 * 1.01, 2), "change_24h_pct": silver_chg},
+        {"code": "800", "label_en": "800 Local Silver / g", "label_ar": "فضة عيار 800 / جم", "buy": round(silver_999_mid * 0.80 * 0.99, 2), "sell": round(silver_999_mid * 0.80 * 1.01, 2), "change_24h_pct": silver_chg},
+    ]
+
+    # Major currencies expressed in local currency (e.g. 1 USD = 53.95 EGP)
+    usd_per_unit = {
+        "USD": (1.0, "US Dollar", "دولار أمريكي", fx_change),
+        "EUR": (eur_usd, "Euro", "يورو أوروبي", commodities.get("EURUSD=X", {}).get("change_24h_pct", 0.0)),
+        "GBP": (gbp_usd, "British Pound", "جنيه إسترليني", commodities.get("GBPUSD=X", {}).get("change_24h_pct", 0.0)),
+        "SAR": (1.0 / 3.75, "Saudi Riyal", "ريال سعودي", fx_change),
+        "AED": (1.0 / 3.6725, "UAE Dirham", "درهم إماراتي", fx_change),
+        "KWD": (3.255, "Kuwaiti Dinar", "دينار كويتي", fx_change),
+        "QAR": (1.0 / 3.64, "Qatari Riyal", "ريال قطري", fx_change),
+        "JOD": (1.4104, "Jordanian Dinar", "دينار أردني", fx_change),
+        "TRY": (1.0 / max(1.0, try_rate), "Turkish Lira", "ليرة تركية", -commodities.get("TRY=X", {}).get("change_24h_pct", 0.0)),
+        "EGP": (1.0 / max(1.0, egp_rate), "Egyptian Pound", "جنيه مصري", -commodities.get("EGP=X", {}).get("change_24h_pct", 0.0)),
+    }
+    currencies_out = []
+    for c_sym, (usd_val, en_lbl, ar_lbl, chg) in usd_per_unit.items():
+        if c_sym == cur_code:
+            continue
+        local_val = usd_val * fx_rate
+        prec = 3 if local_val < 5 else 2
+        currencies_out.append({
+            "code": c_sym,
+            "pair": f"{c_sym}/{cur_code}",
+            "name_en": en_lbl,
+            "name_ar": ar_lbl,
+            "buy": round(local_val * 0.997, prec),
+            "sell": round(local_val * 1.003, prec),
+            "mid": round(local_val, prec),
+            "change_24h_pct": round(float(chg or 0.0), 2),
+        })
+
+    energy_out = [
+        {
+            "key": "brent",
+            "symbol": "BZ=F",
+            "name_en": "Brent Crude Oil",
+            "name_ar": "خام برنت العالمي",
+            "price": round(brent_usd, 2),
+            "unit": "USD / bbl",
+            "unit_ar": "دولار / برميل",
+            "change_24h_pct": brent_chg,
+            "note_en": "Primary global benchmark driving shipping & fuel import costs.",
+            "note_ar": "المؤشر العالمي الرئيسي لتكاليف الشحن والوقود المستورد.",
+        },
+        {
+            "key": "wti",
+            "symbol": "CL=F",
+            "name_en": "WTI Crude Oil",
+            "name_ar": "خام غرب تكساس (WTI)",
+            "price": round(wti_usd, 2),
+            "unit": "USD / bbl",
+            "unit_ar": "دولار / برميل",
+            "change_24h_pct": wti_chg,
+            "note_en": "North American light crude benchmark.",
+            "note_ar": "المؤشر القياسي للنفط الخام الأمريكي.",
+        },
+        {
+            "key": "natgas",
+            "symbol": "NG=F",
+            "name_en": "Natural Gas",
+            "name_ar": "الغاز الطبيعي",
+            "price": round(natgas_usd, 2),
+            "unit": "USD / MMBtu",
+            "unit_ar": "دولار / مليون وحدة",
+            "change_24h_pct": natgas_chg,
+            "note_en": "Key input for power generation and fertilizer prices.",
+            "note_ar": "مدخل أساسي لتوليد الكهرباء وتكلفة الأسمدة الزراعية.",
+        },
+        {
+            "key": "wheat",
+            "symbol": "ZW=F",
+            "name_en": "Chicago Wheat Futures",
+            "name_ar": "عقود القمح العالمية",
+            "price": round(wheat_usd, 2),
+            "unit": "USc / bu",
+            "unit_ar": "سنت / بوشل",
+            "change_24h_pct": wheat_chg,
+            "note_en": "Global grain benchmark affecting bread, flour, and pasta.",
+            "note_ar": "مؤشر الحبوب العالمي المؤثر في أسعار الخبز والدقيق والمكرونة.",
+        },
+    ]
+
+    # Everyday Staples Index (using community average when approved reports exist, otherwise calibrated reference)
+    egp_base_fx = max(1.0, egp_rate)
+    scale = fx_rate / egp_base_fx if cur_code != "EGP" else 1.0
+    comm_avgs = {
+        r["item_code"]: float(r["avg_p"])
+        for r in CommunityPriceReport.objects.filter(country_iso3=iso, moderation_status="approved")
+        .values("item_code")
+        .annotate(avg_p=Avg("reported_price"))
+    }
+    staples_out = []
+    for code, name_en, name_ar, unit, ref_egp in STAPLE_ITEMS_20:
+        px = comm_avgs.get(code)
+        if px is None:
+            px = ref_egp * scale
+        staples_out.append({
+            "code": code,
+            "name_en": name_en,
+            "name_ar": name_ar,
+            "unit": unit,
+            "price": round(float(px), 2),
+            "currency": cur_code,
+            "source": "community" if code in comm_avgs else "benchmark",
+        })
+
+    # Real historical price points from CommodityLivePrice for interactive chart buttons
+    def _hist_series(sym: str, mult: float = 1.0) -> List[Dict[str, Any]]:
+        rows = list(
+            CommodityLivePrice.objects.filter(symbol=sym)
+            .order_by("-timestamp")
+            .values("timestamp", "price")[:36]
+        )
+        rows.reverse()
+        return [
+            {"date": r["timestamp"].strftime("%Y-%m-%d"), "value": round(float(r["price"]) * mult, 2)}
+            for r in rows
+        ]
+
+    fx_chart_sym = "EGP=X" if cur_code == "EGP" else ("TRY=X" if cur_code == "TRY" else "EURUSD=X")
+    charts = {
+        "gold_usd": _hist_series("GC=F", 1.0),
+        "gold_21k_local": _hist_series("GC=F", (fx_rate / 31.1035) * (21.0 / 24.0) * local_premium),
+        "brent": _hist_series("BZ=F", 1.0),
+        "wti": _hist_series("CL=F", 1.0),
+        "wheat": _hist_series("ZW=F", 1.0),
+        "fx": _hist_series(fx_chart_sym, 1.0),
+        "fx_symbol": fx_chart_sym,
+    }
+
+    latest_mkt_ts = max((v["timestamp"] for v in commodities.values() if v.get("timestamp")), default=None)
+    latest_news = NewsHeadline.objects.order_by("-created_at").values_list("created_at", flat=True).first()
+    return {
+        "country_iso3": iso,
+        "city": default_city,
+        "currency": cur_code,
+        "fx_pair": f"USD/{cur_code}",
+        "fx_rate": round(fx_rate, 3),
+        "fx_change_24h_pct": round(float(fx_change or 0.0), 2),
+        "gold_silver": {
+            "gold_ounce_usd": round(spot_gold_usd, 2),
+            "gold_change_24h_pct": gold_chg,
+            "silver_ounce_usd": round(spot_silver_usd, 2),
+            "silver_change_24h_pct": silver_chg,
+            "carats": gold_carats,
+            "silver_grams": silver_rows,
+        },
+        "currencies": currencies_out,
+        "energy": energy_out,
+        "staples": staples_out,
+        "charts": charts,
+        "timestamps": {
+            "markets_last_synced_utc": latest_mkt_ts,
+            "news_last_synced_utc": latest_news.isoformat() if latest_news else None,
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "per_symbol": {k: v.get("timestamp") for k, v in commodities.items()},
+        },
+        "disclaimer_en": DISCLAIMER_EN,
+        "disclaimer_ar": DISCLAIMER_AR,
     }
 
 
