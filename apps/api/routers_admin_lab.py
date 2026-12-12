@@ -10,6 +10,8 @@ import io
 import json
 import re
 from datetime import datetime, timedelta, timezone
+from django.conf import settings as dj_settings
+from django.core.mail import send_mail
 from django.core.management import call_command
 from django.contrib.auth import get_user_model, login as django_login
 from django.db import transaction
@@ -26,7 +28,7 @@ from apps.platform_core.models import (
     UserProfile, CommunityPriceReport, TeachingChallenge, StudentSimulationSubmission,
     TrackRecordEntry, UserFeedback, NewsSourceConfig, AgentCycleRun, AdminAgentProposal,
     Organization, OrganizationMembership, Classroom, ClassroomEnrollment, AuthToken,
-    UserActivityEvent,
+    UserActivityEvent, BugReport,
 )
 from apps.platform_core.auth import (
     get_authenticated_user, require_auth, require_roles, get_or_create_profile,
@@ -389,6 +391,8 @@ def admin_overview(request):
             "failed_or_pending_ai": AnalysisCache.objects.exclude(status="COMPLETED").count(),
             "total_quality_audits": DataQualityAudit.objects.count(),
             "anomaly_audits": DataQualityAudit.objects.filter(is_anomaly_detected=True).count(),
+            "open_bug_reports": BugReport.objects.filter(status="open").count(),
+            "total_bug_reports": BugReport.objects.count(),
         },
         "sources": [
             {
@@ -542,6 +546,7 @@ class AdminTelegramConfigIn(Schema):
 
 
 def _serialize_proposal(p: AdminAgentProposal) -> Dict[str, Any]:
+    from src.agents.coordinator import proposal_can_revert
     return {
         "id": p.id,
         "run_id": p.run_id,
@@ -561,6 +566,10 @@ def _serialize_proposal(p: AdminAgentProposal) -> Dict[str, Any]:
         "status": p.status,
         "auto_executed": p.auto_executed,
         "execution_result": p.execution_result,
+        "can_revert": proposal_can_revert(p),
+        "reverted_by": p.reverted_by.username if p.reverted_by else None,
+        "reverted_at": p.reverted_at.isoformat() if p.reverted_at else None,
+        "revert_result": p.revert_result,
         "telegram_notified": p.telegram_notified,
         "reviewed_by": p.reviewed_by.username if p.reviewed_by else None,
         "reviewed_at": p.reviewed_at.isoformat() if p.reviewed_at else None,
@@ -604,17 +613,17 @@ def admin_agents_status(request):
         list(AdminAgentProposal.objects.filter(status="pending").select_related("reviewed_by")[:30]),
         key=lambda p: (sev_rank.get(p.severity, 9), -p.created_at.timestamp()),
     )
-    auto_list = list(AdminAgentProposal.objects.filter(status="auto_applied").select_related("reviewed_by")[:15])
+    auto_list = list(AdminAgentProposal.objects.filter(status="auto_applied").select_related("reviewed_by", "reverted_by")[:25])
     history_list = list(
-        AdminAgentProposal.objects.filter(status__in=["approved", "dismissed"])
-        .select_related("reviewed_by")[:15]
+        AdminAgentProposal.objects.filter(status__in=["approved", "dismissed", "reverted"])
+        .select_related("reviewed_by", "reverted_by")[:25]
     )
 
     return {
         "schedule": {
-            "autonomy_mode": "hybrid",
-            "autonomy_label_en": "Hybrid 24/7: Safe data refreshes auto-applied; sources, content & feature ideas require Admin approval",
-            "autonomy_label_ar": "تشغيل هجين ٢٤/٧: التحديثات الآمنة تلقائية، بينما إضافة المصادر والمحتوى والأفكار تتطلب موافقة الإدارة",
+            "autonomy_mode": "auto_with_revert",
+            "autonomy_label_en": "Autonomous 24/7 with 1-Click Revert: Fixable warehouse, Globe, news & source updates apply automatically with rollback snapshots.",
+            "autonomy_label_ar": "تشغيل ذاتي ٢٤/٧ مع زر تراجع بضغطة واحدة: التحديثات القابلة للتنفيذ تُطبّق تلقائياً مع حفظ نسخة تراجع فورية.",
             "light_cadence": "Every 1 hour (lightweight stats, prices & user-pulse watchdog)",
             "deep_cadence": "Every 6 hours (full 3-tier internet, World Bank/RSS & 222-country sweep)",
             "resource_guard": "Server-friendly Nice=15 · CPU cap 40% · Zero web slowdown",
@@ -625,6 +634,7 @@ def admin_agents_status(request):
             "auto_applied": AdminAgentProposal.objects.filter(status="auto_applied").count(),
             "approved": AdminAgentProposal.objects.filter(status="approved").count(),
             "dismissed": AdminAgentProposal.objects.filter(status="dismissed").count(),
+            "reverted": AdminAgentProposal.objects.filter(status="reverted").count(),
             "total_runs": AgentCycleRun.objects.count(),
         },
         "latest_run": _serialize_run(latest, include_tree=True) if latest else None,
@@ -676,7 +686,29 @@ def admin_decide_proposal(request, proposal_id: int, payload: ProposalDecisionIn
 
     from src.agents.coordinator import execute_proposal_action
     exec_msg = execute_proposal_action(prop, admin_user=user)
-    return {"id": prop.id, "status": prop.status, "execution_result": exec_msg}
+    return {"id": prop.id, "status": prop.status, "execution_result": exec_msg, "can_revert": bool((prop.rollback_snapshot or {}).get("kind"))}
+
+
+@lab_admin_router.post("/admin/agents/proposals/{proposal_id}/revert")
+def admin_revert_proposal(request, proposal_id: int):
+    """Reverts an auto-applied or admin-approved Agent fix back to its pre-fix snapshot."""
+    require_feature("FR-26")
+    user, _ = require_roles(request, ["admin"])
+    prop = AdminAgentProposal.objects.filter(id=proposal_id).first()
+    if not prop:
+        raise HttpError(404, "Agent proposal not found.")
+    from src.agents.coordinator import revert_proposal_action
+    try:
+        revert_msg = revert_proposal_action(prop, admin_user=user)
+    except ValueError as exc:
+        raise HttpError(400, str(exc))
+    return {
+        "id": prop.id,
+        "status": prop.status,
+        "revert_result": revert_msg,
+        "reverted_by": user.username,
+        "reverted_at": prop.reverted_at.isoformat() if prop.reverted_at else None,
+    }
 
 
 @lab_admin_router.post("/admin/agents/telegram-alert-config")
@@ -1147,6 +1179,8 @@ def admin_impersonate_role(request, payload: ImpersonateRoleIn):
     prof = get_or_create_profile(target)
     tok = AuthToken.issue_for(target)
     django_login(request, target)
+    request.session.pop("atlas_guest_expires_at", None)
+    request.session["atlas_last_activity_ts"] = dj_tz.now().timestamp()
     data = _serialize_session(target, prof, token=tok.key, request=request)
     data["admin_preview_active"] = (target.id != real_admin_id)
     resp = JsonResponse(data)
@@ -1182,6 +1216,8 @@ def admin_return_from_impersonation(request):
     prof = get_or_create_profile(admin_user)
     tok = AuthToken.issue_for(admin_user)
     django_login(request, admin_user)
+    request.session.pop("atlas_guest_expires_at", None)
+    request.session["atlas_last_activity_ts"] = dj_tz.now().timestamp()
     data = _serialize_session(admin_user, prof, token=tok.key, request=request)
     data["admin_preview_active"] = False
     resp = JsonResponse(data)
@@ -1313,3 +1349,235 @@ def admin_behavior_analytics_csv(request, days: int = 30, role: str = "all"):
     resp = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
     resp["Content-Disposition"] = 'attachment; filename="atlas_user_behavior_events.csv"'
     return resp
+
+
+# ── User Bug Reporting, Support Email Alerts & Admin Resolution Log ──────────
+BUG_PAGE_LABELS = {
+    "/": "Landing & Sign-In Page",
+    "/app/": "Overview Dashboard",
+    "/globe/": "3D World Globe",
+    "/analytics/": "Country Analytics",
+    "/indexes/": "Market Indexes",
+    "/news/": "News & Bill Impact",
+    "/market/": "Grocery Market",
+    "/wallet/": "Inflation & Savings",
+    "/wallet/inflation/": "Inflation & Savings",
+    "/wallet/telegram/": "Telegram Wallet Bot",
+    "/wallet/ask/": "Ask ATLAS AI",
+    "/wallet/seasonal/": "Seasonal Planner",
+    "/trust/": "Track Record",
+    "/lab/": "Teaching Lab",
+    "/org/": "Organization Portal",
+    "/admin-panel/": "Admin Control Panel",
+}
+
+
+def _resolve_bug_page_name(page_path: str, supplied_name: str = "") -> str:
+    clean_supplied = (supplied_name or "").strip()[:120]
+    if clean_supplied:
+        return clean_supplied
+    base_path = (page_path or "/").split("?", 1)[0].strip() or "/"
+    if not base_path.endswith("/") and base_path != "/":
+        base_path += "/"
+    if base_path in BUG_PAGE_LABELS:
+        return BUG_PAGE_LABELS[base_path]
+    if base_path.startswith("/brief/"):
+        return f"Country Brief ({base_path.strip('/').split('/')[-1].upper()})"
+    return base_path
+
+
+class BugReportIn(Schema):
+    title: str
+    description: str
+    severity: str = "medium"
+    page_path: str = "/"
+    page_name: str = ""
+    viewport: str = ""
+
+
+class BugSolveIn(Schema):
+    admin_note: str = ""
+    reopen: bool = False
+
+
+def _serialize_bug(b: BugReport) -> Dict[str, Any]:
+    return {
+        "id": b.id,
+        "bug_id": b.bug_id,
+        "title": b.title,
+        "description": b.description,
+        "severity": b.severity,
+        "status": b.status,
+        "page_path": b.page_path,
+        "page_name": b.page_name,
+        "reporter_username": b.reporter_username,
+        "reporter_email": b.reporter_email,
+        "reporter_role": b.reporter_role,
+        "viewport": b.viewport,
+        "email_sent": b.email_sent,
+        "email_recipient": b.email_recipient,
+        "solved_by": b.solved_by.username if b.solved_by else None,
+        "solved_at": b.solved_at.isoformat() if b.solved_at else None,
+        "admin_note": b.admin_note,
+        "created_at": b.created_at.isoformat(),
+    }
+
+
+@lab_admin_router.post("/bugs/report")
+def submit_bug_report(request, payload: BugReportIn):
+    """Logs a user-reported bug with unique Bug ID & exact page attribution, and emails ATLAS Support."""
+    title = " ".join((payload.title or "").strip().split())[:200]
+    desc = (payload.description or "").strip()[:4000]
+    if len(title) < 3:
+        raise HttpError(400, "Please enter a brief bug title (at least 3 characters).")
+    if len(desc) < 5:
+        raise HttpError(400, "Please describe what went wrong (at least 5 characters).")
+
+    sev = (payload.severity or "medium").strip().lower()
+    if sev not in ("low", "medium", "high", "critical"):
+        sev = "medium"
+
+    page_path = (payload.page_path or "/").strip()[:240] or "/"
+    page_name = _resolve_bug_page_name(page_path, payload.page_name)
+
+    user = get_authenticated_user(request)
+    if user:
+        prof = get_or_create_profile(user)
+        rep_name = user.username
+        rep_email = user.email or ""
+        rep_role = "guest" if prof.is_guest else ("admin" if user.is_superuser else prof.role)
+    else:
+        rep_name = "Anonymous Visitor"
+        rep_email = ""
+        rep_role = "visitor"
+
+    support_email = (
+        getattr(dj_settings, "ATLAS_SUPPORT_EMAIL", "")
+        or getattr(dj_settings, "EMAIL_HOST_USER", "")
+        or "atlassupportmail@gmail.com"
+    ).strip()
+
+    bug_id = BugReport.generate_next_bug_id()
+    ua = (request.META.get("HTTP_USER_AGENT") or "")[:240]
+    viewport = (payload.viewport or "").strip()[:40]
+
+    bug = BugReport.objects.create(
+        bug_id=bug_id,
+        reporter=user,
+        reporter_username=rep_name,
+        reporter_email=rep_email,
+        reporter_role=rep_role,
+        page_path=page_path,
+        page_name=page_name,
+        title=title,
+        description=desc,
+        severity=sev,
+        status="open",
+        viewport=viewport,
+        user_agent=ua,
+        email_recipient=support_email,
+    )
+
+    email_sent = False
+    try:
+        subject = f"[ATLAS Bug {bug.bug_id}] [{sev.upper()}] {page_name} - {title}"
+        body = (
+            f"New Bug Report Submitted on ATLAS\n"
+            f"=================================\n"
+            f"Bug ID:       {bug.bug_id}\n"
+            f"Severity:     {sev.upper()}\n"
+            f"Page Name:    {page_name}\n"
+            f"Page URL:     {page_path}\n"
+            f"Reported By:  {rep_name} ({rep_role}){f' <{rep_email}>' if rep_email else ''}\n"
+            f"Viewport:     {viewport or 'Unknown'}\n"
+            f"Submitted At: {bug.created_at.strftime('%Y-%m-%d %H:%M:%S UTC')}\n\n"
+            f"Title:\n{title}\n\n"
+            f"Description:\n{desc}\n\n"
+            f"Review and mark as solved in the ATLAS Admin Control Panel (/admin-panel/).\n"
+        )
+        send_mail(
+            subject=subject,
+            message=body,
+            from_email=getattr(dj_settings, "DEFAULT_FROM_EMAIL", "no-reply@atlas-econ.org"),
+            recipient_list=[support_email],
+            fail_silently=False,
+        )
+        email_sent = True
+    except Exception:
+        email_sent = False
+
+    if email_sent:
+        bug.email_sent = True
+        bug.save(update_fields=["email_sent"])
+
+    return {
+        "status": "reported",
+        "bug_id": bug.bug_id,
+        "page_name": bug.page_name,
+        "page_path": bug.page_path,
+        "severity": bug.severity,
+        "email_sent": email_sent,
+        "support_email": support_email,
+        "created_at": bug.created_at.isoformat(),
+    }
+
+
+@lab_admin_router.get("/admin/bugs")
+def admin_list_bug_reports(request, status: str = "all"):
+    """Admin-only list of all reported bugs with Bug ID, affected page summary, and status counts."""
+    require_feature("FR-26")
+    require_roles(request, ["admin"])
+
+    qs = BugReport.objects.select_related("reporter", "solved_by").all()
+    st = (status or "all").strip().lower()
+    if st in ("open", "solved"):
+        qs = qs.filter(status=st)
+
+    page_rows = (
+        BugReport.objects.values("page_name", "page_path")
+        .annotate(
+            total=Count("id"),
+            open_count=Count("id", filter=Q(status="open")),
+        )
+        .order_by("-open_count", "-total")[:15]
+    )
+
+    return {
+        "counts": {
+            "open": BugReport.objects.filter(status="open").count(),
+            "solved": BugReport.objects.filter(status="solved").count(),
+            "total": BugReport.objects.count(),
+        },
+        "support_email": (
+            getattr(dj_settings, "ATLAS_SUPPORT_EMAIL", "")
+            or getattr(dj_settings, "EMAIL_HOST_USER", "")
+            or "atlassupportmail@gmail.com"
+        ),
+        "page_breakdown": list(page_rows),
+        "bugs": [_serialize_bug(b) for b in qs[:100]],
+    }
+
+
+@lab_admin_router.post("/admin/bugs/{bug_id}/solve")
+def admin_solve_bug_report(request, bug_id: str, payload: BugSolveIn):
+    """Admin marks a BugReport as Solved (or reopens it), recording resolver & timestamp."""
+    require_feature("FR-26")
+    user, _ = require_roles(request, ["admin"])
+
+    bug = BugReport.objects.filter(bug_id__iexact=(bug_id or "").strip()).first()
+    if not bug:
+        raise HttpError(404, f"Bug report '{bug_id}' not found.")
+
+    if payload.reopen:
+        bug.status = "open"
+        bug.solved_by = None
+        bug.solved_at = None
+    else:
+        bug.status = "solved"
+        bug.solved_by = user
+        bug.solved_at = dj_tz.now()
+
+    if payload.admin_note is not None:
+        bug.admin_note = payload.admin_note.strip()[:500]
+    bug.save(update_fields=["status", "solved_by", "solved_at", "admin_note", "updated_at"])
+    return _serialize_bug(bug)

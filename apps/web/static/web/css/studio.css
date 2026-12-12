@@ -1164,3 +1164,48 @@ table.studio-table tr.clickable:hover { background: #F4F8FB; cursor: pointer; }
 [dir="rtl"] .reel-frame { padding: 26px 26px 26px 82px !important; }
 [dir="rtl"] .bubble.user { align-self: flex-start; }
 [dir="rtl"] .bubble.bot { align-self: flex-end; }
+
+/* Live 60s Guest Countdown Pill & Top-Bar Report Bug Control */
+.guest-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(15, 20, 25, 0.90);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  white-space: nowrap;
+}
+.guest-timer-pill.is-warn {
+  background: #B45309;
+  color: #FFFFFF;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+.guest-timer-pill.is-crit {
+  background: #B91C1C;
+  color: #FFFFFF;
+  border-color: rgba(252, 165, 165, 0.65);
+  animation: atlasGuestPulse 0.9s ease-in-out infinite;
+}
+@keyframes atlasGuestPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+.bug-report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.bug-report-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .bug-report-btn .bug-btn-label { display: none; }
+}

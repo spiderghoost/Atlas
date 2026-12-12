@@ -238,6 +238,48 @@ def _get_spell_bonus(iso: str, yr: int) -> Tuple[float, Optional[Tuple[int, int,
     return best_pts, best_meta
 
 
+def _load_warehouse_macro_overrides(min_year: int = 2000) -> Dict[str, Dict[int, Dict[str, float]]]:
+    """
+    Loads official observed World Bank WDI rows stored in the Django MacroObservation warehouse
+    (e.g., freshly synced 2025/2026 official releases) so the Chronic Hardship equations and
+    3D Globe risk engine immediately reflect warehouse DB updates without waiting for CSV exports.
+    """
+    out: Dict[str, Dict[int, Dict[str, float]]] = {}
+    code_to_key = {
+        "FP.CPI.TOTL.ZG": "cpi",
+        "NY.GDP.MKTP.KD.ZG": "gdp_growth",
+        "DT.DOD.DECT.GN.ZS": "ext_debt",
+        "FI.RES.TOTL.MO": "reserves_mo",
+        "BN.CAB.XOKA.GD.ZS": "ca_gdp",
+        "NY.GNP.PCAP.KD.ZG": "gni_pc_growth",
+    }
+    try:
+        from django.apps import apps as dj_apps
+        if not dj_apps.ready:
+            return out
+        from apps.warehouse.models import MacroObservation
+        qs = MacroObservation.objects.filter(
+            indicator_id__in=list(code_to_key.keys()),
+            year__gte=min_year,
+            value__isnull=False,
+            is_imputed=False,
+        ).values("country_id", "indicator_id", "year", "value", "source")
+        for row in qs:
+            iso = str(row["country_id"]).upper().strip()
+            key = code_to_key.get(row["indicator_id"])
+            val = _safe_float(row["value"])
+            if not iso or not key or val is None:
+                continue
+            yr = int(row["year"])
+            bucket = out.setdefault(iso, {}).setdefault(yr, {})
+            bucket[key] = val
+            if str(row.get("source") or "").startswith("WDI"):
+                bucket[f"{key}_official_wb"] = True
+    except Exception:
+        return out
+    return out
+
+
 def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, Any]:
     """
     Computes 2000–2026 annual Chronic Structural Hardship scores, onset years,
@@ -247,6 +289,7 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
     wb_human = load_wb_human_indicators()
     wb_latest = wb_human.get("latest", {})
     wb_series = wb_human.get("series", {})
+    db_wdi_overrides = _load_warehouse_macro_overrides(min_year=2020)
 
     # Load existing WDI 2000-2024 CSV
     wdi_path = DATA_DIR / "atlas_macroeconomic_database_2000_2024.csv"
@@ -272,6 +315,14 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
                 "ca_gdp": _safe_float(row.get("current_account_pct_gdp")),
                 "gni_pc_growth": _safe_float(row.get("gni_per_capita_growth_pct")),
             }
+
+    # Merge official observed MacroObservation DB rows (e.g., newly synced 2025 World Bank releases)
+    for iso_db, yr_map_db in db_wdi_overrides.items():
+        for yr_db, vals_db in yr_map_db.items():
+            dest = wdi_by_iso_yr.setdefault(iso_db, {}).setdefault(yr_db, {})
+            for k_db, v_db in vals_db.items():
+                if v_db is not None:
+                    dest[k_db] = v_db
 
     # Load existing early-warning 222-country predictions list so EVERY globe economy is covered
     ew_preds_path = EW_DIR / "early_warning_1y_predictions.json"
@@ -320,17 +371,27 @@ def compute_all_chronic_hardship(force_imf_refresh: bool = False) -> Dict[str, A
         for y in years:
             ys = str(y)
             w = wdi_by_iso_yr.get(iso, {}).get(y, {})
-            cpi = _safe_float(imf.get("cpi", {}).get(iso, {}).get(ys))
-            if cpi is None:
+            # Prioritize freshly synced official World Bank warehouse actuals (e.g., 2025 CPI/GDP) over IMF projections
+            if w.get("cpi_official_wb") and w.get("cpi") is not None:
                 cpi = w.get("cpi")
-            gdp_g = _safe_float(imf.get("gdp_growth", {}).get(iso, {}).get(ys))
-            if gdp_g is None:
+            else:
+                cpi = _safe_float(imf.get("cpi", {}).get(iso, {}).get(ys))
+                if cpi is None:
+                    cpi = w.get("cpi")
+            if w.get("gdp_growth_official_wb") and w.get("gdp_growth") is not None:
                 gdp_g = w.get("gdp_growth")
+            else:
+                gdp_g = _safe_float(imf.get("gdp_growth", {}).get(iso, {}).get(ys))
+                if gdp_g is None:
+                    gdp_g = w.get("gdp_growth")
             debt_gdp = _safe_float(imf.get("debt_gdp", {}).get(iso, {}).get(ys))
             unemp = _safe_float(imf.get("unemp", {}).get(iso, {}).get(ys))
-            ca_gdp = _safe_float(imf.get("ca_gdp", {}).get(iso, {}).get(ys))
-            if ca_gdp is None:
+            if w.get("ca_gdp_official_wb") and w.get("ca_gdp") is not None:
                 ca_gdp = w.get("ca_gdp")
+            else:
+                ca_gdp = _safe_float(imf.get("ca_gdp", {}).get(iso, {}).get(ys))
+                if ca_gdp is None:
+                    ca_gdp = w.get("ca_gdp")
             gdp_pc = _safe_float(imf.get("gdp_pc", {}).get(iso, {}).get(ys))
             reserves_mo = w.get("reserves_mo")
             if reserves_mo is not None:

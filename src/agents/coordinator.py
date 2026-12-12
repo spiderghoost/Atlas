@@ -13,6 +13,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from django.core.management import call_command
+from django.db.models import Max
 from django.utils import timezone
 
 from apps.platform_core.models import (
@@ -21,13 +22,33 @@ from apps.platform_core.models import (
     CommunityPriceReport,
     NewsSourceConfig,
 )
-from apps.realtime.models import NewsHeadline
+from apps.realtime.models import CommodityLivePrice, NewsHeadline
 from src.agents.subagents import (
     run_country_watch_agent,
     run_stats_audit_agent,
     run_web_scout_agent,
 )
 from src.agents.telegram_alerts import notify_admin_proposals
+
+# Action types that ATLAS-Director automatically executes when allow_auto_fix=True
+# with a full pre-change rollback snapshot so Admin can revert in 1 click.
+AUTO_EXECUTABLE_ACTIONS = {
+    "sync_world_bank_release",
+    "run_ml_recalibration",
+    "refresh_markets",
+    "refresh_country_news",
+    "add_news_source",
+    "deactivate_news_source",
+    "demote_headline",
+    "moderate_flagged_prices",
+}
+
+
+def proposal_can_revert(proposal: AdminAgentProposal) -> bool:
+    if proposal.status not in ("auto_applied", "approved"):
+        return False
+    snap = proposal.rollback_snapshot or {}
+    return bool(snap.get("kind"))
 
 
 def _save_dedup_proposal(run: AgentCycleRun, item: Dict[str, Any], auto_applied: bool = False) -> Optional[AdminAgentProposal]:
@@ -59,6 +80,7 @@ def _save_dedup_proposal(run: AgentCycleRun, item: Dict[str, Any], auto_applied:
         status="auto_applied" if auto_applied else "pending",
         auto_executed=auto_applied,
         execution_result=item.get("execution_result", "") if auto_applied else "",
+        rollback_snapshot=item.get("rollback_snapshot") or {},
     )
 
 
@@ -168,8 +190,16 @@ def run_coordinator_cycle(
                 created_autos.append(saved)
         for f in t2.get("findings", []):
             saved = _save_dedup_proposal(run, f, auto_applied=False)
-            if saved:
-                created_proposals.append(saved)
+            if not saved:
+                continue
+            if allow_auto_fix and saved.action_type in AUTO_EXECUTABLE_ACTIONS:
+                try:
+                    execute_proposal_action(saved, admin_user=None, is_auto=True)
+                    created_autos.append(saved)
+                    continue
+                except Exception as exc:
+                    warnings.append(f"Auto-apply {saved.action_type} failed: {str(exc)[:120]}")
+            created_proposals.append(saved)
 
     # Compact tree snapshot for Admin UI visualization (strip raw findings payload to keep JSON slim)
     tree_children = []
@@ -230,14 +260,36 @@ def run_coordinator_cycle(
     return run
 
 
-def execute_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> str:
+def _parse_hits_to_observations(hits: List[str]) -> List[Dict[str, Any]]:
+    """Parses legacy hit strings like 'EGY (2025: 14.1%)' into structured CPI observations."""
+    import re as _re
+    out: List[Dict[str, Any]] = []
+    for h in (hits or []):
+        m = _re.match(r"^\s*([A-Za-z]{3})\s*\(\s*(\d{4})\s*:\s*(-?\d+(?:\.\d+)?)\s*%?\s*\)\s*$", str(h))
+        if m:
+            out.append({
+                "iso3": m.group(1).upper(),
+                "indicator_code": "FP.CPI.TOTL.ZG",
+                "year": int(m.group(2)),
+                "value": float(m.group(3)),
+            })
+    return out
+
+
+def execute_proposal_action(
+    proposal: AdminAgentProposal,
+    admin_user=None,
+    is_auto: bool = False,
+    fetch_remote_wb: bool = True,
+) -> str:
     """
-    Executes the concrete website action behind an Admin-approved proposal.
-    Returns a transparent human-readable result message.
+    Executes the concrete website/warehouse/globe action behind an Agent proposal,
+    capturing an exact rollback_snapshot beforehand so the Admin can Revert in 1 click.
     """
     atype = proposal.action_type
     payload = proposal.action_payload or {}
     result_msg = ""
+    rollback_snapshot: Dict[str, Any] = {}
 
     if atype == "add_news_source":
         name = (payload.get("name") or "").strip()
@@ -245,6 +297,16 @@ def execute_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> st
         if not name or not url:
             result_msg = "Missing source name or URL in proposal payload."
         else:
+            existing = NewsSourceConfig.objects.filter(name=name).first()
+            prev_state = None
+            if existing:
+                prev_state = {
+                    "id": existing.id,
+                    "rss_url": existing.rss_url,
+                    "trust_tier": existing.trust_tier,
+                    "region_focus": existing.region_focus,
+                    "is_active": existing.is_active,
+                }
             obj, created = NewsSourceConfig.objects.update_or_create(
                 name=name,
                 defaults={
@@ -254,16 +316,33 @@ def execute_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> st
                     "is_active": True,
                 },
             )
+            rollback_snapshot = {
+                "kind": "add_news_source",
+                "created": created,
+                "source_id": obj.id,
+                "previous_state": prev_state,
+            }
             result_msg = f"{'Added' if created else 'Re-activated'} news source '{obj.name}' ({obj.trust_tier})."
 
     elif atype == "deactivate_news_source":
         sid = payload.get("source_id")
-        updated = NewsSourceConfig.objects.filter(id=sid).update(is_active=False)
-        result_msg = f"Deactivated unreachable RSS source #{sid}." if updated else f"Source #{sid} already removed."
+        src_obj = NewsSourceConfig.objects.filter(id=sid).first()
+        if src_obj:
+            rollback_snapshot = {
+                "kind": "deactivate_news_source",
+                "source_id": src_obj.id,
+                "previous_is_active": src_obj.is_active,
+            }
+            src_obj.is_active = False
+            src_obj.save(update_fields=["is_active"])
+            result_msg = f"Deactivated unreachable RSS source '{src_obj.name}' (#{sid})."
+        else:
+            result_msg = f"Source #{sid} already removed."
 
     elif atype == "refresh_country_news":
         isos = payload.get("iso3_list") or ["EGY"]
         include_rss = bool(payload.get("include_rss", False))
+        before_max_hid = NewsHeadline.objects.aggregate(mx=Max("id"))["mx"] or 0
         rss_cnt = 0
         if include_rss:
             from apps.realtime.services.rss_ingest import ingest_rss_feeds
@@ -271,6 +350,13 @@ def execute_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> st
         from apps.realtime.services.rss_ingest import ingest_global_country_news
         from apps.api.services.v2_engines import invalidate_globe_cache
         stats = ingest_global_country_news(iso_subset=isos[:8], max_per_country=3, max_workers=4)
+        created_hids = list(
+            NewsHeadline.objects.filter(id__gt=before_max_hid).values_list("id", flat=True)[:300]
+        )
+        rollback_snapshot = {
+            "kind": "refresh_country_news",
+            "created_headline_ids": created_hids,
+        }
         invalidate_globe_cache()
         result_msg = (
             f"Refreshed {', '.join(isos[:8])}: {stats.get('headlines_created', 0)} new country headlines"
@@ -279,25 +365,89 @@ def execute_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> st
         )
 
     elif atype == "refresh_markets":
+        before_max_pid = CommodityLivePrice.objects.aggregate(mx=Max("id"))["mx"] or 0
         from apps.realtime.services.market_ingest import ingest_commodity_prices
         ingest_commodity_prices(include_history=False)
-        result_msg = "Refreshed live FX, 21K Gold, Brent Crude Oil, and Wheat market prices."
+        created_pids = list(
+            CommodityLivePrice.objects.filter(id__gt=before_max_pid).values_list("id", flat=True)[:200]
+        )
+        rollback_snapshot = {
+            "kind": "refresh_markets",
+            "created_price_ids": created_pids,
+        }
+        result_msg = f"Refreshed live FX, 21K Gold, Brent Crude Oil, and Wheat market prices ({len(created_pids)} quotes)."
 
     elif atype == "demote_headline":
         hid = payload.get("headline_id")
-        updated = NewsHeadline.objects.filter(id=hid).update(is_relevant=False)
-        result_msg = f"Demoted News Reel #{hid} from live user feeds." if updated else f"Headline #{hid} not found."
+        h_obj = NewsHeadline.objects.filter(id=hid).first()
+        if h_obj:
+            rollback_snapshot = {
+                "kind": "demote_headline",
+                "headline_id": h_obj.id,
+                "previous_is_relevant": h_obj.is_relevant,
+            }
+            h_obj.is_relevant = False
+            h_obj.save(update_fields=["is_relevant"])
+            from apps.api.services.v2_engines import invalidate_globe_cache
+            invalidate_globe_cache()
+            result_msg = f"Demoted News Reel #{hid} from live user feeds."
+        else:
+            result_msg = f"Headline #{hid} not found."
 
     elif atype == "moderate_flagged_prices":
         ids = payload.get("report_ids") or []
         action = payload.get("action", "removed")
         if action not in ("approved", "removed"):
             action = "removed"
-        updated = CommunityPriceReport.objects.filter(id__in=ids, moderation_status="flagged").update(
+        prev_rows = list(
+            CommunityPriceReport.objects.filter(id__in=ids, moderation_status="flagged")
+            .values("id", "moderation_status", "is_flagged_outlier")
+        )
+        updated = CommunityPriceReport.objects.filter(id__in=[r["id"] for r in prev_rows]).update(
             moderation_status=action,
             is_flagged_outlier=False,
         )
+        rollback_snapshot = {
+            "kind": "moderate_flagged_prices",
+            "previous_rows": prev_rows,
+        }
         result_msg = f"Marked {updated} flagged community price outlier(s) as '{action}'."
+
+    elif atype == "sync_world_bank_release" or (
+        atype == "run_ml_recalibration" and payload.get("source") == "world_bank_api"
+    ):
+        from apps.warehouse.etl import sync_world_bank_latest_releases
+        from src.early_warning.chronic_hardship import compute_all_chronic_hardship
+        from src.early_warning.geopolitical_overlay import fit_and_save_learned_geopolitical_model
+        from apps.api.services.v2_engines import invalidate_globe_cache
+
+        seed_obs = list(payload.get("observations") or [])
+        if not seed_obs and payload.get("hits"):
+            seed_obs = _parse_hits_to_observations(payload.get("hits"))
+        min_yr = int(payload.get("min_year") or (min((o["year"] for o in seed_obs), default=2025)))
+        sync_res = sync_world_bank_latest_releases(
+            min_year=min_yr,
+            seed_observations=seed_obs,
+            fetch_remote=fetch_remote_wb,
+        )
+        rollback_snapshot = sync_res["rollback_snapshot"]
+
+        # Recompute mathematical hardship equations + Stage-B overlay + flush 3D Globe cache
+        try:
+            fit_and_save_learned_geopolitical_model()
+        except Exception:
+            pass
+        chronic_rep = compute_all_chronic_hardship(force_imf_refresh=False)
+        invalidate_globe_cache()
+
+        yrs_txt = ", ".join(str(y) for y in sync_res["affected_years"]) or str(min_yr)
+        result_msg = (
+            f"Synced World Bank official data into MacroObservation warehouse "
+            f"({sync_res['created_count']} created, {sync_res['updated_count']} updated across "
+            f"{len(sync_res['affected_countries'])} countries for {yrs_txt}), recomputed 2000–2026 "
+            f"mathematical hardship & risk equations ({chronic_rep.get('economies_scored', 222)} economies), "
+            f"and refreshed the 3D Globe cache."
+        )
 
     elif atype == "run_ml_recalibration":
         call_command("run_atlas_mlops", mode="daily")
@@ -306,9 +456,112 @@ def execute_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> st
     else:
         result_msg = "Approved and logged on the ATLAS Admin expansion roadmap."
 
-    proposal.status = "approved"
+    proposal.status = "auto_applied" if is_auto else "approved"
+    proposal.auto_executed = bool(is_auto)
     proposal.reviewed_by = admin_user
     proposal.reviewed_at = timezone.now()
     proposal.execution_result = result_msg
-    proposal.save(update_fields=["status", "reviewed_by", "reviewed_at", "execution_result", "updated_at"])
+    if rollback_snapshot:
+        proposal.rollback_snapshot = rollback_snapshot
+    proposal.save(update_fields=[
+        "status", "auto_executed", "reviewed_by", "reviewed_at",
+        "execution_result", "rollback_snapshot", "updated_at",
+    ])
     return result_msg
+
+
+def revert_proposal_action(proposal: AdminAgentProposal, admin_user=None) -> str:
+    """
+    Reverts an auto-applied or admin-approved Agent proposal back to its pre-fix state
+    using proposal.rollback_snapshot, recomputing downstream equations and flushing caches.
+    """
+    if proposal.status == "reverted":
+        return "This fix was already reverted."
+    if proposal.status not in ("auto_applied", "approved"):
+        raise ValueError("Only applied or auto-applied fixes can be reverted.")
+
+    snap = proposal.rollback_snapshot or {}
+    kind = snap.get("kind")
+    if not kind:
+        raise ValueError("No rollback snapshot is available for this advisory item.")
+
+    revert_msg = ""
+    if kind == "world_bank_sync":
+        from apps.warehouse.etl import rollback_world_bank_sync
+        from src.early_warning.chronic_hardship import compute_all_chronic_hardship
+        from apps.api.services.v2_engines import invalidate_globe_cache
+
+        rb = rollback_world_bank_sync(snap)
+        compute_all_chronic_hardship(force_imf_refresh=False)
+        invalidate_globe_cache()
+        revert_msg = (
+            f"Reverted World Bank warehouse sync ({rb['deleted']} inserted observation(s) removed, "
+            f"{rb['restored']} modified observation(s) restored), recalculated 2000–2026 mathematical "
+            f"equations, and refreshed the 3D Globe cache."
+        )
+
+    elif kind == "add_news_source":
+        sid = snap.get("source_id")
+        if snap.get("created"):
+            NewsSourceConfig.objects.filter(id=sid).delete()
+            revert_msg = f"Reverted news source addition (deleted NewsSourceConfig #{sid})."
+        elif snap.get("previous_state"):
+            ps = snap["previous_state"]
+            NewsSourceConfig.objects.filter(id=ps["id"]).update(
+                rss_url=ps["rss_url"],
+                trust_tier=ps["trust_tier"],
+                region_focus=ps["region_focus"],
+                is_active=ps["is_active"],
+            )
+            revert_msg = f"Restored previous settings for NewsSourceConfig #{ps['id']}."
+        else:
+            revert_msg = "Reverted news source update."
+
+    elif kind == "deactivate_news_source":
+        sid = snap.get("source_id")
+        prev_active = bool(snap.get("previous_is_active", True))
+        NewsSourceConfig.objects.filter(id=sid).update(is_active=prev_active)
+        revert_msg = f"Restored RSS source #{sid} active state to {prev_active}."
+
+    elif kind == "demote_headline":
+        hid = snap.get("headline_id")
+        prev_rel = bool(snap.get("previous_is_relevant", True))
+        NewsHeadline.objects.filter(id=hid).update(is_relevant=prev_rel)
+        from apps.api.services.v2_engines import invalidate_globe_cache
+        invalidate_globe_cache()
+        revert_msg = f"Restored News Reel #{hid} visibility (is_relevant={prev_rel}) and refreshed Globe cache."
+
+    elif kind == "moderate_flagged_prices":
+        restored = 0
+        for row in (snap.get("previous_rows") or []):
+            restored += CommunityPriceReport.objects.filter(id=row["id"]).update(
+                moderation_status=row.get("moderation_status", "flagged"),
+                is_flagged_outlier=bool(row.get("is_flagged_outlier", True)),
+            )
+        revert_msg = f"Restored {restored} community price report(s) back to flagged review queue."
+
+    elif kind == "refresh_country_news":
+        hids = list(snap.get("created_headline_ids") or [])
+        deleted_cnt = 0
+        if hids:
+            deleted_cnt, _ = NewsHeadline.objects.filter(id__in=hids).delete()
+        from apps.api.services.v2_engines import invalidate_globe_cache
+        invalidate_globe_cache()
+        revert_msg = f"Reverted news refresh ({deleted_cnt} newly inserted headline(s) removed) and flushed Globe cache."
+
+    elif kind == "refresh_markets":
+        pids = list(snap.get("created_price_ids") or [])
+        deleted_cnt = 0
+        if pids:
+            deleted_cnt, _ = CommodityLivePrice.objects.filter(id__in=pids).delete()
+        revert_msg = f"Reverted market refresh ({deleted_cnt} newly inserted quote(s) removed)."
+
+    else:
+        raise ValueError(f"Unsupported rollback kind '{kind}'.")
+
+    proposal.status = "reverted"
+    proposal.reverted_by = admin_user
+    proposal.reverted_at = timezone.now()
+    proposal.revert_result = revert_msg
+    proposal.save(update_fields=["status", "reverted_by", "reverted_at", "revert_result", "updated_at"])
+    return revert_msg

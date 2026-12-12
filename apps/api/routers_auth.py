@@ -282,6 +282,22 @@ def _is_admin_preview_session(request) -> bool:
         return False
 
 
+def _stamp_authenticated_session(request, is_guest: bool = False, guest_expires_at=None) -> None:
+    """Initializes Django session expiry & inactivity tracking timestamps cleanly."""
+    sess = getattr(request, "session", None)
+    if sess is None:
+        return
+    now_ts = timezone.now().timestamp()
+    sess["atlas_last_activity_ts"] = now_ts
+    if is_guest and guest_expires_at is not None:
+        guest_sec = max(10, int(getattr(settings, "ATLAS_GUEST_SESSION_SECONDS", 60)))
+        sess["atlas_guest_expires_at"] = guest_expires_at.timestamp()
+        sess.set_expiry(guest_sec)
+    else:
+        sess.pop("atlas_guest_expires_at", None)
+        sess.set_expiry(3600 * 24 * 14)
+
+
 def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = None, request=None) -> dict:
     hh = _ensure_household(user, profile)
     low_inc, high_inc = profile.income_range_bounds()
@@ -296,10 +312,39 @@ def _serialize_session(user: User, profile: UserProfile, token: Optional[str] = 
     orgs = get_user_organizations(user)
     classrooms = get_user_classrooms(user, profile)
 
+    now = timezone.now()
+    idle_minutes = int(getattr(settings, "ATLAS_IDLE_TIMEOUT_MINUTES", 60))
+    guest_sec = int(getattr(settings, "ATLAS_GUEST_SESSION_SECONDS", 60))
+    guest_expires_at_utc = None
+    guest_remaining_sec = None
+    if profile.is_guest:
+        exp_dt = None
+        tok_obj = getattr(request, "_atlas_auth_token", None) if request is not None else None
+        if tok_obj is None and token:
+            tok_obj = AuthToken.objects.filter(key=token).first()
+        if tok_obj is None:
+            tok_obj = AuthToken.objects.filter(user=user, is_active=True, is_guest_token=True).order_by("-created_at").first()
+        if tok_obj is not None:
+            exp_dt = tok_obj.expires_at
+        elif request is not None and getattr(request, "session", None) is not None and request.session.get("atlas_guest_expires_at"):
+            from datetime import datetime, timezone as dt_tz
+            exp_dt = datetime.fromtimestamp(float(request.session["atlas_guest_expires_at"]), tz=dt_tz.utc)
+        else:
+            exp_dt = user.date_joined + timedelta(seconds=guest_sec)
+        guest_expires_at_utc = exp_dt.isoformat()
+        guest_remaining_sec = max(0, int(round((exp_dt - now).total_seconds())))
+
     return {
         "authenticated": True,
         "token": token,
         "admin_preview_active": _is_admin_preview_session(request) if request is not None else False,
+        "session": {
+            "is_guest": profile.is_guest,
+            "guest_duration_sec": guest_sec,
+            "guest_expires_at_utc": guest_expires_at_utc,
+            "guest_remaining_sec": guest_remaining_sec,
+            "idle_timeout_minutes": idle_minutes,
+        },
         "user": {
             "id": user.id,
             "username": user.username,
@@ -475,6 +520,7 @@ def verify_email_code(request, payload: EmailVerifySchema):
         profile.save(update_fields=["email_verified"])
         tok = AuthToken.issue_for(user)
         django_login(request, user)
+        _stamp_authenticated_session(request, is_guest=False)
 
     return _serialize_session(user, profile, token=tok.key, request=request)
 
@@ -578,6 +624,7 @@ def google_sign_in(request, payload: GoogleAuthSchema):
 
         tok = AuthToken.issue_for(user)
         django_login(request, user)
+        _stamp_authenticated_session(request, is_guest=False)
 
     payload_out = _serialize_session(user, profile, token=tok.key, request=request)
     payload_out["is_new_user"] = created_new
@@ -609,6 +656,7 @@ def login_user(request, payload: LoginSchema):
 
     tok = AuthToken.issue_for(user)
     django_login(request, user)
+    _stamp_authenticated_session(request, is_guest=False)
     return _serialize_session(user, profile, token=tok.key, request=request)
 
 
@@ -644,6 +692,7 @@ def demo_role_login(request, payload: DemoLoginSchema):
     profile = get_or_create_profile(user)
     tok = AuthToken.issue_for(user)
     django_login(request, user)
+    _stamp_authenticated_session(request, is_guest=False)
     return _serialize_session(user, profile, token=tok.key, request=request)
 
 
@@ -679,8 +728,10 @@ def start_guest_mode(request, payload: GuestStartSchema):
             auth_provider="guest",
         )
         _ensure_household(user, profile)
-        tok = AuthToken.issue_for(user, days=3)
+        guest_sec = int(getattr(settings, "ATLAS_GUEST_SESSION_SECONDS", 60))
+        tok = AuthToken.issue_for(user, seconds=guest_sec, is_guest=True)
         django_login(request, user)
+        _stamp_authenticated_session(request, is_guest=True, guest_expires_at=tok.expires_at)
 
     return _serialize_session(user, profile, token=tok.key, request=request)
 
@@ -703,6 +754,7 @@ def get_me(request):
     if not user:
         return {
             "authenticated": False,
+            "expired_reason": getattr(request, "_atlas_expired_reason", ""),
             "user": None,
             "profile": None,
             "permissions": get_role_permissions(None, None),

@@ -167,8 +167,217 @@
       } catch (e) {
         this.session = { authenticated: false, user: null, profile: null };
       }
+      if (!this.session?.authenticated) {
+        if (this.token) {
+          this.token = "";
+          localStorage.removeItem("atlas_token");
+        }
+        const onLanding = location.pathname === "/" || location.pathname === "";
+        if (!onLanding) {
+          const reason = this.session?.expired_reason || "";
+          if (reason === "guest_expired") {
+            window.location.href = "/?expired=guest";
+            return this.session;
+          }
+          if (reason === "idle_timeout") {
+            window.location.href = "/?expired=idle";
+            return this.session;
+          }
+          const nxt = encodeURIComponent(location.pathname + location.search);
+          window.location.href = `/?auth_required=1&next=${nxt}`;
+          return this.session;
+        }
+      } else {
+        this.startGuestTimer();
+        this.initIdleLogoutWatcher();
+      }
       this.renderUserChrome();
       return this.session;
+    },
+
+    _guestTimerHandle: null,
+    _guestExpireTriggered: false,
+
+    startGuestTimer() {
+      if (this._guestTimerHandle) {
+        clearInterval(this._guestTimerHandle);
+        this._guestTimerHandle = null;
+      }
+      const badge = document.getElementById("hdr-guest-timer");
+      const landBadge = document.getElementById("lm-guest-timer");
+      const isGuest = Boolean(this.session?.authenticated && this.session?.user?.is_guest);
+      if (!isGuest) {
+        if (badge) badge.style.display = "none";
+        if (landBadge) landBadge.style.display = "none";
+        return;
+      }
+      const sessMeta = this.session?.session || {};
+      let expMs = null;
+      if (sessMeta.guest_expires_at_utc) {
+        const parsed = Date.parse(sessMeta.guest_expires_at_utc);
+        if (!Number.isNaN(parsed)) expMs = parsed;
+      }
+      if (expMs === null) {
+        const rem = typeof sessMeta.guest_remaining_sec === "number" ? sessMeta.guest_remaining_sec : 60;
+        expMs = Date.now() + Math.max(0, rem) * 1000;
+      }
+      const clockSvg = '<svg style="width:13px;height:13px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+      const updateTick = () => {
+        const remSec = Math.max(0, Math.ceil((expMs - Date.now()) / 1000));
+        const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+        const ss = String(remSec % 60).padStart(2, "0");
+        const ar = this.lang === "ar";
+        const label = ar ? `ضيف: ${mm}:${ss}` : `Guest: ${mm}:${ss}`;
+
+        [badge, landBadge].forEach((el) => {
+          if (!el) return;
+          el.style.display = "inline-flex";
+          el.innerHTML = `${clockSvg}<span>${label}</span>`;
+          el.classList.toggle("is-warn", remSec <= 15 && remSec > 10);
+          el.classList.toggle("is-crit", remSec <= 10);
+        });
+
+        if (remSec <= 0 && !this._guestExpireTriggered) {
+          this._guestExpireTriggered = true;
+          clearInterval(this._guestTimerHandle);
+          this._guestTimerHandle = null;
+          this.forceExpireLogout("guest");
+        }
+      };
+
+      updateTick();
+      this._guestTimerHandle = setInterval(updateTick, 1000);
+    },
+
+    _idleWatcherBound: false,
+    _idleIntervalHandle: null,
+    _idleLogoutTriggered: false,
+
+    initIdleLogoutWatcher() {
+      if (!this.session?.authenticated) return;
+      const idleMins = Number(this.session?.session?.idle_timeout_minutes || 60);
+      const idleLimitMs = Math.max(1, idleMins) * 60 * 1000;
+      const touchNow = () => {
+        const now = Date.now();
+        const prev = Number(localStorage.getItem("atlas_last_active_ts") || "0");
+        if (now - prev >= 4000) {
+          localStorage.setItem("atlas_last_active_ts", String(now));
+        }
+      };
+      localStorage.setItem("atlas_last_active_ts", String(Date.now()));
+
+      if (!this._idleWatcherBound) {
+        this._idleWatcherBound = true;
+        ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"].forEach((evt) => {
+          window.addEventListener(evt, touchNow, { passive: true });
+        });
+      }
+      if (this._idleIntervalHandle) clearInterval(this._idleIntervalHandle);
+      this._idleIntervalHandle = setInterval(() => {
+        if (!this.session?.authenticated || this._idleLogoutTriggered) return;
+        const lastTs = Number(localStorage.getItem("atlas_last_active_ts") || String(Date.now()));
+        if (Date.now() - lastTs >= idleLimitMs) {
+          this._idleLogoutTriggered = true;
+          clearInterval(this._idleIntervalHandle);
+          this._idleIntervalHandle = null;
+          this.forceExpireLogout("idle");
+        }
+      }, 15000);
+    },
+
+    async forceExpireLogout(reason) {
+      try {
+        await fetch("/api/auth/logout", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: this.token ? { Authorization: "Bearer " + this.token } : {},
+        });
+      } catch (e) {}
+      this.token = "";
+      localStorage.removeItem("atlas_token");
+      localStorage.removeItem("atlas_last_active_ts");
+      const flag = reason === "guest" ? "guest" : "idle";
+      window.location.href = `/?expired=${flag}`;
+    },
+
+    resolveCurrentPageName() {
+      const p = (location.pathname || "/").replace(/\/+$/, "") || "/";
+      const map = {
+        "/": "Landing & Sign-In Page",
+        "/app": "Overview Dashboard",
+        "/globe": "3D World Globe",
+        "/analytics": "Country Analytics",
+        "/indexes": "Market Indexes",
+        "/news": "News & Bill Impact",
+        "/market": "Grocery Market",
+        "/wallet": "Inflation & Savings",
+        "/wallet/inflation": "Inflation & Savings",
+        "/wallet/telegram": "Telegram Wallet Bot",
+        "/wallet/ask": "Ask ATLAS AI",
+        "/wallet/seasonal": "Seasonal Planner",
+        "/trust": "Track Record",
+        "/lab": "Teaching Lab",
+        "/org": "Organization Portal",
+        "/admin-panel": "Admin Control Panel",
+      };
+      if (map[p]) return map[p];
+      if (p.startsWith("/brief/")) return `Country Brief (${p.split("/").pop().toUpperCase()})`;
+      return document.title.replace(/^ATLAS\s*[—-]\s*/i, "").trim() || p;
+    },
+
+    openBugModal() {
+      const path = location.pathname + location.search;
+      const name = this.resolveCurrentPageName();
+      const pageEl = document.getElementById("bug-page-display");
+      if (pageEl) pageEl.textContent = `${name} (${path})`;
+      const resEl = document.getElementById("bug-submit-feedback");
+      if (resEl) { resEl.style.display = "none"; resEl.textContent = ""; }
+      this.openModal("modal-bug-report");
+      setTimeout(() => document.getElementById("bug-title")?.focus(), 40);
+    },
+
+    async submitBugReport() {
+      const titleEl = document.getElementById("bug-title");
+      const descEl = document.getElementById("bug-desc");
+      const sevEl = document.getElementById("bug-severity");
+      const btn = document.getElementById("bug-submit-btn");
+      const fbEl = document.getElementById("bug-submit-feedback");
+      const title = (titleEl?.value || "").trim();
+      const description = (descEl?.value || "").trim();
+      const severity = sevEl?.value || "medium";
+      if (title.length < 3 || description.length < 5) {
+        this.toast(this.lang === "ar" ? "يرجى كتابة عنوان ووصف واضح للمشكلة." : "Please enter a brief title and description of the issue.");
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = this.lang === "ar" ? "جاري الإرسال..." : "Submitting..."; }
+      try {
+        const res = await this.api("/bugs/report", {
+          method: "POST",
+          body: JSON.stringify({
+            title,
+            description,
+            severity,
+            page_path: location.pathname + location.search,
+            page_name: this.resolveCurrentPageName(),
+            viewport: `${window.innerWidth}x${window.innerHeight}`,
+          }),
+        });
+        const msg = this.lang === "ar"
+          ? `تم تسجيل البلاغ برقم ${res.bug_id} لصفحة ${res.page_name}${res.email_sent ? " وإرساله لبريد الدعم الفني" : ""}.`
+          : `Reported ${res.bug_id} for ${res.page_name}${res.email_sent ? ` and emailed ${res.support_email}` : ""}.`;
+        if (fbEl) {
+          fbEl.textContent = msg;
+          fbEl.style.display = "block";
+        }
+        this.toast(msg);
+        if (titleEl) titleEl.value = "";
+        if (descEl) descEl.value = "";
+        setTimeout(() => this.closeModal("modal-bug-report"), 1600);
+      } catch (e) {
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = this.lang === "ar" ? "إرسال البلاغ" : "Submit Bug Report"; }
+      }
     },
 
     renderUserChrome() {

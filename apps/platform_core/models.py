@@ -121,24 +121,57 @@ class UserProfile(models.Model):
 
 class AuthToken(models.Model):
     """Signed Bearer token for API clients, Telegram sync, and SPAs alongside Django session cookies."""
+    IDLE_TIMEOUT_SECONDS = 3600  # 60 minutes inactivity auto-logout
+    GUEST_SESSION_SECONDS = 60   # Strict 60-second guest preview
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="atlas_tokens")
     key = models.CharField(max_length=80, unique=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
+    last_activity_at = models.DateTimeField(default=timezone.now, db_index=True)
+    is_guest_token = models.BooleanField(default=False, db_index=True)
     is_active = models.BooleanField(default=True)
 
     @classmethod
-    def issue_for(cls, user: User, days: int = 14) -> "AuthToken":
+    def issue_for(
+        cls,
+        user: User,
+        days: int = 14,
+        seconds: int | None = None,
+        is_guest: bool = False,
+    ) -> "AuthToken":
+        now = timezone.now()
+        exp = now + timedelta(seconds=int(seconds)) if seconds is not None else now + timedelta(days=days)
         token_key = f"atlas_{secrets.token_urlsafe(36)}"
         return cls.objects.create(
             user=user,
             key=token_key,
-            expires_at=timezone.now() + timedelta(days=days),
+            expires_at=exp,
+            last_activity_at=now,
+            is_guest_token=bool(is_guest),
             is_active=True,
         )
 
-    def is_valid(self) -> bool:
-        return self.is_active and self.expires_at > timezone.now()
+    def get_expiry_reason(self, now=None) -> str:
+        cur = now or timezone.now()
+        if not self.is_active:
+            return "revoked"
+        if self.expires_at <= cur:
+            return "guest_expired" if self.is_guest_token else "expired"
+        idle_limit = int(self.IDLE_TIMEOUT_SECONDS)
+        if self.last_activity_at and (cur - self.last_activity_at).total_seconds() >= idle_limit:
+            return "idle_timeout"
+        return ""
+
+    def is_valid(self, now=None) -> bool:
+        return self.get_expiry_reason(now=now) == ""
+
+    def touch(self, now=None) -> None:
+        """Throttled activity heartbeat (writes at most once every 30s to avoid DB write contention)."""
+        cur = now or timezone.now()
+        if not self.last_activity_at or (cur - self.last_activity_at).total_seconds() >= 30:
+            self.last_activity_at = cur
+            AuthToken.objects.filter(pk=self.pk).update(last_activity_at=cur)
 
 
 class FamilyWalletMember(models.Model):
@@ -572,6 +605,7 @@ class AdminAgentProposal(models.Model):
         ("auto_applied", "Auto-Applied (Safe 24/7)"),
         ("approved", "Approved & Executed"),
         ("dismissed", "Dismissed"),
+        ("reverted", "Reverted by Admin"),
     ]
 
     run = models.ForeignKey(AgentCycleRun, on_delete=models.SET_NULL, null=True, blank=True, related_name="proposals")
@@ -594,6 +628,10 @@ class AdminAgentProposal(models.Model):
     reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_agent_proposals")
     reviewed_at = models.DateTimeField(null=True, blank=True)
     execution_result = models.TextField(blank=True, default="")
+    rollback_snapshot = models.JSONField(default=dict, blank=True)
+    reverted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="reverted_agent_proposals")
+    reverted_at = models.DateTimeField(null=True, blank=True)
+    revert_result = models.TextField(blank=True, default="")
     telegram_notified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -661,3 +699,61 @@ class UserActivityEvent(models.Model):
 
     def __str__(self):
         return f"[{self.role}] {self.event_type} @ {self.page_key} ({self.duration_sec:.1f}s)"
+
+
+class BugReport(models.Model):
+    """
+    User-submitted bug report captured from any ATLAS page with automatic page/URL attribution,
+    unique sequential Bug ID (BUG-0001...), support email notification, and Admin Solved workflow.
+    """
+    SEVERITY_CHOICES = [
+        ("low", "Low"),
+        ("medium", "Medium"),
+        ("high", "High"),
+        ("critical", "Critical"),
+    ]
+    STATUS_CHOICES = [
+        ("open", "Open"),
+        ("solved", "Solved"),
+    ]
+
+    bug_id = models.CharField(max_length=24, unique=True, db_index=True)
+    reporter = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="bug_reports")
+    reporter_username = models.CharField(max_length=120, blank=True, default="Visitor")
+    reporter_email = models.CharField(max_length=160, blank=True, default="")
+    reporter_role = models.CharField(max_length=24, blank=True, default="visitor")
+    page_path = models.CharField(max_length=240, db_index=True)
+    page_name = models.CharField(max_length=120, db_index=True, default="ATLAS Page")
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    severity = models.CharField(max_length=16, choices=SEVERITY_CHOICES, default="medium", db_index=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="open", db_index=True)
+    viewport = models.CharField(max_length=40, blank=True, default="")
+    user_agent = models.CharField(max_length=240, blank=True, default="")
+    email_sent = models.BooleanField(default=False)
+    email_recipient = models.CharField(max_length=160, blank=True, default="")
+    solved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="solved_bug_reports")
+    solved_at = models.DateTimeField(null=True, blank=True)
+    admin_note = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "-created_at"]),
+            models.Index(fields=["page_path", "status"]),
+        ]
+
+    @classmethod
+    def generate_next_bug_id(cls) -> str:
+        last = cls.objects.order_by("-id").values_list("id", flat=True).first() or 0
+        seq = last + 1
+        while True:
+            cand = f"BUG-{seq:04d}"
+            if not cls.objects.filter(bug_id=cand).exists():
+                return cand
+            seq += 1
+
+    def __str__(self):
+        return f"{self.bug_id} [{self.status.upper()}] {self.page_name}: {self.title[:60]}"

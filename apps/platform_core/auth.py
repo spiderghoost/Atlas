@@ -11,7 +11,9 @@ Enforces the 6 normalized actor roles:
   - admin     : Platform Superuser. Manages Organizations, all users, 24/7 AI Site Coordinator, & System Controls.
 """
 from typing import Any, Dict, List, Optional, Sequence, Tuple
-from django.contrib.auth import get_user_model
+from django.conf import settings
+from django.contrib.auth import get_user_model, logout as django_logout
+from django.utils import timezone
 from ninja.errors import HttpError
 from apps.platform_core.models import (
     AuthToken,
@@ -24,17 +26,92 @@ from apps.platform_core.models import (
 User = get_user_model()
 
 
+def _idle_timeout_seconds() -> int:
+    return max(60, int(getattr(settings, "ATLAS_IDLE_TIMEOUT_MINUTES", 60)) * 60)
+
+
+def _guest_session_seconds() -> int:
+    return max(10, int(getattr(settings, "ATLAS_GUEST_SESSION_SECONDS", 60)))
+
+
 def get_authenticated_user(request) -> Optional[User]:
-    """Resolves the active user from either Authorization: Bearer <token> or Django session."""
+    """
+    Resolves the active user from either Authorization: Bearer <token> or Django session,
+    strictly enforcing:
+      1. 60-second Guest Preview hard expiration
+      2. 60-minute Inactivity (Idle) automatic logout
+    """
+    now = timezone.now()
+    now_ts = now.timestamp()
+    idle_limit = _idle_timeout_seconds()
+    guest_limit = _guest_session_seconds()
+
     auth_header = request.headers.get("Authorization", "") or request.META.get("HTTP_AUTHORIZATION", "")
     if auth_header.startswith("Bearer "):
         token_key = auth_header[7:].strip()
         if token_key:
-            tok = AuthToken.objects.select_related("user").filter(key=token_key, is_active=True).first()
-            if tok and tok.is_valid():
-                return tok.user
+            tok = AuthToken.objects.select_related("user").filter(key=token_key).first()
+            if tok:
+                # Honor dynamic settings-based idle limit too
+                reason = ""
+                if not tok.is_active:
+                    reason = "revoked"
+                elif tok.expires_at <= now:
+                    reason = "guest_expired" if tok.is_guest_token else "expired"
+                elif tok.last_activity_at and (now - tok.last_activity_at).total_seconds() >= idle_limit:
+                    reason = "idle_timeout"
+
+                if reason:
+                    if tok.is_active:
+                        tok.is_active = False
+                        tok.save(update_fields=["is_active"])
+                    setattr(request, "_atlas_expired_reason", reason)
+                    if hasattr(request, "user") and getattr(request.user, "is_authenticated", False) and request.user.id == tok.user_id:
+                        try:
+                            django_logout(request)
+                        except Exception:
+                            pass
+                    return None
+
+                if tok.user and tok.user.is_active:
+                    tok.touch(now=now)
+                    setattr(request, "_atlas_auth_token", tok)
+                    return tok.user
+            return None
+
     if hasattr(request, "user") and request.user and request.user.is_authenticated:
-        return request.user
+        user = request.user
+        is_guest = bool(
+            UserProfile.objects.filter(user=user).values_list("is_guest", flat=True).first()
+        )
+        sess = getattr(request, "session", None)
+        if is_guest:
+            guest_exp_ts = sess.get("atlas_guest_expires_at") if sess is not None else None
+            if guest_exp_ts is None:
+                guest_exp_ts = user.date_joined.timestamp() + guest_limit
+            if now_ts >= float(guest_exp_ts):
+                AuthToken.objects.filter(user=user, is_active=True).update(is_active=False)
+                setattr(request, "_atlas_expired_reason", "guest_expired")
+                try:
+                    django_logout(request)
+                except Exception:
+                    pass
+                return None
+
+        if sess is not None:
+            last_act = sess.get("atlas_last_activity_ts")
+            if last_act is not None and (now_ts - float(last_act)) >= idle_limit:
+                AuthToken.objects.filter(user=user, is_active=True).update(is_active=False)
+                setattr(request, "_atlas_expired_reason", "idle_timeout")
+                try:
+                    django_logout(request)
+                except Exception:
+                    pass
+                return None
+            if last_act is None or (now_ts - float(last_act)) >= 30:
+                sess["atlas_last_activity_ts"] = now_ts
+        return user
+
     return None
 
 

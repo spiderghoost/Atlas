@@ -163,7 +163,11 @@ def _sub_anomaly_scout(mode: str, allow_auto_fix: bool) -> Dict[str, Any]:
         batch = stale_priority[:4]
         try:
             from apps.realtime.services.rss_ingest import ingest_global_country_news
+            before_max_hid = NewsHeadline.objects.aggregate(mx=Max("id"))["mx"] or 0
             stats = ingest_global_country_news(iso_subset=batch, max_per_country=2, max_workers=3)
+            created_hids = list(
+                NewsHeadline.objects.filter(id__gt=before_max_hid).values_list("id", flat=True)[:200]
+            )
             invalidate_globe_cache()
             created = int(stats.get("headlines_created") or 0)
             auto_actions.append({
@@ -176,12 +180,13 @@ def _sub_anomaly_scout(mode: str, allow_auto_fix: bool) -> Dict[str, Any]:
                 "title_ar": f"تم تحديث الأخبار اللحظية تلقائياً لـ {len(batch)} دول ذات أولوية ({', '.join(batch)})",
                 "rationale_en": f"No fresh headlines appeared in the last 36 hours for {', '.join(batch)}. Ran lightweight refresh and added {created} new verified headlines.",
                 "rationale_ar": f"لم تظهر أخبار جديدة خلال آخر ٣٦ ساعة لكل من {', '.join(batch)}. تم تشغيل تحديث خفيف وإضافة {created} خبر جديد.",
-                "suggested_action_en": "Completed automatically under Hybrid 24/7 rules; 3D Globe cache refreshed.",
-                "suggested_action_ar": "نُفذ تلقائياً وفق قواعد التشغيل الهجين على مدار ٢٤ ساعة، وتم تحديث ذاكرة الكرة ثلاثية الأبعاد.",
+                "suggested_action_en": "Completed automatically under 24/7 autonomous rules; 3D Globe cache refreshed. Click Revert to undo.",
+                "suggested_action_ar": "نُفذ تلقائياً وفق قواعد التشغيل الذاتي، وتم تحديث ذاكرة الكرة ثلاثية الأبعاد. يمكنك التراجع بضغطة واحدة.",
                 "action_type": "refresh_country_news",
                 "action_payload": {"iso3_list": batch},
                 "evidence_urls": [],
                 "execution_result": f"Auto-fetched {created} headlines across {batch}",
+                "rollback_snapshot": {"kind": "refresh_country_news", "created_headline_ids": created_hids},
             })
         except Exception:
             pass
@@ -709,13 +714,21 @@ def _sub_web_release_scout(mode: str) -> Dict[str, Any]:
                 or 0
             )
             newer_hits = []
+            newer_observations = []
             for row in rows:
                 try:
                     yr = int(row.get("date") or 0)
                     val = row.get("value")
-                    iso = row.get("countryiso3code") or ""
-                    if yr > local_max and val is not None:
-                        newer_hits.append(f"{iso} ({yr}: {float(val):.1f}%)")
+                    iso = (row.get("countryiso3code") or "").strip().upper()
+                    if yr > local_max and val is not None and iso:
+                        fval = round(float(val), 4)
+                        newer_hits.append(f"{iso} ({yr}: {fval:.1f}%)")
+                        newer_observations.append({
+                            "iso3": iso,
+                            "indicator_code": "FP.CPI.TOTL.ZG",
+                            "year": yr,
+                            "value": fval,
+                        })
                 except Exception:
                     continue
             if newer_hits:
@@ -730,10 +743,15 @@ def _sub_web_release_scout(mode: str) -> Dict[str, Any]:
                     "title_ar": f"صدور بيانات تضخم رسمية أحدث من البنك الدولي (أحدث من {local_max})",
                     "rationale_en": f"Live World Bank API returned newer official CPI observations not yet in ATLAS warehouse (local max year {local_max}): {', '.join(newer_hits)}.",
                     "rationale_ar": f"كشف فحص واجهة البنك الدولي عن بيانات تضخم رسمية أحدث من المخزنة حالياً ({local_max}): {', '.join(newer_hits)}.",
-                    "suggested_action_en": "Schedule a World Bank warehouse refresh and Stage-B ML recalibration to absorb the new official release.",
-                    "suggested_action_ar": "جدولة تحديث مستودع بيانات البنك الدولي وإعادة معايرة النماذج للاستفادة من الإصدار الرسمي الجديد.",
-                    "action_type": "run_ml_recalibration",
-                    "action_payload": {"source": "world_bank_api", "hits": newer_hits},
+                    "suggested_action_en": "Sync official World Bank observations into the ATLAS MacroObservation warehouse, recompute 2000–2026 mathematical hardship equations, and refresh the 3D Globe cache.",
+                    "suggested_action_ar": "مزامنة بيانات البنك الدولي الرسمية إلى مستودع بيانات أطلس، وإعادة حساب معادلات المخاطر والضغط المعيشي وتحديث الكرة ثلاثية الأبعاد.",
+                    "action_type": "sync_world_bank_release",
+                    "action_payload": {
+                        "source": "world_bank_api",
+                        "min_year": local_max + 1,
+                        "hits": newer_hits,
+                        "observations": newer_observations,
+                    },
                     "evidence_urls": [wb_url],
                 })
     except Exception:

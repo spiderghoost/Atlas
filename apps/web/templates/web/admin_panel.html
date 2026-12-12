@@ -273,12 +273,12 @@
       </div>
     </div>
 
-    <!-- Admin Proposal Inbox + Telegram Alert Link -->
+    <!-- Admin Proposal Inbox + Auto-Apply Rollback + Telegram Alert Link -->
     <div class="studio-card" style="margin-bottom:22px;">
       <div class="studio-card-head" style="flex-wrap:wrap;gap:10px;">
         <div>
-          <h3 class="studio-card-title" id="prop-title">Coordinator Proposals &amp; 24/7 Auto-Fixes</h3>
-          <div class="muted" id="prop-sub" style="font-size:0.8rem;">Safe market and stale-news refreshes run automatically; new sources, content moderation, and site expansions wait for your 1-click approval.</div>
+          <h3 class="studio-card-title" id="prop-title">Coordinator Auto-Fixes &amp; Reversible Rollbacks</h3>
+          <div class="muted" id="prop-sub" style="font-size:0.8rem;">Fixable World Bank warehouse syncs, Globe recalibrations, news refreshes &amp; source fixes execute automatically — click Revert Fix on any applied item to undo cleanly.</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <span class="pill pill-neutral" id="tg-alert-pill">Telegram Alerts</span>
@@ -288,11 +288,33 @@
       </div>
 
       <div class="prop-tabs">
-        <button type="button" class="prop-tab active" id="ptab-pending" onclick="ADM.setPropTab('pending')">Pending Review</button>
-        <button type="button" class="prop-tab" id="ptab-auto_applied" onclick="ADM.setPropTab('auto_applied')">Auto-Fixed (24/7)</button>
-        <button type="button" class="prop-tab" id="ptab-history" onclick="ADM.setPropTab('history')">Approved &amp; Dismissed</button>
+        <button type="button" class="prop-tab active" id="ptab-auto_applied" onclick="ADM.setPropTab('auto_applied')">Auto-Fixed (Revertible)</button>
+        <button type="button" class="prop-tab" id="ptab-pending" onclick="ADM.setPropTab('pending')">Pending Advisory</button>
+        <button type="button" class="prop-tab" id="ptab-history" onclick="ADM.setPropTab('history')">Approved, Reverted &amp; Dismissed</button>
       </div>
       <div id="agent-proposals-list"></div>
+    </div>
+
+    <!-- User Bug Reports & Support Email Log (Shows Bug ID, Exact Page & 1-Click Mark Solved) -->
+    <div class="studio-card" id="adm-bugs-section" style="margin-bottom:22px;">
+      <div class="studio-card-head" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--crimson);font-weight:700;">USER ISSUE TRACKER · SUPPORT EMAIL SYNC</div>
+          <h3 class="studio-card-title" style="margin-top:2px;">Reported Bugs &amp; Page Error Log</h3>
+          <div class="muted" style="font-size:0.8rem;">Every user bug report logs its unique Bug ID, exact page path, reporter details, and dispatches an email alert to ATLAS Support.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="pill pill-neutral" id="bug-support-email-pill">Support Email</span>
+          <button type="button" class="btn-glass btn-sm" onclick="ADM.loadBugs()">Refresh Bugs</button>
+        </div>
+      </div>
+      <div id="adm-bugs-pages-strip" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+      <div class="prop-tabs">
+        <button type="button" class="prop-tab active" id="btab-open" onclick="ADM.setBugTab('open')">Open (0)</button>
+        <button type="button" class="prop-tab" id="btab-solved" onclick="ADM.setBugTab('solved')">Solved (0)</button>
+        <button type="button" class="prop-tab" id="btab-all" onclick="ADM.setBugTab('all')">All Reports (0)</button>
+      </div>
+      <div id="adm-bugs-list"></div>
     </div>
 
     <!-- Normalized Organizations & Hierarchical Provisioning (Admin -> Organization -> Teacher / Student) -->
@@ -363,10 +385,12 @@
 <script>
 const ADM = {
   agentData: null,
+  bugsData: null,
+  bugTab: "open",
   dsData: null,
   dsPageMetric: "dwell",
   dsCharts: { pages: null, roles: null, trend: null, dropoff: null },
-  propTab: "pending",
+  propTab: "auto_applied",
   mountDeepBtn() {
     const wrap = document.getElementById("btn-run-deep-wrap");
     if (!wrap) return;
@@ -383,27 +407,35 @@ const ADM = {
   async load() {
     this.mountDeepBtn();
     try {
-      const [d, ag, orgRes, dsRes] = await Promise.all([
+      const [d, ag, orgRes, dsRes, bugsRes] = await Promise.all([
         ATLAS_CORE.api("/admin/overview"),
         ATLAS_CORE.api("/admin/agents/status"),
         ATLAS_CORE.api("/admin/organizations"),
         ATLAS_CORE.api("/admin/behavior-analytics?days=30&role=all").catch(() => null),
+        ATLAS_CORE.api("/admin/bugs?status=all").catch(() => null),
       ]);
       this.agentData = ag;
       this.dsData = dsRes;
+      this.bugsData = bugsRes;
       this.renderOrgs(orgRes?.organizations || []);
       document.getElementById("adm-guard").style.display = "none";
       document.getElementById("adm-body").style.display = "block";
       if (dsRes) this.renderBehavior();
       const k = d.kpis;
+      const autoCnt = ag?.counts?.auto_applied ?? 0;
       const pendingProps = ag?.counts?.pending ?? 0;
+      const openBugs = k.open_bug_reports ?? bugsRes?.counts?.open ?? 0;
       document.getElementById("adm-kpis").innerHTML = `
-        <div class="metric-tile"><div class="metric-tile-label">Registered Users</div><div class="metric-tile-val">${k.total_users}</div><span class="muted">Across 5 account roles</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Active News Feeds</div><div class="metric-tile-val">${k.active_sources}</div><span class="pill pill-green" style="width:fit-content;">Verified</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Agent Proposals</div><div class="metric-tile-val" style="color:var(--ocean);">${pendingProps}</div><span class="muted">${ag?.counts?.auto_applied ?? 0} auto-fixed 24/7</span></div>
-        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Reports</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">Pending review</span></div>`;
+        <div class="metric-tile"><div class="metric-tile-label">Registered Users</div><div class="metric-tile-val">${k.total_users}</div><span class="muted">Across 6 account roles</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Auto-Fixed by Agents</div><div class="metric-tile-val" style="color:var(--emerald);">${autoCnt}</div><span class="muted">${pendingProps} advisory pending · 1-click revert</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Open Bug Reports</div><div class="metric-tile-val" style="color:${openBugs > 0 ? "var(--crimson)" : "var(--emerald)"};">${openBugs}</div><span class="muted">${k.total_bug_reports ?? bugsRes?.counts?.total ?? 0} total logged</span></div>
+        <div class="metric-tile"><div class="metric-tile-label">Flagged Price Reports</div><div class="metric-tile-val" style="color:var(--amber);">${k.flagged_price_reports}</div><span class="muted">${k.active_sources} active verified feeds</span></div>`;
 
+      if (autoCnt === 0 && pendingProps > 0 && this.propTab === "auto_applied") {
+        this.propTab = "pending";
+      }
       this.renderAgents();
+      this.renderBugs();
 
       document.getElementById("adm-flagged").innerHTML = (d.flagged_prices || []).map((p) => `<div style="padding:12px;border:1px solid var(--hairline);border-radius:12px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${p.item_name_en} — ${p.reported_price} ${p.currency} (${p.area})</strong>
@@ -498,14 +530,17 @@ const ADM = {
     }
 
     // Update tab counts
-    document.getElementById("ptab-pending").textContent = `${ar ? "بانتظار الموافقة" : "Pending Review"} (${cnts.pending || 0})`;
-    document.getElementById("ptab-auto_applied").textContent = `${ar ? "تحديثات تلقائية ٢٤/٧" : "Auto-Fixed (24/7)"} (${cnts.auto_applied || 0})`;
-    document.getElementById("ptab-history").textContent = `${ar ? "السجل" : "Approved & Dismissed"} (${(cnts.approved || 0) + (cnts.dismissed || 0)})`;
+    document.getElementById("ptab-auto_applied").textContent = `${ar ? "تحديثات تلقائية (قابلة للتراجع)" : "Auto-Fixed (Revertible)"} (${cnts.auto_applied || 0})`;
+    document.getElementById("ptab-pending").textContent = `${ar ? "مقترحات استشارية" : "Pending Advisory"} (${cnts.pending || 0})`;
+    document.getElementById("ptab-history").textContent = `${ar ? "السجل والتراجعات" : "Approved, Reverted & Dismissed"} (${(cnts.approved || 0) + (cnts.reverted || 0) + (cnts.dismissed || 0)})`;
+    ["auto_applied", "pending", "history"].forEach((t) => {
+      document.getElementById(`ptab-${t}`)?.classList.toggle("active", t === this.propTab);
+    });
     this.renderProposals();
   },
   setPropTab(tab) {
     this.propTab = tab;
-    ["pending", "auto_applied", "history"].forEach((t) => {
+    ["auto_applied", "pending", "history"].forEach((t) => {
       document.getElementById(`ptab-${t}`)?.classList.toggle("active", t === tab);
     });
     this.renderProposals();
@@ -520,12 +555,23 @@ const ADM = {
     }
     el.innerHTML = list.map((p) => {
       const links = (p.evidence_urls || []).slice(0, 3).map((u) => `<a href="${u}" target="_blank" style="color:var(--ocean);font-size:0.74rem;text-decoration:underline;margin-inline-end:10px;">${u.replace(/^https?:\/\//, "").slice(0, 48)}</a>`).join("");
-      const btns = p.status === "pending"
-        ? `<div style="display:flex;gap:6px;flex-shrink:0;">
-            <button type="button" class="btn-glass-dark btn-sm" onclick="ADM.decideProposal(${p.id},'approve')">${ar ? "موافقة وتنفيذ" : "Approve & Apply"}</button>
+      let btns = "";
+      if (p.status === "pending") {
+        btns = `<div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-glass-dark btn-sm" onclick="ADM.decideProposal(${p.id},'approve')">${ar ? "تنفيذ الآن" : "Apply Now"}</button>
             <button type="button" class="btn-glass btn-sm" onclick="ADM.decideProposal(${p.id},'dismiss')">${ar ? "تجاهل" : "Dismiss"}</button>
-          </div>`
-        : `<span class="pill ${p.status === "dismissed" ? "pill-neutral" : "pill-green"}">${p.status.replace("_", " ")}</span>`;
+          </div>`;
+      } else {
+        const badgeCls = p.status === "reverted" ? "pill-amber" : (p.status === "dismissed" ? "pill-neutral" : "pill-green");
+        const badgeTxt = p.status === "auto_applied" ? (ar ? "طُبّق تلقائياً" : "Auto-Applied") : (p.status === "reverted" ? (ar ? "تم التراجع" : "Reverted") : p.status.replace("_", " "));
+        const revertBtn = p.can_revert
+          ? `<button type="button" class="btn-glass btn-sm" style="color:#B91C1C;border-color:rgba(185,28,28,0.35);" onclick="ADM.revertProposal(${p.id})">${ar ? "تراجع عن التعديل" : "Revert Fix"}</button>`
+          : "";
+        btns = `<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+            <span class="pill ${badgeCls}">${badgeTxt}</span>
+            ${revertBtn}
+          </div>`;
+      }
       return `<div class="prop-card sev-${p.severity}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
@@ -539,11 +585,113 @@ const ADM = {
           ${btns}
         </div>
         <p style="margin:7px 0 5px;font-size:0.84rem;color:var(--ink-soft);line-height:1.55;">${ar ? p.rationale_ar : p.rationale_en}</p>
-        <div style="font-size:0.82rem;color:var(--ocean);font-weight:600;">${ar ? "الإجراء المقترح: " : "Suggested Action: "}${ar ? p.suggested_action_ar : p.suggested_action_en}</div>
-        ${p.execution_result ? `<div style="margin-top:6px;font-size:0.78rem;color:#047857;font-weight:600;">${ar ? "نتيجة التنفيذ: " : "Execution Result: "}${p.execution_result}</div>` : ""}
+        <div style="font-size:0.82rem;color:var(--ocean);font-weight:600;">${ar ? "الإجراء: " : "Action: "}${ar ? p.suggested_action_ar : p.suggested_action_en}</div>
+        ${p.execution_result ? `<div style="margin-top:6px;font-size:0.78rem;color:#047857;font-weight:600;">${ar ? "نتيجة التنفيذ: " : "Applied Result: "}${p.execution_result}</div>` : ""}
+        ${p.revert_result ? `<div style="margin-top:5px;font-size:0.78rem;color:#B45309;font-weight:600;">${ar ? "نتيجة التراجع: " : "Revert Log: "}${p.revert_result}${p.reverted_by ? ` (${p.reverted_by})` : ""}</div>` : ""}
         ${links ? `<div style="margin-top:6px;">${links}</div>` : ""}
       </div>`;
     }).join("");
+  },
+  async revertProposal(id) {
+    const ar = ATLAS_CORE.lang === "ar";
+    if (!confirm(ar ? "هل تريد التراجع عن هذا التعديل وإعادة البيانات لحالتها السابقة؟" : "Revert this applied fix and restore the previous database/Globe state?")) return;
+    try {
+      const r = await ATLAS_CORE.api(`/admin/agents/proposals/${id}/revert`, { method: "POST" });
+      ATLAS_CORE.toast(r.revert_result || (ar ? "تم التراجع بنجاح." : "Fix reverted cleanly."));
+      await this.load();
+    } catch (e) {
+      ATLAS_CORE.toast(ar ? "تعذر التراجع عن هذا التعديل." : "Could not revert this fix.");
+    }
+  },
+  async loadBugs() {
+    try {
+      this.bugsData = await ATLAS_CORE.api("/admin/bugs?status=all");
+      this.renderBugs();
+    } catch (e) {
+      ATLAS_CORE.toast("Could not load bug reports.");
+    }
+  },
+  setBugTab(tab) {
+    this.bugTab = tab;
+    ["open", "solved", "all"].forEach((t) => {
+      document.getElementById(`btab-${t}`)?.classList.toggle("active", t === tab);
+    });
+    this.renderBugs();
+  },
+  renderBugs() {
+    const bd = this.bugsData;
+    const listEl = document.getElementById("adm-bugs-list");
+    if (!listEl) return;
+    const ar = ATLAS_CORE.lang === "ar";
+    const cnts = bd?.counts || { open: 0, solved: 0, total: 0 };
+    const supPill = document.getElementById("bug-support-email-pill");
+    if (supPill && bd?.support_email) {
+      supPill.textContent = `${ar ? "بريد الدعم" : "Support"}: ${bd.support_email}`;
+    }
+    const tOpen = document.getElementById("btab-open");
+    const tSolved = document.getElementById("btab-solved");
+    const tAll = document.getElementById("btab-all");
+    if (tOpen) tOpen.textContent = `${ar ? "مفتوحة" : "Open"} (${cnts.open || 0})`;
+    if (tSolved) tSolved.textContent = `${ar ? "تم حلها" : "Solved"} (${cnts.solved || 0})`;
+    if (tAll) tAll.textContent = `${ar ? "الكل" : "All Reports"} (${cnts.total || 0})`;
+
+    const pagesStrip = document.getElementById("adm-bugs-pages-strip");
+    if (pagesStrip) {
+      const pb = bd?.page_breakdown || [];
+      pagesStrip.innerHTML = pb.length
+        ? pb.map((pg) => `<span class="pill ${pg.open_count > 0 ? "pill-amber" : "pill-neutral"}" style="font-size:0.72rem;">${pg.page_name} (${pg.page_path}) · ${pg.open_count} open / ${pg.total}</span>`).join("")
+        : `<span class="muted" style="font-size:0.78rem;">${ar ? "لم يتم تسجيل أي بلاغات أعطال حتى الآن." : "No pages have reported bugs yet."}</span>`;
+    }
+
+    const allBugs = bd?.bugs || [];
+    const filtered = this.bugTab === "all" ? allBugs : allBugs.filter((b) => b.status === this.bugTab);
+    if (!filtered.length) {
+      listEl.innerHTML = `<p class="muted" style="margin:6px 0 0;font-size:0.86rem;">${ar ? "لا توجد بلاغات في هذا القسم." : "No bug reports in this tab."}</p>`;
+      return;
+    }
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    listEl.innerHTML = filtered.map((b) => {
+      const isSolved = b.status === "solved";
+      const actionBtn = isSolved
+        ? `<button type="button" class="btn-glass btn-sm" onclick="ADM.toggleBugSolved('${esc(b.bug_id)}', true)">${ar ? "إعادة فتح" : "Reopen"}</button>`
+        : `<button type="button" class="btn-glass-dark btn-sm" onclick="ADM.toggleBugSolved('${esc(b.bug_id)}', false)">${ar ? "تحديد كمحلول" : "Mark Solved"}</button>`;
+      return `<div class="prop-card sev-${esc(b.severity)}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px;">
+              <span class="pill pill-dark" style="font-family:monospace;font-size:0.72rem;">${esc(b.bug_id)}</span>
+              <span class="pill sev-pill-${esc(b.severity)}" style="text-transform:uppercase;font-size:0.68rem;">${esc(b.severity)}</span>
+              <span class="pill pill-blue" style="font-size:0.7rem;">Page: ${esc(b.page_name)} (${esc(b.page_path)})</span>
+              <span class="pill ${isSolved ? "pill-green" : "pill-amber"}" style="font-size:0.68rem;">${isSolved ? "SOLVED" : "OPEN"}</span>
+              ${b.email_sent ? `<span class="pill pill-neutral" style="font-size:0.68rem;">Emailed Support</span>` : ""}
+            </div>
+            <strong style="font-size:0.95rem;">${esc(b.title)}</strong>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+            ${actionBtn}
+          </div>
+        </div>
+        <p style="margin:7px 0 6px;font-size:0.84rem;color:var(--ink-soft);line-height:1.55;white-space:pre-wrap;">${esc(b.description)}</p>
+        <div class="muted" style="font-size:0.74rem;display:flex;gap:12px;flex-wrap:wrap;">
+          <span>Reporter: <strong>${esc(b.reporter_username)}</strong> (${esc(b.reporter_role)})${b.reporter_email ? ` &lt;${esc(b.reporter_email)}&gt;` : ""}</span>
+          <span>Logged: ${new Date(b.created_at).toLocaleString()}</span>
+          ${b.viewport ? `<span>Viewport: ${esc(b.viewport)}</span>` : ""}
+          ${isSolved && b.solved_by ? `<span style="color:#047857;font-weight:600;">Solved by ${esc(b.solved_by)} on ${new Date(b.solved_at).toLocaleString()}</span>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+  },
+  async toggleBugSolved(bugId, reopen) {
+    try {
+      await ATLAS_CORE.api(`/admin/bugs/${encodeURIComponent(bugId)}/solve`, {
+        method: "POST",
+        body: JSON.stringify({ reopen: !!reopen }),
+      });
+      ATLAS_CORE.toast(reopen ? `Bug ${bugId} reopened.` : `Bug ${bugId} marked as Solved.`);
+      await this.load();
+    } catch (e) {
+      ATLAS_CORE.toast("Could not update bug status.");
+    }
   },
   async runAgents(mode) {
     const ar = ATLAS_CORE.lang === "ar";
@@ -936,6 +1084,6 @@ const ADM = {
   async syncLive() { const r = await ATLAS_CORE.api("/admin/sync-live", { method: "POST" }); ATLAS_CORE.toast(r.message); },
 };
 document.addEventListener("DOMContentLoaded", () => ADM.load());
-window.addEventListener("atlas:lang", () => { ADM.renderAgents(); ADM.renderBehavior(); });
+window.addEventListener("atlas:lang", () => { ADM.renderAgents(); ADM.renderBehavior(); ADM.renderBugs(); });
 </script>
 {% endblock %}

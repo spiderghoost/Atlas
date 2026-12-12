@@ -203,7 +203,7 @@ def fetch_and_seed_countries() -> int:
     return Country.objects.count()
 
 
-def fetch_wdi_observations(indicator_code: str, start_year: int = 1995, end_year: int = 2024) -> int:
+def fetch_wdi_observations(indicator_code: str, start_year: int = 1995, end_year: int = 2026) -> int:
     """
     Fetches historical macro observations for a given indicator across all countries
     from the World Bank API (or local parquet/CSV cache), uses Polars for validation,
@@ -292,4 +292,157 @@ def fetch_wdi_observations(indicator_code: str, start_year: int = 1995, end_year
 
     MacroObservation.objects.bulk_create(obs_to_create, batch_size=2000)
     return len(obs_to_create)
+
+
+def sync_world_bank_latest_releases(
+    indicators: Optional[List[str]] = None,
+    min_year: int = 2025,
+    max_year: Optional[int] = None,
+    seed_observations: Optional[List[Dict[str, Any]]] = None,
+    fetch_remote: bool = True,
+) -> Dict[str, Any]:
+    """
+    Ingests newer official World Bank WDI observations (e.g., 2025+) directly into the
+    ATLAS MacroObservation warehouse table and returns an exact rollback snapshot so
+    any automated or admin-triggered sync can be cleanly reverted in one click.
+    """
+    from datetime import datetime, timezone as dt_tz
+    from django.db import transaction
+
+    seed_indicators()
+    target_max = max_year or max(min_year, datetime.now(dt_tz.utc).year)
+    target_codes = indicators or [
+        "FP.CPI.TOTL.ZG",
+        "NY.GDP.MKTP.KD.ZG",
+        "BN.CAB.XOKA.GD.ZS",
+        "FI.RES.TOTL.MO",
+        "DT.DOD.DECT.GN.ZS",
+    ]
+    existing_countries = set(Country.objects.values_list("iso3", flat=True))
+    ind_map = {
+        im.indicator_code: im
+        for im in IndicatorMetadata.objects.filter(indicator_code__in=target_codes)
+    }
+
+    # Collect (country_id, indicator_code, year) -> value
+    staged: Dict[tuple, float] = {}
+
+    # 1. Include explicit observations already spotted by WebRelease-Scout (guaranteed offline/test deterministic)
+    for row in (seed_observations or []):
+        try:
+            iso = str(row.get("iso3") or row.get("country_id") or "").strip().upper()
+            code = str(row.get("indicator_code") or "FP.CPI.TOTL.ZG").strip()
+            yr = int(row.get("year") or 0)
+            val = float(row.get("value"))
+            if iso in existing_countries and code in ind_map and yr >= min_year:
+                staged[(iso, code, yr)] = round(val, 4)
+        except (TypeError, ValueError):
+            continue
+
+    # 2. Pull full official global release from World Bank API v2 across all tracked countries
+    remote_fetched = 0
+    if fetch_remote:
+        for code in target_codes:
+            if code not in ind_map:
+                continue
+            try:
+                url = (
+                    f"https://api.worldbank.org/v2/country/all/indicator/{code}"
+                    f"?date={min_year}:{target_max}&format=json&per_page=10000"
+                )
+                resp = requests.get(url, timeout=15)
+                if resp.status_code != 200:
+                    continue
+                payload = resp.json()
+                rows = payload[1] if isinstance(payload, list) and len(payload) > 1 and isinstance(payload[1], list) else []
+                for row in rows:
+                    iso = str(row.get("countryiso3code") or "").strip().upper()
+                    val = row.get("value")
+                    yr_raw = row.get("date")
+                    if iso in existing_countries and val is not None and yr_raw:
+                        try:
+                            yr = int(yr_raw)
+                            if yr >= min_year:
+                                staged[(iso, code, yr)] = round(float(val), 4)
+                                remote_fetched += 1
+                        except (TypeError, ValueError):
+                            continue
+            except Exception:
+                continue
+
+    created_ids: List[int] = []
+    updated_prev: List[Dict[str, Any]] = []
+    affected_isos = set()
+    affected_years = set()
+
+    with transaction.atomic():
+        for (iso, code, yr), new_val in sorted(staged.items()):
+            ind_obj = ind_map[code]
+            existing = MacroObservation.objects.filter(
+                country_id=iso, indicator=ind_obj, year=yr
+            ).first()
+            if existing is None:
+                created = MacroObservation.objects.create(
+                    country_id=iso,
+                    indicator=ind_obj,
+                    year=yr,
+                    value=new_val,
+                    source="WDI_WB_API",
+                    is_imputed=False,
+                )
+                created_ids.append(created.id)
+                affected_isos.add(iso)
+                affected_years.add(yr)
+            else:
+                old_val = existing.value
+                if old_val is None or abs(float(old_val) - new_val) > 1e-4 or existing.is_imputed:
+                    updated_prev.append({
+                        "id": existing.id,
+                        "old_value": old_val,
+                        "old_source": existing.source,
+                        "old_is_imputed": existing.is_imputed,
+                    })
+                    existing.value = new_val
+                    existing.source = "WDI_WB_API"
+                    existing.is_imputed = False
+                    existing.save(update_fields=["value", "source", "is_imputed", "updated_at"])
+                    affected_isos.add(iso)
+                    affected_years.add(yr)
+
+    return {
+        "created_count": len(created_ids),
+        "updated_count": len(updated_prev),
+        "remote_rows_seen": remote_fetched,
+        "affected_countries": sorted(affected_isos),
+        "affected_years": sorted(affected_years),
+        "rollback_snapshot": {
+            "kind": "world_bank_sync",
+            "created_observation_ids": created_ids,
+            "updated_observations": updated_prev,
+        },
+    }
+
+
+def rollback_world_bank_sync(snapshot: Dict[str, Any]) -> Dict[str, int]:
+    """Reverts a prior sync_world_bank_latest_releases() operation cleanly inside a single DB transaction."""
+    from django.db import transaction
+
+    created_ids = list(snapshot.get("created_observation_ids") or [])
+    updated_prev = list(snapshot.get("updated_observations") or [])
+    deleted_cnt = 0
+    restored_cnt = 0
+
+    with transaction.atomic():
+        if created_ids:
+            deleted_cnt, _ = MacroObservation.objects.filter(id__in=created_ids).delete()
+        for item in updated_prev:
+            obs = MacroObservation.objects.filter(id=item.get("id")).first()
+            if obs:
+                obs.value = item.get("old_value")
+                obs.source = item.get("old_source") or "WDI"
+                obs.is_imputed = bool(item.get("old_is_imputed", False))
+                obs.save(update_fields=["value", "source", "is_imputed", "updated_at"])
+                restored_cnt += 1
+
+    return {"deleted": deleted_cnt, "restored": restored_cnt}
 

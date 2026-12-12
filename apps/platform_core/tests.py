@@ -77,13 +77,31 @@ class AtlasV2FullPlatformTests(TestCase):
 
     def test_web_pages_and_pwa_endpoints(self):
         c = Client()
-        for url in ["/", "/app/", "/globe/", "/news/", "/market/", "/analytics/", "/indexes/", "/wallet/", "/lab/", "/trust/", "/admin-panel/", "/brief/EGY/", "/manifest.json", "/sw.js"]:
+        # Public routes accessible without login
+        for pub_url in ["/", "/manifest.json", "/sw.js"]:
+            self.assertEqual(c.get(pub_url).status_code, 200, f"Public route failed: {pub_url}")
+
+        # Strict Auth Gate: unauthenticated visitors are redirected back to landing sign-in
+        protected_urls = ["/app/", "/globe/", "/news/", "/market/", "/analytics/", "/indexes/", "/wallet/", "/lab/", "/trust/", "/admin-panel/", "/brief/EGY/"]
+        for url in protected_urls:
             resp = c.get(url)
-            self.assertEqual(resp.status_code, 200, f"Failed on {url}")
+            self.assertEqual(resp.status_code, 302, f"Expected auth redirect on {url}")
+            self.assertIn("/?auth_required=1", resp["Location"])
+
+        # Authenticated session accesses all workspace pages cleanly
+        login_res = c.post("/api/auth/demo-login", data=json.dumps({"role": "citizen"}), content_type="application/json")
+        self.assertEqual(login_res.status_code, 200)
+        for url in protected_urls:
+            resp = c.get(url)
+            self.assertEqual(resp.status_code, 200, f"Authenticated route failed on {url}")
+
         self.assertContains(c.get("/"), "atlas_oil_sculpture.js")
         self.assertContains(c.get("/"), "atlas_logo.png")
+        self.assertContains(c.get("/"), "guardLandingNav")
         self.assertContains(c.get("/app/"), "ov-hero-grid")
         self.assertContains(c.get("/app/"), "mauth-pane-google-onboard")
+        self.assertContains(c.get("/app/"), "btn-report-bug")
+        self.assertContains(c.get("/app/"), "hdr-guest-timer")
         self.assertContains(c.get("/globe/"), "globe_vasturiano.js")
         self.assertContains(c.get("/market/"), "products/")
 
@@ -337,9 +355,9 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertGreaterEqual(len(ai_b["quantities"]), 5)
         self.assertTrue(bool(ai_b["rationale"]))
 
-        # 5. All 4 dedicated Wallet routes return HTTP 200
+        # 5. All 4 dedicated Wallet routes return HTTP 200 when authenticated
         for route in ("/wallet/inflation/", "/wallet/telegram/", "/wallet/ask/", "/wallet/seasonal/", "/news/", "/market/", "/"):
-            self.assertEqual(c.get(route).status_code, 200, f"Failed route {route}")
+            self.assertEqual(c.get(route, **cit_hdr).status_code, 200, f"Failed route {route}")
 
     def test_v4_chronic_hardship_2000_2026_timeline_and_citizen_voices(self):
         """Verifies 2000-2026 Chronic Hardship history API, 7/7 canonical validation & interactive Voices From Inside."""
@@ -533,8 +551,8 @@ class AtlasV2FullPlatformTests(TestCase):
         self.assertFalse(g_c2.json()["is_new_user"])
 
         # 5. Pages render cleanly & fake @ATLAS_WalletBot link is gone
-        self.assertEqual(c.get("/org/").status_code, 200)
-        tg_html = c.get("/wallet/telegram/").content.decode("utf-8")
+        self.assertEqual(c.get("/org/", **adm_hdr).status_code, 200)
+        tg_html = c.get("/wallet/telegram/", **cit_hdr).content.decode("utf-8")
         self.assertNotIn("ATLAS_WalletBot", tg_html)
         land_html = c.get("/").content.decode("utf-8")
         self.assertNotIn("Quick Demo Accounts", land_html)
@@ -708,3 +726,243 @@ class AtlasV2FullPlatformTests(TestCase):
         run = run_coordinator_cycle(mode="light", allow_auto_fix=False, use_llm=False, send_telegram=False)
         self.assertEqual(run.status, "completed")
         self.assertTrue(run.proposals.filter(dedup_key__startswith="behavior_surge:TUR").exists())
+
+    def test_world_bank_warehouse_globe_sync_auto_apply_and_revert(self):
+        """Verifies World Bank 2025 CPI sync writes to MacroObservation, updates Globe math, auto-applies, and cleanly reverts."""
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from apps.platform_core.models import AdminAgentProposal, AgentCycleRun
+        from src.agents.coordinator import execute_proposal_action
+
+        c = Client()
+        adm_hdr = self._auth_headers("admin")
+
+        # Confirm EGY 2025 CPI does not yet exist in the isolated test warehouse DB
+        self.assertFalse(
+            MacroObservation.objects.filter(country_id="EGY", indicator_id="FP.CPI.TOTL.ZG", year=2025).exists()
+        )
+
+        # Create a WebRelease-Scout World Bank proposal (matching real production payload)
+        run = AgentCycleRun.objects.create(mode="deep", status="completed")
+        prop = AdminAgentProposal.objects.create(
+            run=run,
+            dedup_key="test:wb_2025_sync",
+            agent_name="WebScout-Agent",
+            sub_agent_name="WebRelease-Scout",
+            category="web_intel",
+            severity="high",
+            title_en="Newer World Bank official inflation release detected online (beyond 2024)",
+            rationale_en="Live World Bank API returned EGY (2025: 14.1%), TUR (2025: 34.8%).",
+            suggested_action_en="Sync official World Bank observations into warehouse and refresh 3D Globe.",
+            action_type="sync_world_bank_release",
+            action_payload={
+                "source": "world_bank_api",
+                "min_year": 2025,
+                "hits": ["EGY (2025: 14.1%)", "TUR (2025: 34.8%)"],
+                "observations": [
+                    {"iso3": "EGY", "indicator_code": "FP.CPI.TOTL.ZG", "year": 2025, "value": 14.1},
+                    {"iso3": "TUR", "indicator_code": "FP.CPI.TOTL.ZG", "year": 2025, "value": 34.8},
+                ],
+            },
+            status="pending",
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            td = Path(tmpdir)
+            with (
+                patch("src.early_warning.chronic_hardship.CHRONIC_OUT_PATH", td / "country_chronic_2000_2026.json"),
+                patch("src.early_warning.chronic_hardship.HISTORY_OUT_PATH", td / "globe_history_2000_2026.json"),
+                patch("src.early_warning.chronic_hardship.VALIDATION_OUT_PATH", td / "chronic_hardship_validation.json"),
+                patch("src.early_warning.geopolitical_overlay.AUDIT_JSON_PATH", td / "geopolitical_model_audit.json"),
+            ):
+                # Auto-execute offline-safe (no remote internet needed in unit test)
+                msg = execute_proposal_action(prop, admin_user=None, is_auto=True, fetch_remote_wb=False)
+                prop.refresh_from_db()
+                self.assertEqual(prop.status, "auto_applied")
+                self.assertTrue(prop.auto_executed)
+                self.assertIn("MacroObservation", msg)
+                self.assertEqual(prop.rollback_snapshot.get("kind"), "world_bank_sync")
+
+                # Verify mathematical chronic hardship JSON written in temp dir absorbed EGY 2025 CPI = 14.1
+                chronic_out = json.loads((td / "country_chronic_2000_2026.json").read_text(encoding="utf-8"))
+                self.assertAlmostEqual(
+                    chronic_out["countries"]["EGY"]["imf_latest"]["cpi_2025"],
+                    14.1,
+                    places=1,
+                )
+
+                # Verify warehouse DB now holds the official 2025 World Bank observations!
+                egy_2025 = MacroObservation.objects.filter(country_id="EGY", indicator_id="FP.CPI.TOTL.ZG", year=2025).first()
+                self.assertIsNotNone(egy_2025)
+                self.assertAlmostEqual(egy_2025.value, 14.1, places=1)
+                self.assertEqual(egy_2025.source, "WDI_WB_API")
+
+                # Verify /api/nowcast/history/EGY reflects the newly synced 2025 CPI immediately
+                hist = c.get("/api/nowcast/history/EGY").json()
+                cpi_2025_pt = next((pt for pt in hist.get("cpi_history", []) if pt["year"] == 2025), None)
+                self.assertIsNotNone(cpi_2025_pt)
+                self.assertAlmostEqual(cpi_2025_pt["value"], 14.1, places=1)
+
+                # Verify Admin status lists it as auto_applied with can_revert=True
+                st = c.get("/api/admin/agents/status", **adm_hdr).json()
+                auto_item = next((x for x in st["proposals"]["auto_applied"] if x["id"] == prop.id), None)
+                self.assertIsNotNone(auto_item)
+                self.assertTrue(auto_item["can_revert"])
+
+                # Admin clicks 1-Click Revert Fix -> cleanly deletes the inserted 2025 rows & updates Globe cache
+                rev = c.post(f"/api/admin/agents/proposals/{prop.id}/revert", **adm_hdr)
+                self.assertEqual(rev.status_code, 200)
+                self.assertEqual(rev.json()["status"], "reverted")
+                self.assertFalse(
+                    MacroObservation.objects.filter(country_id="EGY", indicator_id="FP.CPI.TOTL.ZG", year=2025).exists()
+                )
+                self.assertFalse(
+                    MacroObservation.objects.filter(country_id="TUR", indicator_id="FP.CPI.TOTL.ZG", year=2025).exists()
+                )
+
+    def test_strict_60s_guest_timer_idle_60m_logout_and_landing_gate(self):
+        """Verifies strict 60s Guest expiration, 60-min inactivity auto-logout, and landing-page auth gating."""
+        from datetime import timedelta
+        from django.utils import timezone as dj_tz
+        from apps.platform_core.models import AuthToken
+
+        # 1. Start 60-second Guest Preview
+        c_guest = Client()
+        g = c_guest.post(
+            "/api/auth/guest",
+            data=json.dumps({"country_iso3": "EGY", "city": "Cairo", "family_size": 3}),
+            content_type="application/json",
+        )
+        self.assertEqual(g.status_code, 200)
+        gd = g.json()
+        self.assertTrue(gd["user"]["is_guest"])
+        self.assertEqual(gd["session"]["guest_duration_sec"], 60)
+        self.assertGreater(gd["session"]["guest_remaining_sec"], 0)
+        self.assertLessEqual(gd["session"]["guest_remaining_sec"], 60)
+        self.assertTrue(bool(gd["session"]["guest_expires_at_utc"]))
+
+        tok = AuthToken.objects.get(key=gd["token"])
+        self.assertTrue(tok.is_guest_token)
+        # Valid immediately -> can enter /app/
+        self.assertEqual(c_guest.get("/app/").status_code, 200)
+
+        # Simulate 65 seconds elapsed -> Guest expires both on API and Web view!
+        past = dj_tz.now() - timedelta(seconds=65)
+        AuthToken.objects.filter(pk=tok.pk).update(expires_at=past)
+        sess = c_guest.session
+        sess["atlas_guest_expires_at"] = past.timestamp()
+        sess.save()
+
+        me_exp = c_guest.get("/api/auth/me", HTTP_AUTHORIZATION=f"Bearer {gd['token']}").json()
+        self.assertFalse(me_exp["authenticated"])
+        self.assertEqual(me_exp["expired_reason"], "guest_expired")
+        tok.refresh_from_db()
+        self.assertFalse(tok.is_active)
+
+        # Re-check protected web page redirects with expired=guest (or auth_required after logout)
+        redir = c_guest.get("/globe/")
+        self.assertEqual(redir.status_code, 302)
+        self.assertTrue(
+            "expired=guest" in redir["Location"] or "auth_required=1" in redir["Location"],
+            f"Unexpected redirect: {redir['Location']}",
+        )
+
+        # 2. Verify 60-minute inactivity auto-logout on a signed-in Citizen
+        c_idle = Client()
+        login_r = c_idle.post("/api/auth/demo-login", data=json.dumps({"role": "citizen"}), content_type="application/json")
+        self.assertEqual(login_r.status_code, 200)
+        ld = login_r.json()
+        self.assertEqual(ld["session"]["idle_timeout_minutes"], 60)
+        cit_tok = AuthToken.objects.get(key=ld["token"])
+
+        # Backdate last_activity_at by 61 minutes -> automatically rejected & logged out
+        stale_ts = dj_tz.now() - timedelta(minutes=61)
+        AuthToken.objects.filter(pk=cit_tok.pk).update(last_activity_at=stale_ts)
+        idle_sess = c_idle.session
+        idle_sess["atlas_last_activity_ts"] = stale_ts.timestamp()
+        idle_sess.save()
+
+        me_idle = c_idle.get("/api/auth/me", HTTP_AUTHORIZATION=f"Bearer {ld['token']}").json()
+        self.assertFalse(me_idle["authenticated"])
+        self.assertEqual(me_idle["expired_reason"], "idle_timeout")
+        cit_tok.refresh_from_db()
+        self.assertFalse(cit_tok.is_active)
+
+        # Protected API also rejects with 401
+        patch_r = c_idle.patch(
+            "/api/auth/profile",
+            data=json.dumps({"city": "Giza"}),
+            content_type="application/json",
+            HTTP_AUTHORIZATION=f"Bearer {ld['token']}",
+        )
+        self.assertEqual(patch_r.status_code, 401)
+
+    def test_bug_report_logging_email_dispatch_page_tracking_and_admin_solve(self):
+        """Verifies top-bar Bug Report API: unique Bug ID, page attribution, email to support, RBAC & Admin Mark Solved."""
+        from django.core import mail
+
+        c = Client()
+        cit_hdr = self._auth_headers("citizen")
+        adm_hdr = self._auth_headers("admin")
+
+        mail.outbox.clear()
+        rep = c.post(
+            "/api/bugs/report",
+            data=json.dumps({
+                "title": "Globe tooltip clips on narrow mobile screen",
+                "description": "Tapped Egypt on mobile and the risk panel overlapped the bottom timeline bar.",
+                "severity": "high",
+                "page_path": "/globe/?country=EGY",
+                "viewport": "390x844",
+            }),
+            content_type="application/json",
+            **cit_hdr,
+        )
+        self.assertEqual(rep.status_code, 200)
+        rd = rep.json()
+        self.assertRegex(rd["bug_id"], r"^BUG-\d{4}$")
+        self.assertEqual(rd["page_name"], "3D World Globe")
+        self.assertEqual(rd["page_path"], "/globe/?country=EGY")
+        self.assertTrue(rd["email_sent"])
+
+        # Email was sent to ATLAS support email containing the Bug ID & page info
+        self.assertEqual(len(mail.outbox), 1)
+        sent_mail = mail.outbox[0]
+        self.assertIn(rd["bug_id"], sent_mail.subject)
+        self.assertIn("3D World Globe", sent_mail.body)
+        self.assertIn("/globe/?country=EGY", sent_mail.body)
+        self.assertIn(rd["support_email"], sent_mail.to)
+
+        # Non-admin strictly blocked from viewing or solving admin bug logs
+        self.assertEqual(c.get("/api/admin/bugs", **cit_hdr).status_code, 403)
+        self.assertEqual(
+            c.post(f"/api/admin/bugs/{rd['bug_id']}/solve", data=json.dumps({}), content_type="application/json", **cit_hdr).status_code,
+            403,
+        )
+
+        # Admin sees the bug with Bug ID + exact affected page breakdown
+        adm_list = c.get("/api/admin/bugs?status=open", **adm_hdr)
+        self.assertEqual(adm_list.status_code, 200)
+        al = adm_list.json()
+        self.assertEqual(al["counts"]["open"], 1)
+        self.assertEqual(al["bugs"][0]["bug_id"], rd["bug_id"])
+        self.assertEqual(al["bugs"][0]["page_name"], "3D World Globe")
+        self.assertEqual(al["page_breakdown"][0]["page_path"], "/globe/?country=EGY")
+
+        # Admin clicks Mark Solved
+        solve_r = c.post(
+            f"/api/admin/bugs/{rd['bug_id']}/solve",
+            data=json.dumps({"admin_note": "Adjusted mobile CSS margin"}),
+            content_type="application/json",
+            **adm_hdr,
+        )
+        self.assertEqual(solve_r.status_code, 200)
+        sd = solve_r.json()
+        self.assertEqual(sd["status"], "solved")
+        self.assertEqual(sd["solved_by"], "admin_demo")
+        self.assertIsNotNone(sd["solved_at"])
+
+        al2 = c.get("/api/admin/bugs?status=all", **adm_hdr).json()
+        self.assertEqual(al2["counts"]["open"], 0)
+        self.assertEqual(al2["counts"]["solved"], 1)
